@@ -10,8 +10,8 @@ from test_addon import Game, lupa
 @unittest.skipIf(lupa is None, "lupa is not installed")
 class AuctionTest(unittest.TestCase):
     def setUp(self):
-        game = Game(locale="frFR", saved="""
-            EasyBISCharDB = { class = "SHAMAN", spec = 2, list = "pve" }
+        game = Game(locale="frFR", spec=("SHAMAN", 2), saved="""
+            EasyBISCharDB = { list = "pve" }
             EasyBISDB = { listAlts = false }
         """)
         self.run_lua = game.lua.execute
@@ -271,7 +271,7 @@ class AuctionTest(unittest.TestCase):
         self.run_lua("""
             open(); finish({[best] = {{quantity=1, buyoutAmount=15}}}); assert(#shown() == 1)
 
-            -- the other list: the results of the first one go, the choice is the character's
+            -- the other list: the results of the first one go, and the character keeps the choice
             click(p.list.buttons[2])
             assert(select(3, ns.Browser.Target()) == "pvp" and EasyBISCharDB.list == "pvp")
             assert(p.list.buttons[2].highlightLocked and not p.list.buttons[1].highlightLocked)
@@ -284,7 +284,8 @@ class AuctionTest(unittest.TestCase):
             assert(not fury.selected()); fury.pick(); assert(fury.selected())
             local class, spec, list = ns.Browser.Target()
             assert(class == "WARRIOR" and spec == 2 and list == "pvp")
-            assert(EasyBISCharDB.class == "WARRIOR" and EasyBISCharDB.spec == 2)
+            -- the spec is the session's: the character keeps none
+            assert(EasyBISCharDB.class == nil and EasyBISCharDB.spec == nil)
             assert(p.spec.button.Text.text:find("Warrior") and p.spec.button.Text.text:find(ns.SpecName("Fury")))
             assert(p.scan.text == ns.L.AH_SCAN and p.status.text == ns.L.AH_IDLE)
             local helm = ns.Ladders.For("WARRIOR", 2, "pvp").head.best[1].id

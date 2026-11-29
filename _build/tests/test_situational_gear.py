@@ -196,7 +196,7 @@ class SituationalGearClientTest(unittest.TestCase):
 
     def test_combat_rogue_hand_of_justice_is_bis_only_with_a_comparable_score(self):
         for faction in ("Alliance", "Horde"):
-            game = Game(cls="ROGUE", faction=faction, saved="EasyBISCharDB={class='ROGUE', spec=2, list='pve'}")
+            game = Game(cls="ROGUE", faction=faction, spec=("ROGUE", 2))
             browser = game.ns.Browser
             browser.Open()
             for mode in ("pve", "pvp"):
@@ -256,7 +256,9 @@ class SituationalGearClientTest(unittest.TestCase):
                 optional = {pick.id for pick in picks.alts.values() if ladders.HasFlag(pick.entry, "j")}
                 self.assertIn(22321, optional)
                 self.assertIn(medal, {pick.id for pick in picks.best.values()})
-                self.assertIn(280065, {pick.id for pick in picks.alts.values()})
+                # Behemoth Bones comes next: the first alternative in PvE, the second trinket with the PvP weights
+                bones = picks.best if mode == "pvp" else picks.alts
+                self.assertIn(280065, {pick.id for pick in bones.values()})
             self.assertEqual(game.ns.Sources.Describe(22321).detail, "Overlord Wyrmthalak")
 
     def test_ranged_hunters_do_not_recommend_hand_of_justice(self):

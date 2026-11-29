@@ -38,8 +38,9 @@ TOTEM_OF_RAGE = 22395           # Enhancement Shaman's recommended pre-raid reli
 TIMBERMAW_TUNIC = 252484        # crafted, Leatherworking 300
 GRAND_MARSHALS_SUNDERER = 18830  # PvP rank 14
 GENERALS_GREAVES = 231656       # no known source
-ENHANCEMENT = "EasyBISCharDB = { class = 'SHAMAN', spec = 2, list = 'pve' }"
-FIRE_MAGE = "EasyBISCharDB = { class = 'MAGE', spec = 2, list = 'pve' }"   # a spec with both weapon styles
+# Specs for Game's spec: the one the player picked in the window this session.
+ENHANCEMENT = ("SHAMAN", 2)
+FIRE_MAGE = ("MAGE", 2)   # a spec with both weapon styles
 OLD_CLIENT = "C_XMLUtil = nil; MenuUtil = nil; MenuResponse = nil"
 
 # The window's sizes (UI\Browser.lua): its width, a row on two lines and on one, a slot's header, a note,
@@ -96,8 +97,7 @@ class ItemScenarioTest(unittest.TestCase):
                 self.assertGreater(button.width, button.Text.GetStringWidth(button.Text))
 
     def test_switching_scenario_keeps_the_gear_section_at_the_same_height(self):
-        saved = "EasyBISCharDB = { class = 'WARRIOR', spec = 2, list = 'pve' }"
-        game = Game(cls="WARRIOR", saved=saved)
+        game = Game(cls="WARRIOR", spec=("WARRIOR", 2))
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         scroll = window.scroll
@@ -304,7 +304,7 @@ class CustomGearListTest(unittest.TestCase):
         self.assertEqual(view.model.tracked, 2)
 
     def test_tracked_weapon_in_different_hands_counts_once(self):
-        saved = """EasyBISCharDB = {class="ROGUE",spec=1,list="pve",dungeonLists={
+        saved = """EasyBISCharDB = {list="pve",dungeonLists={
             ["ROGUE:1"]={gear1=true,gear2=true}}}
             EasyBISDB = {gearLists={
                 {name="Main",class="ROGUE",spec=1,slots={main={{id=12590}}}},
@@ -324,7 +324,7 @@ class CustomGearListTest(unittest.TestCase):
         self.assertEqual([row.piece.id for row in view.rows.values() if row.shown], [12590])
 
     def test_dungeons_restore_selections_by_spec_and_ignore_removed_lists(self):
-        saved = """EasyBISCharDB = {class="ROGUE",spec=1,list="pve",dungeonLists={
+        saved = """EasyBISCharDB = {list="pve",dungeonLists={
             ["ROGUE:1"]={gear1=true,gear7=true}, ["ROGUE:2"]={} }}
             EasyBISDB = {gearLists={{name="Farm",class="ROGUE",spec=1,slots={
                 finger={{id=19325},{id=19325}}}}}}"""
@@ -343,7 +343,7 @@ class CustomGearListTest(unittest.TestCase):
         self.assertEqual(view.model.tracked, 0)
 
     def test_manage_named_tabs_and_keep_legacy_selections(self):
-        saved = """EasyBISCharDB = {class="ROGUE",spec=1,list="pve",gearList="gear3"}
+        saved = """EasyBISCharDB = {list="pve",gearList="gear3"}
             EasyBISDB = {gearLists={
                 {class="ROGUE",spec=1,name="First",slots={}},
                 {class="MAGE",spec=1,name="Other",slots={}},
@@ -389,7 +389,7 @@ class CustomGearListTest(unittest.TestCase):
         self.assertEqual(game.ns.Custom.CreateList("ROGUE", 1, "Replacement"), "gear4")
 
     def test_saved_custom_selection_is_scoped_to_its_spec(self):
-        saved = """EasyBISCharDB = {class="ROGUE", spec=1, list="pve", gearList="gear1"}
+        saved = """EasyBISCharDB = {list="pve", gearList="gear1"}
             EasyBISDB = { gearLists = {{name="My gear", class="ROGUE", spec=1,
                 slots={main={{id=1728, enchant=1900}}}}} }"""
         game = Game(saved=saved, cls="ROGUE")
@@ -541,15 +541,32 @@ class WindowTest(unittest.TestCase):
                     self.assertEqual(self.shown_rows(game), self.reference_rows(token, spec, mode),
                                      f"{token} {spec} {mode}")
 
-    def test_remembers_the_last_spec_and_list(self):
+    def test_remembers_the_list_and_not_the_spec(self):
+        """The list comes back with the character. The spec does not: the window opens on the character's own, and
+        what an older version saved is dropped."""
         game = self.open(saved="EasyBISCharDB = { class = 'ROGUE', spec = 2, list = 'pvp' }")
         state = game.ns.Browser.state
+        self.assertEqual((state["class"], state.spec, state.list), ("SHAMAN", 1, "pvp"))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 1, "pvp"))
+        saved = game.lua.globals().EasyBISCharDB
+        self.assertEqual((saved["class"], saved.spec, saved.list), (None, None, "pvp"))
+
+    def test_a_spec_picked_this_session_stays(self):
+        game = self.open(spec=("ROGUE", 2), saved="EasyBISCharDB = { list = 'pvp' }")
+        browser, state = game.ns.Browser, game.ns.Browser.state
         self.assertEqual((state["class"], state.spec, state.list), ("ROGUE", 2, "pvp"))
         self.assertEqual(self.shown_rows(game), self.reference_rows("ROGUE", 2, "pvp"))
+        browser.Close()
+        browser.Open()
+        self.assertEqual((state["class"], state.spec, state.list), ("ROGUE", 2, "pvp"))
 
     def test_bad_saved_choice_falls_back(self):
         game = self.open(cls="DRUID", saved="EasyBISCharDB = { class = 'DEATHKNIGHT', spec = 9, list = 'arena' }")
         state = game.ns.Browser.state
+        self.assertEqual((state["class"], state.spec, state.list), ("DRUID", 1, "pve"))
+        # a class the lists do not have opens on the first that they have
+        other = self.open(cls="DEATHKNIGHT")
+        state = other.ns.Browser.state
         self.assertEqual((state["class"], state.spec, state.list), ("WARRIOR", 1, "pve"))
 
     def test_slash_command_opens_and_closes(self):
@@ -562,7 +579,7 @@ class WindowTest(unittest.TestCase):
     # -- what a row says --------------------------------------------------------------------
 
     def test_item_row_texts(self):
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         game.stub.itemNames[DRAGONSCALE_HELM] = "Black Dragonscale Helm"
         game.stub.itemNames[EYE_OF_REND] = "Eye of Rend"
         game.ns.Browser.Open()
@@ -608,7 +625,7 @@ class WindowTest(unittest.TestCase):
 
     def test_rows_use_larger_fonts(self):
         """A row's texts are the game's own fonts made larger, so the list reads at a glance."""
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         game.ns.Browser.Open()
         fonts = game.lua.globals()
 
@@ -627,14 +644,14 @@ class WindowTest(unittest.TestCase):
         self.assertEqual((row.icon.width, row.icon.height), (44, 44))
 
         # a client without CreateFont keeps the game's fonts
-        old = Game(saved="CreateFont = nil; " + ENHANCEMENT)
+        old = Game(saved="CreateFont = nil", spec=ENHANCEMENT)
         old.ns.Browser.Open()
         row = self.frames(old)[0]
         self.assertEqual((row.name.fontObject, row.detail.fontObject), ("GameFontNormal", "GameFontHighlightSmall"))
 
     def test_item_types(self):
         """Necklaces, rings and trinkets have no type worth a word; a two-hander says it once on one line."""
-        game = Game(cls="MAGE", saved=FIRE_MAGE)
+        game = Game(cls="MAGE", spec=FIRE_MAGE)
         game.ns.SetPhase(game.ns, EVERYTHING)
         game.stub.itemNames[ATIESH] = "Atiesh"
         game.stub.itemTypes[ATIESH] = game.lua.table("Staves", "INVTYPE_2HWEAPON", 2, 10)
@@ -654,7 +671,7 @@ class WindowTest(unittest.TestCase):
 
     def test_a_score_that_is_no_full_measure_shows_nothing(self):
         """An alternative the simulator could not measure in full keeps its place: no bar, no figure, no word."""
-        game = self.open(saved=f"EasyBISDB = {{ altCount = {ladders.MAX_ALTERNATIVES} }} " + ENHANCEMENT)
+        game = self.open(saved=f"EasyBISDB = {{ altCount = {ladders.MAX_ALTERNATIVES} }}", spec=ENHANCEMENT)
         tooltip = game.lua.globals().GameTooltip
         frames = [frame for frame in self.frames(game) if frame.data.kind == "item"]
         guessed = [frame for frame in frames if frame.data.estimated]
@@ -672,8 +689,8 @@ class WindowTest(unittest.TestCase):
 
     def test_a_rank_that_may_surprise_has_a_word_behind_a_mark(self):
         """After the score of an item with a note (Notes.lua), the information mark; its tooltip says the note."""
-        retribution = "EasyBISCharDB = {{ class = 'PALADIN', spec = 3, list = '{}' }}"
-        game = self.open(saved=retribution.format("pve"))
+        retribution, saved = ("PALADIN", 3), "EasyBISCharDB = {{ list = '{}' }}"
+        game = self.open(spec=retribution, saved=saved.format("pve"))
         tooltip = game.lua.globals().GameTooltip
         frames = self.all_frames(game)
         noted = [index for index, frame in enumerate(frames) if frame.data.kind == "item" and frame.data.why]
@@ -694,13 +711,13 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(tooltip.shown)
 
         # the PvP list is on the weights: a note that speaks of the simulation is not for it
-        game = self.open(saved=retribution.format("pvp"))
+        game = self.open(spec=retribution, saved=saved.format("pvp"))
         said = [frame.data.why for frame in self.all_frames(game) if frame.data.kind == "item" and frame.data.why]
         self.assertFalse([text for text in said if "simulat" in text], said)
 
     def test_a_slot_header_says_what_a_score_is(self):
         """Over the scores of each item slot, a mark whose tooltip says how the list is ranked."""
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window, tooltip, state = game.ns.Browser.window, game.lua.globals().GameTooltip, game.ns.Browser.state
         headers = [frame for frame in self.all_frames(game) if frame.data.kind == "header"]
         self.assertTrue(headers and all(frame.info.shown for frame in headers), "a slot's header has no mark")
@@ -736,7 +753,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(headers[0].info.points[1][4], 392)
 
     def test_the_mark_speaks_french(self):
-        game = self.open(saved=ENHANCEMENT, locale="frFR")
+        game = self.open(spec=ENHANCEMENT, locale="frFR")
         lines = game.ns.Browser.ScoreInfo("SHAMAN", 2, "pve")
         self.assertEqual(len(lines), 3)
         self.assertEqual(lines[2], "Combat simulé : un boss de raid, 3 minutes, une cible, avec les buffs et debuffs de "
@@ -746,7 +763,7 @@ class WindowTest(unittest.TestCase):
 
     def test_rows_are_grouped_by_slot(self):
         """A header before each slot's rows, taller rows after it, nothing overlapping."""
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window = game.ns.Browser.window
         data = list(window.rowData.values())
         reference = self.reference_rows("SHAMAN", 2, "pve")
@@ -786,7 +803,7 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(self.all_frames(game)[1].header.shown)
 
     def test_enchants_are_grouped_by_slot(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window = game.ns.Browser.window
         game.stub.run(window.tabs.buttons[2], "OnClick")
         data = list(window.rowData.values())
@@ -797,7 +814,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(data[0].kind, "header")
 
     def test_two_hander_note(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         notes = [frame for frame in self.frames(game) if frame.data.kind == "note"]
         self.assertEqual(len(notes), 1)
         self.assertEqual(notes[0].note.text, "none, the two-hander wins")
@@ -807,7 +824,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(frames[position - 1].header.text, "Off hand")
 
     def test_balance_compares_enchanted_weapon_sets_without_showing_a_false_score_gap(self):
-        game = self.open(saved="EasyBISCharDB = { class = 'DRUID', spec = 1, list = 'pve' }")
+        game = self.open(spec=("DRUID", 1))
         frames = {frame.data.id: frame for frame in self.all_frames(game) if frame.data.kind == "item"}
         self.assertTrue(frames[13937].data.bis)
         for item in (2243, 18316):
@@ -819,7 +836,7 @@ class WindowTest(unittest.TestCase):
             self.assertEqual(strip_colors(row.rank.text), game.ns.L.RANK_ALT)
 
     def test_both_weapon_styles_are_listed(self):
-        game = Game(cls="MAGE", saved=FIRE_MAGE + " " + WITH_PVP)   # the Mageblade is a PvP reward
+        game = Game(cls="MAGE", spec=FIRE_MAGE, saved=WITH_PVP)   # the Mageblade is a PvP reward
         game.stub.itemNames[MAGEBLADE] = "Grand Marshal's Mageblade"
         game.stub.itemTypes[MAGEBLADE] = game.lua.table("One-Handed Swords", "INVTYPE_WEAPON")
         game.ns.Browser.Open()
@@ -866,7 +883,7 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(all(row.kind != "note" for row in window.rowData.values()))
 
     def test_row_tooltip_and_link(self):
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         game.stub.itemNames[DRAGONSCALE_HELM] = "Black Dragonscale Helm"
         game.ns.Browser.Open()
         row, tooltip = self.frames(game)[0], game.lua.globals().GameTooltip
@@ -904,7 +921,7 @@ class WindowTest(unittest.TestCase):
         self.assertIn(f"item:{DRAGONSCALE_HELM}", game.stub.linked)
 
     def test_names_arrive_later(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         row = self.frames(game)[0]
         self.assertEqual(strip_colors(row.name.text), "Black Dragonscale Helm")   # the data's English name
         game.stub.itemNames[DRAGONSCALE_HELM] = "Heaume en écailles de dragon noir"
@@ -937,7 +954,10 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(label(window.spec), "Warrior Fury")
         self.assertEqual(self.shown_rows(game), self.reference_rows("WARRIOR", 2, "pve"))
         saved = game.lua.globals().EasyBISCharDB
-        self.assertEqual((saved["class"], saved.spec, saved.list), ("WARRIOR", 2, "pve"))
+        self.assertEqual((saved["class"], saved.spec), (None, None), "the choice is the session's: nothing is saved")
+        game.ns.Browser.Close()
+        game.ns.Browser.Open()
+        self.assertEqual((state["class"], state.spec), ("WARRIOR", 2), "and it lasts until the reload")
 
     def test_spec_menu_of_a_druid(self):
         """The Druid has four specs: the cat, its fourth, is offered before the bear, its second."""
@@ -957,13 +977,13 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.shown_rows(game), self.reference_rows("DRUID", 2, "pve"))
         self.assertNotEqual(self.reference_rows("DRUID", 2, "pve"), self.reference_rows("DRUID", 4, "pve"))
         saved = game.lua.globals().EasyBISCharDB
-        self.assertEqual((saved["class"], saved.spec), ("DRUID", 2))
+        self.assertEqual((saved["class"], saved.spec), (None, None))
         french = self.open(cls="DRUID", locale="frFR")
         open_dropdown(french, french.ns.Browser.window.spec.button)
         self.assertEqual(texts(find(french.stub.menu, "Druid"))[1:3], ["Farouche (Félin)", "Farouche (Ours)"])
 
     def test_the_spec_menu_lists_the_shockadin(self):
-        """The Paladin's fourth list, a spec ForeverDB's data does not have, is picked and remembered like the others."""
+        """The Paladin's fourth list, a spec ForeverDB's data does not have, is picked like the others."""
         game = self.open(cls="PALADIN")
         window, state = game.ns.Browser.window, game.ns.Browser.state
         self.assertEqual((state["class"], state.spec), ("PALADIN", 1), "a Paladin still opens on its first spec")
@@ -977,20 +997,17 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(label(window.spec), "Paladin Shockadin")
         self.assertEqual(self.shown_rows(game), self.reference_rows("PALADIN", 4, "pve"))
         saved = game.lua.globals().EasyBISCharDB
-        self.assertEqual((saved["class"], saved.spec, saved.list), ("PALADIN", 4, "pve"))
+        self.assertEqual((saved["class"], saved.spec), (None, None))
 
-        again = self.open(cls="PALADIN", saved="EasyBISCharDB = { class = 'PALADIN', spec = 4, list = 'pvp' }")
+        again = self.open(cls="PALADIN", spec=("PALADIN", 4), saved="EasyBISCharDB = { list = 'pvp' }")
         state = again.ns.Browser.state
         self.assertEqual((state["class"], state.spec, state.list), ("PALADIN", 4, "pvp"))
         self.assertEqual(self.shown_rows(again), self.reference_rows("PALADIN", 4, "pvp"))
-        # what a player had chosen before the list existed is still the same list
+        # the three specs of the talents keep their numbers and their names
         for spec, name in ((1, "Holy"), (2, "Protection"), (3, "Retribution")):
-            before = self.open(cls="PALADIN", saved=f"EasyBISCharDB = {{ class = 'PALADIN', spec = {spec}, list = 'pve' }}")
+            before = self.open(cls="PALADIN", spec=("PALADIN", spec))
             self.assertEqual(before.ns.Browser.state.spec, spec)
             self.assertEqual(label(before.ns.Browser.window.spec), f"Paladin {name}")
-        # and a class of three specs has no fourth to restore
-        other = self.open(cls="MAGE", saved="EasyBISCharDB = { class = 'MAGE', spec = 4, list = 'pve' }")
-        self.assertEqual(other.ns.Browser.state.spec, 1)
 
     def test_filter_alignment_across_tabs(self):
         for client in ("", OLD_CLIENT):
@@ -1019,7 +1036,7 @@ class WindowTest(unittest.TestCase):
                 self.assertLessEqual(right, window.width - 8)
 
     def test_list_buttons(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window = game.ns.Browser.window
         game.stub.run(window.list.buttons[2], "OnClick")
         self.assertEqual(game.ns.Browser.state.list, "pvp")
@@ -1027,7 +1044,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(game.lua.globals().EasyBISCharDB.list, "pvp")
 
     def test_phase_filter(self):
-        game = self.open(cls="MAGE", saved=FIRE_MAGE)
+        game = self.open(cls="MAGE", spec=FIRE_MAGE)
         window = game.ns.Browser.window
         self.assertEqual(window.phase.label.text, "Phase")
         self.assertEqual(label(window.phase), "Pre-raid")
@@ -1050,7 +1067,7 @@ class WindowTest(unittest.TestCase):
         self.assertNotIn(ATIESH, [row[1] for row in self.shown_rows(game)])
 
         # the choice comes back with the character
-        again = self.open(cls="MAGE", saved="EasyBISCharDB = { class = 'MAGE', spec = 2, list = 'pve', phase = 9 }")
+        again = self.open(cls="MAGE", spec=FIRE_MAGE, saved="EasyBISCharDB = { phase = 9 }")
         self.assertEqual(label(again.ns.Browser.window.phase), "Everything")
         self.assertIn(ATIESH, [row[1] for row in self.shown_rows(again)])
 
@@ -1069,7 +1086,7 @@ class WindowTest(unittest.TestCase):
                                          f"{token} {spec} {mode} phase {phase}")
 
     def test_slot_filter(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window = game.ns.Browser.window
         open_dropdown(game, window.slot.button)
         self.assertEqual(texts(game.stub.menu)[:3], ["All", "Head", "Neck"])
@@ -1086,7 +1103,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve"))
 
     def test_source_and_zone_filters(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window, state = game.ns.Browser.window, game.ns.Browser.state
         everything = self.shown_rows(game)
 
@@ -1123,7 +1140,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.shown_rows(game), self.reference_rows("PRIEST", 2, "pve"))
 
     def test_nothing_to_show(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window = game.ns.Browser.window
         self.assertFalse(window.empty.shown)
         open_dropdown(game, window.source.button)
@@ -1144,7 +1161,7 @@ class WindowTest(unittest.TestCase):
     def test_enchants_tab(self):
         import enchantments
         import luaout
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window = game.ns.Browser.window
         ladder = luaout.enchant_ladders(self.db, "SHAMAN", 2, self.kept["SHAMAN"][2])
         best = luaout.best_enchants(ladder, phases.CURRENT)
@@ -1195,7 +1212,7 @@ class WindowTest(unittest.TestCase):
     def test_enchants_follow_the_phase(self):
         import enchantments
         import luaout
-        game = self.open(cls="HUNTER", saved="EasyBISCharDB = { class = 'HUNTER', spec = 2, list = 'pve' }")
+        game = self.open(cls="HUNTER", spec=("HUNTER", 2))
         window = game.ns.Browser.window
         ladder = luaout.enchant_ladders(self.db, "HUNTER", 2, self.kept["HUNTER"][2])
         choices = enchantments.options("HUNTER", "Ranged DPS")
@@ -1266,7 +1283,7 @@ class WindowTest(unittest.TestCase):
         cls, spec = next((cls, spec) for cls in test_addon.CLASSES for spec in self.kept[cls]
                          if luaout.best_enchants(luaout.enchant_ladders(self.db, cls, spec, self.kept[cls][spec]),
                                                  phases.CURRENT).get("head", [""])[0] == "i18331")
-        shown = self.open(cls=cls, saved=f"EasyBISCharDB = {{ class = '{cls}', spec = {spec}, list = 'pve' }}")
+        shown = self.open(cls=cls, spec=(cls, spec))
         shown.stub.run(shown.ns.Browser.window.tabs.buttons[2], "OnClick")
         row = {frame.data.enchant.id: frame for frame in self.frames(shown)}["i18331"]
         self.assertEqual((strip_colors(row.kind.text), row.detail.text), ("Quest *", "Libram of Protection - Dire Maul"))
@@ -1291,7 +1308,7 @@ class WindowTest(unittest.TestCase):
     # -- options ------------------------------------------------------------------------------
 
     def test_alternatives_switch(self):
-        game = self.open(cls="MAGE", saved=FIRE_MAGE)
+        game = self.open(cls="MAGE", spec=FIRE_MAGE)
         window = game.ns.Browser.window
         self.assertEqual(look(window.alts), "lit")
         game.stub.run(window.alts, "OnClick")
@@ -1309,13 +1326,13 @@ class WindowTest(unittest.TestCase):
         enchants = [frame.data for frame in self.frames(game)]
         self.assertTrue(any(not row.bis and not row.unranked for row in enchants))
         # the choice comes back
-        again = self.open(saved="EasyBISDB = { listAlts = false }; " + ENHANCEMENT)
+        again = self.open(saved="EasyBISDB = { listAlts = false }", spec=ENHANCEMENT)
         self.assertEqual(self.shown_rows(again), self.reference_rows("SHAMAN", 2, "pve", alts=False))
         self.assertEqual(len([row for row in self.shown_rows(again) if row[0] == "note"]), 1,
                          "the off hand still says the two-hander wins")
 
     def test_available_now_checkbox(self):
-        game = self.open(saved="EasyBISCharDB = { class = 'PRIEST', spec = 3, list = 'pvp', phase = 9 }")
+        game = self.open(spec=("PRIEST", 3), saved="EasyBISCharDB = { list = 'pvp', phase = 9 }")
         window = game.ns.Browser.window
         box = window.available
         self.assertEqual(box.text.text, "Available now")
@@ -1357,7 +1374,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(label(window.phase), chosen, "the phase the character picked comes back")
 
     def test_options_menu(self):
-        game = self.open(saved="EasyBISCharDB = { class = 'SHAMAN', spec = 2, list = 'pvp' }")
+        game = self.open(spec=ENHANCEMENT, saved="EasyBISCharDB = { list = 'pvp' }")
         window = game.ns.Browser.window
         self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pvp"))
         open_dropdown(game, window.options)
@@ -1411,7 +1428,7 @@ class WindowTest(unittest.TestCase):
         in_pvp.pick()
         self.assertEqual(self.shown_rows(game), with_them)
         # a window on a PvE list follows the PvE box
-        other = self.open(cls="WARRIOR", saved="EasyBISCharDB = { class = 'WARRIOR', spec = 3, list = 'pve' }")
+        other = self.open(cls="WARRIOR", spec=("WARRIOR", 3))
         open_dropdown(other, other.ns.Browser.window.options)
         box = find(find(other.stub.menu, "PvP rewards"), "PvE list")
         left_out = self.reference_rows("WARRIOR", 3, "pve")
@@ -1492,7 +1509,7 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(tip.shown)
 
     def test_filters_use_their_own_buttons_and_dismiss_on_outside_click(self):
-        game = self.open(saved=ENHANCEMENT + """
+        game = self.open(spec=ENHANCEMENT, saved="""
             MenuUtil.CreateContextMenu = function() error("used Blizzard's menu") end
             C_LFGList = { Search = function() error("unexpected LFG search") end }
         """)
@@ -1519,7 +1536,7 @@ class WindowTest(unittest.TestCase):
         self.assertIsNone(game.stub.menu, "the shared menu manager received an Easy BIS entry")
 
     def test_blizzard_can_take_the_tooltip_before_our_row_gets_its_leave(self):
-        game = self.open(saved=ENHANCEMENT + """
+        game = self.open(spec=ENHANCEMENT, saved="""
             local update = function() end
             GameTooltip:SetScript("OnUpdate", update)
             function BlizzardTooltipUpdateIntact() return GameTooltip:GetScript("OnUpdate") == update end
@@ -1629,7 +1646,7 @@ class WindowTest(unittest.TestCase):
     def test_ties_read_as_equals(self):
         """An alternative that scores exactly as the best pick is its equal, in the window and in tooltips."""
         token, spec, slot, item_id = self.a_tie()
-        game = self.open(cls=token, saved=f"EasyBISCharDB = {{ class = '{token}', spec = {spec}, list = 'pve' }}")
+        game = self.open(cls=token, spec=(token, spec))
         row = next(frame for frame in self.frames(game) if frame.data.kind == "item" and frame.data.id == item_id)
         self.assertTrue(row.data.tie)
         self.assertFalse(row.data.bis)
@@ -1681,8 +1698,8 @@ class WindowTest(unittest.TestCase):
     def test_a_placed_item_has_no_score(self):
         """An item placed from a close spec's simulation reads Estimated, with no bar and no figure."""
         token, spec, slot, item_id, prepare = self.a_placed_item()
-        game = self.open(cls=token, prepare=prepare, saved=f"EasyBISDB = {{ altCount = {ladders.MAX_ALTERNATIVES} }} "
-                                          f"EasyBISCharDB = {{ class = '{token}', spec = {spec}, list = 'pve' }}")
+        game = self.open(cls=token, prepare=prepare, spec=(token, spec),
+                         saved=f"EasyBISDB = {{ altCount = {ladders.MAX_ALTERNATIVES} }}")
         row = next(frame for frame in self.frames(game) if frame.data.kind == "item" and frame.data.id == item_id)
         self.assertTrue(row.data.placed)
         self.assertFalse(row.data.bis)
@@ -1696,7 +1713,7 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(any(line.startswith("Score ") for line in lines), "no score in its tooltip either")
 
     def test_tooltip_opens_beside_the_window(self):
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         game.stub.itemNames[EYE_OF_REND] = "Eye of Rend"
         game.ns.Browser.Open()
         window, tooltip = game.ns.Browser.window, game.lua.globals().GameTooltip
@@ -1758,7 +1775,7 @@ class WindowTest(unittest.TestCase):
             self.assertTrue(notice.shown, "on the dungeons too")
 
     def test_the_notice_stays_dismissed(self):
-        game = self.open(saved=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT)
         window = game.ns.Browser.window
         notice = window.notice
         self.assertIsNone(notice.close)
@@ -1785,7 +1802,7 @@ class WindowTest(unittest.TestCase):
 
     def test_add_an_item_by_hand(self):
         crown, blade, potion = 990001, 990002, 990003
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         stub = game.stub
         stub.equipLocs[crown], stub.itemNames[crown] = "INVTYPE_HEAD", "Crown of Tests"
         stub.equipLocs[blade], stub.itemNames[blade] = "INVTYPE_WEAPON", "Blade of Tests"
@@ -1867,7 +1884,7 @@ class WindowTest(unittest.TestCase):
 
     def test_shift_click_on_a_newer_client(self):
         """Where the game hands links to ChatFrameUtil.InsertLink, the dialog listens there."""
-        game = Game(saved="ChatFrameUtil = { InsertLink = function() return false end }; " + ENHANCEMENT)
+        game = Game(saved="ChatFrameUtil = { InsertLink = function() return false end }", spec=ENHANCEMENT)
         game.stub.equipLocs[990001] = "INVTYPE_HEAD"
         game.ns.Browser.Open()
         game.stub.run(game.ns.Browser.window.add, "OnClick")
@@ -1878,7 +1895,7 @@ class WindowTest(unittest.TestCase):
 
     def test_add_an_item_by_name_search(self):
         legs, helm, shoulders, chest = 15052, 252605, 15051, 15050
-        game = Game(saved=FIRE_MAGE)   # a list that does not have the helm
+        game = Game(spec=FIRE_MAGE)   # a list that does not have the helm
         stub = game.stub
         for item in (legs, helm, shoulders, chest):
             stub.equipLocs[item] = "INVTYPE_HEAD"
@@ -1963,7 +1980,7 @@ class WindowTest(unittest.TestCase):
 
     def test_name_search_twins_and_missing_items(self):
         classic, forever = 23464, 234551
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         stub = game.stub
         stub.equipLocs[classic], stub.equipLocs[forever] = "INVTYPE_WEAPON", "INVTYPE_WEAPONMAINHAND"
         stub.itemNames[forever] = "High Warlord's Battle Mace"
@@ -1987,16 +2004,16 @@ class WindowTest(unittest.TestCase):
 
     def test_name_search_in_the_games_language(self):
         """On a French game, the game's names count too, for the items the game already has."""
-        game = Game(locale="frFR", saved="C_Item = { IsItemDataCachedByID = function(id) return id == 15052 end }; "
-                    + ENHANCEMENT)
+        game = Game(locale="frFR", spec=ENHANCEMENT,
+                    saved="C_Item = { IsItemDataCachedByID = function(id) return id == 15052 end }")
         game.stub.itemNames[15052] = "Jambières en écailles de dragon noir"
         find = game.ns.Items.Find
         self.assertEqual(list(find("jambières")[0].values()), [15052])
         self.assertEqual(list(find("Black Dragonscale Leg")[0].values()), [15052], "English names still count")
 
     def test_added_items_come_back(self):
-        saved = "EasyBISDB = { custom = { ['SHAMAN:2:pve'] = { head = { 990001 }, junk = 4 }, other = 'x' } }; "
-        game = Game(saved=saved + ENHANCEMENT)
+        saved = "EasyBISDB = { custom = { ['SHAMAN:2:pve'] = { head = { 990001 }, junk = 4 }, other = 'x' } }"
+        game = Game(saved=saved, spec=ENHANCEMENT)
         game.ns.Browser.Open()
         head = [frame for frame in self.frames(game) if frame.data.slot == "head"]
         self.assertEqual(head[-1].data.id, 990001)
@@ -2039,7 +2056,7 @@ class WindowTest(unittest.TestCase):
         return game, {(cell.data.slot, cell.data.rank): cell for cell in game.ns.Character.view.cells.values()}
 
     def test_character_tab(self):
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         game.stub.itemNames[DRAGONSCALE_HELM] = "Black Dragonscale Helm"
         game.ns.Browser.Open()
         window = game.ns.Browser.window
@@ -2106,7 +2123,7 @@ class WindowTest(unittest.TestCase):
 
     def test_character_enchants(self):
         import luaout
-        game, cells = self.open_sheet(saved=ENHANCEMENT)
+        game, cells = self.open_sheet(spec=ENHANCEMENT)
         best = luaout.best_enchants(luaout.enchant_ladders(self.db, "SHAMAN", 2, self.kept["SHAMAN"][2]),
                                     phases.CURRENT)
         chest = cells[("chest", 1)]
@@ -2129,7 +2146,7 @@ class WindowTest(unittest.TestCase):
             self.assertEqual(enchant.id if enchant else None, later.get(key, [None])[0], key)
 
         # a one-hander takes a one-hander's enchant; what the off hand takes depends on what it is
-        mage, cells = self.open_sheet(cls="MAGE", saved=FIRE_MAGE)
+        mage, cells = self.open_sheet(cls="MAGE", spec=FIRE_MAGE)
         best = luaout.best_enchants(luaout.enchant_ladders(self.db, "MAGE", 2, self.kept["MAGE"][2]),
                                     phases.CURRENT)
         self.assertEqual(cells[("main", 1)].data.enchant.id, best["w1h"][0])
@@ -2160,8 +2177,7 @@ class WindowTest(unittest.TestCase):
 
     def test_character_ties(self):
         token, spec, slot, item_id = self.a_tie()
-        saved = f"EasyBISCharDB = {{ class = '{token}', spec = {spec}, list = 'pve' }}"
-        game, cells = self.open_sheet(cls=token, saved=saved)
+        game, cells = self.open_sheet(cls=token, spec=(token, spec))
         game.stub.itemNames[item_id] = "An equal"
         cell = cells[(slot, 1)]
         self.assertIn(item_id, list(cell.data.ties.values()))
@@ -2173,7 +2189,7 @@ class WindowTest(unittest.TestCase):
         self.assertNotRegex(strip_colors(untied.name.text), r" \+\d$")
 
     def test_character_cell_tooltip_and_click(self):
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         game.stub.itemNames[DRAGONSCALE_HELM] = "Black Dragonscale Helm"
         game.ns.Browser.Open()
         window, state, tooltip = game.ns.Browser.window, game.ns.Browser.state, game.lua.globals().GameTooltip
@@ -2228,7 +2244,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual((state.tab, state.slot), ("items", "off"))
 
     def test_character_model_wears_the_set(self):
-        game, _ = self.open_sheet(saved=ENHANCEMENT)
+        game, _ = self.open_sheet(spec=ENHANCEMENT)
         window, model = game.ns.Browser.window, game.ns.Character.view.model
         while game.stub.runTimers():
             pass
@@ -2283,7 +2299,7 @@ class WindowTest(unittest.TestCase):
         a warrior is shown with the melee weapons, a hunter with the bow. The model is the player's own
         character, which without Dual Wield keeps one of two one-handers: the main hand's comes last."""
         for token, spec, at_range in (("WARRIOR", 2, False), ("HUNTER", 1, True)):
-            game, _ = self.open_sheet(cls=token, saved=f"EasyBISCharDB = {{ class = '{token}', spec = {spec}, list = 'pve' }}")
+            game, _ = self.open_sheet(cls=token, spec=(token, spec))
             sheet = {slot: item for _, slot, rank, item in self.reference_sheet(token, spec, "pve") if rank == 1}
             self.assertTrue(sheet.get("ranged") and sheet.get("main"), f"{token}: a melee weapon and a ranged one")
             tried = [entry[1] for entry in game.ns.Character.view.model.tried.values()]
@@ -2300,7 +2316,7 @@ class WindowTest(unittest.TestCase):
 
     def test_character_without_a_model(self):
         """A client that cannot make the model shows the class's icon; the cells are the same."""
-        game, _ = self.open_sheet(cls="PRIEST", saved=self.NO_MODEL + "; " + ENHANCEMENT)
+        game, _ = self.open_sheet(cls="PRIEST", saved=self.NO_MODEL, spec=ENHANCEMENT)
         view = game.ns.Character.view
         self.assertIsNone(view.model)
         self.assertTrue(view.crest.shown)
@@ -2310,7 +2326,7 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(view.crest.shown, "no icon to show: the middle stays empty")
 
     def test_character_sheet_fits_the_window(self):
-        game, _ = self.open_sheet(saved=ENHANCEMENT)
+        game, _ = self.open_sheet(spec=ENHANCEMENT)
         window, view = game.ns.Browser.window, game.ns.Character.view
         cells = list(view.cells.values())
         # the notice under the filters takes 28 of the sheet's height (472 without it, a cell every 52)
@@ -2330,7 +2346,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual((view.height, cells[1].points[1][5]), (424, -46))
 
     def test_character_in_french(self):
-        game, cells = self.open_sheet(locale="frFR", saved=ENHANCEMENT)
+        game, cells = self.open_sheet(locale="frFR", spec=ENHANCEMENT)
         self.assertEqual(label(game.ns.Browser.window.tabs.buttons[3]), "Personnage")
         self.assertEqual(game.ns.Character.view.subtitle.text, "Niveau 60 JcE - Pré-raid")
         self.assertEqual(cells[("off", 1)].where.text, "Prise par l'arme à deux mains")
@@ -2355,7 +2371,7 @@ class WindowTest(unittest.TestCase):
 
     def pvp_game(self, **options) -> Game:
         """A list where reputations stand in front of several pieces."""
-        return self.open(saved="EasyBISCharDB = { class = 'WARRIOR', spec = 2, list = 'pvp' }", cls="WARRIOR", **options)
+        return self.open(spec=("WARRIOR", 2), saved="EasyBISCharDB = { list = 'pvp' }", cls="WARRIOR", **options)
 
     def test_rows_say_what_a_reputation_asks(self):
         game = self.pvp_game()
@@ -2485,7 +2501,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(sum(1 for text in lines if text.startswith("Requires ")), 1)
 
     def test_enchant_reputation_filters_before_selecting_the_best(self):
-        game = self.open(cls="HUNTER", saved="EasyBISCharDB = { class = 'HUNTER', spec = 2, phase = 9 }")
+        game = self.open(cls="HUNTER", spec=("HUNTER", 2), saved="EasyBISCharDB = { phase = 9 }")
         state = game.lua.table_from({"class": "HUNTER", "spec": 2, "slot": "head", "reputation": "ok"})
         game.ns.SetOption(game.ns, "listAlts", False)
         rows = list(game.ns.Rows.Enchants(state).values())
@@ -2745,8 +2761,7 @@ class WindowTest(unittest.TestCase):
         """A list where Timbermaw sells patterns: the one timbermaw_spec finds, or picked (class, spec,
         alternatives); the player has these professions."""
         token, spec, count = picked or self.timbermaw_spec()
-        game = self.open(saved=f"EasyBISDB = {{ altCount = {count} }} "
-                               f"EasyBISCharDB = {{ class = '{token}', spec = {spec}, list = 'pve' }}", cls=token)
+        game = self.open(saved=f"EasyBISDB = {{ altCount = {count} }}", spec=(token, spec), cls=token)
         lua, stub = game.lua, game.stub
         stub.learn(lua.table_from({index: lua.table_from({1: name, 2: rank, 3: line})
                                    for index, (name, rank, line) in enumerate(professions, 1)}))
@@ -2823,7 +2838,7 @@ class WindowTest(unittest.TestCase):
         self.assertIn("|cffffd100Leatherworking 300 / 295|r", view.you.text)
 
     def test_a_crafters_faction_when_the_game_gives_no_professions(self):
-        game = self.open(saved="EasyBISCharDB = { class = 'WARRIOR', spec = 1, list = 'pve' }", cls="WARRIOR")
+        game = self.open(cls="WARRIOR", spec=("WARRIOR", 1))
         game.stub.run(game.ns.Browser.window.tabs.buttons[5], "OnClick")
         view = game.ns.ReputationView.view
         button = self.timbermaw(view)
@@ -3048,7 +3063,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(game.ns.ReputationView.view.chosen.factionID, summary[0].factionID)
 
     def test_reputations_in_french(self):
-        game = self.open(locale="frFR", saved="EasyBISCharDB = { class = 'WARRIOR', spec = 2, list = 'pvp' }", cls="WARRIOR")
+        game = self.open(locale="frFR", spec=("WARRIOR", 2), saved="EasyBISCharDB = { list = 'pvp' }", cls="WARRIOR")
         window = game.ns.Browser.window
         self.assertEqual(label(window.tabs.buttons[5]), "Réputations")
         self.assertEqual(label(window.reputation), "Toutes")
@@ -3063,7 +3078,7 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(view.cardData[1].label.startswith("Reste pour "))
 
     def test_older_client(self):
-        game = Game(saved=OLD_CLIENT + "; " + ENHANCEMENT)
+        game = Game(saved=OLD_CLIENT, spec=ENHANCEMENT)
         game.ns.Browser.Open()
         window, state = game.ns.Browser.window, game.ns.Browser.state
         self.assertEqual(window.template, "BackdropTemplate")
@@ -3087,7 +3102,7 @@ class WindowTest(unittest.TestCase):
     # -- the Consumables tab ---------------------------------------------------------------------
 
     def open_consumables(self, token="WARRIOR", spec=2, **options) -> Game:
-        game = self.open(cls=token, saved=f"EasyBISCharDB = {{ class = '{token}', spec = {spec}, list = 'pve' }}", **options)
+        game = self.open(cls=token, spec=(token, spec), **options)
         game.stub.run(game.ns.Browser.window.tabs.buttons[4], "OnClick")
         return game
 
@@ -3325,19 +3340,19 @@ class WindowTest(unittest.TestCase):
 
     # -- the Dungeons tab ---------------------------------------------------------------------
 
-    DESTRUCTION = "EasyBISCharDB = { class = 'WARLOCK', spec = 3, list = 'pve' }"
-    DISCIPLINE = "EasyBISCharDB = { class = 'PRIEST', spec = 1, list = 'pve' }"
-    FERAL = "EasyBISCharDB = { class = 'DRUID', spec = 2, list = 'pve' }"
+    DESTRUCTION = ("WARLOCK", 3)
+    DISCIPLINE = ("PRIEST", 1)
+    FERAL = ("DRUID", 2)
     # the view's sizes (UI\Dungeons.lua): what scrolls, a slot of the set, a piece of a run, a faded and a dimmed part
     PANE, TILE, CHIP, FADED, DIM, GREY = 904, 40, 213, 0.22, 0.45, 0.7
 
     def item_id(self, name: str) -> int:
         return next(item_id for item_id, item in self.db.items.items() if item["name"] == name)
 
-    def open_dungeons(self, saved=DESTRUCTION, alts=False, grid=False, **options):
-        """The game on the Dungeons tab, and the tab's view."""
-        saved += f" EasyBISDB = {{ listAlts = {str(alts).lower()}, dungeonGrid = {str(grid).lower()} }}"
-        game = Game(saved=saved, **options)
+    def open_dungeons(self, spec=DESTRUCTION, alts=False, grid=False, **options):
+        """The game on the Dungeons tab of that spec, and the tab's view."""
+        saved = f"EasyBISDB = {{ listAlts = {str(alts).lower()}, dungeonGrid = {str(grid).lower()} }}"
+        game = Game(saved=saved, spec=spec, **options)
         game.ns.Browser.Open()
         game.stub.run(game.ns.Browser.window.pages.buttons[2], "OnClick")
         return game, game.ns.DungeonView.view
@@ -3355,7 +3370,7 @@ class WindowTest(unittest.TestCase):
         return next(chip for lane in self.lanes(view) for chip in self.chips(lane) if chip.entry.piece.id == wanted)
 
     def test_dungeons_tab(self):
-        game = Game(saved=self.DESTRUCTION + " EasyBISDB = { listAlts = false }")
+        game = Game(spec=self.DESTRUCTION, saved="EasyBISDB = { listAlts = false }")
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         self.assertIsNone(game.ns.DungeonView.view, "the tab is made when it is first asked for")
@@ -3436,15 +3451,14 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(view.shown)
         self.assertTrue(window.scroll.shown and window.slot.shown and window.tabs.shown)
 
-    def busy_spec(self) -> str:
-        """The saved character of a spec with a run that holds two best picks: Destruction Warlock's, or else the
-        first spec's that has one."""
+    def busy_spec(self) -> tuple:
+        """A spec with a run that holds two best picks: Destruction Warlock, or else the first that has one."""
         game = Game()
         game.ns.SetOption(game.ns, "listAlts", False)
         for token, spec in [("WARLOCK", 3)] + [(token, spec) for token in test_addon.CLASSES for spec in self.kept[token]]:
             model = game.ns.Dungeons.For(game.lua.table_from({"class": token, "spec": spec, "list": "pve"}))
             if any(run.need == 2 for run in model.runs.values()):
-                return f"EasyBISCharDB = {{ class = '{token}', spec = {spec}, list = 'pve' }}"
+                return token, spec
         self.fail("no spec has a run that holds two best picks")
 
     def test_dungeons_light_what_the_mouse_is_on(self):
@@ -3636,7 +3650,9 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(game.ns.db.dungeonUpgrades)
         self.assertTrue(check.checked)
         self.assertEqual(view.model.hidden, len(gone))
-        self.assertEqual(shown_ids(), [item_id for item_id in before if item_id not in gone])
+        # the same pieces less those; the runs are sorted again, by what they have left
+        self.assertEqual(sorted(shown_ids()), sorted(item_id for item_id in before if item_id not in gone))
+        self.assertEqual([lane.run.key for lane in self.lanes(view)], [run.key for run in view.model.runs.values()])
         for lane in self.lanes(view):
             self.assertEqual(lane.count.text, str(len(self.chips(lane))), lane.run.key)
         game.stub.run(check, "OnEnter")
@@ -3701,7 +3717,7 @@ class WindowTest(unittest.TestCase):
         # the choice is kept
         again, kept = self.open_dungeons(alts=True)
         self.assertFalse(kept.upgrades.checked)
-        saved = "EasyBISCharDB = {} EasyBISDB = { listAlts = true, dungeonUpgrades = true }"
+        saved = "EasyBISDB = { listAlts = true, dungeonUpgrades = true }"
         ticked = Game(saved=saved)
         ticked.ns.Browser.Open()
         ticked.stub.run(ticked.ns.Browser.window.pages.buttons[2], "OnClick")
@@ -3795,7 +3811,7 @@ class WindowTest(unittest.TestCase):
                 self.assertEqual(row.used, len(list(row.piece.order.values())) if row.piece.order else 0)
 
     def test_dungeons_say_a_quest(self):
-        game, view = self.open_dungeons(saved=self.DISCIPLINE, alts=True)
+        game, view = self.open_dungeons(self.DISCIPLINE, alts=True)
         rose = self.chip_of(view, "Penelope's Rose")
         self.assertEqual(rose.run.key, "289")
         self.assertFalse(rose.entry.piece.best)
@@ -3824,7 +3840,7 @@ class WindowTest(unittest.TestCase):
 
     def test_dungeons_say_when_no_wing_is_named(self):
         """Stratholme alone, next to Stratholme: Undead, would pass for the other wing."""
-        game, view = self.open_dungeons(saved=self.DISCIPLINE, alts=True)
+        game, view = self.open_dungeons(self.DISCIPLINE, alts=True)
         lanes = {lane.run.key: lane for lane in self.lanes(view)}
         if "329" not in lanes:
             self.skipTest("the data places every piece of Stratholme in a wing by now")
@@ -3846,7 +3862,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual((tooltip.text, [line[1] for line in tooltip.lines.values()]), ("Stratholme", ["wing not named"]))
 
     def test_dungeons_tab_with_no_dungeon(self):
-        game, view = self.open_dungeons(saved=self.FERAL, cls="DRUID")
+        game, view = self.open_dungeons(self.FERAL, cls="DRUID")
         if view.model.need:
             self.skipTest("the data gives the Feral Druid a dungeon piece by now")
         self.assertEqual(self.lanes(view), [])
@@ -3906,10 +3922,10 @@ class WindowTest(unittest.TestCase):
 class CostWindowTest(unittest.TestCase):
     """The price of what a vendor sells for a currency, in the window."""
     REAL, REAL_CURRENCY, CLOAK = 226404, 3469, 272411   # the best back of a Balance Druid, sold for 75 Reals
-    BALANCE = "EasyBISCharDB = { class = 'DRUID', spec = 1, list = 'pve' }"
+    BALANCE = ("DRUID", 1)
 
     def open(self, **options) -> Game:
-        game = Game(cls="DRUID", saved=self.BALANCE, **options)
+        game = Game(cls="DRUID", spec=self.BALANCE, **options)
         game.ns.Browser.Open()
         return game
 
@@ -3930,8 +3946,7 @@ class CostWindowTest(unittest.TestCase):
         self.assertEqual(plain(self.row(game, self.CLOAK).detail.text), "75 Reals · Pix Xizzix - Map 1434")
 
     def test_a_pvp_row_shows_the_required_rank_and_price_in_both_layouts(self):
-        saved = "EasyBISCharDB = { class = 'MAGE', spec = 1, list = 'pvp' }"
-        game = Game(locale="frFR", cls="MAGE", saved=saved)
+        game = Game(locale="frFR", cls="MAGE", saved="EasyBISCharDB = { list = 'pvp' }")
         game.ns.Browser.Open()
         for compact in (True, False):
             game.ns.SetOption(game.ns, "compact", compact)
@@ -3984,7 +3999,7 @@ class CostWindowTest(unittest.TestCase):
         self.assertFalse(view.cost.shown)
 
     def test_a_set_without_a_price_says_nothing(self):
-        game = Game(saved=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT)
         game.ns.Browser.Open()
         view = self.sheet(game)
         priced = [cell for cell in view.cells.values() if cell.data.source and cell.data.source.cost]

@@ -92,8 +92,10 @@ def no_pictures(text: str) -> str:
 class Game:
     """The addon, loaded in a fresh Lua state as the game would load it."""
 
-    def __init__(self, locale="enUS", faction="Alliance", cls="SHAMAN", login=True, saved=None, prepare=None):
-        """prepare(ns): run once the files are loaded, before the game's events: to change the data a test reads."""
+    def __init__(self, locale="enUS", faction="Alliance", cls="SHAMAN", login=True, saved=None, prepare=None, spec=None):
+        """prepare(ns): run once the files are loaded, before the game's events: to change the data a test reads.
+        spec: (class, spec), what the player picked in the spec menu this session. Without it the window is on
+        the character's class and the spec of its talents (the first one here: the stub has no talents)."""
         self.lua = lupa.LuaRuntime(unpack_returned_tuples=True)
         self.stub = self.lua.execute((TESTS / "wowstub.lua").read_text(encoding="utf-8"))
         self.stub.locale, self.stub.faction, self.stub["class"] = locale, faction, cls
@@ -106,6 +108,9 @@ class Game:
             load(path.read_text(encoding="utf-8"), "@" + path.name, "EasyBIS", self.ns)
         if prepare:
             prepare(self.ns)
+        if spec:
+            state = self.ns.Browser.state
+            state["class"], state.spec = spec
         self.stub.fire("ADDON_LOADED", "EasyBIS")
         if login:
             self.stub.fire("PLAYER_LOGIN")

@@ -70,7 +70,7 @@ class TankOptionTest(unittest.TestCase):
         self.assertFalse(any("Threat" in text for _, text in game.lines(22411)))
 
     def test_bear_list_and_character_sheet_use_one_trinket_at_a_time(self):
-        game = Game(saved="EasyBISCharDB = {class='DRUID',spec=2,list='pve'}")
+        game = Game(spec=("DRUID", 2))
         ns = game.ns
         ns.SetOption(ns, "listAlts", False)
         ns.Browser.Open()

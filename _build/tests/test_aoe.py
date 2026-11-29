@@ -426,7 +426,7 @@ class AoeTest(unittest.TestCase):
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_items_toggle_faction_filters_and_saved_choice(self):
-        game = Game(locale="frFR", cls="MAGE", saved="EasyBISCharDB = { class = 'MAGE', spec = 3 }")
+        game = Game(locale="frFR", cls="MAGE", spec=("MAGE", 3))
         ns = game.ns
         ns.Browser.Open()
         window = ns.Browser.window
@@ -524,7 +524,7 @@ class AoeTest(unittest.TestCase):
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_healers_and_tanks_open_their_raid_list_and_keep_the_last_dps_scenario(self):
-        game = Game(cls="MAGE", saved="EasyBISCharDB = { class = 'PRIEST', spec = 1, aoe = true }")
+        game = Game(cls="MAGE", spec=("PRIEST", 1), saved="EasyBISCharDB = { aoe = true }")
         ns = game.ns
         ns.Browser.Open()
         window = ns.Browser.window
@@ -547,7 +547,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_ranked_armor_slots_and_unused_activation_in_the_browser(self):
         archive = combined_rankings()
-        game = Game(cls="MAGE", saved="EasyBISCharDB = { class = 'MAGE', spec = 3, aoe = true }")
+        game = Game(cls="MAGE", spec=("MAGE", 3), saved="EasyBISCharDB = { aoe = true }")
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         self.assertIn("full mana", game.ns.Browser.ScoreInfo("MAGE", 3, "aoe")[4])
@@ -649,7 +649,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_weapon_and_jewelry_tooltips_show_the_measured_configuration(self):
         archive = aoe.read(BUILD / "corrections" / "aoe.json")
-        game = Game(cls="HUNTER", saved="EasyBISCharDB = { class = 'HUNTER', spec = 4, aoe = true }")
+        game = Game(cls="HUNTER", spec=("HUNTER", 4), saved="EasyBISCharDB = { aoe = true }")
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         for side, faction in (("a", "alliance"), ("h", "horde")):
@@ -711,7 +711,7 @@ class AoeTest(unittest.TestCase):
         db = fdb.load(BUILD / "cache" / "ForeverDB")
         for cls, spec, name in (("PALADIN", 3, "Retribution"), ("WARRIOR", 1, "Arms"), ("SHAMAN", 2, "Enhancement")):
             with self.subTest(spec=name):
-                game = Game(cls="WARRIOR", saved="EasyBISCharDB = { class = 'WARRIOR', spec = 2, aoe = true }")
+                game = Game(cls="WARRIOR", spec=("WARRIOR", 2), saved="EasyBISCharDB = { aoe = true }")
                 ns = game.ns
                 ns.Browser.Open()
                 window = ns.Browser.window
@@ -737,7 +737,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_new_specs_show_measured_slots_and_pet_contribution(self):
         archive = combined_rankings()
-        game = Game(cls="HUNTER", saved="EasyBISCharDB = { class = 'HUNTER', spec = 1, aoe = true }")
+        game = Game(cls="HUNTER", spec=("HUNTER", 1), saved="EasyBISCharDB = { aoe = true }")
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         open_dropdown(game, window.slot.button)
