@@ -1,3 +1,7 @@
+# Easy BIS 1.10.12
+
+- **Sixty Upgrades import.** On a custom list, **Import** now opens a menu with **WoWSims** and **Sixty Upgrades**. In Sixty Upgrades, click **Export** on your set, then **Copy to Clipboard**, and paste the result into the dialog. Importing replaces the list's items and enchants. Shirts, tabards, ammunition and random suffixes are left out.
+
 # Easy BIS 1.10.11
 
 - **Dungeons.** Tick **Upgrades only** to hide the pieces you already have and the alternatives you already have something better than, in both views. A dungeon with nothing else to show goes, and the line of best picks from elsewhere counts what is left to get. The set at the top keeps every slot, with a check on what is yours. Hover the box to see how many pieces are hidden.

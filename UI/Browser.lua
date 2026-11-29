@@ -1526,9 +1526,17 @@ local function Build()
     window.scenario.previous:SetPoint("RIGHT", window.scenario.next, "LEFT", -2, 0)
     window.scenario.next:SetScript("OnClick", TurnPage)
     window.scenario.previous:SetScript("OnClick", TurnPage)
-    window.import = Widgets.Button(inset, L.GEAR_IMPORT)
+    -- Import opens the planners a set can be pasted from.
+    window.import = Widgets.MenuButton(inset, L.GEAR_IMPORT, 88)
     window.import:SetPoint("LEFT", window.newList, "RIGHT", 6, 0)
-    window.import:SetScript("OnClick", function() ns.GearDialog.Open(state, "import") end)
+    ns.Menu.Attach(window.import, function()
+        local entries = {}
+        for i, import in ipairs(ns.Custom.IMPORTS) do
+            entries[i] = { text = import.name,
+                pick = function() ns.GearDialog.Open(state, "import", nil, import.key) end }
+        end
+        return entries
+    end)
     local template = HasTemplate("ScrollFrameTemplate") and "ScrollFrameTemplate" or "UIPanelScrollFrameTemplate"
     window.scroll = CreateFrame("ScrollFrame", nil, inset, template)
     window.scroll:SetPoint("TOPLEFT", 6, -6)

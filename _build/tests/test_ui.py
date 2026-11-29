@@ -82,6 +82,15 @@ def open_dropdown(game, button):
     game.stub.openFilter(button)
 
 
+def open_import(game, source):
+    """Picks a planner in the Import menu of the window: the dialog its export is pasted in."""
+    open_dropdown(game, game.ns.Browser.window["import"])
+    panel = game.stub.menu.panel
+    row = next(row for row in panel.rows.values() if row.shown and row.entry.text == source)
+    game.stub.run(row, "OnClick")
+    return game.lua.globals().EasyBISGearDialog
+
+
 @unittest.skipIf(lupa is None, "lupa is not installed")
 class ItemScenarioTest(unittest.TestCase):
     def test_dungeon_button_fits_its_label_in_both_locales(self):
@@ -176,7 +185,14 @@ class CustomGearListTest(unittest.TestCase):
         items = [{"id": item_id} for item_id in ids]
         items[14]["enchant"] = 1900
         export = {"player": {"itemSwap": {"items": [{"id": 42}]}, "equipment": {"items": items}}}
-        stub.run(window["import"], "OnClick")
+        self.assertEqual(label(window["import"]), "Import")
+        open_dropdown(game, window["import"])
+        self.assertEqual(texts(stub.menu), ["WoWSims", "Sixty Upgrades"])
+        open_import(game, "WoWSims")
+        self.assertTrue(dialog.shown)
+        self.assertEqual(dialog.title.text, "Import from WoWSims")
+        self.assertIn("WoWSims Forever", dialog.hint.text)
+        self.assertEqual(label(dialog.submit), "Import")
         dialog.box.SetText(dialog.box, json.dumps(export, indent=2))
         stub.run(dialog.submit, "OnClick")
         self.assertFalse(dialog.shown)
@@ -211,6 +227,97 @@ class CustomGearListTest(unittest.TestCase):
         self.assertEqual(gear.slots.head[2].id, 990001)
         self.assertIn("My setup", game.slash("remove 990001")[0])
         self.assertEqual(len(gear.slots.head), 1)
+
+    def test_import_a_sixty_upgrades_set(self):
+        game = Game(cls="PRIEST")
+        browser, stub, custom = game.ns.Browser, game.stub, game.ns.Custom
+        browser.Open()
+        cls, spec = browser.state["class"], browser.state.spec
+        key = custom.CreateList(cls, spec, "Budget")
+        game.ns.char.gearList = key
+        browser.Open()
+        gear = custom.GearList(cls, spec, key)[0]
+        self.assertIn("Sixty Upgrades", browser.window.empty.text)
+
+        # the site's own export: the pieces worn, each with its slot's name, and far more than the gear
+        export = {
+            "name": "Test", "phase": 1,
+            "character": {"name": "Budget", "level": 60, "gameClass": "PRIEST", "race": "GNOME", "faction": "ALLIANCE"},
+            "items": [
+                {"name": "Mooncloth Shoulders", "id": 14139, "slot": "SHOULDERS"},
+                {"name": "Embrace of the Wind Serpent", "id": 12462, "slot": "CHEST",
+                 "enchant": {"name": "Greater Stats", "id": 1891, "spellId": 20025}},
+                {"name": "A shirt", "id": 4334, "slot": "SHIRT"},
+                {"name": "Fordring's Seal", "id": 16058, "slot": "FINGER_1"},
+                {"name": "Rosewine Circle", "id": 13178, "suffixId": 2026, "slot": "FINGER_2"},
+                {"name": "Briarwood Reed", "id": 12930, "acquired": True, "slot": "TRINKET_2"},
+                {"name": "Hammer of Grace", "id": 11923, "slot": "MAIN_HAND",
+                 "enchant": {"name": "Healing Power", "id": 2505, "spellId": 22750, "acquired": True}},
+                {"name": "Drakestone", "id": 10796, "slot": "OFF_HAND", "enchant": None},
+                {"name": "Jaina's Firestarter", "id": 16782, "slot": "RANGED"},
+            ],
+            "consumables": [], "buffs": [], "talents": [],
+            "points": [{"name": "Holy EP", "stats": {"healing": 1, "spirit": 1.39}}],
+            "stats": {"healing": 70, "spirit": 172},
+            "exportOptions": {"buffs": True, "talents": True},
+        }
+        dialog = open_import(game, "Sixty Upgrades")
+        self.assertEqual(dialog.title.text, "Import from Sixty Upgrades")
+        self.assertEqual(dialog.sub.text, "Budget")
+        self.assertIn("Sixty Upgrades", dialog.hint.text)
+        dialog.box.SetText(dialog.box, json.dumps(export, indent=4))
+        stub.run(dialog.submit, "OnClick")
+        self.assertFalse(dialog.shown)
+        self.assertIn("8 items imported into Budget", stub.chat[len(stub.chat)])
+        worn = {slot: [(entry.id, entry.enchant) for entry in entries.values()] for slot, entries in gear.slots.items()}
+        self.assertEqual(worn, {
+            "shoulder": [(14139, None)], "chest": [(12462, 1891)], "finger": [(16058, None), (13178, None)],
+            "trinket": [(12930, None)], "main": [(11923, 2505)], "off": [(10796, None)], "ranged": [(16782, None)]})
+        shown = [row.data.id for row in browser.window.rows.values() if row.shown and row.data.id]
+        self.assertEqual(sorted(shown), sorted(item["id"] for item in export["items"] if item["slot"] != "SHIRT"))
+
+        # what is not such a set leaves the list as it is, and the dialog says so
+        sim = {"player": {"equipment": {"items": [{"id": 42}]}}}
+        broken = [
+            "{", "[]", json.dumps(sim), '{"items":{}}', '{"items":[[]]}', '{"items":[{"id":14139}]}',
+            '{"items":[{"id":-1,"slot":"HEAD"}]}', '{"items":[{"id":"14139","slot":"HEAD"}]}',
+            '{"items":[{"id":1,"slot":"HEAD"},{"id":2,"slot":"HEAD"}]}',
+            '{"items":[{"id":1,"slot":"HEAD","enchant":1891}]}',
+            '{"items":[{"id":1,"slot":"HEAD","enchant":{"id":"x"}}]}',
+        ]
+        for invalid in broken:
+            with self.subTest(invalid=invalid):
+                self.assertEqual(list(custom.Import(cls, spec, key, invalid, "sixty")),
+                                 [None, "Invalid Sixty Upgrades set export."])
+                self.assertEqual(gear.slots.chest[1].enchant, 1891)
+        self.assertEqual(list(custom.Import(cls, spec, key, '{"items":[{"id":4334,"slot":"SHIRT"}]}', "sixty")),
+                         [None, "The export contains no equipped items."])
+        self.assertIsNone(custom.Import(cls, spec, key, json.dumps(export))[0], "WoWSims' reader takes no such set")
+        open_import(game, "Sixty Upgrades")
+        self.assertEqual(dialog.box.text, "")
+        dialog.box.SetText(dialog.box, json.dumps(sim))
+        stub.run(dialog.submit, "OnClick")
+        self.assertTrue(dialog.shown)
+        self.assertEqual(dialog.error.text, "Invalid Sixty Upgrades set export.")
+        self.assertEqual(len(gear.slots.finger), 2)
+
+        # the same set again, less a ring: the list is replaced, not added to
+        export["items"] = [item for item in export["items"] if item["slot"] != "FINGER_1"]
+        self.assertEqual(custom.Import(cls, spec, key, json.dumps(export), "sixty"), 7)
+        self.assertEqual([entry.id for entry in gear.slots.finger.values()], [13178])
+
+    def test_import_dialog_names_its_source_in_french(self):
+        game = Game(locale="frFR", cls="ROGUE")
+        browser = game.ns.Browser
+        browser.Open()
+        game.ns.char.gearList = game.ns.Custom.CreateList("ROGUE", browser.state.spec, "Jeudi")
+        browser.Open()
+        self.assertEqual(label(browser.window["import"]), "Importer")
+        for source in ("WoWSims", "Sixty Upgrades"):
+            dialog = open_import(game, source)
+            self.assertEqual(dialog.title.text, f"Importer depuis {source}")
+            self.assertIn(source, dialog.hint.text)
+            self.assertEqual(label(dialog.submit), "Importer")
 
     def test_named_tabs_remain_accessible_across_pages(self):
         game = Game(cls="ROGUE")

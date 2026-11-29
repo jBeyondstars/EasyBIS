@@ -7,7 +7,7 @@ The window's controls use the game's panel, menu and achievement artwork.
                                                    close button, a darker foot that high; Escape closes it
   Widgets.Well(parent, box)                        a sunken ground for a text box, gold-edged while it has the focus
   Widgets.Button(parent, text, width)              a panel button
-  Widgets.MenuButton(parent, text, width)          the filter button used for the options menu
+  Widgets.MenuButton(parent, text, width)          the filter button that opens a menu: the options, the imports
   Widgets.FilterLabel(control, text)               a caption above a filter control
   Widgets.Dropdown(parent, label, width)           a labelled dropdown
                                                    :Set(text, active)   active: the filter narrows the list

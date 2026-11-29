@@ -6,7 +6,7 @@
 
 Build a gear list for your class and specialization under **Items → PvE**. Click **+**, name your list, then use **Add an item** to fill it one slot at a time.
 
-Already have a set in WoWSims Forever? In the simulator's export options, select **Gear** only and copy the JSON. Open the custom list you want to update, click **Import WoWSims** and paste the export. Importing replaces that list's items and enchants. Drag its tab to reorder it, or right-click to rename, move or delete it.
+Already have a set in WoWSims Forever or Sixty Upgrades? In the simulator's export options, select **Gear** only and copy the JSON. In Sixty Upgrades, click **Export** on your set, then **Copy to Clipboard**. Open the custom list you want to update, click **Import**, pick the site and paste the export. Importing replaces that list's items and enchants. Drag its tab to reorder it, or right-click to rename, move or delete it.
 
 ## About Easy BIS
 

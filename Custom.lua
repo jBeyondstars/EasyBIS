@@ -24,6 +24,9 @@ spec it was added for.
   Custom.Submit(class, spec, list, text, preferred)   Read + Add: ok, the sentence that says what happened
   Custom.Withdraw(class, spec, list, text)            Read + Remove: ok, sentence
 
+A list the player named (EasyBISDB.gearLists) can also be filled from a WoWSims or Sixty Upgrades export:
+see Custom.Import below.
+
 CUSTOM_CHANGED is fired after a change.
 ]]
 
@@ -150,27 +153,40 @@ function Custom.MoveList(class, spec, key, step)
     return Custom.MoveListTo(class, spec, key, "gear" .. ns.db.gearLists[neighbor].id)
 end
 
-local SIM_SLOTS = { "head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist",
-    "legs", "feet", "finger", "finger", "trinket", "trinket", "main", "off", "ranged" }
+---------------------------------------------------------------------------
+-- A set pasted from a gear planner
+--
+--   Custom.IMPORTS                                  the planners a set is read from, in the menu's order:
+--                                                   { key, name, hint (what to copy there), bad (not such a set) }
+--   Custom.Import(class, spec, key, text, source)   replaces the list's items with the export's: how many it
+--                                                   holds, or nil and why not. source: an import's key,
+--                                                   "wowsims" when left out
+---------------------------------------------------------------------------
 
 local function ValidNumber(value)
     return type(value) == "number" and value >= 0 and value <= 2147483647 and value == math.floor(value)
 end
 
-function Custom.Import(class, spec, key, text)
-    local gear = Custom.GearList(class, spec, key)
-    if not gear then return nil, L.GEAR_BAD_IMPORT end
-    local ok, root = pcall(ns.Json.decode, text)
-    local player = ok and type(root) == "table" and root.player
-    local equipment = type(player) == "table" and player.equipment
-    local items = type(equipment) == "table" and equipment.items
-    if getmetatable(items) ~= ns.Json.array or #items > #SIM_SLOTS then return nil, L.GEAR_BAD_IMPORT end
+-- A JSON object: neither an array nor null.
+local function IsObject(value)
+    return type(value) == "table" and value ~= ns.Json.null and getmetatable(value) == nil
+end
+
+-- WoWSims lists the seventeen slots in a fixed order, an empty object where nothing is worn.
+local SIM_SLOTS = { "head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist",
+    "legs", "feet", "finger", "finger", "trinket", "trinket", "main", "off", "ranged" }
+
+local function ReadSim(root)
+    local player = root.player
+    local equipment = IsObject(player) and player.equipment
+    local items = IsObject(equipment) and equipment.items
+    if getmetatable(items) ~= ns.Json.array or #items > #SIM_SLOTS then return nil end
     local slots, count = {}, 0
     for i, item in ipairs(items) do
-        if type(item) ~= "table" or getmetatable(item) or item == ns.Json.null
+        if not IsObject(item)
             or (item.id ~= nil and not ValidNumber(item.id))
             or (item.enchant ~= nil and not ValidNumber(item.enchant))
-            or (not item.id and next(item) ~= nil) then return nil, L.GEAR_BAD_IMPORT end
+            or (not item.id and next(item) ~= nil) then return nil end
         if item.id and item.id > 0 then
             local slot = SIM_SLOTS[i]
             slots[slot] = slots[slot] or {}
@@ -178,6 +194,59 @@ function Custom.Import(class, spec, key, text)
             count = count + 1
         end
     end
+    return slots, count
+end
+
+-- Sixty Upgrades lists the pieces worn, each with the name of its slot. A shirt, a tabard and ammunition
+-- have no slot in Easy BIS.
+local SIXTY_SLOTS = {
+    HEAD = "head", NECK = "neck", SHOULDERS = "shoulder", BACK = "back", CHEST = "chest", WRISTS = "wrist",
+    HANDS = "hands", WAIST = "waist", LEGS = "legs", FEET = "feet", FINGER_1 = "finger", FINGER_2 = "finger",
+    TRINKET_1 = "trinket", TRINKET_2 = "trinket", MAIN_HAND = "main", OFF_HAND = "off", RANGED = "ranged",
+}
+
+local function ReadSixty(root)
+    local items = root.items
+    if getmetatable(items) ~= ns.Json.array then return nil end
+    local slots, count, seen = {}, 0, {}
+    for _, item in ipairs(items) do
+        -- one piece a slot: the same slot named twice is not a set
+        if not IsObject(item) or type(item.slot) ~= "string" or seen[item.slot]
+            or not ValidNumber(item.id) or item.id == 0 then return nil end
+        seen[item.slot] = true
+        -- the enchant is an object; its id is the effect's, the one an item link carries
+        local enchant = item.enchant
+        if enchant == ns.Json.null then enchant = nil end
+        if enchant ~= nil then
+            if not IsObject(enchant) then return nil end
+            enchant = enchant.id
+            if enchant == ns.Json.null then enchant = nil end
+            if enchant ~= nil and not ValidNumber(enchant) then return nil end
+        end
+        local slot = SIXTY_SLOTS[item.slot]
+        if slot then
+            slots[slot] = slots[slot] or {}
+            table.insert(slots[slot], { id = item.id, enchant = enchant ~= 0 and enchant or nil })
+            count = count + 1
+        end
+    end
+    return slots, count
+end
+
+Custom.IMPORTS = {
+    { key = "wowsims", name = "WoWSims", hint = L.GEAR_PASTE, bad = L.GEAR_BAD_IMPORT, read = ReadSim },
+    { key = "sixty", name = "Sixty Upgrades", hint = L.GEAR_PASTE_SIXTY, bad = L.GEAR_BAD_SIXTY, read = ReadSixty },
+}
+for _, import in ipairs(Custom.IMPORTS) do Custom.IMPORTS[import.key] = import end
+
+function Custom.Import(class, spec, key, text, source)
+    local import = Custom.IMPORTS[source or "wowsims"]
+    local gear = Custom.GearList(class, spec, key)
+    if not gear then return nil, import.bad end
+    local ok, root = pcall(ns.Json.decode, text)
+    if not ok or not IsObject(root) then return nil, import.bad end
+    local slots, count = import.read(root)
+    if not slots then return nil, import.bad end
     if count == 0 then return nil, L.GEAR_NO_ITEMS end
     gear.slots = slots
     ns:Fire("CUSTOM_CHANGED")

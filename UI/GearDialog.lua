@@ -2,15 +2,16 @@ local _, ns = ...
 local L, W = ns.L, ns.Widgets
 
 --[[
-The dialog of the player's own lists: a new list, a list's new name, a WoWSims Forever export pasted into a list,
-and the question before a list is deleted.
+The dialog of the player's own lists: a new list, a list's new name, a WoWSims Forever or Sixty Upgrades export
+pasted into a list, and the question before a list is deleted.
 
 The header names what the dialog does, and under it the list it does it to. A name is typed in a single line; an
 export is pasted in a tall box that scrolls. The foot has what went wrong on the left, Cancel and the action on
 the right.
 
-  GearDialog.Open(state, mode, selectList)   mode: "create", "rename", "import" or "delete"
-                                             selectList(key): shows the list just created
+  GearDialog.Open(state, mode, selectList, source)   mode: "create", "rename", "import" or "delete"
+                                                     selectList(key): shows the list just created
+                                                     source: where an import comes from, a key of Custom.IMPORTS
   GearDialog.Check(state, available)         closes it when the window no longer shows its list
   GearDialog.Close()
 ]]
@@ -35,7 +36,7 @@ local TITLES = { create = L.GEAR_NEW, import = L.GEAR_IMPORT, rename = L.GEAR_RE
 local function Submit()
     local text = dialog.box:GetText()
     if dialog.mode == "import" then
-        local count, message = ns.Custom.Import(dialog.class, dialog.spec, dialog.key, text)
+        local count, message = ns.Custom.Import(dialog.class, dialog.spec, dialog.key, text, dialog.source.key)
         if not count then dialog.error:SetText(message); return end
         ns:Print(L.GEAR_DONE:format(count, ns.Custom.GearList(dialog.class, dialog.spec, dialog.key).name))
     elseif dialog.mode == "rename" then
@@ -122,20 +123,22 @@ local function Build()
     end)
 end
 
-function GearDialog.Open(state, mode, selectList)
+function GearDialog.Open(state, mode, selectList, source)
     if not dialog then Build() end
     ns.AddItem.Close()
     dialog.class, dialog.spec, dialog.key = state.class, state.spec, state.itemList
     dialog.mode, dialog.selectList = mode, selectList
     local import, deleting = mode == "import", mode == "delete"
     local gear = ns.Custom.GearList(state.class, state.spec, state.itemList)
+    dialog.source = import and ns.Custom.IMPORTS[source or "wowsims"] or nil
 
-    -- a new list has no name yet: the header says whose it will be
-    dialog.title:SetText(TITLES[mode])
+    -- a new list has no name yet: the header says whose it will be; an import names where it comes from
+    dialog.title:SetText(import and L.GEAR_IMPORT_FROM:format(dialog.source.name) or TITLES[mode])
     dialog.sub:SetText(mode == "create" and ns.Custom.ListText(state.class, state.spec, state.list) or gear.name)
     dialog:SetIcon(ICONS[mode] or ALERT, deleting)
 
-    dialog.hint:SetText(deleting and L.GEAR_DELETE_CONFIRM:format(gear.name) or import and L.GEAR_PASTE or L.GEAR_NAME)
+    dialog.hint:SetText(deleting and L.GEAR_DELETE_CONFIRM:format(gear.name) or import and dialog.source.hint
+        or L.GEAR_NAME)
     if deleting then
         dialog.hint:SetTextColor(1, 1, 1)
     else
