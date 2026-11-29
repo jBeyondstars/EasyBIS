@@ -8,8 +8,9 @@ local Dungeons = ns.Dungeons
 The dungeons, the second of the tabs down the window's side: which dungeons to run for the spec's best picks
 (Dungeons.lua), in the colours of a spreadsheet where each dungeon has its own.
 
-  top      how many best picks are left to farm and in how many dungeons, and the switch between the two
-           ways to look at them. The choice is kept (the option "dungeonGrid").
+  top      the box that leaves out what is no upgrade (the option "dungeonUpgrades"), the lists that are
+           tracked, and the switch between the two ways to look at them (the option "dungeonGrid"). On
+           their left, a word when there is nothing to draw: no list is tracked, or no piece is listed.
   by dungeon
            the set: the best pick of every slot in the order of the character sheet, each over a bar in
            its dungeon's colour; a piece no dungeon holds is in black and white, a little darker, and
@@ -24,10 +25,15 @@ The dungeons, the second of the tabs down the window's side: which dungeons to r
 
 A run is a dungeon, or a wing that is run on its own. A quest's reward sits with the dungeon its quest is
 done in, under the game's quest mark, with the quest's title in place of a boss: one run is enough for it.
-What the player has (worn, in the bags or in the bank) is checked and greyed, and leaves the sentence at
-the top. The alternatives come with the window's Alternatives button: smaller and tagged;
-they count in a band's number, as they are in the band, and in nothing else. They fade once the slot's
-best pick is the player's.
+What the player has (worn, in the bags or in the bank) is checked and greyed. The alternatives come with
+the window's Alternatives button: smaller and tagged;
+they count in a band's number, as they are in the band, and in nothing else. They fade once the player
+has better for the slot (Dungeons.lua: moot).
+
+With the box at the top ticked, only what would be an upgrade is listed: the bands and the lines lose the
+pieces the player has and the alternatives that have had their day, a run with nothing else goes, and the
+line of the best picks of elsewhere counts those left to get. The set keeps every slot, checked where the
+piece is the player's.
 
 Pointing at a run lights its slots in the set; pointing at a piece lights its run. A piece's tooltip is the
 item's, with its runs; a click opens its slot in the Items tab, Shift-click links it.
@@ -35,8 +41,8 @@ item's, with its runs; a click opens its slot in the Items tab, Shift-click link
   DungeonView.Create(parent)   the view, hidden
   DungeonView.Update(state)    fills it. state: the window's { class, spec, list }
   DungeonView.Hide()
-  DungeonView.view             (the tests read it: model, summary, mode, tiles, lanes, elsewhere, headers, rows,
-                               empty)
+  DungeonView.view             (the tests read it: model, notice, upgrades, mode, tiles, lanes, elsewhere, headers,
+                               rows, empty)
 ]]
 
 local DungeonView = {}
@@ -45,7 +51,7 @@ ns.DungeonView = DungeonView
 local PAD = 8
 local BAR_ROOM = 26           -- what a scroll bar takes
 local WIDTH = 904             -- what scrolls
-local HEAD = 32               -- the summary and the switch
+local HEAD = 32               -- the box, the lists and the switch
 local TILE = 40               -- a slot of the set
 local TILE_GAP, TILE_BREAK = 5, 12   -- between two slots; more before the rings and before the weapons
 local BAR = 5                 -- the bar of colour under a slot
@@ -78,7 +84,7 @@ local QUEST_TEXT = "|T" .. QUEST .. ":14:14|t"
 local FONTS = Browser.FONTS
 local COUNT_FONT = Browser.Font("EasyBISDungeonCount", "GameFontNormalLarge", 26)   -- a run's count
 local MUTED = Widgets.MUTED
-local WHITE, GREY, GOLD = "|cffffffff", "|cffa8a8b0", "|cffffd100"
+local WHITE, GREY = "|cffffffff", "|cffa8a8b0"
 local DONE = { 0.30, 0.30, 0.33 }   -- the block of a run with nothing left to get
 
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -484,6 +490,10 @@ local function LayoutElsewhere(model, offset)
     return total > 0 and ELSEWHERE or 0
 end
 
+local function HiddenText(count)
+    return count == 1 and L.DUN_HIDDEN_ONE or L.DUN_HIDDEN:format(count)
+end
+
 -- The set, the runs, the rest. Returns the height of it all.
 local function LayoutRuns(model)
     local offset = LayoutStrip(model)
@@ -509,8 +519,13 @@ local function LayoutRuns(model)
     if none then
         view.empty:ClearAllPoints()
         view.empty:SetPoint("TOP", view.runsPane, "TOP", 0, -(offset + 34))
-        view.empty:SetText(WHITE .. L.DUN_NONE .. "|r"
-            .. (ns:GetOption("listAlts") and "" or ("\n\n" .. L.DUN_NONE_HINT)))
+        if model.hidden > 0 then
+            -- nothing to show because of the box: it says so, not that the spec has no dungeon
+            view.empty:SetText(WHITE .. L.DUN_NONE_LEFT .. "|r\n\n" .. HiddenText(model.hidden))
+        else
+            view.empty:SetText(WHITE .. L.DUN_NONE .. "|r"
+                .. (ns:GetOption("listAlts") and "" or ("\n\n" .. L.DUN_NONE_HINT)))
+        end
         offset = offset + 110
     end
     return offset + LayoutElsewhere(model, offset) + 4
@@ -725,17 +740,11 @@ end
 -- The view
 ---------------------------------------------------------------------------
 
--- "8 best picks to farm  ·  6 dungeons  ·  2 already yours"
-local function Summary(model)
+-- Why the tab is bare, when it is: no list is tracked, or the tracked lists hold no piece. Nothing otherwise.
+local function Notice(model)
     if model.tracked == 0 then return L.DUN_SELECT_LIST end
-    if #model.rows == 0 then return L.NO_ROWS end
-    if model.need == 0 and model.got == 0 then return "" end
-    local separator = GREY .. "  ·  |r"
-    local got = model.got > 0 and (GREY .. L.DUN_GOT:format(model.got) .. "|r") or nil
-    if model.need == 0 then return GOLD .. L.DUN_ALL_GOT .. "|r" end
-    local text = WHITE .. (model.need == 1 and L.DUN_NEED_ONE or L.DUN_NEED:format(model.need)) .. "|r" .. separator
-        .. WHITE .. (model.dungeons == 1 and L.DUN_RUNS_ONE or L.DUN_RUNS:format(model.dungeons)) .. "|r"
-    return got and (text .. separator .. got) or text
+    if #model.rows == 0 and model.hidden == 0 then return L.NO_ROWS end
+    return ""
 end
 
 -- The scroll bar shows only when there is something to scroll, once the frame has its size.
@@ -760,8 +769,8 @@ function DungeonView.Create(parent)
     view.tiles, view.lanes, view.elsewhere, view.headers, view.stripes, view.rows = {}, {}, {}, {}, {}, {}
     view.runsByKey = {}
 
-    view.summary = view:CreateFontString(nil, "OVERLAY", FONTS.name)
-    view.summary:SetPoint("LEFT", view, "TOPLEFT", 6, -HEAD / 2 + 2)
+    view.notice = view:CreateFontString(nil, "OVERLAY", FONTS.name)
+    view.notice:SetPoint("LEFT", view, "TOPLEFT", 6, -HEAD / 2 + 2)
     view.mode = Widgets.Segmented(view,
         { { value = "runs", text = L.DUN_VIEW_RUNS }, { value = "grid", text = L.DUN_VIEW_GRID } },
         function() return ns:GetOption("dungeonGrid") and "grid" or "runs" end,
@@ -786,9 +795,20 @@ function DungeonView.Create(parent)
     view.tracked:SetPoint("BOTTOMRIGHT", view.mode, "BOTTOMLEFT", -12, 0)
     view.tracked.label:ClearAllPoints()
     view.tracked.label:SetPoint("RIGHT", view.tracked.button, "LEFT", -8, 0)
-    view.summary:SetPoint("RIGHT", view.tracked.label, "LEFT", -12, 0)
-    view.summary:SetJustifyH("LEFT")
-    view.summary:SetWordWrap(false)
+    -- what is no upgrade, a piece the player has or has better than: dimmed, or left out (the option
+    -- "dungeonUpgrades")
+    view.upgrades = Widgets.Check(view, L.DUN_UPGRADES,
+        function() return ns:GetOption("dungeonUpgrades") end,
+        function(value) ns:SetOption("dungeonUpgrades", value) end,
+        function()
+            local hidden = view.model and view.model.hidden or 0
+            if hidden == 0 then return L.DUN_UPGRADES_TIP end
+            return L.DUN_UPGRADES_TIP .. "\n\n" .. WHITE .. HiddenText(hidden) .. "|r"
+        end)
+    view.upgrades:SetPoint("RIGHT", view.tracked.label, "LEFT", -12, 0)
+    view.notice:SetPoint("RIGHT", view.upgrades, "LEFT", -12, 0)
+    view.notice:SetJustifyH("LEFT")
+    view.notice:SetWordWrap(false)
 
     -- the columns' names stay in place while the lines scroll
     view.gridHead = CreateFrame("Frame", nil, view)
@@ -834,8 +854,7 @@ function DungeonView.Update(state)
     view.state = state
     local model = Dungeons.For(state)
     view.model = model
-    view.runsByKey = {}
-    for _, run in ipairs(model.runs) do view.runsByKey[run.key] = run end
+    view.runsByKey = model.runsByKey   -- with the runs of the pieces that are left out: the set shows them
 
     local grid = ns:GetOption("dungeonGrid")
     view.grid = grid
@@ -847,8 +866,9 @@ function DungeonView.Update(state)
         end
     end
     view.tracked:Set(caption, model.tracked > 0)
-    view.summary:SetText(Summary(model))
+    view.notice:SetText(Notice(model))
     view.mode:Refresh()
+    view.upgrades:Refresh()
     view.gridHead:SetShown(grid and model.tracked > 0)
     view.runsPane:SetShown(not grid and model.tracked > 0)
     view.gridPane:SetShown(grid and model.tracked > 0)

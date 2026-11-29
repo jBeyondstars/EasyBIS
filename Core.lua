@@ -67,6 +67,7 @@ local DEFAULTS = {
     compact = true,        -- the window: an item or a consumable on one line instead of two
     listAlts = true,       -- the window: the alternatives too, not only the best picks
     dungeonGrid = false,   -- the Dungeons tab: a line per piece and a column per dungeon, instead of a band per dungeon
+    dungeonUpgrades = false, -- the Dungeons tab: leave out what the player has, and the alternatives it has better than
     window = {},           -- where the window was left: point, relativePoint, x, y
     windowHeight = 0,      -- its height once resized (0: not resized)
     gearLists = {},        -- named equipment lists, in tab order
@@ -87,8 +88,7 @@ end
 
 -- Until the saved variables are read, the defaults stand in.
 ns.db = Merge({}, DEFAULTS)
--- Per character (EasyBISCharDB): the class, spec and list the window shows, the phase, and the faction the
--- lists are for when it is not the character's.
+-- Per character (EasyBISCharDB): the list mode, phase, and faction the lists are for.
 ns.char = {}
 
 -- Saved lists use stable IDs. Hunter 3 is the archived melee Survival profile.
@@ -116,7 +116,7 @@ local function InitDB()
     ns.db.lastGearId = last
     if type(EasyBISCharDB) ~= "table" then EasyBISCharDB = {} end
     ns.char = EasyBISCharDB
-    ns.char.spec = ns.ActiveSpec(ns.char.class or ns.PlayerClass(), ns.char.spec)
+    ns.char.class, ns.char.spec = nil, nil
 end
 
 function ns:GetOption(key)
@@ -182,6 +182,53 @@ end
 function ns.PlayerClass()
     local _, token = UnitClass("player")
     return token
+end
+
+local function DominantTalentBranch()
+    local configID
+    local specs = C_SpecializationInfo
+    if specs and specs.GetActiveSpecGroup and specs.GetCombatConfigIDForSpecGroup then
+        local group = specs.GetActiveSpecGroup()
+        if group then configID = specs.GetCombatConfigIDForSpecGroup(group) end
+    end
+    if not configID and C_ClassTalents and C_ClassTalents.GetActiveConfigID then
+        configID = C_ClassTalents.GetActiveConfigID()
+    end
+    local config = configID and C_Traits.GetConfigInfo(configID)
+    local treeID = config and config.treeIDs and config.treeIDs[1]
+    if not treeID then return end
+
+    -- Forever's talent window displays these groups in branch order.
+    local groups = C_Traits.GetGroupDisplayInfoByTreeID(treeID)
+    if not groups or #groups ~= 3 then return end
+    local groupIDs, branchByGroup = {}, {}
+    for branch, group in ipairs(groups) do
+        groupIDs[branch] = group.groupID
+        branchByGroup[group.groupID] = branch
+    end
+
+    local bestBranch, bestPoints = nil, 0
+    for _, group in ipairs(C_Traits.GetGroupCurrencyInfo(configID, groupIDs) or {}) do
+        local branch = branchByGroup[group.traitNodeGroupID]
+        local currency = group.currencyInfos[1]
+        if branch and currency then
+            if currency.spent > bestPoints then
+                bestBranch, bestPoints = branch, currency.spent
+            elseif currency.spent == bestPoints then
+                bestBranch = nil
+            end
+        end
+    end
+    return bestBranch
+end
+
+function ns.PlayerSpec(class)
+    if not C_Traits then return end
+    local ok, branch = pcall(DominantTalentBranch)
+    if not ok or not branch then return end
+    -- The shared Feral branch opens Easy BIS's cat profile.
+    if class == "DRUID" and branch == 2 then return 4 end
+    return ns.ActiveSpec(class, branch)
 end
 
 -- "a" or "h": the character's faction, as the game says.

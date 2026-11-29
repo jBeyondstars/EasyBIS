@@ -25,11 +25,11 @@ The Easy BIS window: the best gear of a spec, slot by slot.
            the whole middle and follow the spec, the list, the phase and the alternatives switch; the tabs
            of the bottom are the lists' and go while the dungeons show.
 
-The class, spec, list and phase are remembered per character; the other
-filters last until the window is rebuilt (a reload). The phase is not the
-window's alone: tooltips follow it too (ns.Phase). Changing a filter leaves
-the list scrolled where it was. Hover a row for the item's tooltip, which
-opens beside the window; Shift-click links the item in chat.
+The class and spec start from the player's talents and last for the session.
+The list mode and phase are remembered per character. Tooltips follow the
+same phase (ns.Phase). Changing a filter leaves the list scrolled where it
+was. Hover a row for the item's tooltip, which opens beside the window;
+Shift-click links the item in chat.
 
   Browser.Toggle(), Browser.Open(), Browser.Close()
   Browser.Target()                class, spec, list: what the window shows, or will show once opened
@@ -164,30 +164,30 @@ local function SetIcon(texture, path, cropped)
 end
 
 ---------------------------------------------------------------------------
--- What the window shows: the character's last choice, or its own class
+-- What the window shows: the session's selection or the character's own spec
 ---------------------------------------------------------------------------
 
-local function SavedChoice()
-    local saved = ns.char
-    local class = saved.class or ns.PlayerClass() or ns.CLASSES[1]
-    if ns.Index.SpecCount(class) == 0 then class = ns.CLASSES[1] end
-    local spec = saved.spec or 1
-    if not ns.Index.SpecName(class, spec) then spec = 1 end
-    return class, spec, saved.list == "pvp" and "pvp" or "pve"
+local function CurrentList()
+    return state.list or (ns.char.list == "pvp" and "pvp" or "pve")
 end
 
-local function LoadState()
-    state.class, state.spec, state.list = SavedChoice()
-end
-
-local function SaveState()
-    ns.char.class, ns.char.spec, ns.char.list = state.class, state.spec, state.list
+local function SaveList()
+    ns.char.list = state.list
     ns:Fire("TARGET_CHANGED")
 end
 
 function Browser.Target()
-    if state.class then return state.class, state.spec, state.list end
-    return SavedChoice()
+    local list = CurrentList()
+    if state.class then return state.class, state.spec, list end
+    local class = ns.PlayerClass()
+    local specs = ns.Index.SpecOrder(class)
+    if not specs[1] then
+        class = ns.CLASSES[1]
+        return class, ns.Index.SpecOrder(class)[1], list
+    end
+    local spec = ns.PlayerSpec(class)
+    if not ns.Index.SpecName(class, spec) then spec = specs[1] end
+    return class, spec, list
 end
 
 function Browser.AddTarget()
@@ -1249,11 +1249,11 @@ local function OptionEntries()
     return entries
 end
 
--- A new spec or list, picked in the window or in the auction house's tab.
-local function SetTarget(class, spec, list)
-    state.class, state.spec, state.list = class, spec, list
+-- A spec picked in the window or in the auction house's tab.
+local function SetSpec(class, spec)
+    state.class, state.spec = class, spec
     state.source, state.zone = nil, nil
-    SaveState()
+    ns:Fire("TARGET_CHANGED")
     Refresh()
 end
 
@@ -1263,8 +1263,7 @@ function Browser.SpecFilter(parent)
         function() return SpecKey(Browser.Target()) end,
         function(value)
             local class, spec = value:match("^(%u+):(%d+)$")
-            local _, _, list = Browser.Target()
-            SetTarget(class, tonumber(spec), list)
+            SetSpec(class, tonumber(spec))
         end)
 
     function filter:Refresh()
@@ -1277,15 +1276,11 @@ end
 
 function Browser.ListFilter(parent)
     local choices = { { value = "pve", text = L.TAB_PVE }, { value = "pvp", text = L.TAB_PVP } }
-    local filter = Widgets.Segmented(parent, choices,
-        function()
-            local _, _, list = Browser.Target()
-            return list
-        end,
-        function(value)
-            local class, spec = Browser.Target()
-            SetTarget(class, spec, value)
-        end)
+    local filter = Widgets.Segmented(parent, choices, CurrentList, function(value)
+        state.list, state.source, state.zone = value, nil, nil
+        SaveList()
+        Refresh()
+    end)
     filter:Layout(50)
     filter.label = Widgets.FilterLabel(filter, L.FILTER_LIST)
     return filter
@@ -1744,7 +1739,7 @@ local function ShowRankedItems(slot, source, list)
     if list then state.list = list == "pvp" and "pvp" or "pve" end
     if state.list == "pve" then ns.char.aoe, ns.char.weave = list == "aoe", list == "weave" end
     state.page, state.tab, state.slot, state.source, state.zone, state.reputation = "lists", "items", slot, source, nil, nil
-    if list then SaveState() end
+    if list then SaveList() end
     Refresh()
 end
 
@@ -1776,7 +1771,7 @@ Browser.ModifiedClick = ModifiedClick
 
 function Browser.Open()
     if not window then
-        LoadState()
+        state.class, state.spec, state.list = Browser.Target()
         Build()
     end
     window:Show()

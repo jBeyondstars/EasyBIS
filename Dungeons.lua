@@ -6,12 +6,15 @@ Which dungeons to run for a spec's best picks: what the Dungeons tab draws (UI\D
   Dungeons.For(state)    state: the window's { class, spec, list }
       {
         runs      = { run, ... }     the runs that hold a piece, the ones with the most left to get first
+        runsByKey = { [key] = run }  those, and the runs of the pieces the option "dungeonUpgrades" left out
         sheet     = { cell, ... }    the best pick of every slot, in the order of the game's character sheet
         rows      = { piece, ... }   every piece listed, slot by slot in that order, a slot's alternatives
                                      after its best pick(s): the lines of the grid
-        elsewhere = { { category, count }, ... }   where the best picks no dungeon holds come from
+        elsewhere = { { category, count }, ... }   where the best picks no dungeon holds come from; with the
+                                     option "dungeonUpgrades", those the player does not have
         need, got                    best picks left to get in a dungeon, and already the player's
         dungeons                     runs with something left to get
+        hidden                       the pieces the option "dungeonUpgrades" left out
       }
       a run     { key, instance, wing, name, short, color = { r, g, b }, entries, total, need, got, alts, noWing }
                     total     the pieces it holds, best picks and alternatives alike: what its line shows
@@ -28,16 +31,28 @@ Which dungeons to run for a spec's best picks: what the Dungeons tab draws (UI\D
       a piece   { id, slot, rank, best, owned, moot, source, runs, order, first }
                     best      a best pick; false for an alternative
                     owned     the player has it: worn, in the bags or in the bank (Sources.Owned)
-                    moot      an alternative of a slot whose best pick(s) the player has
+                    moot      an alternative the player has better than: see below
                     source    where it comes from (Sources.Describe), for the tooltip
                     runs      { [run key] = entry }, nil for a piece of elsewhere
                     order     the keys of runs, the run of the source the addon says for the piece first
-                    first     true for the first line of its slot
+                    first     true for the first line of its slot, among the lines that are shown
       a cell    a piece, or { slot, rank, twoHand } for a slot the list leaves empty
 
 A run is a dungeon, or the wing of one that is run on its own. The alternatives come with the option
 "listAlts", as in the other tabs; they count in nothing: the numbers are the best picks'. The weapons of
 the style that lost (Ladders: other) are omitted. Hand-added and named-list items are tracked goals.
+
+An alternative is moot once the player has, of its list and its slot, as many pieces ranked before it as
+the slot wears: one, two for the rings and the trinkets. The best pick in hand makes every alternative of
+the slot moot; the first alternative in hand, the ones after it. What counts is what the list ranks: not a
+hand-added item, nor a piece whose worth depends on the fight (flag x, a tank's Threat or Mitigation
+option), and such an option is never moot. An alternative two tracked lists hold is moot when it is in
+both. The view dims a moot piece.
+
+With the option "dungeonUpgrades", only what would be an upgrade is listed: a moot alternative and a piece
+the player has are in no run and in no line (rows), nor in the count of what comes from elsewhere. The set
+(sheet) keeps what the player has, with its runs, and need and got stay the best picks': got counts a piece
+that is left out.
 
 Nothing here says how many runs it takes: a drop rate is a boss's, and who wins the roll is nobody's to say.
 ]]
@@ -161,7 +176,10 @@ local function TrackedSlots(state, withAlts)
             local copies = {}
             for _, slot in ipairs(ns.SLOTS) do
                 local merged, slotGoals = slots[slot], {}
-                local function Add(id, best, option)
+                -- ahead: the pieces the player has among those this list ranks before the one being added
+                local room, ahead = ns.PAIRED[slot] and 2 or 1, 0
+                -- The picks of a slot are added best first. unranked: a piece the list gives no place of its own.
+                local function Add(id, best, option, unranked)
                     local pick = { id = id, list = list.key, option = option }
                     if best then
                         slotGoals[id] = true
@@ -171,9 +189,19 @@ local function TrackedSlots(state, withAlts)
                             goalCopies[id] = copies[id]
                             table.insert(merged.best, pick)
                         end
-                    elseif not seenAlt[id] then
-                        seenAlt[id] = true
-                        table.insert(merged.alts, pick)
+                    else
+                        local beaten = not option and ahead >= room
+                        local seen = seenAlt[id]
+                        if not seen then
+                            pick.beaten = beaten
+                            seenAlt[id] = pick
+                            table.insert(merged.alts, pick)
+                        elseif not beaten then
+                            seen.beaten = false   -- this list still has a use for it
+                        end
+                    end
+                    if not unranked and (best or not option) and ns.Sources.Owned(id, best and copies[id] or nil) then
+                        ahead = ahead + 1
                     end
                 end
                 if list.gear then
@@ -184,10 +212,12 @@ local function TrackedSlots(state, withAlts)
                     local picks = ladder[slot]
                     for _, pick in ipairs(picks.best) do Add(pick.id, true, pick.option) end
                     for _, id in ipairs(ns.Custom.List(state.class, state.spec, list.key, slot)) do
-                        if not slotGoals[id] then Add(id, true) end
+                        if not slotGoals[id] then Add(id, true, nil, true) end
                     end
                     if withAlts then
-                        for _, pick in ipairs(ns.Ladders.DisplayAlts(picks, true)) do Add(pick.id, false, pick.option) end
+                        for _, pick in ipairs(ns.Ladders.DisplayAlts(picks, true)) do
+                            Add(pick.id, false, pick.option, ns.Ladders.HasFlag(pick.entry, "x"))
+                        end
                     end
                 end
             end
@@ -197,13 +227,16 @@ local function TrackedSlots(state, withAlts)
 end
 
 function Dungeons.For(state)
-    local model = { runs = {}, sheet = {}, rows = {}, elsewhere = {}, need = 0, got = 0, dungeons = 0 }
+    local model = { runs = {}, runsByKey = {}, sheet = {}, rows = {}, elsewhere = {}, need = 0, got = 0, dungeons = 0,
+        hidden = 0 }
     local slots, tracked, goalCopies = TrackedSlots(state, ns:GetOption("listAlts"))
+    local upgradesOnly = ns:GetOption("dungeonUpgrades")
     model.tracked = tracked
     if tracked == 0 then return model end
-    local byKey, counts = {}, {}
+    local byKey, counts = model.runsByKey, {}
 
-    local function Place(piece)
+    -- aside: a piece the option leaves out. It knows its runs, for the set, and is in none of their lines.
+    local function Place(piece, aside)
         local drops = ns.Sources.Runs(piece.id)
         if not drops then return end
         local perRun, order = {}, {}
@@ -225,18 +258,20 @@ function Dungeons.For(state)
                     color = color, entries = {}, need = 0, got = 0, alts = 0,
                     noWing = first.wing == nil and ns.Sources.HasWings(first.instance) or nil }
                 byKey[key] = run
-                model.runs[#model.runs + 1] = run
             end
             local entry = { piece = piece, drops = perRun[key], quest = first.quest }
             entry.percent = not first.quest and Percent(perRun[key]) or nil
-            run.entries[#run.entries + 1] = entry
             piece.runs[key] = entry
-            if not piece.best then
-                run.alts = run.alts + 1
-            elseif piece.owned then
-                run.got = run.got + 1
-            else
-                run.need = run.need + 1
+            if not aside then
+                if not run.entries[1] then model.runs[#model.runs + 1] = run end
+                run.entries[#run.entries + 1] = entry
+                if not piece.best then
+                    run.alts = run.alts + 1
+                elseif piece.owned then
+                    run.got = run.got + 1
+                else
+                    run.need = run.need + 1
+                end
             end
         end
     end
@@ -249,19 +284,27 @@ function Dungeons.For(state)
 
     local function Slot(slot, capacity)
         local picks = slots[slot]
+        local lines = 0
+        local function Line(piece)
+            piece.first = lines == 0
+            lines = lines + 1
+            model.rows[#model.rows + 1] = piece
+        end
         for rank = 1, math.max(capacity, #picks.best) do
             local pick = picks.best[rank]
             if pick then
                 local piece = Piece(slot, rank, pick, true)
-                piece.first = rank == 1
-                Place(piece)
+                local aside = upgradesOnly and piece.owned
+                Place(piece, aside)
                 model.sheet[#model.sheet + 1] = piece
-                model.rows[#model.rows + 1] = piece
+                if aside then model.hidden = model.hidden + 1 else Line(piece) end
                 if not piece.runs then
-                    local category = piece.source.category
-                    local entry = counts[category] or { category = category, count = 0, list = piece.list }
-                    entry.count = entry.count + 1
-                    counts[category] = entry
+                    if not aside then
+                        local category = piece.source.category
+                        local entry = counts[category] or { category = category, count = 0, list = piece.list }
+                        entry.count = entry.count + 1
+                        counts[category] = entry
+                    end
                 elseif piece.owned then
                     model.got = model.got + 1
                 else
@@ -271,17 +314,19 @@ function Dungeons.For(state)
                 table.insert(model.sheet, { slot = slot, rank = rank, twoHand = slot == "off" and slots.twoHand or nil })
             end
         end
-        local covered = picks.best[1] ~= nil
-        for _, best in ipairs(picks.best) do covered = covered and ns.Sources.Owned(best.id, best.copy) end
         local rank = 0
         for _, alt in ipairs(picks.alts) do
+            -- a goal of another list has its line among the best picks
             if not goalCopies[alt.id] then
-                rank = rank + 1
-                local piece = Piece(slot, rank, alt, false)
-                piece.moot = covered and not alt.option
-                piece.first = not picks.best[1] and rank == 1
-                Place(piece)
-                table.insert(model.rows, piece)
+                local piece = Piece(slot, rank + 1, alt, false)
+                if upgradesOnly and (alt.beaten or piece.owned) then
+                    model.hidden = model.hidden + 1
+                else
+                    rank = rank + 1
+                    piece.moot = alt.beaten
+                    Place(piece)
+                    Line(piece)
+                end
             end
         end
     end

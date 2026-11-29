@@ -906,11 +906,55 @@ class AddonTest(unittest.TestCase):
         self.assertIn("No such item", game.slash("add 424242")[0])
         self.assertIn("/easybis add", game.slash("add")[0])
         self.assertIn("/easybis remove", game.slash("remove")[0])
-        # the list the window shows, once it has been opened on another spec
-        rogue = Game(saved="EasyBISCharDB = { class = 'ROGUE', spec = 2, list = 'pvp' }")
-        rogue.stub.equipLocs[blade] = "INVTYPE_WEAPON"
-        self.assertIn("added to Rogue Combat, PvP", rogue.slash(f"add {blade}")[0])
+        # Startup keeps the saved list mode and uses the character's class.
+        returning = Game(saved="EasyBISCharDB = { class = 'ROGUE', spec = 2, list = 'pvp' }")
+        returning.stub.equipLocs[blade] = "INVTYPE_WEAPON"
+        self.assertIn("added to Shaman Elemental, PvP", returning.slash(f"add {blade}")[0])
         self.assertTrue(any("/easybis add" in line for line in game.slash("help")))
+
+    def test_browser_keeps_spec_until_reload(self):
+        def mage(saved, group):
+            game = Game(cls="MAGE", saved=saved)
+            game.lua.globals().activeTalentGroup = group
+            game.lua.execute("""
+                C_SpecializationInfo = {
+                    GetActiveSpecGroup = function() return activeTalentGroup end,
+                    GetCombatConfigIDForSpecGroup = function(group) return 100 + group end,
+                }
+                C_Traits = {
+                    GetConfigInfo = function() return { treeIDs = { 42 } } end,
+                    GetGroupDisplayInfoByTreeID = function()
+                        return { { groupID = 23 }, { groupID = 91 }, { groupID = 17 } }
+                    end,
+                    GetGroupCurrencyInfo = function(configID)
+                        return {
+                            { traitNodeGroupID = 17, currencyInfos = { { spent = configID == 101 and 35 or 12 } } },
+                            { traitNodeGroupID = 23, currencyInfos = { { spent = 4 } } },
+                            { traitNodeGroupID = 91, currencyInfos = { { spent = configID == 102 and 35 or 12 } } },
+                        }
+                    end,
+                }
+            """)
+            return game
+
+        game = mage("EasyBISCharDB = { class = 'ROGUE', spec = 2 }", 1)
+        game.slash("")
+        browser = game.ns.Browser
+        self.assertEqual(browser.Target(), ("MAGE", 3, "pve"))
+        game.stub.openDropdown(browser.window.spec.button)
+        game.stub.run(game.stub.menuPanel(1).rows[1], "OnEnter")
+        game.stub.run(game.stub.menuPanel(2).rows[1], "OnClick", "LeftButton")
+        game.stub.run(browser.window.list.buttons[2], "OnClick", "LeftButton")
+        self.assertEqual(browser.Target(), ("MAGE", 1, "pvp"))
+        browser.Close()
+        browser.Open()
+        self.assertEqual(browser.Target(), ("MAGE", 1, "pvp"))
+        self.assertIsNone(game.ns.char["class"])
+        self.assertIsNone(game.ns.char.spec)
+
+        reloaded = mage(f"EasyBISCharDB = {{ list = '{game.ns.char.list}' }}", 2)
+        reloaded.slash("")
+        self.assertEqual(reloaded.ns.Browser.Target(), ("MAGE", 2, "pvp"))
 
     def test_ties_exist_and_read_as_best(self):
         """An alternative that scores exactly as a best pick is BIS in the index (the tooltips read it)."""
@@ -2023,6 +2067,112 @@ class DungeonsTest(unittest.TestCase):
         self.assertFalse(any(piece.moot for piece in heads(model)))
         game.stub.itemCounts[turban] = 1
         self.assertTrue(all(piece.moot for piece in heads(self.model(game, *self.DESTRUCTION))))
+
+    def test_what_the_player_has_better_than_can_be_left_out(self):
+        game = Game()
+        state = self.DESTRUCTION
+        picks = AddonTest.expected_picks(self, *state, "pve", default_filter())
+        (best,), (second, third) = picks["head"]
+        rings, spares = picks["finger"]
+        self.assertEqual(len(rings), 2)
+        self.assertTrue(spares)
+
+        def lines(found, slot):
+            return [(piece.id, bool(piece.moot)) for piece in found.rows.values() if piece.slot == slot]
+
+        # the first alternative in hand: the one after it has had its day, the best pick has not
+        game.stub.itemCounts[second] = 1
+        self.assertEqual(lines(self.model(game, *state), "head"), [(best, False), (second, False), (third, True)])
+        # two rings are worn: one best pick in hand leaves the alternatives their use, both do not
+        game.stub.itemCounts[rings[0]] = 1
+        self.assertFalse(any(moot for _, moot in lines(self.model(game, *state), "finger")))
+
+        def left_out(gone):
+            """The model with the option and without, once the option has left out these pieces and no other."""
+            game.ns.SetOption(game.ns, "dungeonUpgrades", False)
+            before = self.model(game, *state)
+            self.assertEqual(before.hidden, 0)
+            game.ns.SetOption(game.ns, "dungeonUpgrades", True)
+            model = self.model(game, *state)
+            self.assertEqual(model.hidden, len(gone))
+            self.assertEqual([piece.id for piece in model.rows.values()],
+                             [piece.id for piece in before.rows.values() if piece.id not in gone])
+            self.assertFalse(any(piece.moot or piece.owned for piece in model.rows.values()))
+            shown = [entry.piece.id for run in model.runs.values() for entry in run.entries.values()]
+            self.assertFalse(gone & set(shown))
+            # the first line that is left of a slot is its first
+            slots = [piece.slot for piece in model.rows.values()]
+            self.assertEqual([piece.slot for piece in model.rows.values() if piece.first], list(dict.fromkeys(slots)))
+            # the numbers are the best picks', in hand or not; a run's are its line's
+            self.assertEqual((model.need, model.got), (before.need, before.got))
+            for run in model.runs.values():
+                self.assertEqual((run.total, run.got), (len(list(run.entries.values())), 0), run.key)
+                self.assertEqual(run.total, run.need + run.alts, run.key)
+            # the set keeps every slot, and what the player has keeps its runs there
+            self.assertEqual([(cell.id, bool(cell.owned)) for cell in model.sheet.values()],
+                             [(cell.id, bool(cell.owned)) for cell in before.sheet.values()])
+            for cell, same in zip(model.sheet.values(), before.sheet.values()):
+                keys = list(cell.order.values()) if cell.order else []
+                self.assertEqual(keys, list(same.order.values()) if same.order else [])
+                self.assertTrue(all(model.runsByKey[key] is not None for key in keys))
+            # what comes from elsewhere: every best pick without the option, those left to get with it
+            away = [cell for cell in before.sheet.values() if cell.id and not cell.order]
+            self.assertEqual(sum(entry.count for entry in before.elsewhere.values()), len(away))
+            self.assertEqual(sum(entry.count for entry in model.elsewhere.values()),
+                             sum(1 for cell in away if not cell.owned))
+            self.assertTrue(all(entry.count > 0 for entry in model.elsewhere.values()))
+            return model, before
+
+        # the option leaves out what the player has and what it has better than
+        model, _ = left_out({second, third, rings[0]})
+        self.assertEqual(lines(model, "head"), [(best, False)])
+        self.assertEqual(lines(model, "finger"), [(rings[1], False)] + [(spare, False) for spare in spares])
+        game.stub.equipped[rings[1]] = True
+        model, before = left_out({second, third, *rings, *spares})
+        self.assertEqual(lines(before, "finger"), [(ring, False) for ring in rings] + [(spare, True) for spare in spares])
+        self.assertEqual(lines(model, "finger"), [])
+        # a best pick of elsewhere in hand: it leaves its line and the count of what comes from elsewhere
+        away = next(cell for cell in before.sheet.values() if cell.id and not cell.order and not cell.owned
+                    and cell.slot not in ("finger", "trinket"))
+        counted = sum(entry.count for entry in model.elsewhere.values())
+        game.stub.itemCounts[away.id] = 1
+        model, before = left_out({second, third, *rings, *spares, away.id, *picks[away.slot][1]})   # and its alternatives
+        self.assertEqual(sum(entry.count for entry in model.elsewhere.values()), counted - 1)
+        # without the alternatives, what the player has is all there is to leave out
+        game.ns.SetOption(game.ns, "listAlts", False)
+        self.assertEqual(self.model(game, *state).hidden, 3)
+
+    def test_an_alternative_of_two_lists_stays_while_one_has_a_use_for_it(self):
+        flt = default_filter()
+        single = [slot for slot, _ in ladders.SLOTS if slot not in ("finger", "trinket")]
+        for token in CLASSES:
+            for spec in self.kept[token]:
+                raid = AddonTest.expected_picks(self, token, spec, "pve", flt)
+                pvp = AddonTest.expected_picks(self, token, spec, "pvp", flt)
+                goals = {item_id for picks in (raid, pvp) for slot in single for item_id in picks[slot][0]}
+                for slot in single:
+                    best, alternatives = raid[slot]
+                    shared = [item_id for item_id in alternatives if item_id in pvp[slot][1] and item_id not in goals]
+                    if len(best) != 1 or not shared or best[0] in pvp[slot][0] + pvp[slot][1]:
+                        continue
+                    game = Game()
+                    state = game.lua.table_from({"class": token, "spec": spec, "list": "pve"})
+                    game.stub.itemCounts[best[0]] = 1
+
+                    def moot(item_id):
+                        return next(bool(piece.moot) for piece in game.ns.Dungeons.For(state).rows.values()
+                                    if piece.id == item_id)
+
+                    self.assertTrue(moot(shared[0]), (token, spec, slot))
+                    game.ns.Dungeons.ToggleList(state, "pve")    # the saved selection starts from the list shown
+                    game.ns.Dungeons.ToggleList(state, "pve")
+                    game.ns.Dungeons.ToggleList(state, "pvp")
+                    self.assertEqual(game.ns.Dungeons.For(state).tracked, 2)
+                    self.assertFalse(moot(shared[0]), (token, spec, slot, "the PvP list still ranks it next"))
+                    game.ns.SetOption(game.ns, "dungeonUpgrades", True)
+                    self.assertFalse(moot(shared[0]))
+                    return
+        self.skipTest("no spec has an alternative its two lists share under different best picks")
 
     def test_a_spec_with_no_dungeon(self):
         game = Game()

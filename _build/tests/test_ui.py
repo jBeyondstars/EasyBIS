@@ -296,7 +296,7 @@ class CustomGearListTest(unittest.TestCase):
         for name in ("Farm", "Another"):
             find(stub.menu, name).pick()
         self.assertEqual(len(view.model.rows), 0)
-        self.assertIn("Select a list", view.summary.text)
+        self.assertIn("Select a list", view.notice.text)
         find(stub.menu, "AoE").pick()
         self.assertGreater(len(view.model.rows), 0)
         self.assertTrue(all(p.list == "aoe" for p in view.model.rows.values()))
@@ -3371,7 +3371,7 @@ class WindowTest(unittest.TestCase):
 
         model = view.model
         self.assertGreater(model.need, 0)
-        self.assertEqual(plain(view.summary.text), f"{model.need} best picks to farm  ·  {model.dungeons} dungeons")
+        self.assertEqual(view.notice.text, "", "no sentence at the top: the bands say what is left to farm")
         self.assertEqual(look(view.mode.buttons[1]), "lit", "a band per dungeon until the player asks for the grid")
         self.assertTrue(view.runsPane.shown)
         self.assertFalse(view.gridPane.shown or view.gridHead.shown)
@@ -3531,8 +3531,7 @@ class WindowTest(unittest.TestCase):
         slot = self.chips(busy)[0].entry.piece.slot
         game.stub.itemCounts[first] = 1
         game.stub.fire("BAG_UPDATE_DELAYED")
-        self.assertEqual(plain(view.summary.text),
-                         f"{before - 1} best picks to farm  ·  {view.model.dungeons} dungeons  ·  1 already yours")
+        self.assertEqual((view.model.need, view.model.got, view.notice.text), (before - 1, 1, ""))
         lane = next(lane for lane in self.lanes(view) if lane.run.key == key)
         chip, sibling = self.chips(lane)
         self.assertEqual((chip.entry.piece.id, sibling.entry.piece.id), (first, second))
@@ -3554,8 +3553,7 @@ class WindowTest(unittest.TestCase):
             if cell.id:
                 game.stub.itemCounts[cell.id] = 1
         game.stub.fire("BAG_UPDATE_DELAYED")
-        self.assertEqual(plain(view.summary.text), "Every best pick the dungeons hold is yours.")
-        self.assertIn("|cffffd100", view.summary.text)
+        self.assertEqual((view.model.need, view.notice.text), (0, ""))
         # a hidden tab does not follow the bags
         game.stub.run(game.ns.Browser.window.pages.buttons[1], "OnClick")
         game.stub.fire("BAG_UPDATE_DELAYED")
@@ -3598,6 +3596,120 @@ class WindowTest(unittest.TestCase):
                  if chip.entry.piece.slot == "head" and not chip.entry.piece.best]
         self.assertTrue(heads)
         self.assertTrue(all(chip.name.alpha == self.DIM and chip.icon.art.alpha == self.DIM for chip in heads))
+
+    def test_dungeons_leave_out_what_the_player_has_better_than(self):
+        game, view = self.open_dungeons(alts=True)
+        check = view.upgrades
+        self.assertTrue(check.shown)
+        self.assertEqual((check.text.text, bool(check.checked)), ("Upgrades only", False))
+        self.assertFalse(game.ns.db.dungeonUpgrades)
+        # the box sits left of the lists, on their line
+        self.assertEqual(tuple(check.points[1].values())[2:], ("LEFT", -12, 0))
+
+        def shown_ids():
+            return [chip.entry.piece.id for lane in self.lanes(view) for chip in self.chips(lane)]
+
+        # an alternative a dungeon holds, in a slot that wears one piece: its best pick in hand
+        spare = next(piece for piece in view.model.rows.values()
+                     if not piece.best and piece.runs is not None and not piece.option
+                     and piece.slot not in ("finger", "trinket"))
+        for piece in view.model.rows.values():
+            if piece.best and piece.slot == spare.slot:
+                game.stub.itemCounts[piece.id] = 1
+        game.stub.fire("BAG_UPDATE_DELAYED")
+        before = shown_ids()
+        moot = [piece.id for piece in view.model.rows.values() if piece.moot]
+        mine = [piece.id for piece in view.model.rows.values() if piece.owned]
+        gone = set(moot) | set(mine)
+        self.assertIn(spare.id, moot)
+        self.assertTrue(mine)
+        self.assertIn(spare.id, before, "dimmed, and still there")
+        game.stub.run(check, "OnEnter")
+        tooltip = game.lua.globals().GameTooltip
+        self.assertEqual(tooltip.text, "Upgrades only")
+        self.assertEqual([plain(line[1]) for line in tooltip.lines.values()],
+                         ["Leaves out the pieces you already have, and the alternatives of a slot when you have "
+                          "a better piece for it."])
+
+        # ticked: what the player has and what it has better than leave the bands
+        game.stub.run(check, "OnClick")
+        self.assertTrue(game.ns.db.dungeonUpgrades)
+        self.assertTrue(check.checked)
+        self.assertEqual(view.model.hidden, len(gone))
+        self.assertEqual(shown_ids(), [item_id for item_id in before if item_id not in gone])
+        for lane in self.lanes(view):
+            self.assertEqual(lane.count.text, str(len(self.chips(lane))), lane.run.key)
+        game.stub.run(check, "OnEnter")
+        said = plain(tooltip.lines[1][1])
+        self.assertTrue(said.endswith(f"{len(gone)} pieces hidden."), said)
+        # the set keeps what the player has, checked, and still says its runs: even one that has no band left
+        for tile in view.tiles.values():
+            if tile.piece.id in mine:
+                self.assertTrue(tile.icon.check.shown)
+                game.stub.run(tile, "OnEnter")
+                said = [plain(line[1]) for line in tooltip.lines.values()]
+                self.assertIn("You have it.", said)
+                game.stub.run(tile, "OnLeave")
+        # a best pick of elsewhere in hand leaves the line of what comes from elsewhere
+        away = [cell.id for cell in view.model.sheet.values() if cell.id and cell.runs is None]
+        self.assertTrue(away)
+
+        def elsewhere():
+            shown = [button for button in view.elsewhere.values() if button.shown]
+            total = sum(entry.count for entry in view.model.elsewhere.values())
+            self.assertEqual(len(shown), len(list(view.model.elsewhere.values())))
+            self.assertEqual(view.elsewhereLabel.shown, total > 0)
+            if total > 0:
+                self.assertEqual(view.elsewhereLabel.text,
+                                 "1 best pick from elsewhere:" if total == 1 else f"{total} best picks from elsewhere:")
+            return total
+
+        self.assertEqual(elsewhere(), len(away))
+        game.stub.itemCounts[away[0]] = 1
+        game.stub.fire("BAG_UPDATE_DELAYED")
+        self.assertEqual(elsewhere(), len(away) - 1)
+        self.assertGreater(view.model.hidden, len(gone), "it is left out too, with the alternatives of its slot")
+        game.stub.itemCounts[away[0]] = None
+        game.stub.fire("BAG_UPDATE_DELAYED")
+        self.assertEqual(elsewhere(), len(away))
+        # the grid leaves them out too
+        game.stub.run(view.mode.buttons[2], "OnClick")
+        rows = [row.piece.id for row in view.rows.values() if row.shown]
+        self.assertEqual(rows, [piece.id for piece in view.model.rows.values()])
+        self.assertFalse(gone & set(rows))
+        game.stub.run(view.mode.buttons[1], "OnClick")
+        # every piece in hand: the tab says there is nothing left, not that the spec has no dungeon
+        game.stub.run(check, "OnClick")
+        everything = [piece.id for piece in view.model.rows.values()]
+        game.stub.run(check, "OnClick")
+        kept = dict(game.stub.itemCounts.items())
+        for item_id in everything:
+            game.stub.itemCounts[item_id] = 2
+        game.stub.fire("BAG_UPDATE_DELAYED")
+        self.assertEqual(shown_ids(), [])
+        self.assertTrue(view.empty.shown)
+        self.assertEqual(plain(view.empty.text), f"No dungeon piece left to get.\n\n{len(everything)} pieces hidden.")
+        self.assertEqual(view.notice.text, "", "the pieces are left out, not missing")
+        for item_id in everything:
+            game.stub.itemCounts[item_id] = kept.get(item_id)
+        game.stub.fire("BAG_UPDATE_DELAYED")
+        self.assertFalse(view.empty.shown)
+        # unticked, they are back
+        game.stub.run(check, "OnClick")
+        self.assertFalse(game.ns.db.dungeonUpgrades or check.checked)
+        self.assertEqual(shown_ids(), before)
+        # the choice is kept
+        again, kept = self.open_dungeons(alts=True)
+        self.assertFalse(kept.upgrades.checked)
+        saved = "EasyBISCharDB = {} EasyBISDB = { listAlts = true, dungeonUpgrades = true }"
+        ticked = Game(saved=saved)
+        ticked.ns.Browser.Open()
+        ticked.stub.run(ticked.ns.Browser.window.pages.buttons[2], "OnClick")
+        self.assertTrue(ticked.ns.DungeonView.view.upgrades.checked)
+        french = Game(locale="frFR")
+        french.ns.Browser.Open()
+        french.stub.run(french.ns.Browser.window.pages.buttons[2], "OnClick")
+        self.assertEqual(french.ns.DungeonView.view.upgrades.text.text, "Améliorations seules")
 
     def test_dungeons_grid(self):
         game, view = self.open_dungeons()
@@ -3738,7 +3850,7 @@ class WindowTest(unittest.TestCase):
         if view.model.need:
             self.skipTest("the data gives the Feral Druid a dungeon piece by now")
         self.assertEqual(self.lanes(view), [])
-        self.assertEqual(view.summary.text, "")
+        self.assertEqual(view.notice.text, "")
         self.assertTrue(view.empty.shown)
         self.assertEqual(plain(view.empty.text), "No best pick of this spec comes from a dungeon.\n\n"
                          "Turn on Alternatives to see the dungeon pieces that come next.")
@@ -3784,7 +3896,6 @@ class WindowTest(unittest.TestCase):
         game.stub.run(window.pages.buttons[2], "OnEnter")
         self.assertEqual(game.lua.globals().GameTooltip.text, "Donjons")
         self.assertEqual([label(button) for button in view.mode.buttons.values()], ["Par donjon", "Par pièce"])
-        self.assertEqual(plain(view.summary.text), f"{view.model.need} pièces BIS à farmer  ·  {view.model.dungeons} donjons")
         names = [lane.name.text for lane in self.lanes(view)]
         self.assertIn("Sommet du pic Blackrock", names)
         self.assertIn("Stratholme : Vivants", names)

@@ -25,7 +25,7 @@ The **Dungeons** tab shows which dungeons to run for your spec's best picks, eac
 - **By piece** shows a line per piece and a column per dungeon, with a coloured cell where the piece drops.
 - A wing that is run on its own counts as a dungeon: Upper and Lower Blackrock Spire, the wings of Dire Maul, Stratholme and the Scarlet Monastery.
 - A quest's reward sits with the dungeon its quest is done in, under the quest mark.
-- What you already have, worn, in your bags or in the bank, is checked. The **Alternatives** button adds the alternatives of every slot.
+- What you already have, worn, in your bags or in the bank, is checked. The **Alternatives** button adds the alternatives of every slot. Tick **Upgrades only** to hide what you have and the alternatives you already have something better than.
 - Point at a dungeon to light its slots. Click a piece to see its slot in the Items tab.
 
 ![The dungeons, by piece](https://raw.githubusercontent.com/jBeyondstars/EasyBIS/main/docs/screenshots/dungeons-grid.png)

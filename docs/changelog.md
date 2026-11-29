@@ -1,3 +1,10 @@
+# Easy BIS 1.10.11
+
+- **Dungeons.** Tick **Upgrades only** to hide the pieces you already have and the alternatives you already have something better than, in both views. A dungeon with nothing else to show goes, and the line of best picks from elsewhere counts what is left to get. The set at the top keeps every slot, with a check on what is yours. Hover the box to see how many pieces are hidden.
+- **Alternatives.** An alternative dims as soon as you have a better-ranked piece for its slot, where it used to wait for the best pick. Rings and trinkets take two better pieces.
+- **Summary line.** Removed the “best picks to farm” sentence at the top of the Dungeons tab.
+- **Specialization.** The window opens on your character's class and on the specialization that holds most of its talent points. A specialization picked in the window lasts until you reload. The list and the phase are still remembered per character.
+
 # Easy BIS 1.10.10
 
 - **Survival Hunter.** The specialization menu displays Survival. The **Melee Weaving** tab under **Items → PvE** offers a pre-raid set with weapon pairs measured in WoWSims Forever for both factions.
