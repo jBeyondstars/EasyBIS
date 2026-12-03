@@ -4,10 +4,11 @@ local _, ns = ...
 -- on sale, as it does for a piece put up for sale. The house is not browsed. A price is published only
 -- from the buyouts read, and never from the player's own auctions.
 --
---   Scan.Start(ids, progress, offer, finished)   ids: the items, in the order they are searched
+--   Scan.Start(ids, progress, offer, finished, wants)   ids: the items, in the order they are searched
 --       progress(index, total)    the item being searched
 --       offer(key, price, link)   its lowest buyout, and the key of the variant sold at that price
 --       finished(complete)        false: stopped, or an item got no answer
+--       wants(id, link)           whether an auction counts; without it, they all do
 --   Scan.Stop()
 local Scan = {}
 ns.AuctionScan = Scan
@@ -66,7 +67,8 @@ local function ReadBuyouts(job, commodity)
             if commodity and row.numOwnerItems and not row.containsAccountItem then
                 available = row.quantity > row.numOwnerItems
             end
-            if available and row.quantity > 0 and price and price > 0 and (not lowest or price < lowest) then
+            if available and row.quantity > 0 and price and price > 0 and (not lowest or price < lowest)
+                and (commodity or not job.wants or job.wants(key.itemID, row.itemLink)) then
                 lowest, link, variant = price, row.itemLink, row.itemKey
             end
         end
@@ -120,7 +122,7 @@ local function OnUpdate(_, elapsed)
     end
 end
 
-function Scan.Start(ids, progress, offer, finished)
+function Scan.Start(ids, progress, offer, finished, wants)
     Scan.Stop()
     if not ids[1] then return finished(true) end
     if not frame then
@@ -132,7 +134,7 @@ function Scan.Start(ids, progress, offer, finished)
         keys[index] = { itemID = id, itemLevel = 0, itemSuffix = 0, battlePetSpeciesID = 0 }
         C_AuctionHouse.GetItemKeyInfo(keys[index])   -- starts loading them all at once
     end
-    active = { keys = keys, index = 0, progress = progress, offer = offer, finished = finished }
+    active = { keys = keys, index = 0, progress = progress, offer = offer, finished = finished, wants = wants }
     for _, event in ipairs(events) do frame:RegisterEvent(event) end
     frame:SetScript("OnUpdate", OnUpdate)
     NextKey(active)

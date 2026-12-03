@@ -20,7 +20,7 @@ class VerifiedSourcesTest(unittest.TestCase):
 
     def test_all_reviewed_acquisitions_are_pre_raid(self):
         reviewed = self.db.verified_sources
-        self.assertEqual(len(reviewed), 83)
+        self.assertEqual(len(reviewed), 93)
         alliance = {270112, 270275, 270276, 272704, 272706, 272708, 272710, *range(272726, 272730),
                     277236, 279931}
         horde = {260196, 270126, 270225, *range(272548, 272554), 272630, 272643, 279932,
@@ -41,10 +41,28 @@ class VerifiedSourcesTest(unittest.TestCase):
             self.assertEqual({source[4] for source in self.db.items[item]["sources"]}, {"a", "h"})
 
     def test_class_quest_rewards_only_appear_for_the_eligible_class(self):
+        for item in (18467, 18471, 20133):
+            self.assertEqual(self.db.class_only[item], {"WARLOCK" if item == 18467 else "SHAMAN"})
         for item, slot in ((227935, "main"), (277236, "shoulder")):
             self.assertEqual(self.db.class_only[item], {"PALADIN"})
             entries = ladders.full_ladder(self.db, "WARRIOR", 2, "pve", slot)
             self.assertNotIn(item, {entry.item_id for entry in entries})
+
+    def test_the_seals_of_eldre_thalas_have_the_spell_power_the_game_shows(self):
+        # capture of build 1.60.1.71139: 18 spell power and 15 nature resistance on both, as the seven others have theirs
+        for item, cls in ((18467, "WARLOCK"), (18471, "SHAMAN")):
+            self.assertEqual(self.db.gear[item]["stats"], {45: 18, 55: 15})
+            self.assertIn(item, {entry.item_id for entry in ladders.full_ladder(self.db, cls, 1, "pvp", "trinket")})
+
+    def test_a_rank_read_in_a_name_is_not_a_pvp_reward(self):
+        # a smith's legplates, a quest's lance, a drop: ForeverDB guesses their rank from Champion's, Knight's, Scout
+        for item in (250598, 281296, 285273):
+            self.assertNotIn("p", self.db.items[item]["groups"], item)
+            self.assertFalse(ladders.pvp_reward(self.db.items[item]), item)
+        # the rank pieces it knows by their name alone stay ones
+        self.assertTrue(ladders.pvp_reward(self.db.items[220860]))
+        self.assertIn(250598, {entry.item_id for entry in ladders.full_ladder(self.db, "PALADIN", 3, "pve", "legs")
+                               if entry.passes(("h", False, False, 0, False))})
 
     def test_staff_of_jordan_is_not_recommended_to_hunters(self):
         for spec in self.db.classes["HUNTER"]["specs"]:

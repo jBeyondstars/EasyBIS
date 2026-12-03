@@ -13,8 +13,82 @@ import ladders
 import simulate_aoe
 
 
-# Archived trials also contain Dragonskin Cowl (random suffix) and Ring of the Eternal Flame (raid drop).
-ARCHIVED_ONLY_ITEMS = frozenset({22225, 23237})
+# Archived trials also contain Dragonskin Cowl (random suffix), Ring of the Eternal Flame (raid drop), the rings
+# of The Watchers, tied to the raid phase on 2026-12-02 (phases.RAID_FACTIONS), and six pieces the campaign of that
+# day measured before their raid was named: three Zul'Gurub necklaces (phases.RAID_QUESTS), Bloodvine Lens,
+# Bloodvine Goggles and Black Grasp of the Destroyer (phases.RAID_CRAFTS).
+ARCHIVED_ONLY_ITEMS = frozenset({22225, 23237, 275968, 275969, 275971, 275972, 275973, 275975, 275976, 275977, 275980,
+                                 275981, 275982, 19575, 19601, 19617, 19998, 19999, 22194})
+
+
+# Fights per measurement. The first campaign: 20,000 short packs per configuration and 1,024 dungeon routes, or
+# 4,096 for close leaders. A later campaign (simulate_aoe_extend.py) measures at its own count: a new row carries it
+# ("iterations") and its slot an "extension" record with the reference run it is paired with; a spec measured again
+# whole carries it at spec level. 2,000 fights for the campaign of 2026-12-02 (the user's decision: 1,500 to screen,
+# 2,000 to decide); its SEs are about three times those of a 20,000-fight row.
+SHORT_ITERATIONS = 20000
+CAMPAIGN_ITERATIONS = {"2026-12-02": 2000}
+
+
+def campaign_count(entry):
+    campaign, count = entry.get("campaign"), entry.get("iterations")
+    if CAMPAIGN_ITERATIONS.get(campaign) != count or type(count) is not int:
+        raise ValueError(f"Unknown AoE campaign or fight count: {campaign} {count}")
+    return count
+
+
+def validate_short_counts(archive):
+    """The fight counts a short-pack archive declares; refuses a count no campaign stands for."""
+    if archive.get("iterations") != SHORT_ITERATIONS:
+        raise ValueError(f"AOE publication requires the first campaign's {SHORT_ITERATIONS} fights per configuration")
+    for entry in archive.get("extensions", []):
+        campaign_count(entry)
+    for key, record in archive["specs"].items():
+        if "iterations" in record or "campaign" in record:
+            campaign_count(record)
+    validate_dropped_effects(archive)
+
+
+# Weapons a campaign measured again with WoWSims built without their effect. Lord Sakrasis' Scepter: the simulator
+# fires its proc on every cast while it waits for the proc rate (simulate_aoe_extend.py item-measure).
+DROPPED_EFFECTS = {5028: "2026-12-02"}
+
+
+def validate_dropped_effects(archive):
+    """Every weapon pair holding such an item is one its campaign measured again without the effect."""
+    for item, campaign in DROPPED_EFFECTS.items():
+        held = {}
+        for key, record in archive["specs"].items():
+            for side, slots in record.get("factions", {}).items():
+                pairs = sorted([r["main"], r["off"]] for r in slots.get("main", {}).get("setMeasurements", [])
+                               if item in (r["main"], r["off"]))
+                if pairs:
+                    held.setdefault(key, {})[side] = pairs
+        redone = [e["remeasuredPairs"] for e in archive.get("extensions", [])
+                  if e.get("campaign") == campaign and item in e.get("droppedEffects", [])]
+        if held and redone != [held]:
+            raise ValueError(f"Weapon pairs with {item} measured with the effect WoWSims gives it")
+
+
+def spec_count(archive, record):
+    return record["iterations"] if "iterations" in record else archive["iterations"]
+
+
+def extension_rows(block, pairs=False):
+    """{measured id or pair: (fights, baseline)} for the rows of a later campaign in one slot; validated."""
+    ext = block.get("extension")
+    rows = block.get("setMeasurements", []) if pairs else block["items"]
+    marked = {(r["main"], r["off"]) if pairs else r["id"]: r["iterations"] for r in rows if "iterations" in r}
+    if ext is None:
+        if marked:
+            raise ValueError("Rows with their own fight count need the reference run they are paired with")
+        return {}
+    count = campaign_count(ext)
+    listed = {tuple(p) for p in ext.get("pairs", [])} if pairs else set(ext.get("items", []))
+    if (set(marked) != listed or any(n != count for n in marked.values())
+            or not _number(ext.get("baseline")) or ext["baseline"] <= 0):
+        raise ValueError("Extension rows differ from their slot's extension record")
+    return {k: (count, ext["baseline"]) for k in marked}
 
 
 def digest(value):
@@ -138,6 +212,12 @@ def _score(short, route, sb, rb, caps, equipment):
             "routePackDamage": route["packDamage"], **_route_activation(route, equipment)}
 
 
+def _counts(short_row, route_row):
+    """The fights of a row measured by a later campaign; a row without them has its slot's count."""
+    return {name: row["iterations"] for name, row in (("shortIterations", short_row), ("routeIterations", route_row))
+            if "iterations" in row}
+
+
 def _short_details(row):
     if row is None:
         return {}
@@ -190,16 +270,21 @@ def _single_items(short, route, caps, priorities=None):
     if set(first) != set(second):
         raise ValueError("Different candidates in the two scenarios")
     rows = []
+    later_short, later_route = extension_rows(short), extension_rows(route)
     for (iid,), source in first.items():
         if iid in ladders.DISQUALIFIED_ITEMS or iid in ARCHIVED_ONLY_ITEMS:
             continue
         dungeon = second[iid,]
-        sb, rb = result["shortBaseline"], result["routeBaseline"]
+        sb = later_short.get(iid, (None, result["shortBaseline"]))[1]
+        rb = later_route.get(iid, (None, result["routeBaseline"]))[1]
         stats = _score(source, dungeon, sb, rb, caps, {iid})
+        stats.update(_counts(source, dungeon))
         if priorities is not None:
             stats.update(priorities[iid,])
         if iid == simulate_aoe.HELM_OF_FIRE:
-            sg, ss, rg, rs = precision.helm_gains(source, dungeon, route["baselineAvgSeconds"])
+            # A later campaign's row budgets the cooldown over its own reference route.
+            seconds = route["extension"]["baselineAvgSeconds"] if iid in later_route else route["baselineAvgSeconds"]
+            sg, ss, rg, rs = precision.helm_gains(source, dungeon, seconds)
             stats.update(score=50 * (sg / sb + rg / rb), scoreSE=50 * (ss / sb + rs / rb),
                          shortAverageGain=sg, routeAverageGain=rg, cooldownSeconds=simulate_aoe.HELM_OF_FIRE_COOLDOWN)
         rows.append({"id": iid, **stats, **_short_details(source)})
@@ -224,8 +309,16 @@ def _weapon_items(short, route, caps, priorities=None, *, two_handed_only=False)
         for row in short.get(slot, {}).get("items", []):
             pair = (row["id"], row["partner"]) if slot == "main" else (row["partner"], row["id"])
             details[pair] = _short_details(row)
-    scores = {p: _score(v, second[p], sb, rb, caps, set(p) - {0}) for p, v in first.items()
-              if not ladders.DISQUALIFIED_ITEMS.intersection(p)}
+    later_short, later_route = extension_rows(short["main"], pairs=True), extension_rows(route["main"], pairs=True)
+    for slot in ("main", "off"):
+        for block, sets in ((short, first), (route, second)):
+            for row in block.get(slot, {}).get("items", []):
+                pair = (row["id"], row["partner"]) if slot == "main" else (row["partner"], row["id"])
+                if row.get("iterations") != sets.get(pair, {}).get("iterations"):
+                    raise ValueError(f"Weapon {row['id']}: its fight count differs from its pair's")
+    scores = {p: {**_score(v, second[p], later_short.get(p, (None, sb))[1], later_route.get(p, (None, rb))[1],
+                           caps, set(p) - {0}), **_counts(v, second[p])}
+              for p, v in first.items() if not ladders.DISQUALIFIED_ITEMS.intersection(p)}
     if priorities is not None:
         if scores.keys() != priorities.keys():
             raise ValueError("Weapon priorities differ from the tested damage configurations")
@@ -315,6 +408,13 @@ def rankings(short, route, directory=None, priorities=None, *, damage_only=False
     refined = set(route.get("refinedBlocks", []))
     if len(refined) != len(route.get("refinedBlocks", [])):
         raise ValueError("Duplicate refined dungeon block")
+    remeasured = {}
+    for entry in route.get("extensions", []):
+        for name in entry.get("remeasuredBlocks", []):
+            if name in remeasured or name in refined:
+                raise ValueError(f"{name}: measured again twice, or also refined")
+            remeasured[name] = campaign_count(entry)
+    validate_short_counts(short)
     actual_refined = set()
     caps = [sum(pack["health"]) for pack in schedule["packs"]]
     result = {}
@@ -336,7 +436,9 @@ def rankings(short, route, directory=None, priorities=None, *, damage_only=False
             for sl, block in new.items():
                 block_name = f"{key}/{side}/{sl}"
                 n = block.get("iterations")
-                if type(n) is not int or n != (refinement if block_name in refined else trials):
+                expected = (remeasured[block_name] if block_name in remeasured
+                            else refinement if block_name in refined else trials)
+                if type(n) is not int or n != expected:
                     raise ValueError(f"{block_name}: incorrect dungeon trial count")
                 if sorted(row["id"] for row in block["items"]) != sorted(profile["slots"][sl]):
                     raise ValueError(f"{block_name}: incomplete dungeon equipment")
@@ -351,8 +453,13 @@ def rankings(short, route, directory=None, priorities=None, *, damage_only=False
                     actual_refined.add(block_name)
                 uses_mana = profile["class"] not in {"WARRIOR", "ROGUE"}
                 _route_evidence(block, n, profile.get("requiredPet"), baseline=True, uses_mana=uses_mana)
+                if "extension" in block:
+                    ext = block["extension"]
+                    _route_evidence(ext, campaign_count(ext), profile.get("requiredPet"), baseline=True,
+                                    uses_mana=uses_mana)
                 for sample in block.get("setMeasurements", block["items"]):
-                    _route_evidence(sample, n, profile.get("requiredPet"), uses_mana=uses_mana)
+                    _route_evidence(sample, sample.get("iterations", n), profile.get("requiredPet"),
+                                    uses_mana=uses_mana)
             if "off" in new and new["off"]["iterations"] != new["main"]["iterations"]:
                 raise ValueError("Different iteration counts for the same weapon pair")
             aoe_weapons.validate_rows(profile, new["main"], new.get("off"))
@@ -380,6 +487,8 @@ def rankings(short, route, directory=None, priorities=None, *, damage_only=False
                     if priority is not None:
                         slots[slot]["pointStat"] = weapon_priority.point_stat(active)
                 slots[slot]["routeIterations"] = new[slot]["iterations"]
+                if "iterations" in src:
+                    slots[slot]["shortIterations"] = src["iterations"]
             if not damage_only and key == "DRUID 4":
                 # Keep Blue Suede Hat behind the two leading alternatives for Feral Cat.
                 helmets = slots["head"]["items"]

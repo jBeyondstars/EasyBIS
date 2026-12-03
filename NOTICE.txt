@@ -157,5 +157,9 @@ https://github.com/jBeyondstars/EasyBIS
    ForeverDB gives a stat none, with the game's conversions as the simulator
    states them (attack power from Strength, a weapon's damage per second from
    attack power, dodge and armor from Agility).
+   Which random suffixes a piece can roll ("of the Tiger"), and what each is
+   called, comes from its item database as well
+   (_build/corrections/random_rolls.json); what a suffix adds is read in the
+   game.
    Nothing of the simulator's code is part of Easy BIS, and Easy BIS does not
    need it to run.

@@ -75,3 +75,7 @@ class DungeonCampaignTest(unittest.TestCase):
         archive = sim.short.read(sim.HERE / "corrections/aoe.json")
         self.assertGreaterEqual(sim.SEED, archive["seed"] + archive["iterations"])
         self.assertGreaterEqual(sim.SEED, sim.PILOT_SEED + 1024)
+
+
+if __name__ == "__main__":
+    unittest.main()

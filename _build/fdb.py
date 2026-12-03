@@ -25,6 +25,7 @@ from pathlib import Path
 import caster_gear
 import caster_trinkets
 import corrections
+import random_suffix
 import raid_sources
 import verified_sources
 import relics
@@ -32,6 +33,7 @@ import aoe_eligibility
 import aoe_jewelry
 import aoe_ranged
 import runs
+import shared_pools
 import simulated
 import situational_gear
 import specs
@@ -119,10 +121,15 @@ class Database:
         self.included = None    # the pieces corrections.include added (their ids), None for the published data
         self.aligned = None     # what corrections.align changed (a corrections.Alignment), None for the published data
         self.filled = None      # what corrections.fill changed (a corrections.Filled), None for the published data
+        self.crafted = None     # the added pieces ForeverDB's recipes make (corrections.craft), None for the published data
+        self.shared = None      # the pieces open to all that shared_pools.share added to other classes' pools
+        #                         ({item: [classes]}), None for the published data
+        self.game_classes = {}  # item -> the classes the game's tooltip restricts it to (corrections.align)
         self.confirmed = None   # what corrections.confirm changed (a corrections.Confirmed), None for the published data
         self.boss_wings = {}    # instance -> {boss, in lower-case words: wing key} (runs.boss_wings)
         self.quest_places = {}  # quest -> (instance, wing key or "") for the quests done in a dungeon (runs.quest_places)
         self.priced = None      # what corrections.price changed (a corrections.Priced), None for the published data
+        self.suffixes = None    # the random suffixes read in the game (a random_suffix.Dressing), None without any
         self.simulated = None   # the PvE lists WoWSims Forever ranked (a simulated.Reading), None for the published data
         self.pre_raid_trinkets = {}  # additional faction and partner scores in the pre-raid phase
         self.specs = None       # what specs.apply changed in the specs (a specs.Report), None for the published data
@@ -142,9 +149,11 @@ def load(data_dir, corrected: bool = True) -> Database:
     db = _read(data_dir)
     if corrected:
         caster_gear.include_items(db)
+        corrections.drop_guessed_ranks(db)
         corrections.apply(db, corrections.load())
         corrections.include(db)
         corrections.align(db, corrections.load_game())
+        corrections.craft(db, _recipes(data_dir))
         corrections.complete_shields(db)
         corrections.complete_weapon_hits(db)
         corrections.fill(db, corrections.load_sources())
@@ -156,7 +165,9 @@ def load(data_dir, corrected: bool = True) -> Database:
         corrections.assign_reward_sides(db)
         raid_sources.apply(db)
         verified_gear.apply(db)
+        random_suffix.apply(db)
         db.quest_places = runs.quest_places(db, runs.load_quests())
+        shared_pools.share(db)   # once every source is settled, and before the specs that draw on the class's pools
         db.specs = specs.apply(db)
         caster_gear.include(db)
         relics.apply(db)
@@ -168,6 +179,12 @@ def load(data_dir, corrected: bool = True) -> Database:
         if simulated.IN_USE:
             db.pre_raid_trinkets = caster_trinkets.tables()
     return db
+
+
+def _recipes(data_dir) -> dict:
+    """{item: [recipe]} of ForeverDB's Recipes.lua, {} for a copy of the data without that file."""
+    path = Path(data_dir) / "Recipes.lua"
+    return _read_recipes(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def load_for_capture(data_dir):

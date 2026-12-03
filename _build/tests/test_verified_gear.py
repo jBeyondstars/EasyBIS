@@ -71,3 +71,7 @@ class VerifiedGearTest(unittest.TestCase):
         rows = ladders.full_ladder(self.db, "SHAMAN", 2, "pvp", "feet", rank_rewards=False)
         greaves = next(e for e in rows if e.item_id == 18694)
         self.assertEqual(greaves.score, ladders.score(self.db, 18694, weights, "SHAMAN"))
+
+
+if __name__ == "__main__":
+    unittest.main()

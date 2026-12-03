@@ -193,9 +193,14 @@ def _learned(recipe: dict, data, origin: dict) -> str:
         _, vendor, zone = taught["vendors"][0]
         return f"recipe sold by {vendor} ({zone})"
     if taught.get("quests"):
-        return f"recipe from the quest {taught['quests'][0]}"
+        quest = taught["quests"][0]
+        if re.fullmatch(r"Quest \d+", quest) and origin.get("quest"):   # one the data has no name for
+            quest = origin["quest"]
+        return f"recipe from the quest {quest}"
     if taught.get("drops"):
-        return f"recipe drops from {taught['drops'][0]}"
+        # the data names the creature alone: the place written by hand stays with it
+        creature, said = taught["drops"][0], origin.get("drops", "")
+        return f"recipe drops from {said if said.startswith(creature) else creature}"
     return next((f"{said} {origin[key]}" for key, said in _ORIGIN_SAID.items() if key in origin), "")
 
 

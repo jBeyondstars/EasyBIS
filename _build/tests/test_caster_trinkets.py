@@ -64,3 +64,7 @@ class CasterTrinketsTest(unittest.TestCase):
                         rows = ladders.visible_slots({"trinket": ladder}, flt)["trinket"]
                         return [(entry.shown(side), entry.score, entry.paired_with) for entry in rows[:7]]
                     self.assertEqual(shown(new), shown(old), (cls, spec, flt))
+
+
+if __name__ == "__main__":
+    unittest.main()

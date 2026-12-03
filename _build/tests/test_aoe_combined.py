@@ -210,6 +210,72 @@ class AoeCombinedTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "full mana"):
                         combined.rankings(short, {**route, "schedule": stale, "scenarioSha256": combined.digest(stale)})
 
+    def test_publication_keeps_twenty_thousand_fights_unless_a_campaign_records_its_own_count(self):
+        short = {"iterations": 20000, "specs": {"MAGE 3": {}}}
+        combined.validate_short_counts(short)
+        for archive in ({**short, "iterations": 2000}, {**short, "iterations": 1500},
+                        {**short, "specs": {"MAGE 3": {"iterations": 2000}}},
+                        {**short, "specs": {"MAGE 3": {"iterations": 1500, "campaign": "2026-12-02"}}},
+                        {**short, "extensions": [{"campaign": "2026-12-02", "iterations": 1500}]}):
+            with self.subTest(archive=archive), self.assertRaisesRegex(ValueError, "20000|campaign"):
+                combined.validate_short_counts(archive)
+        combined.validate_short_counts({**short, "specs": {"MAGE 3": {"iterations": 2000, "campaign": "2026-12-02"}},
+                                        "extensions": [{"campaign": "2026-12-02", "iterations": 2000}]})
+
+    def test_pairs_with_a_dropped_effect_must_be_those_measured_again_without_it(self):
+        sets = [{"main": 1, "off": 5028, "gain": 3, "se": 1}, {"main": 1, "off": 2, "gain": 1, "se": 1}]
+        short = {"iterations": 20000, "specs": {"MAGE 1": {"factions": {"a": {"main": {"setMeasurements": sets}}}}}}
+        with self.assertRaisesRegex(ValueError, "5028"):
+            combined.validate_short_counts(short)
+        entry = {"campaign": "2026-12-02", "iterations": 2000, "droppedEffects": [5028],
+                 "remeasuredPairs": {"MAGE 1": {"a": [[1, 5028]]}}}
+        combined.validate_short_counts({**short, "extensions": [entry]})
+        for stale in ({**entry, "remeasuredPairs": {"MAGE 1": {"a": [[1, 2]]}}}, {**entry, "droppedEffects": []}):
+            with self.subTest(stale=stale), self.assertRaisesRegex(ValueError, "5028"):
+                combined.validate_short_counts({**short, "extensions": [stale]})
+
+    def test_a_later_helm_row_budgets_its_cooldown_over_its_own_reference_route(self):
+        helm = {"id": 8348, "gain": 500, "se": 5, "schoolPct": {"fire": 10}, "usesPerRun": 1,
+                "passiveGain": 100, "passiveSE": 1, "iterations": 2000}
+        passive = {"activation": [], "usePack": 0, "useAfterSeconds": 0, "usesPerRun": {}}
+        active = dict(passive, activation=[8348], usePack=2, usesPerRun={"8348": 1})
+        dungeon = {"id": 8348, "gain": 900, "se": 10, "packDamage": [600, 600, 700], **active, "iterations": 2000,
+                   "activationTrials": [dict(passive, gain=0, se=0), dict(active, gain=600, se=5)]}
+        later = {"campaign": "2026-12-02", "iterations": 2000, "items": [8348], "baseline": 1000}
+        short = {"baseline": 1000, "items": [helm, {"id": 5, "gain": 250, "se": 1, "schoolPct": {}}], "extension": later}
+        route = {"baseline": 1000, "baselineAvgSeconds": 45, "baselinePackDamage": [500, 200, 300],
+                 "items": [dungeon, {"id": 5, "gain": 400, "se": 1, "packDamage": [500, 300, 600]}],
+                 "extension": {**later, "baselineAvgSeconds": 301, "baselinePackDamage": [500, 200, 300]}}
+        row = {r["id"]: r for r in combined._single_items(short, route, CAPS)["items"]}[8348]
+        # Over its own 301-second reference route the helm is ready on every run: 390 with the slot's 45 seconds.
+        self.assertEqual(row["routeAverageGain"], 900)
+
+    def test_a_later_row_is_paired_with_its_own_reference_run_and_keeps_its_count(self):
+        short = {"baseline": 100, "pairedItem": 3, "items": [
+            {"id": 5, "gain": 10, "se": .5, "schoolPct": {"frost": 100}},
+            {"id": 7, "gain": 8, "se": 1.5, "schoolPct": {"frost": 100}, "iterations": 2000}],
+            "extension": {"campaign": "2026-12-02", "iterations": 2000, "items": [7], "baseline": 80}}
+        route = {"baseline": 2000, "baselinePackDamage": [700, 600, 700], "pairedItem": 3, "items": [
+            {"id": 5, "gain": 40, "se": 4, "packDamage": [740, 600, 700]},
+            {"id": 7, "gain": 40, "se": 12, "packDamage": [740, 600, 700], "iterations": 2000}],
+            "extension": {"campaign": "2026-12-02", "iterations": 2000, "items": [7], "baseline": 2000,
+                          "baselinePackDamage": [700, 600, 700]}}
+        rows = {r["id"]: r for r in combined._single_items(short, route, CAPS)["items"]}
+        # 8 of 80 is 10 %, 10 of 100 is 10 %: equal shares of their own reference runs.
+        self.assertAlmostEqual(rows[7]["score"], rows[5]["score"])
+        self.assertEqual((rows[7]["shortIterations"], rows[7]["routeIterations"]), (2000, 2000))
+        self.assertNotIn("shortIterations", rows[5])
+        for block, change in ((short, {"items": []}), (short, {"iterations": 1500}), (route, {"baseline": 0})):
+            bad_short, bad_route = copy.deepcopy(short), copy.deepcopy(route)
+            target = bad_short if block is short else bad_route
+            target["extension"].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                combined._single_items(bad_short, bad_route, CAPS)
+        unmarked = copy.deepcopy(short)
+        del unmarked["extension"]
+        with self.assertRaisesRegex(ValueError, "reference run"):
+            combined._single_items(unmarked, route, CAPS)
+
     def test_dungeon_evidence_covers_each_wave_and_named_pet(self):
         row = {"packDamage": [20, 10, 15], "packHits": [4096, 4000, 4096], "avgSeconds": 41, "petDamage": 7}
         combined._route_evidence(row, 4096, "Raptor")

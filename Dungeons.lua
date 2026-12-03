@@ -277,7 +277,7 @@ function Dungeons.For(state)
     end
 
     local function Piece(slot, rank, pick, best)
-        return { id = pick.id, slot = slot, rank = rank, best = best, option = pick.option, list = pick.list,
+        return { id = pick.id, suffix = pick.suffix, slot = slot, rank = rank, best = best, option = pick.option, list = pick.list,
             owned = ns.Sources.Owned(pick.id, pick.copy),
             source = ns.Items.Get(pick.id) and ns.Sources.Describe(pick.id) or ns.Sources.Manual() }
     end

@@ -37,6 +37,7 @@ import hunter_bm
 import phases
 import pvp_factions
 import pvp_insignia
+import random_suffix
 import ranks
 import reputations
 import relics
@@ -74,6 +75,7 @@ PVP_VENDORS = {
     15127: "Samuel Hawke", 15126: "Rutherford Twing",              # Arathi Basin
     14753: "Illiyana Moonblaze", 14754: "Kelm Hargunth",           # Warsong Gulch
     13217: "Thanthaldis Snowgleam", 13219: "Jekyll Flandring",     # Alterac Valley
+    32333: 'Captain "Dapper" Danik Blackshaft', 32334: "Nixi Fireclaw",   # the Dalaran crater (QuestieDB 1.1.7)
 }
 # The League of Arathor, The Defilers, Frostwolf Clan, Stormpike Guard, Warsong Outriders, Silverwing Sentinels
 PVP_FACTIONS = frozenset((509, 510, 729, 730, 889, 890))
@@ -148,6 +150,8 @@ class Entry:
     preraid_option: bool = False  # scored normally in later phases, situational in pre-raid
     situational_only: bool = False  # pre-raid rank relies on a condition or an explicit recommendation
 
+    suffix: int | None = None  # the bonus id of the random suffix the piece was scored with (random_suffix.py)
+
     # Complete pre-raid sets beaten with this two-hander's recommended enchant.
     pre_raid_weapon_sets: tuple[tuple[str, int, int], ...] = ()
     weapon_set_side: str | None = None  # set only in the pre-raid view
@@ -196,10 +200,11 @@ class Entry:
         return self.seen or not seen_only
 
 
-def score(db, item_id: int, weights: dict, cls: str, melee: bool = False) -> float | None:
+def score(db, item_id: int, weights: dict, cls: str, melee: bool = False, gear: dict | None = None) -> float | None:
     """Weighted item stats. For a melee Hunter with corrected weights, value melee weapon DPS by the
-    attack power that adds as much damage to white swings. Ranged weapons keep their published weight."""
-    gear = db.gear.get(item_id)
+    attack power that adds as much damage to white swings. Ranged weapons keep their published weight.
+    `gear` is the piece with a random suffix, instead of the plain one."""
+    gear = gear or db.gear.get(item_id)
     if gear is None:
         return None
     stats = gear["stats"]
@@ -431,6 +436,10 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
                 continue   # another class's piece: ForeverDB pools by armor type
             if daggers and gear["kind"] != DAGGER:
                 continue
+            suffix = None
+            if ours:
+                gear, suffix = random_suffix.dressed(db, item_id, gear,
+                                                     lambda worn: score(db, item_id, weights, cls, melee, worn))
             stats = gear["stats"]
             if not _fits_style(pool, gear["inv"], spec_def["style"], dual_wields):
                 continue
@@ -452,7 +461,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             sourced = bool(item["groups"] & groups)
             if not sourced and "u" not in item["groups"]:
                 continue
-            value = (score(db, item_id, weights, cls, melee) or 0.0) + bonuses.get(item_id, 0)
+            value = (score(db, item_id, weights, cls, melee, gear) or 0.0) + bonuses.get(item_id, 0)
             value = two_hand_scores.get(item_id, value)
             armour_only = gear["armor"] > 0 and not gear["dps"] and not stats
             # A list ranked by simulation also holds what the weights give nothing and the simulator measures: a
@@ -467,17 +476,18 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
                 twin = None
             weighed[item_id] = value
             entries.append(Entry(
-                item_id=item_id, score=ranked.value(item_id, value) if ranked else value,
+                item_id=item_id, suffix=suffix,
+                score=(random_suffix.estimate if suffix else type(ranked).value)(ranked, item_id, value) if ranked else value,
                 side=item["side"], twin=twin,
                 seen="s" in flags, new="n" in flags, unique="U" in flags,
                 unsourced=not sourced or (rank_rewards and reputations.unconfirmed_watcher_ring(item)),
-                two_hand=gear["inv"] == INV_TWO_HAND, random="r" in flags, limit=item["limit"],
+                two_hand=gear["inv"] == INV_TWO_HAND, random="r" in flags or suffix is not None, limit=item["limit"],
                 phase=phases.item_phase(item), pvp=pvp_reward(item),
                 preraid_option=ours and item_id in pre_raid_options,
                 situational_only=(item_id in manual_options or item_id in pre_raid_options and bool(
                     stats.get(specs.HUMANOID_ATTACK_POWER) and weights.get(specs.HUMANOID_ATTACK_POWER))),
                 rank=ranks.required(item, gear), honor=ranks.sold_for_honor(item),
-                estimated=ranked is not None and not ranked.measured(item_id)))
+                estimated=ranked is not None and (suffix is not None or not ranked.measured(item_id))))
 
     # A few twin pairs have both ids in the pool: keep the Alliance one, which names the other as its twin.
     ids = {entry.item_id for entry in entries}

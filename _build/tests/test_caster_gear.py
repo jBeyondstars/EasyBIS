@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BUILD))
+sys.path[:0] = [str(BUILD), str(BUILD / "tests")]
 
 import caster_gear
 import fdb
@@ -51,3 +51,7 @@ class CasterGearTest(unittest.TestCase):
                     self.assertEqual(selected.off.best[1].id, 22319)
                     hammer = selected.main.best[1] if cls == "PALADIN" else selected.main.alts[1]
                     self.assertEqual(hammer.id, 22315)
+
+
+if __name__ == "__main__":
+    unittest.main()

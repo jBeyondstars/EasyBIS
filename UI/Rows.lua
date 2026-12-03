@@ -198,7 +198,9 @@ function Rows.Items(state, withAlts, list)
     if not slots then return all, facets end
     if withAlts == nil then withAlts = ns:GetOption("listAlts") end
 
+    local suffixes
     local function Add(slot, id, row)
+        row.suffix = suffixes[id]
         if not weave then row.why = ns.Notes.For(id, state.class, state.spec, list, slot) end
         AddItem(all, facets, slot, id, row)
     end
@@ -208,8 +210,10 @@ function Rows.Items(state, withAlts, list)
             local picks = slots[slot]
             local top = picks.best[1]
             local listed = {}
+            suffixes = {}
             for _, pick in ipairs(ns.Ladders.DisplayPicks(picks, withAlts)) do
                 listed[pick.id] = true
+                suffixes[pick.id] = pick.suffix
                 local bis = pick == top or pick == picks.best[2]
                 if pick.option then
                     Add(slot, pick.id, { bis = bis, option = pick.option })
@@ -239,6 +243,7 @@ function Rows.Items(state, withAlts, list)
                 all[#all + 1] = { kind = "note", slot = slot, text = OtherNote(slots, slot) }
                 for _, pick in ipairs(picks.other) do
                     listed[pick.id] = true
+                    suffixes[pick.id] = pick.suffix
                     if ns.Ladders.HasFlag(pick.entry, "x") then
                         Add(slot, pick.id, { bis = false, other = true, level = true })
                     elseif ns.Ladders.HasFlag(pick.entry, "e") then
@@ -329,7 +334,7 @@ function Rows.Character(state)
         local pick = picks.best[rank]
         local cell = { kind = "cell", place = place[1], slot = slot, rank = rank, ties = {} }
         if pick then
-            cell.id = pick.id
+            cell.id, cell.suffix = pick.id, pick.suffix
             cell.option = pick.option
             if pick.option or (rank == 1 and not (picks.best[2] and picks.best[2].option)) then
                 cell.tankOptions = picks.options

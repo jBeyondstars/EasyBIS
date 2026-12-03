@@ -179,7 +179,8 @@ local function Start()
                 order[row.id] = #ids
             end
             if not old or (bis and not old.bis) or (old.custom and not row.custom) then
-                wanted[row.id] = { bis = bis, slot = row.slot, custom = row.custom, option = row.option }
+                wanted[row.id] = { bis = bis, slot = row.slot, custom = row.custom, option = row.option,
+                    suffix = row.suffix }
             end
         end
     end
@@ -205,6 +206,8 @@ local function Start()
         panel.scan:SetText(L.AH_SCAN)
         local count = Draw()
         panel.status:SetText(complete and (count == 0 and L.AH_EMPTY or L.AH_COUNT:format(count)) or L.AH_INCOMPLETE)
+    end, function(id, link)   -- a piece the list picks with a random suffix: the others are not what it ranks
+        return not wanted[id].suffix or ns.Items.SuffixOf(link) == wanted[id].suffix
     end)
 end
 

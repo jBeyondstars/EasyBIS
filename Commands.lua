@@ -87,7 +87,7 @@ local function ItemCommand(rest)
         ns:Print(L.ITEM_USAGE)
         return
     end
-    local lines = ns.Tooltip.BuildLines(id)
+    local lines = ns.Tooltip.BuildLines(id, rest)
     if not lines[1] then
         ns:Print(L.ITEM_NOBODY:format(ns.Items.Link(id)))
         return
@@ -102,7 +102,7 @@ end
 local function Links(picks, rank)
     local links = {}
     for _, pick in ipairs(picks) do
-        local link = ns.Items.Link(pick.id)
+        local link = ns.Items.Link(pick.id, pick.suffix)
         local label = pick.option and pick.option.label or rank
         links[#links + 1] = label and (label .. " " .. link) or link
     end

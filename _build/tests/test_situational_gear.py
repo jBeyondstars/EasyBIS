@@ -5,7 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BUILD))
+sys.path[:0] = [str(BUILD), str(BUILD / "tests")]
 
 import fdb
 import ladders as generator
@@ -171,8 +171,11 @@ class SituationalGearClientTest(unittest.TestCase):
                                             if ladders.HasFlag(pick.entry, "j"):
                                                 self.assertEqual(index, sum(p.position < pick.position for p in ranked))
                                         if (cls, spec, mode, slot, phase) == ("DRUID", 2, "pve", "trinket", 0):
-                                            regular_ids = [14557, 272440, 19024, 13966, 4130, 280065,
-                                                           271903 if side == "a" else 272060]
+                                            # Since the tanks' PvE Stamina weighs 1.25 (specs.tank_stamina), the
+                                            # two faction seals' 10 Stamina pass Smotts' Compass's 12 dodge.
+                                            regular_ids = [14557, 272440, 19024, 13966,
+                                                           *((271903, 271906) if side == "a" else (272061, 272060)),
+                                                           4130]
                                             self.assertEqual(ordinary, regular_ids[:1 + count])
                                             self.assertEqual(rows[3].id, 11810)
 
@@ -213,13 +216,14 @@ class SituationalGearClientTest(unittest.TestCase):
                     if mode == "pve":
                         self.assertEqual(rows[1].id, 22321)
                         self.assertTrue(rows[1].level)
-                        self.assertTrue(next(row.bis for row in rows if row.id == 280065))
+                        # Blackhand's Breadth (11.0, measured with the 2026-11-30 candidates) passed Behemoth Bones (10.5).
+                        self.assertTrue(next(row.bis for row in rows if row.id == 13965))
                     else:
                         seal = next(row for row in rows if row.id == 18465)
                         self.assertTrue(seal.level, "the PvP score includes attack power against humanoids")
                         self.assertFalse(seal.bis)
 
-    def test_faction_hit_trinkets_can_earn_pre_raid_bis_with_their_base_stats(self):
+    def test_faction_hit_trinkets_come_after_blackhands_breadth_once_it_is_measured(self):
         for faction, side, item in (("Alliance", "a", 270275), ("Horde", "h", 19120)):
             game = Game(cls="WARRIOR", faction=faction, locale="frFR")
             game.ns.SetPhase(game.ns, 0)
@@ -231,9 +235,10 @@ class SituationalGearClientTest(unittest.TestCase):
             self.assertEqual(len(choices), 1)
             index, row = choices[0]
             frame = browser.window.rows[index]
-            self.assertEqual(strip_colors(frame.rank.GetText(frame.rank)), "BIS")
-            self.assertTrue(row.bis)
-            self.assertEqual(row.gap, 0)
+            # Blackhand's Breadth (13965), measured since 2026-12-01, adds more than their base stats
+            self.assertEqual(strip_colors(frame.rank.GetText(frame.rank)), "Situationnel")
+            self.assertFalse(row.bis)
+            self.assertIn(13965, [r.id for r in browser.window.rowData.values() if r.bis])
             self.assertIn("cap de toucher", row.why)
 
             ladders = game.ns.Ladders
@@ -243,10 +248,18 @@ class SituationalGearClientTest(unittest.TestCase):
                 trinkets = ladders.Compute(data, 1, mode, flt)["trinket"]
                 picks = [pick for group in (trinkets.best, trinkets.alts) for pick in group.values() if pick.id == item]
                 self.assertEqual(len(picks), 1)
-                self.assertFalse(ladders.HasFlag(picks[0].entry, "j"))
+                # Counterattack Lodestone, in ForeverDB's lists since 2026-11-30, takes the pre-raid PvP place its base
+                # stats used to earn: there it is the option it is before the raids.
+                best = {pick.id for pick in trinkets.best.values()}
+                self.assertEqual(ladders.HasFlag(picks[0].entry, "j"), (phase, mode) == (0, "pvp"))
+                if (phase, mode) == (0, "pvp"):
+                    self.assertEqual(best, {280065, 18537})
 
     def test_survival_hunter_medallion_is_bis_and_heart_stays_situational(self):
-        for faction, side, medal in (("Alliance", "a", 270275), ("Horde", "h", 19120)):
+        """In PvE. In PvP, since the hotfixes of 2026-12-01 weigh a point of Stamina 1.5 (specs.pvp_stamina), the
+        battleground talisman and seal (12 and 10 Stamina) lead, the medallion the first alternative."""
+        for faction, side, medal, talisman, seal in (("Alliance", "a", 270275, 20071, 271903),
+                                                     ("Horde", "h", 19120, 20072, 272061)):
             game = Game(cls="HUNTER", faction=faction)
             ladders = game.ns.Ladders
             data = ladders.Decode("HUNTER")
@@ -255,10 +268,14 @@ class SituationalGearClientTest(unittest.TestCase):
                 picks = ladders.Compute(data, 4, mode, flt).trinket
                 optional = {pick.id for pick in picks.alts.values() if ladders.HasFlag(pick.entry, "j")}
                 self.assertIn(22321, optional)
-                self.assertIn(medal, {pick.id for pick in picks.best.values()})
-                # Behemoth Bones comes next: the first alternative in PvE, the second trinket with the PvP weights
-                bones = picks.best if mode == "pvp" else picks.alts
-                self.assertIn(280065, {pick.id for pick in bones.values()})
+                best = [pick.id for pick in picks.best.values()]
+                alternatives = [pick.id for pick in picks.alts.values()]
+                if mode == "pve":
+                    self.assertIn(medal, best)
+                    self.assertEqual(alternatives[0], 280065, "Behemoth Bones comes next")
+                else:
+                    self.assertEqual(best, [talisman, seal])
+                    self.assertEqual(alternatives[:2], [medal, 280065])
             self.assertEqual(game.ns.Sources.Describe(22321).detail, "Overlord Wyrmthalak")
 
     def test_ranged_hunters_do_not_recommend_hand_of_justice(self):
@@ -354,3 +371,7 @@ class SituationalGearClientTest(unittest.TestCase):
                     self.assertTrue(rows[3].level)
                     self.assertFalse(rows[3].bis or rows[3].tie)
                     self.assertEqual([row.id for row in rows if row.id not in added][-1], 17774)
+
+
+if __name__ == "__main__":
+    unittest.main()

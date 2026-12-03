@@ -68,13 +68,15 @@ local function ReadClass(class, filter)
                     Add(byItem, pick.id, { class = class, spec = spec, list = list, slot = slot, position = position,
                         beyondAltLimit = position > lastAltPosition or nil,
                         bis = best or ns.Ladders.IsTie(picks, pick), option = pick.option,
-                        recommended = best and list ~= "weave" and ns.Ladders.HasFlag(pick.entry, "c") or nil })
+                        recommended = best and list ~= "weave" and ns.Ladders.HasFlag(pick.entry, "c") or nil,
+                        suffix = pick.suffix })
                 end
                 -- the weapons of the other style (a one-hander when a two-hander is best) are alternatives too
                 for index, pick in ipairs(picks.other) do
                     local position = #displayed + index
                     Add(byItem, pick.id, { class = class, spec = spec, list = list, slot = slot,
-                        bis = false, position = position, beyondAltLimit = position > lastAltPosition or nil })
+                        bis = false, position = position, beyondAltLimit = position > lastAltPosition or nil,
+                        suffix = pick.suffix })
                 end
             end
         end

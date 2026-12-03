@@ -108,3 +108,7 @@ class AoeJewelryTest(unittest.TestCase):
                     dict(passive, activeTrial=dict(trial, offensiveBuff=None))):
             with self.subTest(row=row), self.assertRaises(ValueError):
                 jewelry.validate_row(280071, row)
+
+
+if __name__ == "__main__":
+    unittest.main()

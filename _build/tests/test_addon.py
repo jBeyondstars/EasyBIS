@@ -41,7 +41,8 @@ EYE_OF_REND = 12587          # a drop of Upper Blackrock Spire, an alternative o
 DRAGONSCALE_HELM = 252605    # Black Dragonscale Helm: the best PvE head of Enhancement Shaman, for both factions
 GRAND_MARSHALS_DEMOLISHER = 23455   # the best PvE weapon of an Alliance Enhancement Shaman, PvP rewards counted;
 HIGH_WARLORDS_DESTROYER = 23465     # the Horde wears its twin
-ATIESH = 22589               # a Naxxramas quest reward: Classic data only
+ATIESH = 22589               # a Naxxramas quest reward: ForeverDB left it out on 2026-11-30, the game still shows it,
+#                              and it counts with the items of no known source (UNKNOWN_TOO)
 MAGEBLADE = 23451            # Grand Marshal's Mageblade (Alliance), a rank 14 one-hander: the best main hand of a
 #                              Fire Mage before the raids. A PvP-rank reward is ranked in the PvE list on its stats.
 VAULTED_SECRETS = 21413      # a one-hander of Ahn'Qiraj: an alternative for a Fire Mage once every raid counts
@@ -49,6 +50,7 @@ MARK_OF_FORDRING = 15411     # a neck several classes want in PvE, the Shaman am
 # The saved option of a player who counts the PvP rewards in the PvE lists, which leave them out until
 # then: the examples above that are PvP rewards (the leggings, the Mageblade) need it.
 WITH_PVP = "EasyBISDB = { pvpRewards = { pve = true } }"
+UNKNOWN_TOO = "EasyBISDB = { unsourced = true, pvpRewards = { pve = true } }"
 EVERYTHING = phases.LATER
 
 
@@ -249,7 +251,7 @@ class AddonTest(unittest.TestCase):
             fallback = game.ns.Ladders.Compute(data, 1, "pve", flt)
             self.assertEqual((fallback.main.best[1].id, fallback.off.best[1].id), (2243, 18316))
             rules[key] = True
-            for (seen, reward, expected) in ((True, False, 271928 if side == "a" else 272083),
+            for (seen, reward, expected) in ((True, False, 13964),
                                              (False, True, 20069 if side == "a" else 20220)):
                 flt.seenOnly, flt.pvpRewards, flt.rankCap = seen, reward, None
                 self.assertEqual(game.ns.Ladders.Compute(data, 1, "pve", flt).main.best[1].id, expected)
@@ -359,8 +361,10 @@ class AddonTest(unittest.TestCase):
                 self.assertEqual([pick.id for pick in picks], expected[slot][0] + expected[slot][1], slot)
                 self.assertTrue(all(pick.entry.rank <= 6 for pick in picks), slot)
         head = game.ns.Ladders.For("PRIEST", 3, "pvp").head.best[1]
-        self.assertEqual(self.db.items[head.id]["name"], "Premier Voidcloth Diadem", "Alliance honor helm, with no rank")
-        self.assertEqual(game.ns.Sources.Describe(head.id).detail, "Honor")
+        self.assertEqual(self.db.items[head.id]["name"], "Virtuous Cowl", "a second dungeon set's, read in the game on 2026-11-30")
+        alternatives = [pick.id for pick in game.ns.Ladders.For("PRIEST", 3, "pvp").head.alts.values()]
+        self.assertIn(272814, alternatives, "Premier Voidcloth Diadem, the Alliance honor helm, with no rank")
+        self.assertEqual(game.ns.Sources.Describe(272814).detail, "Captain Dirgehammer")
         self.assertEqual(game.slash("now"), ["Easy BIS: Available now: off."])
         self.assertEqual(game.ns.Ladders.For("PRIEST", 3, "pvp").head.best[1].id, before)
 
@@ -369,8 +373,10 @@ class AddonTest(unittest.TestCase):
             with self.subTest(faction=faction):
                 game = Game(cls="PRIEST", faction=faction, saved="EasyBISDB = { availableNow = true }")
                 head = game.ns.Ladders.For("PRIEST", 3, "pvp").head
-                self.assertEqual([pick.id for pick in head.best.values()], [own])
+                # Virtuous Cowl, of the second dungeon set, is ahead of it since the game was read on 2026-11-30
+                self.assertEqual([pick.id for pick in head.best.values()], [226957])
                 alternatives = [pick.id for pick in head.alts.values()]
+                self.assertIn(own, alternatives)
                 self.assertNotIn(opposing, alternatives)
                 self.assertIn(22302, alternatives)  # Ironweave Cowl, available to either faction
 
@@ -605,18 +611,30 @@ class AddonTest(unittest.TestCase):
                           "/easybis faction auto y revient."])
 
     def test_options_change_the_lists(self):
-        # The best PvP head of an Alliance Enhancement Shaman who counts the PvP rewards has no known source;
-        # the next one is crafted.
-        game = Game(saved=WITH_PVP)
-        before = game.ns.Ladders.For("SHAMAN", 2, "pvp").head.best[1].id
-        self.assertEqual(before, self.expected_picks("SHAMAN", 2, "pvp", default_filter(pvp=True))["head"][0][0])
+        # The example, taken from the data: a list whose best pick has no known source.
+        # A list can be empty under one filter (the rings of The Watchers left the pre-raid phase on 2026-12-02).
+        # Either list will do: with Stamina at 1.5 in PvP (the hotfixes of 2026-12-01) and those rings gone, every
+        # pre-raid PvP list has a best pick with a known source, and the example is a PvE list.
+        known, all_of_them = default_filter(pvp=True), default_filter(unsourced=True, pvp=True)
+
+        def first(token, spec, mode, flt, slot):
+            best = self.expected_picks(token, spec, mode, flt)[slot][0]
+            return best[0] if best else None
+
+        token, spec, mode, slot = next(
+            (token, spec, mode, slot) for mode in ("pvp", "pve") for token in self.kept for spec in self.kept[token]
+            for slot, _ in ladders.SLOTS
+            if slot not in ("main", "off") and first(token, spec, mode, known, slot) is not None
+            and first(token, spec, mode, known, slot) != first(token, spec, mode, all_of_them, slot))
+        game = Game(cls=token, saved=WITH_PVP)
+        before = game.ns.Ladders.For(token, spec, mode)[slot].best[1].id
+        self.assertEqual(before, self.expected_picks(token, spec, mode, known)[slot][0][0])
         game.ns.SetOption(game.ns, "unsourced", True)
-        after = game.ns.Ladders.For("SHAMAN", 2, "pvp").head.best[1].id
-        self.assertNotEqual(before, after, "counting items with no known source did not change the head pick")
-        self.assertEqual(after, self.expected_picks("SHAMAN", 2, "pvp",
-                                                    default_filter(unsourced=True, pvp=True))["head"][0][0])
+        after = game.ns.Ladders.For(token, spec, mode)[slot].best[1].id
+        self.assertNotEqual(before, after, "counting items with no known source did not change the pick")
+        self.assertEqual(after, self.expected_picks(token, spec, mode, all_of_them)[slot][0][0])
         game.ns.SetOption(game.ns, "unsourced", False)
-        self.assertEqual(game.ns.Ladders.For("SHAMAN", 2, "pvp").head.best[1].id, before)
+        self.assertEqual(game.ns.Ladders.For(token, spec, mode)[slot].best[1].id, before)
 
     def test_each_list_counts_the_pvp_rewards_or_not(self):
         # The PvP list counts them and the PvE list leaves them out, until the player says otherwise for
@@ -696,13 +714,13 @@ class AddonTest(unittest.TestCase):
         # The example: a Fire Mage wears a one-hander before the raids, and Atiesh once every raid counts.
         # The generator says whether the data still tells that story; the ids only name it.
         example = "the lists changed: this test needs another example"
-        early = self.expected_picks("MAGE", 2, "pve", default_filter(pvp=True))
-        late = self.expected_picks("MAGE", 2, "pve", default_filter(phase=EVERYTHING, pvp=True))
+        early = self.expected_picks("MAGE", 2, "pve", default_filter(unsourced=True, pvp=True))
+        late = self.expected_picks("MAGE", 2, "pve", default_filter(unsourced=True, phase=EVERYTHING, pvp=True))
         self.assertEqual((early["twoHand"], early["main"][0]), (False, [MAGEBLADE]), example)
         self.assertEqual((late["twoHand"], late["main"][0]), (True, [ATIESH]), example)
         self.assertEqual(set(late["other"]["main"][:2]), {MAGEBLADE, VAULTED_SECRETS}, example)
 
-        game = Game(cls="MAGE", saved=WITH_PVP)
+        game = Game(cls="MAGE", saved=UNKNOWN_TOO)
         before = game.ns.Ladders.For("MAGE", 2, "pve")
         self.assertFalse(before.twoHand)
         self.assertEqual(before.main.best[1].id, MAGEBLADE)
@@ -771,7 +789,11 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(shaman, [("<classicon-shaman> Shaman Enhancement", "BIS PvE")])
         # the same answer as the generator, class by class
         wanted = {hit[0] for hit in self.expected_hits(default_filter())[DRAGONSCALE_HELM]}
-        self.assertEqual({line[0].split()[1] for line in lines}, {token.capitalize() for token in wanted})
+        # a class that wants it in its AoE and dungeon list alone has a line too: the Shockadin
+        elsewhere = {line[0].split()[1] for line in lines if line[1].endswith("AoE/Dung") and "·" not in line[1]}
+        self.assertEqual(elsewhere, {"Paladin"})
+        self.assertEqual({line[0].split()[1] for line in lines},
+                         {token.capitalize() for token in wanted} | elsewhere)
 
     def test_tooltip_gets_the_lines(self):
         game = Game()
@@ -1049,7 +1071,7 @@ class AddonTest(unittest.TestCase):
         chat = game.slash("list 2")
         self.assertEqual(chat[0], "Easy BIS: Shaman Enhancement, Level 60 PvE:")
         self.assertEqual(len(chat), 1 + 15)
-        self.assertIn("[Eye of Rend]", chat[1])       # the English name, the game has not loaded the item
+        self.assertIn("[Face of The Five Thunders]", chat[1])       # the English name, the game has not loaded the item
         self.assertTrue(chat[1].startswith("Easy BIS:   Head: BIS "))
         self.assertIn("two-hander", next(line for line in chat if "Off hand" in line))
         # A Fire Mage lists both weapon styles and keeps the situational staff among the alternatives.
@@ -1076,11 +1098,9 @@ class AddonTest(unittest.TestCase):
             slots = game.ns.Ladders.For("PALADIN", 4, mode)
             self.assertTrue(slots.twoHand, mode)
             self.assertEqual(len(slots.off.best), 0, mode)
+            picks = self.expected_picks("PALADIN", 4, mode, default_filter())
             for slot, _ in ladders.SLOTS:
-                visible = [entry for entry in self.kept["PALADIN"][4][mode][slot] if entry.passes(flt)]
-                best, _ = ladders.picks(slot, visible)
-                self.assertEqual([pick.id for pick in slots[slot].best.values()],
-                                 [entry.shown("a") for entry in best], f"{mode} {slot}")
+                self.assertEqual([pick.id for pick in slots[slot].best.values()], picks[slot][0], f"{mode} {slot}")
             # its PvE list is ranked by simulation (WoWSims Forever's Holy Shock build), its PvP list on the weights
             self.assertEqual(game.ns.Ladders.Measured("PALADIN", 4, mode) is not None, mode == "pve", mode)
 
@@ -1103,7 +1123,7 @@ class AddonTest(unittest.TestCase):
         for spec, modes in self.kept["PALADIN"].items():
             for mode, slots in modes.items():
                 for slot, entries in slots.items():
-                    visible = [entry for entry in entries if entry.passes(for_list(flt, mode))]
+                    visible = ladders.visible(entries, for_list(flt, mode))
                     best, others = ladders.picks(slot, visible)
                     for entry in best + others:
                         wanted.setdefault(entry.shown("a"), set()).add(spec)

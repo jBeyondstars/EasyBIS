@@ -103,3 +103,7 @@ class MeleeWeaponComparisonTest(unittest.TestCase):
                     for spell in buffs:
                         procs = [a for a in player["auras"] if a["id"].get("spellId") == spell]
                         self.assertGreater(sum(a["uptimeSecondsAvg"] for a in procs), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -9,7 +9,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 BUILD = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BUILD))
+sys.path[:0] = [str(BUILD), str(BUILD / "tests")]
 import fdb
 import ladders
 import luaout

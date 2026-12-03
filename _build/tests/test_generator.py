@@ -40,6 +40,7 @@ import notes  # noqa: E402
 import phases  # noqa: E402
 import pvp_insignia  # noqa: E402
 import ranks  # noqa: E402
+import shared_pools  # noqa: E402
 import questie  # noqa: E402
 import relics  # noqa: E402
 import reputations  # noqa: E402
@@ -55,6 +56,18 @@ except ImportError:  # pragma: no cover
 
 CACHE = BUILD / "cache" / "ForeverDB"
 GOLDEN = TESTS / "golden" / "site_2026-11-14.json"
+
+
+def after_hotfix(cls: str, slug: str, stamina: float) -> float:
+    """A PvP Stamina weight of before the hotfixes of 2026-12-01, as specs.pvp_stamina gives it."""
+    return round(stamina * specs.stamina_factor(cls, slug), 3)
+
+
+def shockadin_pvp() -> dict:
+    """The Shockadin's PvP weights as the lists use them: shockadin.PVP, the conditional attack power added and the
+    Stamina of after the hotfixes of 2026-12-01."""
+    return {**shockadin.PVP, specs.HUMANOID_ATTACK_POWER: shockadin.PVP[specs.ATTACK_POWER],
+            specs.STAMINA: after_hotfix("PALADIN", shockadin.SLUG, shockadin.PVP[specs.STAMINA])}
 
 # What the addon will do with a data file: run it with (addon name, namespace).
 LUA_READER = r"""
@@ -139,6 +152,7 @@ class GeneratorTest(unittest.TestCase):
 
     SHOCKADIN = ("PALADIN", 4)
     STALWART_HELM = 250599        # Strength, 2% hit and 38 spell power: the Shockadin's best head before the raids
+    SOULFORGE_FACEGUARD = 226989  # 33 Stamina: its best PvP head since the hotfixes of 2026-12-01
     SPELLBLASTING = "s1219580"    # Enchant 2H Weapon - Spellblasting, +65 spell power
     HOLY_POWER_GLOVES = "Enchant Gloves - Holy Power"
 
@@ -154,18 +168,22 @@ class GeneratorTest(unittest.TestCase):
         for number in (1, 3):
             expected = copy.deepcopy(theirs[number])
             if number == 1:
-                # Holy adds a one-handed mace, held tome and two caster trinkets.
-                expected["pools"] = {"mh": [(22315, 56)], "oh": [(22319, 56)],
-                                     "trinket": [(12930, 55), (13968, 55)]}
+                # Holy adds the caster trinket ForeverDB pools for no class; the mace, the tome and Eye of the Beast
+                # are in the class's pools since its data of 2026-11-30.
+                expected["pools"] = {"mh": [], "oh": [], "trinket": [(12930, 55)]}
+                held = {item for pool in ("mh", "oh", "trinket")
+                        for item, _ in self.published.classes["PALADIN"]["pools"][pool]}
+                self.assertLessEqual({22315, 22319, 13968}, held)
             pvp = expected["weights"]["pvp"]
             if specs.ATTACK_POWER in pvp:
                 pvp[specs.HUMANOID_ATTACK_POWER] = pvp[specs.ATTACK_POWER]
+            pvp[specs.STAMINA] = after_hotfix("PALADIN", theirs[number]["slug"], pvp[specs.STAMINA])
             self.assertEqual(ours[number], expected)
         added = ours[4]
         self.assertEqual((added["name"], added["role"], added["style"], added["slug"]),
                          ("Shockadin", "Melee DPS", "2h", "shockadin"))
         self.assertTrue(added["added"])
-        pvp = {**shockadin.PVP, specs.HUMANOID_ATTACK_POWER: shockadin.PVP[specs.ATTACK_POWER]}
+        pvp = shockadin_pvp()
         self.assertEqual(added["weights"], {"lvl": shockadin.PVE, "raid": shockadin.PVE, "pvp": pvp})
         self.assertEqual([number for number, spec in ours.items() if spec.get("added")], [4])
 
@@ -189,11 +207,13 @@ class GeneratorTest(unittest.TestCase):
             self.assertEqual(paladin[number]["weights"]["pvp"]["armor"], shockadin.FOREVERDB_PVP_ARMOR)
         # ... but for armor, which counts more: plate matters to this build in PvP, said the addon's author, and at
         # ForeverDB's 0.02 a cloth belt led the waists over a plate one with 331 more armor and 14 more Stamina.
+        # Since the hotfixes of 2026-12-01 Stamina counts more too (specs.pvp_stamina): Brigam Girdle's 18 put it
+        # ahead of Vindicator's Belt, and Belt of the Archmage, cloth, is fifth.
         self.assertEqual(pvp["armor"], 0.05)
         flt = ("a", False, False, phases.CURRENT, True, None)
         waists = [e.item_id for e in self.full[*self.SHOCKADIN, "pvp", "waist"] if e.passes(flt) and not e.rank]
-        redeemer, soulforge, vindicator, archmage = 272405, 226986, 272404, 18405
-        self.assertEqual(waists[:4], [redeemer, soulforge, vindicator, archmage])
+        redeemer, soulforge, brigam, vindicator, archmage = 272405, 226986, 13142, 272404, 18405
+        self.assertEqual(waists[:5], [redeemer, soulforge, brigam, vindicator, archmage])
         self.assertAlmostEqual(pvp[31], (ep[31] - shockadin.EP_HOLY_SPELL_HIT) / ep[45], places=3)
 
     def test_the_shockadin_changes_no_other_list(self):
@@ -233,7 +253,9 @@ class GeneratorTest(unittest.TestCase):
         cls, spec = self.SHOCKADIN
         leggings, gauntlets, deathmist, bonescythe = 16687, 16672, 22074, 22477
         pools = self.db.classes[cls]["pools"]
-        self.assertNotIn(leggings, {item for item, _ in pools["legs"]})
+        # both come from a boss: shared with every Paladin (shared_pools.py) since 2026-11-30, and no longer borrowed
+        self.assertTrue({leggings, gauntlets} <= set(self.db.shared))
+        self.assertIn(leggings, {item for item, _ in pools["legs"]})
         self.assertIn(leggings, {entry.item_id for entry in self.full[cls, spec, "pve", "legs"]})
         self.assertIn(gauntlets, {entry.item_id for entry in self.full[cls, spec, "pve", "hands"]})
         self.assertIn(deathmist, self.db.class_unknown)
@@ -243,7 +265,14 @@ class GeneratorTest(unittest.TestCase):
             self.assertNotIn(bonescythe, ids)
         borrowed = self.db.classes[cls]["specs"][spec]["pools"]
         self.assertEqual({pool for pool in borrowed if pool in ("mh", "2h", "oh", "ranged")}, set())
-        self.assertTrue({(12930, 55), (13968, 55)}.issubset(borrowed["trinket"]))
+        self.assertIn((12930, 55), borrowed["trinket"])
+        # what it borrows still is what ForeverDB pools for other classes alone, and no other Paladin list holds it
+        own = {slot: {item for item, _ in borrowed[slot]} - {item for item, _ in pools[slot]} for slot in ("chest", "legs", "hands")}
+        for slot, ids in own.items():
+            listed = ids & {entry.item_id for entry in self.full[cls, spec, "pve", slot]}
+            self.assertTrue(listed, f"{slot}: nothing borrowed is listed")
+            for other in (1, 2, 3):
+                self.assertFalse(ids & {entry.item_id for entry in self.full[cls, other, "pve", slot]}, (other, slot))
         holy = self.db.classes[cls]["specs"][1]["pools"]
         self.assertEqual(set(holy), {"mh", "oh", "trinket"})
         for mode in ladders.MODES:
@@ -253,8 +282,6 @@ class GeneratorTest(unittest.TestCase):
             self.assertEqual(self.full[cls, spec, mode, "off"], [])
         for other in (2, 3):
             self.assertNotIn("pools", self.db.classes[cls]["specs"][other])
-        for other in (1, 2, 3):
-            self.assertNotIn(leggings, {entry.item_id for entry in self.full[cls, other, "pve", "legs"]})
 
     def test_hand_of_justice_is_not_a_shockadins(self):
         """Measured on WoWSims' Holy Shock build it adds 5 DPS where the best trinkets add 9: it is listed on its 12
@@ -266,19 +293,19 @@ class GeneratorTest(unittest.TestCase):
 
     def test_the_shockadins_pve_list_is_ranked_by_simulation(self):
         """WoWSims has the build (Holy Shock, of its Retribution Paladin), so the PvE list is measured like the other
-        damage dealers'. It puts the fast two-handers first, which the weights could not see: Seal of Righteousness
-        adds a share of the spell power to every swing, whatever the weapon's speed."""
+        damage dealers'. Since the site's build swings Seal of Command, Destiny comes first; a fast two-hander is
+        scored on Seal of Righteousness when it does more with it (the per-faction table: test_addon)."""
         cls, spec = self.SHOCKADIN
         self.assertIn((cls, spec), self.db.simulated.specs)
         main = [entry for entry in self.full[cls, spec, "pve", "main"] if entry.passes(("a", False, False, 0, False, None))]
-        self.assertEqual(main[0].item_id, 2801, "Blade of Hanna, 2.0 a swing")
+        self.assertEqual(main[0].item_id, 647, "Destiny, the weapon of the site's Holy Shock build")
         zealous = next(place for place, entry in enumerate(main) if entry.item_id == 276397)   # the weights' first
         self.assertGreater(zealous, 10, "Hand of the Zealous, 3.7 a swing and 68 spell power")
         self.assertIsNone(simulated.ranking(self.db, cls, spec, "pvp", "main"))
 
     def test_the_shockadins_pvp_list_is_ranked_on_its_weights(self):
         cls, spec = self.SHOCKADIN
-        pvp = {**shockadin.PVP, specs.HUMANOID_ATTACK_POWER: shockadin.PVP[specs.ATTACK_POWER]}
+        pvp = shockadin_pvp()
         for mode, weights in (("pvp", pvp),):
             for slot, _ in ladders.SLOTS:
                 for entry in self.full[cls, spec, mode, slot]:
@@ -295,7 +322,9 @@ class GeneratorTest(unittest.TestCase):
                                      f"{entry.item_id} only heals")
         flt = (*("a", False, False, phases.CURRENT), True, None)
         head = [entry for entry in self.full[cls, spec, "pvp", "head"] if entry.passes(flt) and not entry.pvp]
-        self.assertEqual(head[0].item_id, self.STALWART_HELM)
+        # Since the hotfixes of 2026-12-01 a point of Stamina weighs 1.5 (specs.pvp_stamina): Soulforge Faceguard's 33
+        # put it ahead of Stalwart Helm, which has none, in PvP only.
+        self.assertEqual([entry.item_id for entry in head[:2]], [self.SOULFORGE_FACEGUARD, self.STALWART_HELM])
         # a PvP reward is ranked on its stats in both lists, as everywhere
         self.assertTrue(any(entry.pvp for entry in self.full[cls, spec, "pve", "main"]))
 
@@ -940,7 +969,7 @@ class GeneratorTest(unittest.TestCase):
             self.assertIn(catalog.gear[item_id]["inv"], corrections.WEAPONS)
         self.assertIn(22315, ids)
         ranked = {entry.item_id for (_, _, _, slot), ladder in self.full.items() if slot == "main" for entry in ladder}
-        read = set(ids) | set(capture.capture_ids(catalog)["unlisted"])   # the weapons added from the game
+        read = set(ids) | set(capture.left_out(capture.capture_ids(catalog)))   # the weapons added from the game
         read |= set(corrections.HAND_LISTED)   # ... and the ones written by hand, under the level the capture reads from
         self.assertLessEqual(ranked, read, "a main-hand entry of a ladder is not on the capture's list")
 
@@ -1000,7 +1029,9 @@ class GeneratorTest(unittest.TestCase):
             self.assertNotIn(item_id, self.published.items)
             item = self.db.items[item_id]
             self.assertEqual((item["name"], item["groups"]), (name, frozenset(source[0] for source in sources)))
-            self.assertTrue(all(source[-1] == corrections.SOURCE_LABEL for source in item["sources"]))
+            # the label of a source read outside Forever, until the drop is counted there (corrections.confirm)
+            self.assertTrue(all(source[-1] in (corrections.SOURCE_LABEL, corrections.DROP_LABEL)
+                                for source in item["sources"]))
             self.assertNotIn("added", item)   # listed as ForeverDB lists an item: a source, and the phase it needs
         default = ("a", False, False, phases.CURRENT, True, None)
         for slot in ("main", "off"):
@@ -1023,7 +1054,11 @@ class GeneratorTest(unittest.TestCase):
         self.assertFalse((pooled | spec_items) & absent, "an item the game does not have is still in a pool")
         self.assertLessEqual(set(game.dropped), absent)
         settled = set(self.db.confirmed.settled)
+        crafted = set(self.db.crafted) - settled
+        sourced = set(game.added) & set(self.db.verified_sources)
+        later_raids = set(self.db.filled.raids)
         self.assertTrue(settled and settled <= set(game.added))
+        self.assertTrue(later_raids and later_raids <= set(game.added))
         for item_id in settled:
             item = self.db.items[item_id]
             self.assertTrue(any(source[0] == "d" and source[-1] == corrections.DROP_LABEL for source in item["sources"]))
@@ -1033,7 +1068,24 @@ class GeneratorTest(unittest.TestCase):
             self.assertIn(item_id, pooled)
             if item_id in settled:
                 continue   # its drop was counted in Forever (corrections._settle_added): a dungeon's item, or a raid's
+            if item_id in crafted:
+                continue   # ForeverDB's own recipes make it (corrections.craft): a crafted piece
+            if item_id in self.db.verified_sources:
+                continue   # its source was verified by hand
+            if item_id in later_raids:
+                # every source read in QuestieDB is a raid Forever has not opened (corrections.fill): the source
+                # is known, and the piece still counts only once every phase does
+                self.assertEqual(("u" in self.db.items[item_id]["groups"], self.db.items[item_id]["phase"]),
+                                 (False, phases.LATER), self.db.items[item_id]["name"])
+                continue
             self.assertEqual((self.db.items[item_id]["groups"], self.db.items[item_id]["phase"]), (frozenset("u"), phases.LATER))
+        # a piece ForeverDB's recipes make takes that craft, and the phase its materials need
+        self.assertTrue(crafted <= set(game.added))
+        for item_id in crafted:
+            item = self.db.items[item_id]
+            self.assertEqual((item["groups"], item["sources"][0][0], item["sources"][0][-1]),
+                             (frozenset("c"), "c", corrections.CRAFT_LABEL), item["name"])
+            self.assertEqual(item["phase"], phases.source_phase(item["sources"][0], item["name"]))
         self.assertFalse(set(game.added) & set(corrections.NOT_FOR_PLAYERS))
         shown = luaout.shown_ids(self.kept)
         self.assertFalse(shown & absent, "an item the game does not have is in a list, or is a list item's twin")
@@ -1062,11 +1114,29 @@ class GeneratorTest(unittest.TestCase):
                         own = lambda shown: [[dataclasses.replace(entry, score=0.0) if entry.level else entry
                                               for entry in rows] for rows in shown]
                         for slot in now:
-                            if any(entry.item_id in settled or entry.item_id in self.db.placed
-                                   for rows in now[slot] for entry in rows):
-                                continue   # a piece added from the game takes a row there: its drop was counted
+                            # a one-hander that comes to the main hand can turn the style shown: the off hands
+                            # follow (Sageblade, crafted, takes the staff's place in the Arcane Mage's list)
+                            rows_now = [rows for hand in (("main", "off") if slot in ("main", "off") else (slot,))
+                                        for rows in now.get(hand, ())]
+                            if any(entry.item_id in settled or entry.item_id in crafted or entry.item_id in sourced
+                                   or entry.item_id in later_raids
+                                   or entry.item_id in self.db.placed for rows in rows_now for entry in rows):
+                                continue   # a piece added from the game takes a row there: its drop was counted,
+                                #            ForeverDB's recipes make it, its source was verified by hand, or a
+                                #            raid not open yet gives it (shown once every phase counts)
                             if own(now[slot]) != own(then[slot]):
-                                lost = {entry.item_id for rows in then[slot] for entry in rows} & gone
+                                shown_then = {entry.item_id for rows in then[slot] for entry in rows}
+                                # ... or the game's tooltip opens to this class a piece the data keeps for another
+                                if any(token not in before.class_only.get(entry.item_id, (token,))
+                                       for rows in now[slot] for entry in rows):
+                                    continue
+                                # ... or the game's tooltip keeps the piece for another class (game.json "restricted")
+                                lost = shown_then & gone | {item_id for item_id in shown_then
+                                                            if token not in self.db.game_classes.get(item_id, (token,))}
+                                if slot == "off" and "main" in then:
+                                    # a Hunter's off hands are those measured behind the filter's first one-hander
+                                    # (hunter_bm): the main hand lost changes which
+                                    lost |= {entry.item_id for rows in then["main"] for entry in rows} & gone
                                 self.assertTrue(lost, f"{token} {spec} {mode} {slot} {flt} changed with nothing dropped")
 
 
@@ -1212,10 +1282,13 @@ class GeneratorTest(unittest.TestCase):
             self.assertFalse(reputations.unconfirmed_watcher_ring(dict(item, groups={"e", "v"})))
         rings = [entry for entry in self.full["PRIEST", 1, "pve", "finger"] if entry.item_id in watchers]
         self.assertTrue(rings)
+        # The Watchers count from the first raids' phase (phases.RAID_FACTIONS, 2026-12-02): none before it.
+        raid = phases.raid_phase(phases.NEW_RAID)
         for ring in rings:
             for side in ("a", "h"):
-                self.assertFalse(ring.passes((side, False, False, phases.PRE_RAID)))
-                self.assertTrue(ring.passes((side, True, False, phases.PRE_RAID)))
+                self.assertFalse(ring.passes((side, True, False, phases.PRE_RAID)))
+                self.assertFalse(ring.passes((side, False, False, raid)))
+                self.assertTrue(ring.passes((side, True, False, raid)))
 
     def test_reputation_file_matches_the_reading(self):
         """Data/Reputation.lua says what corrections/reputations.json holds, for the items the lists show."""
@@ -1264,14 +1337,27 @@ class GeneratorTest(unittest.TestCase):
         reading = corrections.load_sources()
         self.assertTrue(filled.items and filled.enchants)
         self.assertLessEqual(set(filled.added), set(self.db.aligned.added))
+        self.assertLessEqual(set(filled.raids), set(self.db.aligned.added))
+        self.assertFalse(set(filled.raids) & set(filled.added))
         for item_id in filled.items:
             item, was = self.db.items[item_id], self.published.items.get(item_id)
+            if item_id in self.db.verified_sources:
+                continue   # a source verified by hand took QuestieDB's place
             self.assertTrue(item["sources"] and all(source[-1] in ("t", corrections.DROP_LABEL)
                                                     for source in item["sources"]), item_id)
             if item_id in filled.added:
                 self.assertIsNone(was)
-                if item_id not in self.db.confirmed.settled:   # but for the ones a counted drop settles
+                # but for the ones a counted drop settles, or a source verified by hand
+                if item_id not in self.db.confirmed.settled and item_id not in self.db.verified_sources:
                     self.assertEqual((item["groups"], item["phase"]), (frozenset("u"), phases.LATER), item["name"])
+            elif item_id in filled.raids:
+                # a piece added from the game that only a raid not open yet gives: sourced, from that phase
+                self.assertIsNone(was)
+                self.assertTrue(item["groups"] and item["groups"] <= ladders.SOURCE_GROUPS - {"u"}, item["name"])
+                self.assertEqual(item["phase"], phases.LATER, item["name"])
+                self.assertTrue(all(corrections._raid(self.db, source, where, item["name"]) for source, where in
+                                    zip(reading["items"][item_id]["sources"],
+                                        reading["items"][item_id].get("at") or [None] * 9)), item["name"])
             else:
                 self.assertEqual((was["groups"], was["sources"]), (frozenset("u"), []), item["name"])
                 self.assertTrue(item["groups"] and item["groups"] <= ladders.SOURCE_GROUPS, item["name"])
@@ -1281,6 +1367,9 @@ class GeneratorTest(unittest.TestCase):
                 self.assertEqual(item["phase"] == phases.PRE_RAID, not all(raids),
                                  f"{item['name']} counts before the raids, or does not, against its sources")
         for item_id in filled.listed:
+            if item_id in self.db.crafted:   # ForeverDB's recipes gave it its source first (corrections.craft)
+                self.assertEqual(self.db.items[item_id]["sources"][0][0], "c")
+                continue
             self.assertEqual(self.db.items[item_id]["sources"], self.published.items[item_id]["sources"],
                              "a source of ForeverDB's data was replaced")
         # every source of the file is one the data files can hold and the addon reads
@@ -1524,12 +1613,26 @@ class SpecsTest(unittest.TestCase):
         (specs.ranged_power). ForeverDB's Marksmanship PvP weights gave it nothing, and Drake Fang Talisman's 56
         scored 0."""
         power, ranged, talisman = 38, 39, 19406
+        counted = self.db.specs.ranged
         for spec, data in self.db.classes["HUNTER"]["specs"].items():
+            theirs = self.published.classes["HUNTER"]["specs"].get(spec, {}).get("weights", {})
             for profile, weights in data["weights"].items():
-                if weights.get(ranged):
-                    self.assertGreaterEqual(weights[power], weights[ranged], f"HUNTER {spec} {profile}")
-                    self.assertEqual(self.db.specs.ranged["HUNTER", spec, profile], weights[power])
-        self.assertNotIn(power, self.published.classes["HUNTER"]["specs"][2]["weights"]["pvp"])
+                if not weights.get(ranged):
+                    continue
+                self.assertGreaterEqual(weights[power], weights[ranged], f"HUNTER {spec} {profile}")
+                if profile in theirs:
+                    # ForeverDB's data of 2026-11-30 adds the ranged part itself: adding it again counted it twice
+                    self.assertGreaterEqual(theirs[profile][power], theirs[profile][ranged])
+                    self.assertEqual(weights[power], theirs[profile][power], f"HUNTER {spec} {profile}")
+                    self.assertNotIn(("HUNTER", spec, profile), counted)
+                else:
+                    self.assertEqual(counted["HUNTER", spec, profile], weights[power])
+        # as ForeverDB weighed them before: nothing for attack power, or less than its ranged part
+        for was, now in (({ranged: 0.45}, 0.45), ({power: 0.05, ranged: 0.4}, 0.45), ({power: 0.55, ranged: 0.1}, 0.55)):
+            db = types.SimpleNamespace(classes={"HUNTER": {"specs": {2: {"role": "Ranged DPS", "weights": {"pvp": dict(was)}}}}})
+            for _ in range(2):   # applying twice adds once
+                specs.ranged_power(db, specs.Report())
+                self.assertEqual(db.classes["HUNTER"]["specs"][2]["weights"]["pvp"][power], now)
         trinkets = [entry.item_id for entry in self.ladder("HUNTER", 2, "pvp", "trinket")]
         self.assertEqual(trinkets[0], talisman)
 
@@ -1558,7 +1661,8 @@ class SpecsTest(unittest.TestCase):
         self.assertEqual(both["side"], "")
 
     def test_trueaim_hit_counts_for_shots(self):
-        for spec, expected in ((1, 36), (2, 39), (3, 0), (4, 37.8)):
+        # 3% hit at each spec's weight of hit rating; ForeverDB's Marksmanship weighs it 1.18 since 2026-11-30 (1.3)
+        for spec, expected in ((1, 36), (2, 35.4), (3, 0), (4, 37.8)):
             weights = self.db.classes["HUNTER"]["specs"][spec]["weights"]["raid"]
             self.assertEqual(ladders.score(self.db, 13255, weights, "HUNTER"), expected)
 
@@ -1585,12 +1689,20 @@ class SpecsTest(unittest.TestCase):
         self.assertEqual(self.db.classes["PALADIN"]["specs"][2]["weights"]["raid"][42], 0.6, "spell damage as spell power")
 
     def test_a_weight_foreverdb_gives_is_never_changed(self):
+        """... by completing a tank's weights. The PvP Stamina of every spec follows the hotfixes of 2026-12-01
+        (specs.pvp_stamina), a tank's too; so does a tank's PvE Stamina, by less (specs.tank_stamina)."""
         self.assertEqual(specs.complete({4: 0.6, 38: 0.3, 3: 0.6, "dps": 3.0}, "WARRIOR"), {})
         self.assertEqual(specs.complete({7: 1.0, 12: 1.5}, "WARRIOR"), {}, "nothing to read a weapon's damage from")
         for token, number in self.TANKS:
-            for profile, weights in self.published.classes[token]["specs"][number]["weights"].items():
+            spec = self.published.classes[token]["specs"][number]
+            for profile, weights in spec["weights"].items():
                 mine = self.db.classes[token]["specs"][number]["weights"][profile]
-                self.assertEqual({stat: mine[stat] for stat in weights}, weights, f"{token} {number} {profile}")
+                expected = dict(weights)
+                if profile == "pvp":
+                    expected[specs.STAMINA] = after_hotfix(token, spec["slug"], weights[specs.STAMINA])
+                else:
+                    expected[specs.STAMINA] = round(weights[specs.STAMINA] * specs.TANK_STAMINA_FACTOR, 3)
+                self.assertEqual({stat: mine[stat] for stat in weights}, expected, f"{token} {number} {profile}")
 
     def test_every_tank_weighs_a_weapons_damage(self):
         for token, number in self.TANKS:
@@ -1610,10 +1722,11 @@ class SpecsTest(unittest.TestCase):
                         for weights in expected.values():
                             if spec["role"] == "Ranged DPS" and 31 in weights:
                                 weights["ranged_hit"] = 10 * weights[31]
-                            if weights.get(39):
+                            if weights.get(38, 0) < weights.get(39, 0):   # the data of 2026-11-30 has the sum
                                 weights[38] = round(weights.get(38, 0) + weights[39], 3)
                     if specs.ATTACK_POWER in expected["pvp"]:
                         expected["pvp"].setdefault(specs.HUMANOID_ATTACK_POWER, expected["pvp"][specs.ATTACK_POWER])
+                    expected["pvp"][specs.STAMINA] = after_hotfix(token, spec["slug"], expected["pvp"][specs.STAMINA])
                     self.assertEqual(self.db.classes[token]["specs"][number]["weights"], expected,
                                      f"{token} {spec['name']}")
 
@@ -1709,7 +1822,7 @@ class SpecsTest(unittest.TestCase):
                 for entry in level:
                     self.assertTrue(entry.unscored)
                     self.assertEqual(entry.score, first.score, "a stand-in: the ladder stays in order")
-                    self.assertIn(":x", luaout.encode_entry(entry))
+                    self.assertIn("x", luaout.encode_entry(entry).split(":")[2])
                 self.assertIs(ladders.lead(ladder), first, "never a best pick")
         for token, number in self.TANKS:
             pool = self.ladder(token, number, "pve", "trinket")
@@ -1973,11 +2086,11 @@ class HoleTest(unittest.TestCase):
         db.gear[ROBE] = {"inv": 20, "req": 60, "stats": {7: 20}, "dps": 0.0, "armor": 0.0, "wand": False}
         db.gear[404] = dict(db.gear[ROBE], req=30)   # left out of the lists, and of too low a level to matter
         self.assertEqual(capture.capture_ids(db), {"weapons": [SCEPTER, MACE, ROD, STAFF], "pool": [WAND, ORB],
-                                                   "unlisted": [ROBE], "twins": [], "consumables": []})
+                                                   "unlisted": [ROBE], "wanted": [], "twins": [], "consumables": []})
         with tempfile.TemporaryDirectory() as folder:
             target, counts = capture.write_tool(db, folder)
-            self.assertEqual((target.name, counts), ("EasyBIS_Capture", {"weapons": 4, "pool": 2, "unlisted": 1, "twins": 0,
-                                                                  "consumables": 0}))
+            self.assertEqual((target.name, counts), ("EasyBIS_Capture", {"weapons": 4, "pool": 2, "unlisted": 1, "wanted": 0,
+                                                                  "twins": 0, "consumables": 0}))
             self.assertEqual(sorted(path.name for path in target.iterdir()),
                              ["Capture.lua", "EasyBIS_Capture.toc", "Ids.lua"])
             # the pieces of the lists first, then the weapons; the raid piece left out of the lists last: the server
@@ -2063,11 +2176,11 @@ class HoleTest(unittest.TestCase):
         db = tiny_db()
         db.gear[ROBE] = {"inv": 20, "req": 60, "stats": {7: 20}, "dps": 0.0, "armor": 120.0, "wand": False}
         check = capture.check_capture(db, text)
-        self.assertEqual(check.asked, {"weapons": 4, "pool": 2, "unlisted": 1, "twins": 0, "consumables": 0})
-        self.assertEqual(check.read, {"weapons": 2, "pool": 2, "unlisted": 1, "twins": 0, "consumables": 0})
+        self.assertEqual(check.asked, {"weapons": 4, "pool": 2, "unlisted": 1, "wanted": 0, "twins": 0, "consumables": 0})
+        self.assertEqual(check.read, {"weapons": 2, "pool": 2, "unlisted": 1, "wanted": 0, "twins": 0, "consumables": 0})
         # the staff is not in the game's own item table: it was not asked for, and the report names it
-        self.assertEqual(check.absent, {"weapons": [(STAFF, "Channeling Staff")], "pool": [], "unlisted": [], "twins": [],
-                                        "consumables": []})
+        self.assertEqual(check.absent, {"weapons": [(STAFF, "Channeling Staff")], "pool": [], "unlisted": [], "wanted": [],
+                                        "twins": [], "consumables": []})
         self.assertEqual(check.sample, (1, 0))
         report = "\n".join(build.check_report(check))
         self.assertIn("Not in the game's own item table, so not asked for: 1 weapons. Of 1 of them asked for all "
@@ -2201,7 +2314,9 @@ class HoleTest(unittest.TestCase):
         staff = ladders.Entry(item_id=STAFF, score=1.0, side="", twin=None, seen=False, new=False, unsourced=False,
                               unique=False, two_hand=True, random=False, limit=None)
         self.assertTrue(luaout.enchant_fits(db, "w2h", {"pve": {"main": [staff]}}))
-        db.items[STAFF]["added"] = True
+        db.items[STAFF]["added"] = True   # added, and a later step gave it a source (a craft, a counted drop)
+        self.assertTrue(luaout.enchant_fits(db, "w2h", {"pve": {"main": [staff]}}))
+        db.items[STAFF]["groups"] = frozenset("u")
         self.assertFalse(luaout.enchant_fits(db, "w2h", {"pve": {"main": [staff]}}))
 
         # a piece no player gets is not added; a reading older than the data's game build is said to be
@@ -2220,6 +2335,103 @@ class HoleTest(unittest.TestCase):
         report = corrections.align(db, {})
         self.assertEqual((report.build, report.changed, len(db.classes["PRIEST"]["pools"]["mh"])), ("", False, 3))
         self.assertEqual(luaout._corrections_note(db), ())
+
+    def test_a_piece_written_by_hand_is_read_whatever_its_level(self):
+        db = tiny_db()
+        robe = {"inv": 20, "kind": "4.1", "req": 60, "stats": {7: 20}, "dps": 0.0, "armor": 0.0, "wand": False}
+        db.gear.update({ROBE: robe, 404: dict(robe, req=49), 405: dict(robe, req=0)})
+        by_hand = {404: "Old Robe",            # of a level the rule does not read
+                   405: "Quest Robe",          # a quest's reward: it asks for no level
+                   ROBE: "Robe of Tests",      # the rule reads it already
+                   ORB: "Glowing Orb",         # ForeverDB lists it by now
+                   999: "Gone"}                # the data has no such piece
+        with mock.patch.dict(capture.WANTED, by_hand, clear=True):
+            groups = capture.capture_ids(db)
+            self.assertEqual((groups["wanted"], groups["unlisted"]), ([404, 405], [ROBE]))
+            self.assertEqual(capture.left_out(groups), [404, 405, ROBE])
+            # asked for before the many pieces the rule finds: the server stays silent on some of those
+            with tempfile.TemporaryDirectory() as folder:
+                target, counts = capture.write_tool(db, folder)
+                self.assertEqual(counts["wanted"], 2)
+                self.assertIn("\n8 9 1 2 3 7 404 405 20\n", (target / "Ids.lua").read_text(encoding="utf-8"))
+            # and what the game shows of them is kept with the pieces the lists leave out, which the build adds
+            rows = [f'[{item}] = "Piece {item}\\nChest\\tCloth\\nRequires Level 49\\n#stats ",'
+                    for item in (SCEPTER, MACE, ROD, WAND, ORB, ROBE, 405)]
+            rows.append(r'[404] = "Old Robe\nUnique\nChest\tCloth\nClasses: Priest\nRequires Level 49\n#stats ",')
+            text = "\n".join(["EasyBISCaptureDB = {", '["meta"] = "1|1.0.0|1|enUS|2026-11-30 12:30",',
+                              '["items"] = {', *rows, "},", "}", ""])
+            reading = capture.game_reading(db, capture.parse_saved(text))
+            self.assertEqual((reading["listed"], reading["read"], reading["absent"]), (9, 8, [STAFF]))
+            self.assertEqual(reading["unlisted"], {ROBE: {"name": f"Piece {ROBE}"}, 405: {"name": "Piece 405"},
+                                                   404: {"name": "Old Robe", "classes": ["Priest"], "unique": True}})
+            self.assertEqual(sorted(capture.check_capture(db, text).unlisted), [ROBE, 404, 405])
+        # none of the pieces written by hand is one the level rule reads anyway
+        published = fdb.load_for_capture(CACHE)
+        for item_id in capture.WANTED:
+            gear = published.gear.get(item_id)
+            self.assertFalse(gear and capture.UNLISTED_FROM <= gear["req"], item_id)
+
+    def test_a_piece_anyone_can_have_is_pooled_for_every_class_that_wears_it(self):
+        DROP, QUEST, BOTH, UNSOURCED, SET, SHOWN = 40, 41, 42, 43, 44, 45
+
+        def shared_db():
+            """game_db, the Priest's chest pool holding more than the Mage's, and the Mage without staves or off hands."""
+            db = self.game_db()
+            sources = {DROP: "d", QUEST: "q", BOTH: "dq", UNSOURCED: "u", SET: "d", SHOWN: "d"}
+            for item_id, groups in sources.items():
+                db.gear[item_id] = dict(db.gear[VEST], stats={5: item_id})
+                db.items[item_id] = dict(db.items[VEST], name=f"Chest {item_id}", groups=frozenset(groups))
+                db.classes["PRIEST"]["pools"]["chest"].append((item_id, 52))
+            db.items[SHOWN]["added"] = True   # the game showed it and ForeverDB does not list it: align placed it
+            db.classes["MAGE"]["pools"]["2h"] = []
+            del db.classes["MAGE"]["pools"]["oh"]
+            return db
+
+        db = shared_db()
+        with mock.patch.object(shared_pools.specs, "load_class_unknown", return_value=frozenset({SET})):
+            # tiny pools: no kind is held often enough to count as one the class wears
+            self.assertEqual(shared_pools.share(db), {})
+            with mock.patch.object(shared_pools, "MIN_HELD", 1):
+                shared = shared_pools.share(db)
+        # only the boss's drop: a quest's reward may be a class's own, a piece of no known source or of unknown
+        # classes stays where ForeverDB put it, and so does the piece the game showed
+        self.assertEqual((shared, db.shared), ({DROP: ["MAGE"]}, {DROP: ["MAGE"]}))
+        self.assertEqual(db.classes["MAGE"]["pools"]["chest"], [(VEST, 50), (DROP, 52)])
+        # the Mage's pools hold no staff and it has no off-hand pool: the Priest's are not handed over
+        self.assertEqual(db.classes["MAGE"]["pools"]["2h"], [])
+        self.assertNotIn("oh", db.classes["MAGE"]["pools"])
+        self.assertEqual(len(db.classes["PRIEST"]["pools"]["chest"]), 7, "the class that had it is left as it was")
+        first = lambda: [entry.item_id for entry in ladders.full_ladder(db, "MAGE", 1, "pve", "chest")]
+        self.assertEqual(first(), [DROP, VEST])
+        # a list still leaves out a piece the game restricts to another class
+        db.class_only = {DROP: frozenset({"PRIEST"})}
+        self.assertEqual(first(), [VEST])
+        db.class_only = {}
+        lists = luaout.lists_file(db, ladders.build_all(db))
+        self.assertIn("-- Added to ForeverDB's pools: 1 pieces it pools for some classes only", lists)
+        # the class line the game shows reaches the lists through the game file, over classes.json's
+        db = self.game_db()
+        corrections.align(db, {**self.GAME, "restricted": {VEST: ["Mage"], ROD: ["Priest", "Mage"]}})
+        self.assertEqual(db.game_classes, {VEST: frozenset({"MAGE"}), ROD: frozenset({"PRIEST", "MAGE"})})
+        with mock.patch.object(specs, "load_class_only", return_value={VEST: frozenset({"PRIEST"}), 999: frozenset({"MAGE"})}):
+            specs.apply(db)
+        self.assertEqual(db.class_only[VEST], frozenset({"MAGE"}))
+        self.assertEqual(db.class_only[999], frozenset({"MAGE"}), "what the game was not asked stays as the file has it")
+        self.assertEqual([entry.item_id for entry in ladders.full_ladder(db, "PRIEST", 1, "pve", "chest")
+                          if entry.item_id == VEST], [])
+        # the real data: the second dungeon sets, a class quest's rewards with no class line, are shared with no one
+        real = fdb.load(CACHE)
+        names = {real.items[item_id]["name"] for item_id in real.shared}
+        self.assertFalse({name for name in names if name.startswith(("Darkmantle", "Deathmist", "Soulforge"))})
+        for item_id in real.shared:
+            rank = "p" in real.items[item_id]["groups"]
+            self.assertLessEqual(real.items[item_id]["groups"], shared_pools.OPEN | ({"p"} if rank else set()), item_id)
+            if rank:   # a PvP rank's weapon: anyone who wields its kind can buy it
+                self.assertTrue(real.gear[item_id]["dps"], item_id)
+                self.assertFalse(real.items[item_id]["name"].startswith(ladders.PVP_SET), item_id)
+        # two one-handers for the Fury Warrior, when ForeverDB's data keeps him one of the rank's
+        rank = {item_id for item_id, _ in real.classes["WARRIOR"]["pools"]["mh"] if item_id in (12584, 18827, 18838)}
+        self.assertEqual(rank, {12584, 18827, 18838})
 
     def test_a_whole_capture_says_which_items_the_game_has(self):
         def capture_of(*rows, locale="enUS"):
@@ -2241,7 +2453,11 @@ class HoleTest(unittest.TestCase):
         reading = capture.game_reading(db, capture.parse_saved(capture_of(*rows)))
         robe = {"name": "Robe of Tests", "classes": ["Priest", "Mage"], "unique": True, "limit": "TestRobes"}
         self.assertEqual(reading, {"build": "1.0.0.1", "date": "2026-11-15", "listed": 7, "read": 6, "absent": [STAFF],
-                                   "unlisted": {ROBE: robe}})
+                                   "unlisted": {ROBE: robe}, "restricted": {}})
+        # the class line of a listed piece is kept too: ForeverDB's pools do not carry it
+        orb = r'[9] = "Glowing Orb\nHeld In Off-hand\nClasses: Priest\n#stats ",'
+        named = capture.game_reading(db, capture.parse_saved(capture_of(*rows[:4], orb, rows[5])))
+        self.assertEqual((named["restricted"], named["unlisted"]), ({ORB: ["Priest"]}, {ROBE: robe}))
         # a capture that stopped early cannot say what the game lacks, nor one in another language
         self.assertIsNone(capture.game_reading(db, capture.parse_saved(capture_of(*rows[:4]))))
         self.assertIsNone(capture.game_reading(db, capture.parse_saved(capture_of(*rows, locale="frFR"))))
@@ -2258,11 +2474,22 @@ class HoleTest(unittest.TestCase):
             self.assertNotIn(b"\r", written)
             self.assertIn(f'\n    "{ROBE}": {{"classes": ["Priest", "Mage"], "limit": "TestRobes", "name": "Robe of Tests", '
                           '"unique": true}\n', written.decode("utf-8"), "one piece per line")
-            self.assertEqual(corrections.load_game(game), {**reading, "about": corrections.GAME_ABOUT})
+            self.assertEqual(corrections.load_game(game), {**reading, "silent": [], "about": corrections.GAME_ABOUT})
             # a partial capture read later leaves that file alone
             saved.write_text(capture_of(*rows[:2]), encoding="utf-8")
             self.assertIsNone(capture.import_capture(db, saved, kept).reading)
             self.assertEqual(game.read_bytes(), written)
+            # a later whole capture the server did not answer in for the robe: a silence is no proof it left the game.
+            # The robe keeps its record and is not absent; the orb, which no file held a record of, is
+            saved.write_text(capture_of(*rows[:4]), encoding="utf-8")
+            with mock.patch.object(capture, "COMPLETE", 0.5):
+                later = capture.import_capture(db, saved, kept).reading
+            self.assertEqual((later["absent"], later["silent"], later["unlisted"]), ([STAFF, ORB], [ROBE], {ROBE: robe}))
+            again = corrections.load_game(game)
+            self.assertEqual((again["absent"], again["silent"], again["unlisted"]), ([STAFF, ORB], [ROBE], {ROBE: robe}))
+            # and it stays so from one capture to the next
+            with mock.patch.object(capture, "COMPLETE", 0.5):
+                self.assertEqual(capture.import_capture(db, saved, kept).reading["silent"], [ROBE])
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_the_tool_reads_tooltips_and_the_generator_reads_its_capture(self):
@@ -2657,7 +2884,7 @@ class SourcesTest(unittest.TestCase):
         self.assertIn('\n[533]="Naxxramas^raid^^",\n', items_file)
         for text in (items_file, luaout.lists_file(db, kept), luaout.enchants_file(db, kept)):
             self.assertIn("4 items and 2 enchants it gives no source have the one read in QuestieDB 9.9.9", text)
-            self.assertIn("the 1 pieces added from the game among them stay flagged u and 9", text)
+            self.assertIn("\n-- 1 pieces added from the game among them stay flagged u and 9", text)
         self.assertNotIn("QuestieDB", luaout.lists_file(tiny_db(), ladders.build_all(tiny_db())))
         # nothing read yet: nothing changes
         untouched = sourceless_db()
@@ -3341,7 +3568,7 @@ class ConsumableListTest(unittest.TestCase):
 class PricesTest(unittest.TestCase):
     """What the vendors ask in a currency, and who they sell to (corrections.price)."""
     PIX, REAL = 227853, 226404
-    CLOAK, BELT = 272411, 272393   # a piece ForeverDB keeps for the Horde; one it gives no source for
+    CLOAK, BELT = 272411, 272393   # a piece ForeverDB kept for the Horde and one it gave no source, until 2026-11-30
     RELICS = {228175, 228176, *range(272427, 272437)}
     CRATE = 272151   # sold for 5 Reals, seen at the vendor: no piece of gear, so not in the data
 
@@ -3359,7 +3586,7 @@ class PricesTest(unittest.TestCase):
         return [source for source in item["sources"] if source[0] in ("V", "v") and source[1] == str(self.PIX)]
 
     def test_the_vendor_of_the_reals_sells_to_both_factions(self):
-        self.assertEqual(self.published.items[self.CLOAK]["side"], "h", "the data changed: this may have retired")
+        self.assertEqual(self.published.items[self.CLOAK]["side"], "", "the data left it to both sides on 2026-11-30")
         sold = [item for item in self.db.items.values() if self.sold_by_pix(item)]
         self.assertGreaterEqual(len(sold), 24)
         for item in sold:
@@ -3383,7 +3610,7 @@ class PricesTest(unittest.TestCase):
     def test_the_data_file_says_the_price_and_the_currency(self):
         text = luaout.items_file(self.db, ladders.build_all(self.db))
         self.assertIn(f"{self.CLOAK}|Arcanoweave Cloak|v|sn|v^{self.PIX}^Pix Xizzix^1434^28.5^75.8^{self.REAL}:75{self.flag(self.CLOAK)}^^s", text)
-        self.assertIn(f"{self.BELT}|Magician's Cord|v|n|v^{self.PIX}^Pix Xizzix^1434^28.52^75.86^{self.REAL}:100{self.flag(self.BELT)}^^t", text)
+        self.assertIn(f"{self.BELT}|Magician's Cord|v|sn|v^{self.PIX}^Pix Xizzix^1434^28.5^75.8^{self.REAL}:100{self.flag(self.BELT)}^^s", text)
         self.assertIn(f'[{self.REAL}]="3469^Tarnished Undermine Real",', text)
 
     def test_a_price_moves_no_score(self):

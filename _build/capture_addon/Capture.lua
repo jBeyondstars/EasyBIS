@@ -13,6 +13,7 @@ writes Ids.lua.
 
   /ebiscapture          read the items not read yet (goes on where it stopped)
   /ebiscapture all      forget what was read and start again
+  /ebiscapture suffixes read the random suffixes only, and leave the plain tooltips as they are
   /ebiscapture stop     stop
   /ebiscapture status   say where it is
 
@@ -58,10 +59,31 @@ says it.
   asks = { ["a<npc id>"] = "format|game version|build|locale|date|vendor's name\n<row>\n<row>..." }
 A row is: item id, tab, "<faction> - <standing>" as the tooltip writes it after
 "Requires ", or nothing when it asks for none.
+
+/ebiscapture also reads the random suffixes ("Master's Hat of Frozen Wrath") of
+the pieces Ids.lua names with the bonus ids each can roll (ns.suffixes;
+_build/random_suffix.py says where they come from). On Forever a suffix is a
+bonus id of the item's link, the fourteenth field giving how many follow:
+"item:<id>::::::::::::1:<bonus>". The game describes such a link once it has the
+plain item's data, so a piece is asked for once and its suffixes are read from
+the client. In the same saved variable, next to the items and apart from them:
+  suffixes = { ["s<item id>"] = "format|game version|build|locale|date
+      #base quality\titem level\trequired level\tslot (INVTYPE_...)\titem class\tsubclass\tbinding
+      <the plain tooltip's lines>
+      #stats KEY=value;KEY=value
+      #suffix <bonus id>
+      <the lines of the tooltip with that suffix>
+      #stats KEY=value;KEY=value
+      ...
+      #silent <bonus id> <bonus id>" }    -- the ones the game showed no other name for
+  suffixCheck = "<row>\n<row>..."   -- the pieces the player has with such a suffix: the item string of its own link,
+      tab, its name, tab, its stats, tab, the stats of the link made here: the two have to be the same
+  suffixFailed = "<link>\n<its lines>"   -- what the game showed for a link it did not take
 ]]
 
 local FORMAT = 1
 local VENDOR_FORMAT = 1
+local SUFFIX_FORMAT = 1
 local VENDOR_TRIES = 8    -- times a window is read again while the game fetches what it shows
 local VENDOR_WAIT = 0.5   -- seconds between two of them
 local STEP = 0.25     -- seconds between two steps
@@ -76,6 +98,8 @@ local RETRY = 200     -- items not answered for that are asked for once more at 
 local SAMPLE = 16     -- items the game's table does not list that are asked for all the same
 local SAY = 30        -- seconds between two progress lines
 local LOG = 10        -- seconds between two entries of the log
+local SUFFIX_TRIES = 8 -- steps a piece's suffixes are read again while the game shows no name for some of them
+local BURST = 120     -- suffixes read per step, at most
 local SPELL_TRIES = 8 -- steps an item waits for the description of the spell it casts, at most: 2 seconds
 
 local PREFIX = "|cff33ff99Easy BIS capture|r: "
@@ -108,14 +132,14 @@ end
 local scanner
 
 -- The tooltip's lines through a hidden tooltip, for a client without C_TooltipInfo.
-local function ScannedLines(id)
+local function ScannedLines(link)
     local lines = {}
     if not scanner then
         scanner = CreateFrame("GameTooltip", "EasyBISCaptureTooltip", nil, "GameTooltipTemplate")
     end
     scanner:SetOwner(WorldFrame, "ANCHOR_NONE")
     scanner:ClearLines()
-    if not pcall(scanner.SetHyperlink, scanner, "item:" .. id) then return lines end
+    if not pcall(scanner.SetHyperlink, scanner, link) then return lines end
     for index = 1, scanner:NumLines() do
         local left = _G["EasyBISCaptureTooltipTextLeft" .. index]
         local right = _G["EasyBISCaptureTooltipTextRight" .. index]
@@ -126,25 +150,32 @@ local function ScannedLines(id)
     return lines
 end
 
-local function TooltipLines(id)
+-- The lines one of C_TooltipInfo's functions gives for an item id or a link.
+local function InfoLines(reader, what)
     local lines = {}
-    if C_TooltipInfo and C_TooltipInfo.GetItemByID then
-        local ok, data = pcall(C_TooltipInfo.GetItemByID, id)
-        if ok and type(data) == "table" and type(data.lines) == "table" then
-            for _, entry in ipairs(data.lines) do
-                local line = Join(entry.leftText, entry.rightText)
-                if line then lines[#lines + 1] = line end
-            end
+    local ok, data = pcall(reader, what)
+    if ok and type(data) == "table" and type(data.lines) == "table" then
+        for _, entry in ipairs(data.lines) do
+            local line = Join(entry.leftText, entry.rightText)
+            if line then lines[#lines + 1] = line end
         end
-        return lines
     end
-    return ScannedLines(id)
+    return lines
 end
 
--- "KEY=value;KEY=value", the keys in order: the game's own stat table for the item.
-local function Stats(id)
+local function TooltipLines(id)
+    if C_TooltipInfo and C_TooltipInfo.GetItemByID then return InfoLines(C_TooltipInfo.GetItemByID, id) end
+    return ScannedLines("item:" .. id)
+end
+
+local function LinkLines(link)
+    if C_TooltipInfo and C_TooltipInfo.GetHyperlink then return InfoLines(C_TooltipInfo.GetHyperlink, link) end
+    return ScannedLines(link)
+end
+
+-- "KEY=value;KEY=value", the keys in order: the game's own stat table for an item's link.
+local function Stats(link)
     local stats
-    local link = "item:" .. id
     if C_Item and C_Item.GetItemStats then
         local ok, result = pcall(C_Item.GetItemStats, link)
         if ok and type(result) == "table" then stats = result end
@@ -161,6 +192,11 @@ local function Stats(id)
     end
     table.sort(out)
     return table.concat(out, ";")
+end
+
+-- The item an entry of the list is about: an id below zero stands for the item's random suffixes.
+local function Item(entry)
+    return entry < 0 and -entry or entry
 end
 
 -- Whether the game's own item table lists the item. It answers at once, without the server.
@@ -225,17 +261,181 @@ local function Read(id)
     local use, ready = UseLine(id)
     if not ready then return false end
     if use then lines[#lines + 1] = use end
-    EasyBISCaptureDB.items[id] = table.concat(lines, "\n") .. "\n#stats " .. Stats(id)
+    EasyBISCaptureDB.items[id] = table.concat(lines, "\n") .. "\n#stats " .. Stats("item:" .. id)
     spellTries[id] = nil
     return true
+end
+
+-- "version|build|locale": the game a reading holds for.
+local function GameLabel()
+    local version, build = GetBuildInfo()
+    return table.concat({ version or "?", build or "?", GetLocale and GetLocale() or "?" }, "|")
+end
+
+---------------------------------------------------------------------------
+-- Reading the random suffixes of one item
+---------------------------------------------------------------------------
+
+local suffixes        -- [item id] = { bonus id, ... }, from Ids.lua
+local suffixOrder     -- the item ids, in Ids.lua's order
+
+-- Ids.lua writes a line per group of pieces that can roll the same ones: "id id id|bonus bonus bonus".
+local function Suffixes()
+    if suffixes then return suffixes, suffixOrder end
+    suffixes, suffixOrder = {}, {}
+    for pieces, rolls in (ns.suffixes or ""):gmatch("([%d ]+)|([%d ]+)") do
+        local bonuses = {}
+        for bonus in rolls:gmatch("%d+") do bonuses[#bonuses + 1] = tonumber(bonus) end
+        for text in pieces:gmatch("%d+") do
+            local id = tonumber(text)
+            suffixes[id] = bonuses
+            suffixOrder[#suffixOrder + 1] = id
+        end
+    end
+    return suffixes, suffixOrder
+end
+
+local function SuffixLink(id, bonus)
+    return "item:" .. id .. (":"):rep(12) .. "1:" .. bonus
+end
+
+-- Whether the saved variable holds every suffix of the piece, read in this game.
+local function SuffixesHeld(id)
+    local db = EasyBISCaptureDB
+    local kept = type(db) == "table" and type(db.suffixes) == "table" and db.suffixes["s" .. id]
+    if type(kept) ~= "string" or kept:match("^" .. SUFFIX_FORMAT .. "|([^|]*|[^|]*|[^|]*)|") ~= GameLabel() then
+        return false
+    end
+    local held = {}
+    for bonus in kept:gmatch("\n#suffix (%d+)") do held[tonumber(bonus)] = true end
+    for bonus in (kept:match("\n#silent ([%d ]+)") or ""):gmatch("%d+") do held[tonumber(bonus)] = true end
+    for _, bonus in ipairs(Suffixes()[id]) do
+        if not held[bonus] then return false end
+    end
+    return true
+end
+
+-- What the game's item table says of a piece, which an item ForeverDB's data lacks has to take from here.
+local function BaseLine(id)
+    local quality, level, required, slot, class, subclass, binding, _
+    if GetInfo then
+        local ok, _, _, q, l, r, _, _, _, s, _, _, c, sub, b = pcall(GetInfo, id)
+        if ok then quality, level, required, slot, class, subclass, binding = q, l, r, s, c, sub, b end
+    end
+    local function Value(value) return value ~= nil and tostring(value) or "" end
+    return "#base " .. table.concat({ Value(quality), Value(level), Value(required), Value(slot), Value(class),
+        Value(subclass), Value(binding) }, "\t")
+end
+
+local reading = {}   -- [item id] = { base, name, found = { [bonus] = text }, left = { bonus, ... }, again, tries, count }
+local burst          -- suffixes that may still be read in this step
+
+-- Keeps the piece's tooltip with each of its suffixes; false while some are still to read. A suffix the game
+-- shows no other name for than the plain item's is read again for a while, then noted as silent.
+-- The second value is how many it kept.
+local function ReadSuffixes(id)
+    local state = reading[id]
+    if not state then
+        local lines = TooltipLines(id)
+        if #lines < 2 then return false end
+        state = { name = lines[1], found = {}, left = {}, again = {}, tries = 0, count = 0,
+            base = BaseLine(id) .. "\n" .. table.concat(lines, "\n") .. "\n#stats " .. Stats("item:" .. id) }
+        for index, bonus in ipairs(Suffixes()[id]) do state.left[index] = bonus end
+        reading[id] = state
+    end
+    while #state.left > 0 do
+        if burst <= 0 then return false end
+        burst = burst - 1
+        local bonus = table.remove(state.left)
+        local link = SuffixLink(id, bonus)
+        local lines = LinkLines(link)
+        if #lines >= 2 and lines[1] ~= state.name then
+            state.found[bonus] = table.concat(lines, "\n") .. "\n#stats " .. Stats(link)
+            state.count = state.count + 1
+        else
+            state.again[#state.again + 1] = bonus
+            state.failed = link .. "\n" .. table.concat(lines, "\n")
+        end
+    end
+    if #state.again > 0 and state.tries < SUFFIX_TRIES then
+        state.tries = state.tries + 1
+        state.left, state.again = state.again, {}
+        return false
+    end
+    reading[id] = nil
+    local db = EasyBISCaptureDB
+    if state.failed then db.suffixFailed = state.failed end
+    if state.count == 0 then return true, 0 end   -- nothing to keep: a later run asks again
+    local parts = { SUFFIX_FORMAT .. "|" .. GameLabel() .. "|" .. date("%Y-%m-%d %H:%M"), state.base }
+    for _, bonus in ipairs(Suffixes()[id]) do
+        if state.found[bonus] then parts[#parts + 1] = "#suffix " .. bonus .. "\n" .. state.found[bonus] end
+    end
+    if #state.again > 0 then
+        table.sort(state.again)
+        parts[#parts + 1] = "#silent " .. table.concat(state.again, " ")
+    end
+    db.suffixes[("s%d"):format(id)] = table.concat(parts, "\n")
+    return true, state.count
+end
+
+-- The links of the pieces the player wears or carries.
+local function OwnLinks()
+    local links = {}
+    local function Add(reader, ...)
+        local ok, link = pcall(reader, ...)
+        if ok and type(link) == "string" then links[#links + 1] = link end
+    end
+    if GetInventoryItemLink then
+        for slot = 1, 19 do Add(GetInventoryItemLink, "player", slot) end
+    end
+    local Slots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+    local LinkOf = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
+    if Slots and LinkOf then
+        for bag = 0, 4 do
+            for slot = 1, Slots(bag) or 0 do Add(LinkOf, bag, slot) end
+        end
+    end
+    return links
+end
+
+-- The player's own pieces with a suffix of the list against the links made here: the stats have to be the same.
+-- How many there are, and how many are.
+local function CheckOwned()
+    local rows, same = {}, 0
+    for _, link in ipairs(OwnLinks()) do
+        local text = link:match("(item:[%-%d:]+)")
+        local fields, id = {}, text and tonumber(text:match("^item:(%d+)"))
+        for field in ((text or "") .. ":"):gmatch("([^:]*):") do fields[#fields + 1] = field end
+        for index = 1, tonumber(fields[14]) or 0 do
+            local bonus = tonumber(fields[14 + index])
+            for _, roll in ipairs(Suffixes()[id] or {}) do
+                if roll == bonus then
+                    -- without the enchant and the gems, which are not the piece's own
+                    local bare = text:gsub("^(item:%d+):[^:]*:[^:]*:[^:]*:[^:]*:[^:]*", "%1:::::")
+                    local own, made = Stats(bare), Stats(SuffixLink(id, bonus))
+                    if own == made then same = same + 1 end
+                    rows[#rows + 1] = table.concat({ text, link:match("%[(.-)%]") or "", own, made }, "\t")
+                end
+            end
+        end
+    end
+    EasyBISCaptureDB.suffixCheck = table.concat(rows, "\n")
+    return #rows, same
 end
 
 ---------------------------------------------------------------------------
 -- Going through the list, a few items at a time
 ---------------------------------------------------------------------------
 
+-- Reads what an entry of the list stands for; false while the game has not said all of it.
+local function ReadEntry(entry)
+    if entry > 0 then return Read(entry) end
+    return ReadSuffixes(-entry)
+end
+
 --[[ The capture under way:
-  ids      the whole list                    absent   the ones the game's table does not list
+  ids      the whole list, nil when only the suffixes are read
+  absent   the ones the game's table does not list
   queue    what is gone through now, `next` the place in it, `stage` "list", "again" or "sample"
   out      { id, when asked } of the items asked for and waited for
   later    the items not answered for
@@ -244,6 +444,9 @@ end
            through the waits, for GIVE_UP
   quiet    0 while the game answers, else the place in QUIET; hold: the clock at which to try again
   read, asked, lost   items read, asked for, not answered for
+  pieces, variants    pieces whose suffixes were read (they count as read too), and how many suffixes; suffixed: whether
+                      the list had any to read
+An entry of the list is an item id, or the same id below zero: the piece's suffixes.
 ]]
 local run
 local driver = CreateFrame("Frame")
@@ -270,13 +473,33 @@ local function Finish(why)
     local db = EasyBISCaptureDB
     Log()
     if run.before then db.sample = #run.queue .. ":" .. (run.read - run.before) end
+    if run.suffixed then
+        local held, unheld = 0, 0
+        for _, id in ipairs(select(2, Suffixes())) do
+            if SuffixesHeld(id) then held = held + 1 else unheld = unheld + 1 end
+        end
+        Say(("random suffixes: %d read now on %d pieces; %d pieces in all, %d not read."):format(
+            run.variants, run.pieces, held, unheld))
+        local owned, same = CheckOwned()
+        if owned > 0 then
+            Say(("check: you have %d pieces with one of these suffixes, %d with the same stats as read here."):format(
+                owned, same))
+        end
+    end
+    if not run.ids then
+        Say(why .. ": type /reload to save.")
+        if why ~= "done" then Say("To go on: /ebiscapture suffixes again later.") end
+        run = nil
+        return
+    end
     local missing = {}
     for _, id in ipairs(run.ids) do
         if not db.items[id] then missing[#missing + 1] = id end
     end
     table.sort(missing)
     db.missing = table.concat(missing, " ")
-    Say(("%s: %d items read now, %d in all, %d not read."):format(why, run.read, Count(db.items), #missing))
+    Say(("%s: %d items read now, %d in all, %d not read."):format(
+        why, run.read - run.pieces, Count(db.items), #missing))
     if why == SILENT then
         Say("What was read is kept. Type /reload to save. To go on: /ebiscapture again later.")
     else
@@ -310,14 +533,25 @@ local function Next()
     run.heard = run.clock
 end
 
+-- Reads an entry the game has the data of, and counts it.
+local function Take(entry)
+    local done, variants = ReadEntry(entry)
+    if not done then return false end
+    run.read = run.read + 1
+    if entry < 0 then
+        run.pieces, run.variants = run.pieces + 1, run.variants + variants
+    end
+    return true
+end
+
 local function Step()
     local now = run.clock
+    burst = BURST
     -- what was asked for: read what has arrived, let go of what was waited for too long
     local waiting = {}
     for _, entry in ipairs(run.out) do
         local id = entry[1]
-        if Loaded(id, true) and Read(id) then
-            run.read = run.read + 1
+        if Loaded(Item(id), true) and Take(id) then
             run.heard, run.answer = now, now
             if run.quiet > 0 then
                 run.quiet = 0
@@ -359,11 +593,11 @@ local function Step()
         local id = run.queue[run.next]
         run.next = run.next + 1
         looked = looked + 1
-        if Loaded(id) and Read(id) then   -- the game had it already: nothing to ask for
-            run.read = run.read + 1
+        local loaded = Loaded(Item(id))
+        if loaded and Take(id) then   -- the game had it already: nothing to ask for
             run.heard, run.answer = now, now
         else
-            Ask(id)
+            if not (loaded and id < 0) then Ask(Item(id)) end   -- suffixes still to read need nothing from the server
             asked = asked + 1
             run.asked = run.asked + 1
             run.out[#run.out + 1] = { id, now }
@@ -414,13 +648,36 @@ local function Ids()
     return ids
 end
 
--- "version|build|locale": the game a reading holds for.
-local function GameLabel()
-    local version, build = GetBuildInfo()
-    return table.concat({ version or "?", build or "?", GetLocale and GetLocale() or "?" }, "|")
+-- The list: the plain tooltips still to read, with the suffixes still to read before the pieces the lists leave
+-- out (ns.suffixesAfter), which the server may stay silent on.
+-- The queue, the plain items the game's table does not list, how many plain tooltips are held, the plain list.
+local function List(db, plain)
+    local queue, absent, kept, ids = {}, {}, 0, plain and Ids() or {}
+    local _, pieces = Suffixes()
+    local placed = false
+    local function AddSuffixes()
+        placed = true
+        for _, id in ipairs(pieces) do
+            if Listed(id) and not SuffixesHeld(id) then queue[#queue + 1] = -id end
+        end
+    end
+    for index, id in ipairs(ids) do
+        if index > (ns.suffixesAfter or #ids) and not placed then AddSuffixes() end
+        if db.items[id] then
+            kept = kept + 1
+        elseif Listed(id) then
+            queue[#queue + 1] = id
+        else
+            absent[#absent + 1] = id
+        end
+    end
+    if not placed then AddSuffixes() end
+    return queue, absent, kept, ids
 end
 
-local function Start(again)
+-- only: read the suffixes and nothing else. The plain tooltips, and what the saved variable says of them, stay as
+-- they are, whatever build they were read in: each piece's suffixes carry their own.
+local function Start(again, only)
     if run then
         Say("already reading. /ebiscapture stop to stop.")
         return
@@ -433,26 +690,24 @@ local function Start(again)
     local db = EasyBISCaptureDB
     local same = type(db) == "table" and type(db.items) == "table" and type(db.meta) == "string"
         and db.meta:match("^%d+|(.*)|[^|]*$") == game
-    if again or not same then   -- another game build: its tooltips may have changed. What the vendors' windows
-        -- showed stays: each row is kept with the build it was read in.
+    if only and type(db) ~= "table" then db = {} end
+    if not only and (again or not same) then   -- another game build: its tooltips may have changed. What the vendors'
+        -- windows showed stays, and the suffixes: each row is kept with the build it was read in.
         db = { items = {}, vendors = type(db) == "table" and db.vendors or nil,
-               asks = type(db) == "table" and db.asks or nil }
+               asks = type(db) == "table" and db.asks or nil,
+               suffixes = not again and type(db) == "table" and db.suffixes or nil }
     end
-    db.meta = table.concat({ FORMAT, game, date("%Y-%m-%d %H:%M") }, "|")
-    db.missing = ""
+    if type(db.items) ~= "table" then db.items = {} end
+    if type(db.suffixes) ~= "table" then db.suffixes = {} end
+    if not only then
+        db.meta = table.concat({ FORMAT, game, date("%Y-%m-%d %H:%M") }, "|")
+        db.missing = ""
+    end
     db.log = (type(db.log) == "string" and #db.log < 20000 and (db.log .. "\n") or "") .. date("%H:%M")
     EasyBISCaptureDB = db
 
-    local ids, queue, absent, kept = Ids(), {}, {}, 0
-    for _, id in ipairs(ids) do
-        if db.items[id] then
-            kept = kept + 1
-        elseif Listed(id) then
-            queue[#queue + 1] = id
-        else
-            absent[#absent + 1] = id
-        end
-    end
+    local queue, absent, kept, ids = List(db, not only)
+    reading, burst = {}, BURST
     -- the game's table is of no help in this game: every item is asked for. What was read already counts
     -- for the table, or a list that grew after a whole capture would ask again for what the game lacks.
     if #absent > #queue + kept then
@@ -462,13 +717,21 @@ local function Start(again)
     local sorted = {}
     for index, id in ipairs(absent) do sorted[index] = id end
     table.sort(sorted)
-    db.absent = table.concat(sorted, " ")
+    if not only then db.absent = table.concat(sorted, " ") end
+    if #queue == 0 and only then
+        Say(#select(2, Suffixes()) == 0 and "Ids.lua names no piece with a random suffix: install the tool again."
+            or "the random suffixes of every piece the game lists are read already.")
+        return
+    end
     if #queue == 0 then
         Say(("every item of the list is read already%s. /ebiscapture all starts again."):format(
             #absent > 0 and (", but for " .. #absent .. " the game's item table does not list") or ""))
         return
     end
-    run = { ids = ids, queue = queue, next = 1, out = {}, later = {}, absent = absent, stage = "list",
+    local suffixed = false
+    for _, entry in ipairs(queue) do suffixed = suffixed or entry < 0 end
+    run = { ids = not only and ids or nil, suffixed = suffixed, pieces = 0, variants = 0, queue = queue, next = 1,
+            out = {}, later = {}, absent = absent, stage = "list",
             clock = 0, wait = 0, heard = 0, answer = 0, quiet = 0, said = 0, saidRead = 0, logged = 0,
             read = 0, asked = 0, lost = 0 }
     Say(("reading %d items, a few at a time, about %s if the game answers well. A line says where it is "
@@ -727,6 +990,8 @@ SlashCmdList["EASYBISCAPTURE"] = function(message)
         Start(false)
     elseif command == "all" then
         Start(true)
+    elseif command == "suffixes" or command == "suffix" then
+        Start(false, true)
     elseif command == "stop" then
         if run then Finish("stopped") else Say("not reading.") end
     elseif command == "status" then
@@ -740,7 +1005,7 @@ SlashCmdList["EASYBISCAPTURE"] = function(message)
                 type(db) == "table" and type(db.items) == "table" and Count(db.items) or 0))
         end
     else
-        Say("/ebiscapture, /ebiscapture all, /ebiscapture stop, /ebiscapture status")
+        Say("/ebiscapture, /ebiscapture suffixes, /ebiscapture all, /ebiscapture stop, /ebiscapture status")
     end
 end
 

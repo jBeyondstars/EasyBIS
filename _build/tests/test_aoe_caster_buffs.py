@@ -108,3 +108,7 @@ class PersonalBuffTest(unittest.TestCase):
     @unittest.skipUnless(os.getenv("EASYBIS_ROUTE_CLI") and os.getenv("EASYBIS_WOWSIMS"), "native route CLI required")
     def test_native_route(self):
         self.check_native(Path(os.environ["EASYBIS_ROUTE_CLI"]), True)
+
+
+if __name__ == "__main__":
+    unittest.main()

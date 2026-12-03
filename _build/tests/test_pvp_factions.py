@@ -25,12 +25,16 @@ class PvpFactionTest(unittest.TestCase):
             for spec in data["specs"]:
                 for slot, _ in ladders.SLOTS:
                     for entry in ladders.full_ladder(self.db, token, spec, "pvp", slot):
-                        if entry.item_id not in sides:
-                            continue
-                        covered.add(entry.item_id)
+                        # a row ForeverDB pairs across the factions stands for both items, each shown to its side
+                        shown = {side: entry.shown(side) for side in ("a", "h")}
+                        covered.update({entry.item_id, *shown.values()} & set(sides))
                         for side in ("a", "h"):
-                            self.assertEqual(entry.passes((side, True, False, 9, True)),
-                                             sides[entry.item_id] == side, (token, spec, slot, entry.item_id))
+                            if not {entry.item_id, shown[side]} & set(sides):
+                                continue
+                            if shown[side] in sides:
+                                self.assertEqual(sides[shown[side]], side, (token, spec, slot, entry.item_id))
+                            self.assertEqual(entry.passes((side, True, False, 9, True)), shown[side] is not None,
+                                             (token, spec, slot, entry.item_id))
         self.assertEqual(covered, set(sides))
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
@@ -72,10 +76,12 @@ class PvpFactionTest(unittest.TestCase):
                 data = ladders.Decode("PRIEST")
                 flt = game.lua.table(side=side, phase=0, alternatives=2, pvpRewards=True, unsourced=False)
                 rings = ladders.Compute(data, 3, "pvp", flt)["finger"]
-                self.assertEqual([pick.id for pick in rings.best.values()], [20682, 22433])
-                self.assertEqual([pick.id for pick in rings.alts.values()], [1980, 19325])
-                self.assertFalse(ladders.Unscored(rings.alts[1].entry))
-                self.assertTrue(ladders.HasFlag(rings.alts[1].entry, "s"))
+                # Underworld Band's 12 Stamina make it the second ring since the hotfixes of 2026-12-01, when a point
+                # weighs 1.5 (specs.pvp_stamina); Don Mauricio's Band, the second before, is the first alternative.
+                self.assertEqual([pick.id for pick in rings.best.values()], [20682, 1980])
+                self.assertEqual([pick.id for pick in rings.alts.values()], [22433, 19325])
+                self.assertFalse(ladders.Unscored(rings.best[2].entry))
+                self.assertTrue(ladders.HasFlag(rings.best[2].entry, "s"))
                 self.assertTrue(ladders.HasFlag(rings.alts[2].entry, "j"))
                 source = game.ns.Sources.Describe(1980)
                 self.assertEqual((source.detail, source.origin, source.percent), ("Silverback Patriarch", "s", ""))
@@ -83,11 +89,13 @@ class PvpFactionTest(unittest.TestCase):
                 rings = ladders.Compute(data, 3, "pvp", flt)["finger"]
                 alternatives = [pick.id for pick in rings.alts.values()]
                 self.assertEqual(len(alternatives), 6)
-                self.assertEqual((alternatives[0], alternatives[-1]), (1980, 19325))
+                self.assertEqual(alternatives[0], 22433)
+                self.assertIn(19325, alternatives)
                 flt.alternatives = 2
                 flt.pvpRewards = False
                 rings = ladders.Compute(data, 3, "pvp", flt)["finger"]
-                self.assertEqual([pick.id for pick in rings.alts.values()], [1980])
+                self.assertEqual([pick.id for pick in rings.best.values()], [20682, 1980])
+                self.assertEqual([pick.id for pick in rings.alts.values()], [22433], "Don Julio's Band is a PvP reward")
 
 
 if __name__ == "__main__":

@@ -72,3 +72,7 @@ class DarkmantleTest(unittest.TestCase):
                                            else sim.samples(result, iterations, profile["damageChecks"])[0])
                         if not keep_bracers:
                             self.assertEqual(*samples)
+
+
+if __name__ == "__main__":
+    unittest.main()

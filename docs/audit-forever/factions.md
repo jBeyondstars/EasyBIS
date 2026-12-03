@@ -5,7 +5,7 @@ Un contrôle de 58 identifiants du premier catalogue, marqués pour les deux fac
 | Objet | Faction documentée | Accès | Effet dans EasyBIS |
 |---|---|---|---|
 | Dunston's Ogre Duster · 275025 | Alliance | Dunston Checks Out · [fiche](https://www.wowhead.com/forever/quest=94927) · WoWSims faction 1 | Filtre de faction activé |
-| Faintly Glowing Orb · 279912 | Alliance | Mapping the Way Forward · [fiche](https://www.wowhead.com/forever/quest=95925) · WoWSims faction 1 | Filtre de faction activé |
+| Faintly Glowing Orb · 279912 | Les deux | Mapping the Way Forward (95925, Alliance) et The Dark Crystal (95926, Horde) · ForeverDungeonJournal et NeedRoll donnent la même récompense aux deux quêtes · WoWSims ne connaît que l’Alliance | Visible pour les deux factions depuis le 30 novembre 2026 |
 | Farholde Horns · 274959 | Alliance | Preventative Measures · [fiche](https://www.wowhead.com/forever/quest=95064) · WoWSims faction 1 | Filtre de faction activé |
 | Shimmerwine Shanker · 276903 | Alliance | A Taste of Home · [fiche](https://www.wowhead.com/forever/quest=96609) · WoWSims faction 1 | Filtre de faction activé |
 | Shimmerwine Spirits · 276904 | Alliance | A Taste of Home · [fiche](https://www.wowhead.com/forever/quest=96609) · WoWSims faction 1 | Filtre de faction activé |

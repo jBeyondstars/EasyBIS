@@ -28,11 +28,12 @@ import phases  # noqa: E402
 import reputations  # noqa: E402
 import test_addon  # noqa: E402
 from test_addon import (  # noqa: E402
-    ATIESH, EVERYTHING, MAGEBLADE, VAULTED_SECRETS, WITH_PVP, Game, default_filter, for_list, strip_colors)
+    ATIESH, EVERYTHING, MAGEBLADE, UNKNOWN_TOO, VAULTED_SECRETS, WITH_PVP, Game, default_filter, for_list, strip_colors)
 
 lupa = test_addon.lupa
 
-EYE_OF_REND = 12587             # a drop of Warchief Rend Blackhand: Enhancement Shaman's second PvE head
+EYE_OF_REND = 12587             # a drop of Warchief Rend Blackhand: Enhancement Shaman's fourth PvE head
+THREE_ALTERNATIVES = "EasyBISDB = { altCount = 3 }"   # enough for the Eye of Rend to be displayed
 DRAGONSCALE_HELM = 252605       # Black Dragonscale Helm, Leatherworking 300: Enhancement Shaman's best PvE head
 TOTEM_OF_RAGE = 22395           # Enhancement Shaman's recommended pre-raid relic
 TIMBERMAW_TUNIC = 252484        # crafted, Leatherworking 300
@@ -686,7 +687,7 @@ class WindowTest(unittest.TestCase):
     # -- what a row says --------------------------------------------------------------------
 
     def test_item_row_texts(self):
-        game = Game(spec=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
         game.stub.itemNames[DRAGONSCALE_HELM] = "Black Dragonscale Helm"
         game.stub.itemNames[EYE_OF_REND] = "Eye of Rend"
         game.ns.Browser.Open()
@@ -704,15 +705,15 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(row.height, ONE_LINE)
         self.assertFalse(row.remove.shown)
 
-        second = self.frames(game)[1]
-        self.assertEqual(second.name.text, "|cffa335eeEye of Rend|r")
-        self.assertRegex(strip_colors(second.rank.text), r"^-\d+%$")
-        self.assertLess(second.bar.width, BAR, "an alternative's bar is shorter")
-        self.assertEqual(second.sourceIcon.texture, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
-        self.assertEqual(strip_colors(second.detail.text), "Warchief Rend Blackhand - Blackrock Spire (15%)",
+        fourth = self.frames(game)[3]
+        self.assertEqual(fourth.name.text, "|cffa335eeEye of Rend|r")
+        self.assertRegex(strip_colors(fourth.rank.text), r"^-\d+%$")
+        self.assertLess(fourth.bar.width, BAR, "an alternative's bar is shorter")
+        self.assertEqual(fourth.sourceIcon.texture, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
+        self.assertEqual(strip_colors(fourth.detail.text), "Warchief Rend Blackhand - Blackrock Spire (15%)",
                          "a drop counted in Forever wears no sign")
         third = self.frames(game)[2]
-        self.assertEqual(strip_colors(third.name.text), "Backwood Helm")
+        self.assertEqual(strip_colors(third.name.text), "Skyfury Helm")
         self.assertEqual(third.sub.text, "", "the item type is not known before the game loads the item")
 
         # what was seen or counted in Forever or read in its files wears no sign
@@ -727,8 +728,8 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(row.kind.shown)
         self.assertEqual(strip_colors(row.kind.text), "Crafted")
         self.assertEqual(strip_colors(row.rank.text), "BIS")
-        self.assertEqual(strip_colors(second.kind.text), "Dungeon")
-        self.assertEqual(second.detail.text, "Warchief Rend Blackhand - Blackrock Spire (15%)")
+        self.assertEqual(strip_colors(fourth.kind.text), "Dungeon")
+        self.assertEqual(fourth.detail.text, "Warchief Rend Blackhand - Blackrock Spire (15%)")
 
     def test_rows_use_larger_fonts(self):
         """A row's texts are the game's own fonts made larger, so the list reads at a glance."""
@@ -758,7 +759,7 @@ class WindowTest(unittest.TestCase):
 
     def test_item_types(self):
         """Necklaces, rings and trinkets have no type worth a word; a two-hander says it once on one line."""
-        game = Game(cls="MAGE", spec=FIRE_MAGE)
+        game = Game(cls="MAGE", spec=FIRE_MAGE, saved=UNKNOWN_TOO)   # Atiesh has no source ForeverDB gives
         game.ns.SetPhase(game.ns, EVERYTHING)
         game.stub.itemNames[ATIESH] = "Atiesh"
         game.stub.itemTypes[ATIESH] = game.lua.table("Staves", "INVTYPE_2HWEAPON", 2, 10)
@@ -943,7 +944,7 @@ class WindowTest(unittest.TestCase):
             self.assertEqual(strip_colors(row.rank.text), game.ns.L.RANK_ALT)
 
     def test_both_weapon_styles_are_listed(self):
-        game = Game(cls="MAGE", spec=FIRE_MAGE, saved=WITH_PVP)   # the Mageblade is a PvP reward
+        game = Game(cls="MAGE", spec=FIRE_MAGE, saved=UNKNOWN_TOO)   # the Mageblade is a PvP reward, Atiesh has no known source
         game.stub.itemNames[MAGEBLADE] = "Grand Marshal's Mageblade"
         game.stub.itemTypes[MAGEBLADE] = game.lua.table("One-Handed Swords", "INVTYPE_WEAPON")
         game.ns.Browser.Open()
@@ -982,7 +983,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(main[4].data.gap, off[1].data.gap)
         self.assertLess(main[4].data.gap, 0)
         self.assertEqual(self.shown_rows(game),
-                         self.reference_rows("MAGE", 2, "pve", default_filter(phase=EVERYTHING, pvp=True)))
+                         self.reference_rows("MAGE", 2, "pve", default_filter(unsourced=True, phase=EVERYTHING, pvp=True)))
 
         # a source filter keeps the items and drops the notes
         game.ns.Browser.state.source = "quest"
@@ -1151,7 +1152,8 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(game.lua.globals().EasyBISCharDB.list, "pvp")
 
     def test_phase_filter(self):
-        game = self.open(cls="MAGE", spec=FIRE_MAGE)
+        UNKNOWN = "EasyBISDB = { unsourced = true }"   # Atiesh has no source ForeverDB gives
+        game = self.open(cls="MAGE", spec=FIRE_MAGE, saved=UNKNOWN)
         window = game.ns.Browser.window
         self.assertEqual(window.phase.label.text, "Phase")
         self.assertEqual(label(window.phase), "Pre-raid")
@@ -1165,16 +1167,16 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(find(menu, "Everything").selected())
         self.assertEqual(label(window.phase), "Everything")
         self.assertEqual(game.lua.globals().EasyBISCharDB.phase, EVERYTHING)
-        self.assertEqual(self.shown_rows(game), self.reference_rows("MAGE", 2, "pve", default_filter(phase=EVERYTHING)))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("MAGE", 2, "pve", default_filter(unsourced=True, phase=EVERYTHING)))
         self.assertIn(ATIESH, [row[1] for row in self.shown_rows(game)])
 
         find(menu, "Phase 1").pick()
         self.assertEqual(label(window.phase), "Phase 1")
-        self.assertEqual(self.shown_rows(game), self.reference_rows("MAGE", 2, "pve", default_filter(phase=1)))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("MAGE", 2, "pve", default_filter(unsourced=True, phase=1)))
         self.assertNotIn(ATIESH, [row[1] for row in self.shown_rows(game)])
 
         # the choice comes back with the character
-        again = self.open(cls="MAGE", spec=FIRE_MAGE, saved="EasyBISCharDB = { phase = 9 }")
+        again = self.open(cls="MAGE", spec=FIRE_MAGE, saved=UNKNOWN + "; EasyBISCharDB = { phase = 9 }")
         self.assertEqual(label(again.ns.Browser.window.phase), "Everything")
         self.assertIn(ATIESH, [row[1] for row in self.shown_rows(again)])
 
@@ -1210,7 +1212,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve"))
 
     def test_source_and_zone_filters(self):
-        game = self.open(spec=ENHANCEMENT)
+        game = self.open(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
         window, state = game.ns.Browser.window, game.ns.Browser.state
         everything = self.shown_rows(game)
 
@@ -1244,7 +1246,7 @@ class WindowTest(unittest.TestCase):
         state.zone = "A zone nobody has"
         game.ns.SetOption(game.ns, "minimap", False)
         self.assertIsNone(state.zone)
-        self.assertEqual(self.shown_rows(game), self.reference_rows("PRIEST", 2, "pve"))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("PRIEST", 2, "pve", count=3))
 
     def test_nothing_to_show(self):
         game = self.open(spec=ENHANCEMENT)
@@ -1347,8 +1349,8 @@ class WindowTest(unittest.TestCase):
         cloak = info("s1219587")
         self.assertEqual((kind(cloak), detail(cloak)),
                          ("Enchanting (300)", "Formula sold by Alynsia (Redridge Mountains), or a scroll"))
-        boots = info("s20023")
-        self.assertEqual(detail(boots), "Formula drops in Stratholme, or a scroll")
+        boots = info("s20020")
+        self.assertEqual(detail(boots), "Formula drops in Maraudon, or a scroll")
         strength = info("s1248668")
         self.assertEqual(detail(strength), "Formula, source unknown")
         self.assertEqual(detail(info("s7418")), "Learned with the profession, or a scroll")
@@ -1681,8 +1683,11 @@ class WindowTest(unittest.TestCase):
         self.assertEqual((rank.category, line(rank)), ("pvp", "Rank 14"))
         unknown = describe(GENERALS_GREAVES)
         self.assertEqual((unknown.category, line(unknown)), ("unknown", ""))
-        pauldrons = describe(271955)   # sold by a vendor the data only knows by its number
-        self.assertEqual((pauldrons.category, pauldrons.detail, line(pauldrons)), ("vendor", "", "Map 1413"))
+        pauldrons = describe(271955)   # sold by a vendor the data now has a name for
+        self.assertEqual((pauldrons.category, pauldrons.detail, line(pauldrons)),
+                         ("vendor", "Bryanna Embreeze", "Bryanna Embreeze - Map 1413"))
+        insignia = describe(274445)    # sold by a vendor the data only knows by its number
+        self.assertEqual((insignia.category, insignia.detail), ("vendor", ""))
         uther = describe(11302)   # a world epic the data knows two bosses for: a world drop, not Onyxia's
         self.assertEqual((uther.category, line(uther), uther.origin), ("world", "", "k"))
         self.assertEqual(game.ns.Sources.Short(uther), "World drop")
@@ -1820,7 +1825,7 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(any(line.startswith("Score ") for line in lines), "no score in its tooltip either")
 
     def test_tooltip_opens_beside_the_window(self):
-        game = Game(spec=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
         game.stub.itemNames[EYE_OF_REND] = "Eye of Rend"
         game.ns.Browser.Open()
         window, tooltip = game.ns.Browser.window, game.lua.globals().GameTooltip
@@ -1838,8 +1843,9 @@ class WindowTest(unittest.TestCase):
         game.stub.run(rows[0], "OnEnter")
         self.assertEqual((tooltip.points[1][1], tooltip.points[1][3]), ("TOPRIGHT", "TOPLEFT"))
         # the tooltip shows the full source of a scored alternative
-        self.assertIsNotNone(rows[1].data.ratio)
-        game.stub.run(rows[1], "OnEnter")
+        eye = next(row for row in rows if row.data.id == EYE_OF_REND)
+        self.assertIsNotNone(eye.data.ratio)
+        game.stub.run(eye, "OnEnter")
         lines = [strip_colors(line[1]) for line in tooltip.lines.values()]
         self.assertIn("Source: Dungeon - Warchief Rend Blackhand - Blackrock Spire (15%)", lines)
         self.assertNotIn("* Source from Classic's data, not confirmed in Forever.", lines)
@@ -1909,7 +1915,7 @@ class WindowTest(unittest.TestCase):
 
     def test_add_an_item_by_hand(self):
         crown, blade, potion = 990001, 990002, 990003
-        game = Game(spec=ENHANCEMENT)
+        game = Game(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
         stub = game.stub
         stub.equipLocs[crown], stub.itemNames[crown] = "INVTYPE_HEAD", "Crown of Tests"
         stub.equipLocs[blade], stub.itemNames[blade] = "INVTYPE_WEAPON", "Blade of Tests"
@@ -1932,7 +1938,7 @@ class WindowTest(unittest.TestCase):
         self.assertIn("is not something to wear", dialog.result.text)
         self.assertFalse(add.Submit(str(EYE_OF_REND))[0])
         self.assertIn("is already in this list", dialog.result.text)
-        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve"))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve", count=3))
 
         # typed by name, with the button
         dialog.box.text = "Crown of Tests"
@@ -1971,7 +1977,7 @@ class WindowTest(unittest.TestCase):
         self.assertNotIn(crown, [r[1] for r in self.shown_rows(game)])
         self.assertEqual(game.lines(crown), [])
         game.ns.Custom.Remove("SHAMAN", 2, "pve", blade)
-        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve"))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve", count=3))
 
         # dropped on the dialog; with the window on the off hand, a one-hander goes there
         game.ns.Browser.state.slot = "off"
@@ -2032,7 +2038,7 @@ class WindowTest(unittest.TestCase):
         # the names that start with the text, the highest required level first; the slot on the right
         type_text("Black Dragonscale")
         self.assertTrue(suggest.shown)
-        self.assertEqual(names(), ["Black Dragonscale Leggings", "Black Dragonscale Helm",
+        self.assertEqual(names(), ["Black Dragonscale Leggings", "Black Dragonscale Helm", "Black Dragonscale Boots",
                                    "Black Dragonscale Shoulders", "Black Dragonscale Breastplate"])
         self.assertEqual(suggest.rows[1].slot.text, "Head")
         self.assertTrue(suggest.rows[1].name.text.startswith("|cffffffff"), "white until the game has the item")
@@ -2044,7 +2050,7 @@ class WindowTest(unittest.TestCase):
 
         # the arrows and Tab move the choice, round the list
         stub.run(box, "OnArrowPressed", "UP")
-        self.assertEqual(selected(), [4])
+        self.assertEqual(selected(), [5])
         stub.run(box, "OnArrowPressed", "DOWN")
         stub.run(box, "OnTabPressed")
         self.assertEqual(selected(), [2])
@@ -2512,6 +2518,14 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(any(row.data.kind == "item" and row.data.reputation
                              and row.data.reputation.factionID == 2819 for row in self.frames(game)))
         game.ns.SetOption(game.ns, "unsourced", True)
+        self.assertFalse(any(row.data.kind == "item" and row.data.reputation
+                             and row.data.reputation.factionID == 2819 for row in self.frames(game)),
+                         "The Watchers count from the first raids' phase (phases.RAID_FACTIONS, 2026-12-02)")
+        game.ns.SetOption(game.ns, "unsourced", False)
+        game.ns.SetPhase(game.ns, 1)
+        self.assertFalse(any(row.data.kind == "item" and row.data.reputation
+                             and row.data.reputation.factionID == 2819 for row in self.frames(game)))
+        game.ns.SetOption(game.ns, "unsourced", True)
         rows = self.frames(game)
         watchers = [row for row in rows if row.data.kind == "item" and row.data.reputation
                     and row.data.reputation.factionID == 2819]
@@ -2612,7 +2626,7 @@ class WindowTest(unittest.TestCase):
         state = game.lua.table_from({"class": "HUNTER", "spec": 2, "slot": "head", "reputation": "ok"})
         game.ns.SetOption(game.ns, "listAlts", False)
         rows = list(game.ns.Rows.Enchants(state).values())
-        self.assertEqual([(row.enchant.id, row.bis) for row in rows], [("i18329", True)])
+        self.assertEqual([(row.enchant.id, row.bis) for row in rows], [("i11647", True)])
         for side, faction, vendor in (("a", 2586, 256732), ("h", 2587, 248199)):
             for enchant in ("s1219580", "s1328948"):
                 need = game.ns.Reputation.EnchantRequirement(enchant, side)
@@ -3711,12 +3725,12 @@ class WindowTest(unittest.TestCase):
         for lane, top, after in zip(lanes, tops, tops[1:]):
             self.assertEqual(after, top + lane.height + 6)
         # the slot's best pick in hand: its alternatives fade
-        game.stub.itemCounts[self.item_id("Spellweaver's Turban")] = 1
+        game.stub.itemCounts[self.item_id("Omnicast Boots")] = 1
         game.stub.fire("BAG_UPDATE_DELAYED")
-        heads = [chip for lane in self.lanes(view) for chip in self.chips(lane)
-                 if chip.entry.piece.slot == "head" and not chip.entry.piece.best]
-        self.assertTrue(heads)
-        self.assertTrue(all(chip.name.alpha == self.DIM and chip.icon.art.alpha == self.DIM for chip in heads))
+        feet = [chip for lane in self.lanes(view) for chip in self.chips(lane)
+                if chip.entry.piece.slot == "feet" and not chip.entry.piece.best]
+        self.assertTrue(feet)
+        self.assertTrue(all(chip.name.alpha == self.DIM and chip.icon.art.alpha == self.DIM for chip in feet))
 
     def test_dungeons_leave_out_what_the_player_has_better_than(self):
         game, view = self.open_dungeons(alts=True)
@@ -4059,7 +4073,7 @@ class CostWindowTest(unittest.TestCase):
             game.ns.SetOption(game.ns, "compact", compact)
             row = self.row(game, 272856)
             self.assertEqual(plain(row.detail.text),
-                             "Rang 14 · 12000 Honneur + 10 marques Sombrelances · Captain O'Neal - Map 1453")
+                             "Rang 14 · 12000 Honneur + 10 marques Sombrelances · Nixi Fireclaw - Map 1416")
         game.stub.currencies[1792] = 3000
         game.stub.itemCounts[274895] = 3
         game.stub.run(row, "OnEnter")

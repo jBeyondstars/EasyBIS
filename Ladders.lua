@@ -35,7 +35,8 @@ ns.Ladders = Ladders
 
 -- "id:score*10:flags:twin:limit:rank", the empty fields at the end left out.
 local function ParseEntry(text)
-    local id, score, flags, twin, limit, rank = text:match("^(%d+):(%d+):?([%a%d]*):?(%d*):?([%a%d]*):?(%d*)$")
+    local id, score, flags, twin, limit, rank, suffix =
+        text:match("^(%d+):(%d+):?([%a%d]*):?(%d*):?([%a%d]*):?(%d*):?(%d*)$")
     if not id then return nil end
     return {
         id = tonumber(id),
@@ -46,6 +47,7 @@ local function ParseEntry(text)
         twin = tonumber(twin),
         limit = limit ~= "" and limit or nil,
         rank = tonumber(rank) or 0,
+        suffix = tonumber(suffix),   -- the random suffix it was scored with, as Items.Ref takes it
     }
 end
 
@@ -152,7 +154,7 @@ local function Visible(entries, filter, list, extras)
             and (filter.unsourced or not Ladders.HasFlag(entry, "u") or (cap and Ladders.HasFlag(entry, "v")))
             and (rewards ~= false or not Ladders.HasFlag(entry, "p"))
             and (not filter.seenOnly or Ladders.HasFlag(entry, "s")) then
-            local pick = { id = id, score = entry.score10 / 10, entry = entry }
+            local pick = { id = id, score = entry.score10 / 10, entry = entry, suffix = entry.suffix }
             if filter.phase == 0 and (conditional[id] or Ladders.HasFlag(entry, "k")) then
                 if entry.score10 > 0 and not Ladders.Unscored(entry) and not Ladders.HasFlag(entry, "q") then
                     pick.baseEntry = entry

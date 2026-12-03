@@ -56,10 +56,14 @@ RAID_QUESTS = _by_id({
     "mc": (7486,),
     # The Lord of Blackrock, Rise Thunderfury!, The Only Prescription, Nefarius's Corruption
     "bwl": (7782, 7784, 7787, 8620, 8730),
-    # Mount Mugamba, Paragons of Power, the class necklaces, A Collection of Heads
-    "zg": (8043, 8044, *range(8053, 8080), 8103, 8108, 8109, 8143, 8146, 8147, 8148, 8201),
+    # Mount Mugamba, Paragons of Power, the class necklaces (every step of each: the quest bears the necklace's
+    # name), A Collection of Heads
+    "zg": (8042, 8043, 8044, 8047, 8048, 8050, 8051, 8052, *range(8053, 8080), 8103, 8104, 8108, 8109, 8112, 8118,
+           8143, 8144, 8146, 8147, 8148, 8201),
     # the class sets of Ahn'Qiraj, the scepter chain, the Brood of Nozdormu rings, Ossirian, C'Thun, The Perfect Poison
-    "aq": (8556, 8557, 8558, *range(8689, 8713), 8729, 8736, 8745, *range(8747, 8762), 8791, 8802, 9023),
+    # (The Changing of Paths swaps one Brood ring for another: it needs the ring)
+    "aq": (8556, 8557, 8558, *range(8689, 8713), 8729, 8736, 8745, *range(8747, 8762), 8764, 8765, 8791, 8802,
+           9023),
     # Ramaladni's Icy Grasp, the frost resistance pieces, Atiesh
     "naxx": (9230, 9232, *range(9234, 9247), 9257, 9269, 9270, 9271),
 })
@@ -71,35 +75,56 @@ RAID_CREATURES = _by_id({
     "world": (6109, 12397, 14887, 14888, 14889, 14890),  # Azuregos, Lord Kazzak, the four Emerald dragons
 })
 
-RAID_FACTIONS = {910: "aq"}  # Brood of Nozdormu
+# The Watchers (2819): their 15 rings are not reachable before Forever's first raids (the user, 2026-12-02:
+# "accessible a la sortie des raids prévues le 9 décembre"; no player seen with one): the newest raid's phase.
+RAID_FACTIONS = {910: "aq", 2819: NEW_RAID}  # Brood of Nozdormu, The Watchers
 RAID_CHESTS = {"Four Horsemen Chest": "naxx"}
+# Equip limits whose pieces nobody can have before a raid opens. "Artisan's Tier": the crafted look-alikes of the
+# class sets ask for Malleable Essence of Nature, which nothing gives yet (the user, 2026-12-02: not obtainable for
+# now, they will be once the raids are out): the newest raid's phase, like The Watchers' rings.
+RAID_LIMITS = {"ArtisansTier": NEW_RAID}
 
 # Crafted pieces whose materials drop in a raid, by the name the data gives them. The data says which
 # profession makes an item, not from what: this is Classic's recipes, and only the ones that are certain.
+# ForeverDB's own recipes (Recipes.lua) agree on every one, and name seven more by their materials
+# (RAID_REAGENTS): the tests hold the two together. Force Reactive Disk is here for its schematic, which
+# Magmadar drops; its materials need no raid.
 RAID_CRAFTS = _by_id({
     "onyxia": ("Onyxia Scale Breastplate", "Onyxia Scale Cloak"),
     # Fiery Core, Lava Core, Core Leather
-    "mc": ("Black Amnesty", "Blackfury", "Blackguard", "Ebon Hand", "Nightfall",
+    "mc": ("Black Amnesty", "Blackfury", "Blackguard", "Ebon Hand", "Nightfall", "Black Dragonscale Boots",
+           "Force Reactive Disk",
            "Dark Iron Boots", "Dark Iron Bracers", "Dark Iron Destroyer", "Dark Iron Gauntlets", "Dark Iron Helm",
            "Dark Iron Leggings", "Dark Iron Reaver", "Fiery Chain Girdle", "Fiery Chain Shoulders",
            "Chromatic Gauntlets", "Corehound Belt", "Corehound Boots", "Lava Belt", "Molten Belt", "Molten Helm",
            "Wild Growth Spaulders", "Core Marksman Rifle", "Sulfuron Hammer",  # eight Sulfuron Ingots
            "Flarecore Gloves", "Flarecore Leggings", "Flarecore Mantle", "Flarecore Robe", "Flarecore Wraps"),
     # Bloodvine, Souldarite, Primal Bat and Tiger Leather
-    "zg": ("Bloodvine Boots", "Bloodvine Leggings", "Bloodvine Vest",
+    "zg": ("Bloodvine Boots", "Bloodvine Leggings", "Bloodvine Vest", "Bloodvine Goggles", "Bloodvine Lens",
+           "Gaea's Embrace", "Sylvan Vest", "Bramblewood Helm",
            "Bloodsoul Breastplate", "Bloodsoul Gauntlets", "Bloodsoul Shoulders",
            "Darksoul Breastplate", "Darksoul Leggings", "Darksoul Shoulders",
            "Primal Batskin Bracers", "Primal Batskin Gloves", "Primal Batskin Jerkin",
            "Blood Tiger Breastplate", "Blood Tiger Shoulders"),
     # Obsidian shards
     "aq": ("Jagged Obsidian Shield", "Obsidian Mail Tunic", "Thick Obsidian Breastplate",
-           "Heavy Obsidian Belt", "Light Obsidian Belt"),
+           "Heavy Obsidian Belt", "Light Obsidian Belt", "Black Grasp of the Destroyer"),
     # Frozen Runes
     "naxx": ("Icebane Bracers", "Icebane Breastplate", "Icebane Gauntlets",
              "Icy Scale Bracers", "Icy Scale Breastplate", "Icy Scale Gauntlets",
              "Polar Bracers", "Polar Gloves", "Polar Tunic",
              "Glacial Cloak", "Glacial Gloves", "Glacial Vest", "Glacial Wrists"),
 })
+
+# The materials only a raid gives, by item id: what a recipe of ForeverDB's that asks for one needs. A crafted
+# piece made of one is named in RAID_CRAFTS; the tests check that none is missing.
+RAID_REAGENTS = {
+    15410: "onyxia",                                        # Scale of Onyxia
+    17010: "mc", 17011: "mc", 17012: "mc", 17203: "mc",     # Fiery Core, Lava Core, Core Leather, Sulfuron Ingot
+    19726: "zg", 19774: "zg", 19767: "zg", 19768: "zg",     # Bloodvine, Souldarite, Primal Bat and Tiger Leather
+    22202: "aq", 22203: "aq",                               # Small and Large Obsidian Shard
+    22682: "naxx",                                          # Frozen Rune
+}
 
 # Enchants that need a raid, by ForeverDB's id (s<spell>, i<item>): what is applied is a raid reward, or the
 # formula drops from raid bosses. Classic's history again, and only what is certain.
@@ -192,6 +217,11 @@ def item_phase(item: dict) -> int:
     phase: nothing says where it is from, so it counts only once every phase does. So does an item of
     the list whose source was read in QuestieDB (corrections.fill): the phase that source needs.
     """
+    limit = RAID_LIMITS.get(item.get("limit") or "")
+    return max(_sources_phase(item), raid_phase(limit) if limit else PRE_RAID)
+
+
+def _sources_phase(item: dict) -> int:
     if item.get("phase") is not None:
         return item["phase"]
     found, covered = [], set()

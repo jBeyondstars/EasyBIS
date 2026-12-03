@@ -49,7 +49,7 @@ Shift-click links the item in chat.
   Browser.ShowTooltip(owner)      shows it once its lines are set (the caller does): the comparison with
                                   the gear worn waits for Shift; owner: a frame outside the window whose
                                   tooltip follows the same rule (the add dialog's suggestions)
-  Browser.ModifiedClick(id)       Shift-click, Ctrl-click on an item: true when a modifier key was held
+  Browser.ModifiedClick(id, suffix)  Shift-click, Ctrl-click on an item: true when a modifier key was held
   Browser.state, Browser.window   (the tests read them)
 ]]
 
@@ -597,11 +597,14 @@ local function ItemTooltip(owner, data, side)
     ns.Tooltip.skipPvPCost = true
     if data.enchantId and data.enchantId > 0 then
         pcall(GameTooltip.SetHyperlink, GameTooltip, ("item:%d:%d"):format(data.id, data.enchantId))
+    elseif data.suffix then
+        pcall(GameTooltip.SetHyperlink, GameTooltip, ns.Items.Ref(data.id, data.suffix))
     else
         pcall(GameTooltip.SetItemByID, GameTooltip, data.id)
     end
     ns.Tooltip.skipPvPCost = nil
-    if GameTooltip:NumLines() == 0 then GameTooltip:SetText(ns.Items.Name(data.id), 1, 1, 1) end
+    if GameTooltip:NumLines() == 0 then GameTooltip:SetText(ns.Items.Name(data.id, data.suffix), 1, 1, 1) end
+    if data.suffix then GameTooltip:AddLine(L.TIP_SUFFIX:format(ns.Items.Name(data.id, data.suffix)), 1, 0.82, 0, true) end
     -- what a row shortens or leaves to a picture, in full
     local source = data.source
     local line = ns.Sources.Line(source)
@@ -748,10 +751,10 @@ end
 
 -- Shift-click links the item in chat, Ctrl-click tries it on: the game's own handling. True when a
 -- modifier key was held, whether or not the game knows the item yet.
-local function ModifiedClick(id)
+local function ModifiedClick(id, suffix)
     if not (IsModifierKeyDown and IsModifierKeyDown()) or not HandleModifiedItemClick then return false end
     if id and GetInfo then
-        local _, link = GetInfo(id)
+        local _, link = GetInfo(ns.Items.Ref(id, suffix))
         if link then HandleModifiedItemClick(link) end
     end
     return true
@@ -761,7 +764,7 @@ local function RowClick(row)
     local data = row.data
     if not data then return end
     ModifiedClick(((data.kind == "item" or data.kind == "consumable") and data.id)
-        or (data.kind == "enchant" and data.enchant.kind == "item" and data.enchant.number) or nil)
+        or (data.kind == "enchant" and data.enchant.kind == "item" and data.enchant.number) or nil, data.suffix)
 end
 
 local function Text(row, font)
@@ -1075,7 +1078,7 @@ local function FillRow(row, data)
             name, _, quality, _, _, _, subType, _, equipLoc, texture, _, classID, subclassID = GetInfo(data.id)
         end
         row.icon:SetTexture(texture or (GetIcon and GetIcon(data.id)) or UNKNOWN_ICON)
-        row.name:SetText(QualityHex(quality) .. (name or ns.Items.Name(data.id)) .. "|r"
+        row.name:SetText(QualityHex(quality) .. (not data.suffix and name or ns.Items.Name(data.id, data.suffix)) .. "|r"
             .. ns.Reputation.UnknownMark(data.reputation))
         if data.weaponPartner and data.weaponPartner > 0 then
             row.sub:SetText(L.AOE_WITH:format(AoeItemName(data.weaponPartner)))

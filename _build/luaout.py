@@ -23,6 +23,7 @@ import hunter_weave
 import ladders
 import notes
 import phases
+import random_suffix
 import reputations
 import ranks
 import runs
@@ -86,7 +87,8 @@ def encode_entry(entry: ladders.Entry) -> str:
     if not limit.isalnum() and limit:
         raise ValueError(f"unexpected character in the limit category {limit!r}")
     fields = [str(entry.item_id), str(entry.stored), flags,
-              str(entry.twin) if entry.twin else "", limit, str(entry.rank) if entry.rank else ""]
+              str(entry.twin) if entry.twin else "", limit, str(entry.rank) if entry.rank else "",
+              str(entry.suffix) if entry.suffix else ""]
     while fields and not fields[-1]:
         fields.pop()
     return ":".join(fields)
@@ -104,8 +106,15 @@ def _corrections_note(db) -> tuple:
     if game and game.changed:
         lines += [f"Changed from ForeverDB's lists, from what the game showed (build {game.build}): {len(game.dropped)} "
                   f"items the game does not have are left out,",
-                  f"and {len(game.added)} pieces it has that ForeverDB does not list are added, flagged u (no known "
-                  "source) and 9 (counted once every phase is)."]
+                  f"and {len(game.added)} pieces it has that ForeverDB does not list are added: "
+                  f"{_unsourced(db, game.added)} of them flagged u (no known",
+                  "source) and 9 (counted once every phase is), the others with the source a craft of ForeverDB's "
+                  "recipes, a counted drop or QuestieDB gives them."]
+    shared = getattr(db, "shared", None)
+    if shared:
+        lines += [f"Added to ForeverDB's pools: {len(shared)} pieces it pools for some classes only, and whose every "
+                  "source is open to all (a boss, a world drop, a craft),",
+                  "are ranked for the other classes that can wear them too. See _build/shared_pools.py."]
     lines += _sources_note(db)
     lines += _costs_note(db)
     lines += _simulated_note(db)
@@ -117,7 +126,7 @@ def _corrections_note(db) -> tuple:
 def _specs_note(db) -> list:
     """Says what the lists change in ForeverDB's specs (specs.py): the tanks' weights and the Feral Druid's cat."""
     changed = getattr(db, "specs", None)
-    if not changed or not (changed.completed or changed.cat):
+    if not changed or not (changed.completed or changed.cat or changed.stamina or changed.tank_stamina):
         return []
     name = lambda cls, spec: f"{db.classes[cls]['specs'][spec]['name']} {cls.title()}"
     lines = []
@@ -132,6 +141,18 @@ def _specs_note(db) -> list:
                   f"({name(*changed.bear)}).",
                   f"The cat's PvE list is ranked on the damage per second a point of each stat adds ({specs.CAT_SOURCE},",
                   "MIT License), its PvP list on ForeverDB's Feral weights. See _build/specs.py."]
+    if changed.stamina:
+        low, high = (f(after / before for before, after in changed.stamina.values()) for f in (min, max))
+        times = f"{low:.2f}" if round(low, 2) == round(high, 2) else f"{low:.2f} to {high:.2f}"
+        lines += [f"Changed from ForeverDB's weights: Stamina in the PvP profiles of {len(changed.stamina)} specs, "
+                  f"times {times}: since the",
+                  "hotfixes of 2026-12-01 a point above 20 gives 15 health, 10 before. See _build/specs.py."]
+    if changed.tank_stamina:
+        tanks = ", ".join(name(cls, spec) for cls, spec in sorted({key[:2] for key in changed.tank_stamina}))
+        lines += [f"Changed from ForeverDB's weights: Stamina in the PvE profiles of the tanks ({tanks}), times "
+                  f"{specs.TANK_STAMINA_FACTOR:.2f}, for the",
+                  "same hotfixes: less than the health a point gained, so that Defense and dodge keep their place. "
+                  "See _build/specs.py."]
     return lines
 
 
@@ -175,6 +196,12 @@ def _simulated_note(db) -> list:
     return lines
 
 
+def _unsourced(db, item_ids) -> int:
+    """How many of these pieces are still of no known source: a later step may have settled one (a craft, a
+    counted drop)."""
+    return sum("u" in db.items[item_id]["groups"] for item_id in item_ids if item_id in db.items)
+
+
 def _sources_note(db) -> list:
     """Says which sources are not ForeverDB's, when some were read in QuestieDB (corrections.fill)."""
     filled = getattr(db, "filled", None)
@@ -184,8 +211,9 @@ def _sources_note(db) -> list:
             f"source have the one read in QuestieDB {filled.version}",
             "(https://github.com/Questie/QuestieDB, GPL-3.0), labelled t. An item of ForeverDB's lists counts from "
             "the phase that source needs;",
-            f"the {len(filled.added)} pieces added from the game among them stay flagged u and 9, with the source "
-            "to show. See _build/questie.py."]
+            f"{_unsourced(db, filled.added)} pieces added from the game among them stay flagged u and 9, with the "
+            f"source to show, and {len(filled.raids)} more, which only a raid not open yet gives, count as sourced "
+            "from that phase. See _build/questie.py."]
 
 
 def _costs_note(db) -> list:
@@ -251,7 +279,7 @@ def lists_file(db, all_ladders, weave=None) -> str:
            "                                      (main-hand weapon, first ring or first trinket)") if contextual else ()),
         "  M <spec> <list> <date>              that list is ranked by simulation, measured on that day; the others are",
         "                                      ranked on the stat weights",
-        "An entry is id:score*10:flags:twin:limit:rank, empty fields at the end left out.",
+        "An entry is id:score*10:flags:twin:limit:rank" + (":suffix" if db.suffixes else "") + ", empty fields at the end left out.",
         "  flags: a Alliance only, h Horde only (with a twin: the other faction wears the twin id),",
         "         s seen in Forever, n new in Forever, u no known source, U unique, t two-hander, r random bonus,",
         "         p a PvP reward (a PvP rank, the honor quartermasters, a battleground, a Premier set): the addon",
@@ -270,6 +298,8 @@ def lists_file(db, all_ladders, weave=None) -> str:
         "         9: a raid known from Classic data only); see _build/phases.py",
         "  limit: only one item of that category can be worn (rings and trinkets)",
         f"  rank: the PvP rank it needs, {ranks.NOT_SOLD} for a Classic rank reward no vendor sells; see _build/ranks.py",
+        *(("  suffix: the bonus id of the random suffix the piece is scored with (the best one for the list)",)
+          if db.suffixes else ()),
         "A PvP-rank reward is in both lists, ranked on its stats; foreverdb.net/bis leaves those out of its PvE pages.",
     ))
     lines.append("ns.data.lists = {")
@@ -468,11 +498,12 @@ def names_file(db) -> str:
         gear, name = db.gear.get(item_id), db.items[item_id].get("name")
         if gear is None or not name:
             continue
-        if db.items[item_id].get("added"):
-            continue  # a piece added from the game (corrections.align): the search is still ForeverDB's names
+        if db.items[item_id].get("added") and "u" in db.items[item_id]["groups"]:
+            continue  # a piece added from the game with no known source (corrections.align): not to be searched
         rows.append("|".join((str(item_id), str(gear["req"] or ""), _field(name))))
     lines = _header(db, "The items to wear, for the search by name: id|required level|English name")
     lines.append(f"ns.data.names = {_block(rows)}")
+    lines += random_suffix.names_lines(db)
     return "\n".join(lines) + "\n"
 
 
@@ -491,8 +522,8 @@ def enchant_fits(db, key: str, spec_ladders: dict) -> bool:
     """Whether the spec's PvE list ({mode: {slot: [Entry]}}) holds an item this enchant key goes on.
 
     The enchants are ForeverDB's PvE ("raid") ones, so the PvE list decides. A piece added from the game
-    (corrections.align) does not count: it shows only with the items of no known source, and an enchant
-    row is shown whatever the options.
+    (corrections.align) and still of no known source does not count: it shows only with the items of no
+    known source, and an enchant row is shown whatever the options.
     """
     if key not in _ENCHANT_GOES_ON:
         return True  # an armor slot: every spec fills it
@@ -500,7 +531,8 @@ def enchant_fits(db, key: str, spec_ladders: dict) -> bool:
     for slot in slots:
         for entry in spec_ladders["pve"][slot]:
             gear = db.gear.get(entry.item_id)
-            if gear and fits(gear) and not db.items.get(entry.item_id, {}).get("added"):
+            item = db.items.get(entry.item_id, {})
+            if gear and fits(gear) and not (item.get("added") and "u" in item.get("groups", ())):
                 return True
     return False
 
@@ -780,12 +812,30 @@ def _aoe_controls(key, record, profile, iterations):
             raise ValueError(f"{key} {side}: invalid scaling control")
 
 
+def _aoe_weapons_shown(db, profile) -> dict:
+    """{faction: {slot: the profile's weapons a character of that faction can have before the raids}}.
+
+    aoe_weapons.validate_availability asks every weapon of a profile to be within both factions' reach, which held
+    when the archive was measured. Since ForeverDB's data of 2026-11-30 Beastslayer's Trident and Crystal-Infused
+    Cleaver are the Horde's quest rewards: such a weapon keeps its measure and is shown to its faction only. One that
+    no faction of the profile can have is still refused. The check lives here, not in aoe_weapons.py, because the
+    dungeon archive is tied to that file's content (simulate_dungeon.source_hashes)."""
+    import aoe_weapons
+    shown = {side: {slot: set(profile["slots"].get(slot, [])) & aoe_weapons.candidates_for_slot(db, profile, slot, side)
+                    for slot in ("main", "off")} for side in profile["races"]}
+    for slot in ("main", "off"):
+        excluded = set(profile["slots"].get(slot, [])) - set().union(*(hands[slot] for hands in shown.values()))
+        if excluded:
+            raise ValueError(f"{profile['class']}: unavailable pre-raid {slot} weapons {sorted(excluded)}")
+    return shown
+
+
 def aoe_file(db, archive, directory=None) -> tuple[str, set[int]]:
     """The measured pre-raid comparisons, keyed by spec and actual faction. No raid-score fallback."""
     if archive["mode"] != "aoe" or archive.get("metric") != "packDamage":
         raise ValueError("Expected total damage measurements for one AOE pack")
-    if archive["iterations"] < 20000:
-        raise ValueError("AOE publication requires 20000 iterations per equipment configuration")
+    # 20,000 fights per configuration for the first campaign; a later one records its own count on what it measured.
+    aoe_combined.validate_short_counts(archive)
     fight = archive["encounter"]
     targets = fight["targets"]
     schedule = archive["schedule"]
@@ -794,7 +844,8 @@ def aoe_file(db, archive, directory=None) -> tuple[str, set[int]]:
         raise ValueError("AOE measurements must cover the configured single pack")
     packs, size = schedule["packs"], len(targets)
     lines = _header(db, "AOE comparisons. Total damage gained per pack and paired standard error against the slot reference.",
-                    (f"WoWSims Forever {archive['wowsims']}, {archive['iterations']} iterations per set.",))
+                    (f"WoWSims Forever {archive['wowsims']}, {archive['iterations']} iterations per set, "
+                     "or the count a later campaign's row or spec records.",))
     lines += [f"ns.data.aoe = {{ targets = {size}, level = {targets[0]['level']}, "
               f"seconds = {fight['duration']}, lists = {{"]
     used = set()
@@ -825,17 +876,18 @@ def aoe_file(db, archive, directory=None) -> tuple[str, set[int]]:
             raise ValueError(f"{key}: incomplete slot coverage")
         if "weaponSets" in profile:
             import aoe_weapons
-            aoe_weapons.validate_availability(db, profile)
+            _aoe_weapons_shown(db, profile)
         profile = aoe_combined.measured_profile(profile, record, directory)
         if record["profile"] != filename or set(record["factions"]) != set(profile["races"]):
             raise ValueError(f"{key}: stale profile or incomplete faction coverage")
-        _aoe_controls(key, record, profile, archive["iterations"])
+        _aoe_controls(key, record, profile, aoe_combined.spec_count(archive, record))
         cls, spec = key.split()
         for side, slots in sorted(record["factions"].items()):
             if set(slots) != set(profile["slots"]):
                 raise ValueError(f"{key} {side}: incomplete slot coverage")
             if "weaponSets" in profile:
                 aoe_weapons.validate_rows(profile, slots["main"], slots.get("off"))
+                aoe_combined.extension_rows(slots["main"], pairs=True)
             lines.append(f'    ["{cls}:{display_specs[key]}:{side}"] = {{')
             for slot, result in slots.items():
                 if sorted(entry["id"] for entry in result["items"]) != sorted(profile["slots"][slot]):
@@ -849,6 +901,8 @@ def aoe_file(db, archive, directory=None) -> tuple[str, set[int]]:
                     if len(hits) != packs or any(type(n) is not int or not minimum <= n <= available for n in hits):
                         raise ValueError(f"{key} {side} {slot}: missing pack damage from {action}")
                 weapon = slot in ("main", "off")
+                if not weapon:
+                    aoe_combined.extension_rows(result)
                 eligible = None if weapon else aoe_rules.candidates_for_slot(db, profile, slot, side)
                 lines.append(f"        {slot} = {{")
                 if slot in simulate_aoe.PAIRED_SLOTS:
@@ -877,6 +931,12 @@ def aoe_file(db, archive, directory=None) -> tuple[str, set[int]]:
                     if (item_id in aoe_combined.ARCHIVED_ONLY_ITEMS or item_id in ladders.DISQUALIFIED_ITEMS
                             or entry.get("partner") in ladders.DISQUALIFIED_ITEMS):
                         continue
+                    if weapon:
+                        # A weapon the other faction alone can have is measured for both and shown to that one only.
+                        hands = _aoe_weapons_shown(db, profile)[side]
+                        other_slot = "off" if slot == "main" else "main"
+                        if item_id not in hands[slot] or (entry["partner"] and entry["partner"] not in hands[other_slot]):
+                            continue
                     if (item_id in seen or not math.isfinite(entry["gain"]) or entry["gain"] > previous
                             or not math.isfinite(entry["se"]) or entry["se"] < 0):
                         raise ValueError(f"{key} {side} {slot}: invalid measurement order or score for {item_id}")
@@ -995,6 +1055,8 @@ def combined_aoe_file(db, short, route, directory=None, priorities=None) -> tupl
         cls = key.split()[0]
         spec = display_specs[key]
         ranged_hunter = cls == "HUNTER" and db.classes[cls]["specs"][spec]["role"] == "Ranged DPS"
+        profile = simulate_aoe.read((directory or simulate_aoe.PROFILES) / short["specs"][key]["profile"])
+        hands = _aoe_weapons_shown(db, profile) if "weaponSets" in profile else {}
         for side, slots in sorted(factions.items()):
             lines.append(f'    ["{cls}:{spec}:{side}"] = {{')
             for slot, result in sorted(slots.items()):
@@ -1005,6 +1067,11 @@ def combined_aoe_file(db, short, route, directory=None, priorities=None) -> tupl
                 for row in result["items"]:
                     if ranged_hunter and row["id"] == ladders.HAND_OF_JUSTICE:
                         continue
+                    if hands and slot in ("main", "off"):
+                        # A weapon the other faction alone can have keeps its measure and is shown to that one only.
+                        other = "off" if slot == "main" else "main"
+                        if row["id"] not in hands[side][slot] or (row.get("partner") and row["partner"] not in hands[side][other]):
+                            continue
                     positions = ("id", "score", "scoreSE")
                     fields = [_aoe_lua(row[k]) for k in positions]
                     fields.extend(f"{k} = {_aoe_lua(v)}" for k, v in row.items() if k not in positions)

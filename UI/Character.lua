@@ -113,7 +113,7 @@ end
 local function CellClick(cell)
     local data = cell.data
     if not data then return end
-    if data.id and Browser.ModifiedClick(data.id) then return end
+    if data.id and Browser.ModifiedClick(data.id, data.suffix) then return end
     Widgets.Click()
     Browser.ShowSlot(data.slot)
 end
@@ -193,7 +193,7 @@ local function FillCell(cell, data)
     cell.border:SetColorTexture(r, g, b, 0.9)
     cell.icon:SetTexture(texture or (GetIcon and GetIcon(data.id)) or UNKNOWN_ICON)
     local ties = data.ties[1] and (" " .. GREY .. "+" .. #data.ties .. "|r") or ""
-    cell.name:SetText(hex .. (name or ns.Items.Name(data.id)) .. "|r"
+    cell.name:SetText(hex .. (not data.suffix and name or ns.Items.Name(data.id, data.suffix)) .. "|r"
         .. ns.Reputation.UnknownMark(data.reputation) .. ties)
 
     local source = data.source

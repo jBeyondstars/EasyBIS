@@ -36,13 +36,17 @@ def apply(db) -> dict:
         item["sources"] = sources
         if record["side"]:
             item["side"] = record["side"]
+        elif record.get("both_sides"):   # the data knows one faction's quest of the two that give the piece
+            item["side"] = ""
         if "s" not in item["flags"]:
             item["flags"] = "s" + item["flags"]
         item.pop("phase", None)
         verified[item_id] = record
 
     for number, vendor in evidence["vendors"].items():
-        db.vendors.setdefault(int(number), vendor)
+        known = db.vendors.get(int(number))
+        if known is None or known[0] == f"NPC {number}":   # a vendor the data places and does not name
+            db.vendors[int(number)] = vendor
     for number, currency in evidence["currencies"].items():
         db.priced.currencies.setdefault(int(number), currency)
     return verified

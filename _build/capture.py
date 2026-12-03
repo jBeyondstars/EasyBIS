@@ -1,13 +1,15 @@
 """The developer's capture: which items to read in the game, and what the game said.
 
     python build.py --capture-tool      install the EasyBIS_Capture addon next to Easy BIS, with the list of
-                                        items to read (capture_ids: every piece of ForeverDB's pools, and the
-                                        level 50+ pieces it has stats for and leaves out of its lists)
+                                        items to read (capture_ids: every piece of ForeverDB's pools, the
+                                        level 50+ pieces it has stats for and leaves out of its lists, and
+                                        the few of a lower level written by hand in WANTED)
     in the game: /ebiscapture, then /reload
     python build.py --check-capture     compare what the game shows with the data, stat by stat
     python build.py --import-capture    read the saved variable, keep the weapons' healing, spell damage and
                                         damage per second in corrections/weapons.json, what the consumables do
                                         in corrections/consumables.json (consumables.py), and build
+    python build.py --import-suffixes   keep the random suffixes it read (random_suffix.py), and build
     in the game: open a vendor's window, then /reload
     python build.py --import-prices     keep what the vendors of corrections/costs.json ask, as their windows
                                         showed it, and build
@@ -37,13 +39,35 @@ FORMAT = 1
 VENDOR_FORMAT = 1
 POOLS = ("mh", "2h", "oh")
 UNLISTED_FROM = 50   # required level from which a piece ForeverDB left out of its lists is worth reading
+# Pieces ForeverDB leaves out of its lists that UNLISTED_FROM does not reach, and that characters wear at the cap
+# all the same: they require a lower level, or none at all (a quest's reward). Written by hand; one the data comes
+# to list is no longer asked for here, so this retires by itself. Found on 2026-11-30 by comparing the lists with
+# foreverchanges.pro's level 60 pages, which hold each of them among the first six of a slot. Only the ids come
+# from there: what the pieces are is read in the game like any other.
+WANTED = {
+    812: "Glowing Brightwood Staff",          # required level 49, a healer's two-hander
+    943: "Warden Staff",                      # required level 43, a bear's
+    3075: "Eye of Flame",                     # required level 49
+    10418: "Glimmering Mithril Insignia",     # the rest ask for no level
+    15999: "Spellpower Goggles Xtreme Plus",
+    18467: "Royal Seal of Eldre'Thalas",      # the Warlock's; the data lists seven of the nine classes' seals
+    18471: "Royal Seal of Eldre'Thalas",      # the Shaman's
+    20133: "Skyfury Gauntlets",
+    23084: "Gloves of Undead Cleansing",
+    226778: "Feralheart Spaulders",
+    226936: "Sorcerer's Mantle",
+    226969: "Soulforge Spaulders",
+    227003: "Pauldrons of The Five Thunders",
+    279905: "Ravasaur Hide Footpads",
+    279906: "Potent Treads",
+}
 # The order the groups of capture_ids are read in. The server never answers for an item it does not have,
 # though the client's own table lists it, and the tool takes a long silence for a server that no longer answers
 # and stops: on 2026-11-18 and 2026-11-19 every capture stopped at the first of the "unlisted" pieces numbered
 # from 220794 (665 of the 666 left), which the server does not answer for. So the pieces of the lists come first,
 # then the weapons, and last the groups such items are in: the other faction's versions, read to learn whether
-# the server has them, and the pieces left out of the lists.
-ORDER = ("consumables", "pool", "weapons", "twins", "unlisted")
+# the server has them, and the pieces left out of the lists, the few written by hand (WANTED) before the many.
+ORDER = ("consumables", "pool", "weapons", "twins", "wanted", "unlisted")
 GEAR_GROUPS = ORDER[1:]   # the groups that say which pieces of gear the game has (game_reading)
 COMPLETE = 0.85   # the share of its list a capture has to hold for the rest to be what the game does not have
 
@@ -137,6 +161,8 @@ def capture_ids(db) -> dict[str, list[int]]:
     pool      every other piece of its pools: armor, jewelry, off hands, ranged weapons
     unlisted  the pieces it has stats for and leaves out of its lists, of required level UNLISTED_FROM to
               the cap: raid sets and raid drops mostly, read to learn what they are and who can wear them
+    wanted    the pieces it has stats for and leaves out of its lists that the level rule does not reach and
+              that are worn at the cap all the same (WANTED): read, and then added, like the unlisted ones
     twins     the other faction's version of a pooled piece (the lists show it to that faction), when it is
               not pooled itself: read to learn whether the server has it at all
     consumables  what the Consumables tab ranks: the rule is in consumables.py
@@ -149,13 +175,23 @@ def capture_ids(db) -> dict[str, list[int]]:
     cap = db.meta["cap"]
     unlisted = [item_id for item_id, gear in db.gear.items()
                 if item_id not in db.items and UNLISTED_FROM <= gear["req"] <= cap]
+    wanted = [item_id for item_id in WANTED
+              if item_id in db.gear and item_id not in db.items and item_id not in unlisted]
     twins = {db.items[item_id]["twin"] for item_id in pooled if db.items[item_id].get("twin")} - pooled
     return {"weapons": weapons, "pool": sorted(pooled - set(weapons)), "unlisted": sorted(unlisted),
-            "twins": sorted(twins - set(unlisted)), "consumables": consumables.consumable_ids(db.consumables)}
+            "wanted": sorted(wanted), "twins": sorted(twins - set(unlisted) - set(wanted)),
+            "consumables": consumables.consumable_ids(db.consumables)}
+
+
+def left_out(groups: dict) -> list[int]:
+    """The pieces of a capture's list that ForeverDB's lists leave out: the ones the game is asked what they are."""
+    return [*groups["wanted"], *groups["unlisted"]]
 
 
 def write_tool(db, addons_dir) -> tuple[Path, dict[str, int]]:
-    """Install the capture addon in the game's AddOns folder; returns (its folder, items listed per group)."""
+    """Install the capture addon in the game's AddOns folder; returns (its folder, items listed per group). The random
+    suffixes it reads as well are no items of the list: they are those of random_suffix.load_rolls."""
+    import random_suffix   # which reads what the capture saved with this module's means
     target = Path(addons_dir) / ADDON
     target.mkdir(parents=True, exist_ok=True)
     for name in ("EasyBIS_Capture.toc", "Capture.lua"):
@@ -172,6 +208,7 @@ def write_tool(db, addons_dir) -> tuple[Path, dict[str, int]]:
         "ns.ids = [==[",
         *rows,
         "]==]",
+        *random_suffix.tool_lines(random_suffix.load_rolls(), len(ids) - len(left_out(groups))),
     ]) + "\n"
     (target / "Ids.lua").write_bytes(text.encode("utf-8"))
     return target, {name: len(group) for name, group in groups.items()}
@@ -308,7 +345,8 @@ def game_reading(db, parsed: dict) -> dict | None:
     Every item of the capture's list that it does not hold is taken as one the game does not have, so the
     capture has to be whole: COMPLETE of its list at least, in English (the class and unique lines of the
     tooltips are read). db is ForeverDB's data as published. The consumables are no part of this: it speaks
-    of the gear.
+    of the gear. "restricted" holds the classes the tooltip of a listed piece names ("Classes: Priest, Mage"): the
+    game's own word on who wears it, which ForeverDB's pools, sorted by armor type, do not carry.
     """
     groups = capture_ids(db)
     listed = {item_id for name in GEAR_GROUPS for item_id in groups[name]}
@@ -316,15 +354,42 @@ def game_reading(db, parsed: dict) -> dict | None:
     if len(read) < COMPLETE * len(listed) or not parsed["locale"].startswith("en"):
         return None
     unlisted = {}
-    for item_id in groups["unlisted"]:
+    for item_id in sorted(left_out(groups)):
         if item_id not in read:
             continue
         info = item_info(parsed["items"][item_id][0])
         record = {"name": info["name"]}
         record.update({key: info[key] for key in ("classes", "unique", "limit") if info[key]})
         unlisted[item_id] = record
+    restricted = {}
+    for item_id in sorted(read - unlisted.keys()):
+        classes = item_info(parsed["items"][item_id][0])["classes"]
+        if classes:
+            restricted[item_id] = classes
     return {"build": parsed["game"], "date": parsed["date"], "listed": len(listed), "read": len(read),
-            "absent": sorted(listed - read), "unlisted": unlisted}
+            "absent": sorted(listed - read), "unlisted": unlisted, "restricted": restricted}
+
+
+def keep_shown(reading: dict, before: dict) -> dict:
+    """The reading, with what an earlier capture read and this one got no answer for kept as the game's.
+
+    The server answers for some items on one day and not on another: of the pieces read on 2026-11-15, 74 got no
+    answer on 2026-11-30, two dungeon drops players loot among them (Beastbond Robe, Flamebreak Talisman). A silence
+    is no proof that an item left the game, so such an item is not taken as absent: a piece the lists leave out
+    keeps the record the earlier capture made of it, a listed one its class line, and "silent" names them all,
+    from one capture to the next. before is the game file as it was (corrections.load_game), {} without one. Only
+    what that file holds a record of can be known as read: the pieces left out of the lists, the restricted ones
+    and its own "silent"."""
+    shown = set(before.get("unlisted", {})) | set(before.get("restricted", {})) | set(before.get("silent", ()))
+    silent = sorted(shown & set(reading["absent"]))
+    unlisted, restricted = dict(reading["unlisted"]), dict(reading.get("restricted", {}))
+    for item_id in silent:
+        if item_id in before.get("unlisted", {}):
+            unlisted.setdefault(item_id, before["unlisted"][item_id])
+        if item_id in before.get("restricted", {}):
+            restricted.setdefault(item_id, before["restricted"][item_id])
+    return {**reading, "absent": sorted(set(reading["absent"]) - set(silent)), "unlisted": unlisted,
+            "restricted": restricted, "silent": silent}
 
 
 def read_capture(db, text: str) -> Import:
@@ -369,7 +434,9 @@ def import_capture(db, saved_file, corrections_file=corrections.FILE, game_file=
     kept.update(result.observations)
     corrections.save(kept, corrections_file)
     if result.reading:
-        corrections.save_game(result.reading, game_file or Path(corrections_file).with_name(corrections.GAME_FILE.name))
+        game_file = game_file or Path(corrections_file).with_name(corrections.GAME_FILE.name)
+        result.reading = keep_shown(result.reading, corrections.load_game(game_file))
+        corrections.save_game(result.reading, game_file)
     return result
 
 
@@ -583,7 +650,7 @@ def check_capture(db, text: str, examples: int = 6, groups: dict | None = None) 
     check.absent = {name: [(item_id, db.items.get(item_id, {}).get("name", "")) for item_id in group if item_id in absent]
                     for name, group in groups.items()}
     check.sample = parsed["sample"]
-    unlisted = set(groups["unlisted"])
+    unlisted = set(left_out(groups))
     for item_id, (lines, stats) in sorted(parsed["items"].items()):
         gear = db.gear.get(item_id)
         if gear is None:

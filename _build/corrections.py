@@ -131,9 +131,45 @@ FACTION_PAIRS = (
     (273447, 272663), (273443, 272611), (273444, 273450), (273449, 275437),
 )
 
+# ForeverDB's data of 2026-11-30 links these four level 60 trinkets crosswise: each side's item to the other side's
+# one with other stats. The game gives 271903 and 272061 5 mana per 5 sec., 271905 and 272059 3 of it, 271906 and
+# 272060 4 resistance, 271904 and 272062 3 of it (capture of build 1.60.1.71139). A link the data mends by itself
+# is left alone.
+CROSSED_PAIRS = ((271903, 272061), (271904, 272062), (271905, 272059), (271906, 272060))
+
+
+def drop_guessed_ranks(db) -> list:
+    """Take off the PvP ranks ForeverDB reads in a name that is not one's: "Champion's Legplates" are a smith's,
+    "Scout Ranger's" names a drop. The clue says so itself, as the piece has another source or the name is
+    another's: left there, it makes a PvP reward of a craft, a quest's or a drop, which PvE lists do not show."""
+    changed = []
+    for item_id, item in db.items.items():
+        guessed = [source for source in item["sources"] if source[0] == "p" and source[-1] == "c"]
+        rest = [source for source in item["sources"] if source not in guessed]
+        if (not guessed or item["name"].startswith("Premier ")
+                or not rest and not item["name"].startswith("Scout Ranger's ")):
+            continue
+        item["sources"] = rest
+        item["groups"] = frozenset(item["groups"] - {"p"}) if rest else frozenset("u")
+        changed.append(item_id)
+    return changed
+
+
+def uncross_faction_items(db) -> list:
+    """Link each item of CROSSED_PAIRS to the one with its stats while the data links it crosswise."""
+    ids = {item_id for pair in CROSSED_PAIRS for item_id in pair}
+    items = {item_id: db.items.get(item_id) for item_id in ids}
+    if not all(item and item["twin"] in ids for item in items.values()):
+        return []
+    mended = [pair for pair in CROSSED_PAIRS if items[pair[0]]["twin"] != pair[1]]
+    for alliance_id, horde_id in mended:
+        items[alliance_id]["twin"], items[horde_id]["twin"] = horde_id, alliance_id
+    return mended
+
 
 def pair_faction_items(db) -> None:
     """Fill missing faction links when both records agree with the known pair."""
+    uncross_faction_items(db)
     for alliance_id, horde_id in FACTION_PAIRS:
         alliance, horde = db.items.get(alliance_id), db.items.get(horde_id)
         if (alliance and horde and alliance["side"] in ("", "a") and horde["side"] in ("", "h")
@@ -148,6 +184,7 @@ def pair_faction_items(db) -> None:
 FACTION_REWARDS = (
     ("h", "v", 12793, (272578, 272589)),
     ("a", "v", 12781, (272698, 272699)),
+    ("a", "v", 32333, (272698, 272699)),   # the same two, at the officer quartermaster of the Dalaran crater
     ("a", "v", 12777, (272716, 272717, 272738, 272739, 272740, 272741, 272828, 273325)),
     ("a", "q", 92458, (279839,)),
     ("a", "q", 94927, (275025,)),
@@ -165,7 +202,8 @@ def assign_reward_sides(db) -> None:
             item = db.items.get(item_id)
             if not item or item["side"] or item["twin"]:
                 continue
-            sources = {(src[0].lower(), src[1]) for src in item["sources"]}
+            # the rank a piece asks for says nothing of who sells it
+            sources = {(src[0].lower(), src[1]) for src in item["sources"] if src[0] != "p"}
             if sources == {(kind, str(source_id))}:
                 item["side"] = side
 
@@ -263,9 +301,9 @@ def apply(db, observations: dict[int, dict]) -> Report:
 # -- the items the game has -----------------------------------------------------------------------------
 
 GAME_ABOUT = ("What the game showed of the items of ForeverDB's data, read with the EasyBIS_Capture tool "
-              "(_build/capture_addon): the ids it does not have, and the pieces it has that ForeverDB's lists leave "
-              "out. Laid over the data by _build/corrections.py. Written by `python build.py --import-capture`: "
-              "do not edit.")
+              "(_build/capture_addon): the ids it does not have, the pieces it has that ForeverDB's lists leave "
+              "out, and the classes its tooltip restricts a listed piece to. Laid over the data by "
+              "_build/corrections.py. Written by `python build.py --import-capture`: do not edit.")
 # Chest and robe go to the same pool, and so do the three kinds of ranged weapon.
 _FAMILY = {5: "chest", 20: "chest", 15: "ranged", 25: "ranged", 26: "ranged"}
 
@@ -296,12 +334,16 @@ class Alignment:
 
 def load_game(path=GAME_FILE) -> dict:
     """{"build", "date", "listed", "read", "absent": [ids], "unlisted": {id: {"name", "classes", "unique",
-    "limit"}}}, empty without a file."""
+    "limit"}}, "restricted": {id: [classes]}, "silent": [ids]}, empty without a file. "silent" are the items an
+    earlier capture read and the last one got no answer for (capture.keep_shown): they are not absent. A file
+    written before the capture kept "restricted" and "silent" reads as holding none."""
     path = Path(path)
     if not path.exists():
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
     data["unlisted"] = {int(item_id): record for item_id, record in data.get("unlisted", {}).items()}
+    data["restricted"] = {int(item_id): classes for item_id, classes in data.get("restricted", {}).items()}
+    data["silent"] = list(data.get("silent", ()))
     return data
 
 
@@ -313,11 +355,15 @@ def save_game(game: dict, path=GAME_FILE) -> None:
     rows = [", ".join(map(str, absent[start:start + 16])) for start in range(0, len(absent), 16)]
     pieces = [f'    "{item_id}": {json.dumps(game["unlisted"][item_id], ensure_ascii=False, sort_keys=True)}'
               for item_id in sorted(game["unlisted"])]
+    restricted = game.get("restricted", {})
+    classes = [f'    "{item_id}": {json.dumps(restricted[item_id], ensure_ascii=False)}' for item_id in sorted(restricted)]
     head = {name: game[name] for name in ("build", "date", "listed", "read")}
     text = ("{\n" + f'  "about": {json.dumps(GAME_ABOUT)},\n'
             + "".join(f'  "{name}": {json.dumps(value)},\n' for name, value in head.items())
             + '  "absent": [\n' + ",\n".join("    " + row for row in rows) + "\n  ],\n"
-            + '  "unlisted": {\n' + ",\n".join(pieces) + "\n  }\n}\n")
+            + '  "unlisted": {\n' + ",\n".join(pieces) + "\n  },\n"
+            + '  "restricted": {\n' + ",\n".join(classes) + "\n  },\n"
+            + f'  "silent": {json.dumps(sorted(game.get("silent", ())))}\n' + "}\n")
     path.write_bytes(text.encode("utf-8"))
 
 
@@ -338,6 +384,9 @@ def align(db, game: dict) -> Alignment:
     """
     report = Alignment(build=game.get("build", ""))
     db.aligned = report
+    # The classes the game's tooltip names for a listed piece, for specs.apply: they outrank classes.json.
+    db.game_classes = {item_id: frozenset(word.upper() for word in classes)
+                       for item_id, classes in game.get("restricted", {}).items()}
     if not game:
         return report
     report.stale = _build_number(db.meta.get("build", "")) > _build_number(report.build)
@@ -381,13 +430,43 @@ def align(db, game: dict) -> Alignment:
     return report
 
 
+CRAFT_LABEL = "f"   # ForeverDB's own label for a craft read in the Forever client
+
+
+def craft(db, recipes: dict) -> list:
+    """A piece the game showed that ForeverDB's lists leave out (align), and that ForeverDB's own recipes make, is a
+    crafted piece: it takes that craft as its source and the phase the craft needs (phases.RAID_CRAFTS), and is no
+    longer flagged as of no known source. recipes is fdb's reading of Recipes.lua, {item: [recipe]}; the ids
+    settled are kept as db.crafted.
+
+    ForeverDB's data of 2026-11-30 left thirty crafted pieces out of its lists that its recipes still make and
+    that the game still shows (build 1.60.1.71139): Lionheart Helm, Persuader, Sageblade, Titanic Leggings, Mooncloth
+    Vest among them. Its earlier data listed each of them with this very source."""
+    db.crafted = []
+    for item_id, item in sorted(db.items.items()):
+        made = recipes.get(item_id)
+        if not made or not item.get("added") or item["sources"]:
+            continue
+        recipe = made[0]
+        source = ["c", recipe["profession"], str(recipe["skill"]), str(recipe["spell"]), CRAFT_LABEL]
+        item["sources"] = [source]
+        item["groups"] = frozenset("c")
+        item["phase"] = phases.source_phase(source, item["name"])
+        db.crafted.append(item_id)
+    return db.crafted
+
+
 # Pieces players wear that ForeverDB's lists leave out and the capture never asks the game for (it reads from level
 # 50 up). Written by hand, each with what says players have it, and where it is from as ForeverDB writes a source;
 # include gives that source the label of one read outside Forever.
 #   871  Flurry Axe, required level 42: the off hand of WoWSims Forever's Fury and Combat sets, whose proc rate was
 #        measured on wearers in Forever's logs (wowsims/forever, docs/evidence/EV-0120). A world drop in Classic.
+#   9418 Stoneslayer, required level 44: ForeverDB's data listed it until 2026-11-17 as seen in Forever, a drop of
+#        Archaedas in Uldaman, and left it out on 2026-11-30; the simulator measures it among a Retribution
+#        Paladin's two-handers, and a note of the lists speaks of its proc.
 HAND_LISTED = {
     871: ("Flurry Axe", (("w", "0", "0"),)),
+    9418: ("Stoneslayer", (("d", "70", "Archaedas", "0", "0"),)),
 }
 
 
@@ -437,6 +516,7 @@ class Filled:
     known: int = 0                                 # items the file holds a source for
     items: list = field(default_factory=list)      # ids given a source
     added: list = field(default_factory=list)      # of which pieces added from the game (align)
+    raids: list = field(default_factory=list)      # of which added pieces a later raid gives: counted as sourced
     listed: list = field(default_factory=list)     # ids ForeverDB gives a source by now: left to its data
     enchants: list = field(default_factory=list)   # enchants given a source sentence
     instances: list = field(default_factory=list)  # Classic instances named for those sources
@@ -540,9 +620,14 @@ def fill(db, reading: dict) -> Filled:
         item["sources"] = [source for _, _, source in found]
         item["filled"] = True
         report.items.append(item_id)
-        if item.get("added"):
+        # A piece added from the game keeps "no known source" on a Classic source of the open phases: nothing says
+        # Forever gives it there. When every source is a raid Forever has not opened, the source is known and the
+        # piece stays out of every list until that phase counts: Atiesh was hidden behind the unsourced option.
+        if item.get("added") and found[0][0] < phases.LATER:
             report.added.append(item_id)
         else:
+            if item.get("added"):
+                report.raids.append(item_id)
             item["groups"] = frozenset(group for _, group, _ in found)
             item["phase"] = found[0][0]
 
@@ -684,6 +769,7 @@ class Confirmed:
     moved: list = field(default_factory=list)       # ids whose boss was another one: the counted one replaces it
     disputed: list = field(default_factory=list)    # ids named for another creature, on too little to replace it
     placed: list = field(default_factory=list)      # ids whose creature became a boss of the dungeon it is counted in
+    rated: list = field(default_factory=list)       # ids ForeverDB saw drop without a rate, given the one counted
     sourced: list = field(default_factory=list)     # ids the data gave no source at all, given the bosses counted
     dungeons: list = field(default_factory=list)    # the instances added for the dungeons the data lacks (runs.py)
     settled: list = field(default_factory=list)     # pieces added from the game that a counted drop makes a dungeon's
@@ -777,11 +863,34 @@ def _place_seen(db, item: dict, seen: list) -> bool:
         if not number:
             continue
         rate, label = source[3], source[-1]
-        if not rate or float(rate) <= 0:
+        if not _positive(rate):
             rate, label = f"{entry['percent']:g}", DROP_LABEL
         source[:] = ["d", str(number), entry["boss"].split(" / ")[0] if nameless else source[2], rate, "0", label]
         placed = True
     return placed
+
+
+def _rate_seen(db, item: dict, seen: list) -> bool:
+    """Give the bosses ForeverDB saw itself the rate the journal counted in the same dungeon, when the data says
+    none; True when one was. ForeverDB's data of 2026-11-30 marks as seen, without a rate, some 560 drops it gave
+    as a clue before: without this the rates counted in Forever would leave the lists and the Dungeons tab."""
+    rated = False
+    for source in item["sources"]:
+        if source[0] != "d" or source[-1] in UNSURE or source[-1] == DROP_LABEL or _positive(source[3]):
+            continue
+        place = [entry for entry in seen if _instance(db, entry["dungeon"]) == _number(source[1])]
+        entry = _counted_drop(db, source, place, None) if place else None
+        if entry is None:
+            continue
+        if not source[2]:
+            source[2] = entry["boss"].split(" / ")[0]
+        source[3], source[-1] = f"{entry['percent']:g}", DROP_LABEL
+        rated = True
+    return rated
+
+
+def _positive(rate: str) -> bool:
+    return bool(rate) and float(rate) > 0
 
 
 def _give_sources(db, item: dict, seen: list) -> bool:
@@ -849,7 +958,8 @@ def confirm(db, reading: dict) -> Confirmed:
     data files.
 
     An item the data gives no source at all takes the bosses the journal counted it on (_give_sources), and
-    is then an item of the lists like any other.
+    is then an item of the lists like any other. A boss ForeverDB saw itself without a rate takes the rate
+    counted (_rate_seen).
     """
     report = Confirmed(journal=reading.get("journal", ""), date=reading.get("date", ""),
                        known=len(reading.get("items", {})))
@@ -867,6 +977,9 @@ def confirm(db, reading: dict) -> Confirmed:
                 report.sourced.append(item_id)
             continue
         placed = _place_seen(db, item, seen)
+        if _rate_seen(db, item, seen):
+            item["sources"] = _one_per_boss(item["sources"])   # the data may spell one boss twice
+            report.rated.append(item_id)
         unsure = [source for source in item["sources"] if source[0] in _CREATURES and source[-1] in UNSURE]
         if not unsure:
             if placed:

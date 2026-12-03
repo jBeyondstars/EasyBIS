@@ -20,7 +20,11 @@ item the player put in that spec's list by hand (Custom.lua), when the data
 does not pick it. The lists are the ones of the character's content phase
 (ns.Phase).
 
-  Tooltip.BuildLines(id)   { { left, right, r, g, b }, ... }, also used by /easybis item
+A piece the lists pick with a random suffix says so on the plain piece and on
+the piece with that suffix, not on the same piece with another one.
+
+  Tooltip.BuildLines(id, link)   { { left, right, r, g, b }, ... }, also used by /easybis item
+                                 link: the item's, when its random suffix counts
 ]]
 
 local Tooltip = {}
@@ -87,7 +91,8 @@ local function TrackStatus(perSpec, hit, rank, showPositions)
     end
 end
 
-function Tooltip.BuildLines(id)
+function Tooltip.BuildLines(id, link)
+    local suffix = link and ns.Items.SuffixOf(link)
     local hits = ns.Index.ForItem(id)
     local aoeHits = ns:ListShown("aoe") and ns.Index.AoeForItem(id)
     if not hits and not aoeHits then return {} end
@@ -106,6 +111,7 @@ function Tooltip.BuildLines(id)
         local rank = hit.custom and ADDED or hit.recommended and RECOMMENDED or hit.bis and BIS or ALT
         if hit.option then rank = hit.option.sign == 1 and THREAT or MITIGATION end
         local shown = ns:ListShown(hit.list) and (not onlyClass or hit.class == onlyClass)
+            and (not suffix or not hit.suffix or hit.suffix == suffix)
         if shown and hit.listName then
             local r, g, b = ns.ClassColor(hit.class)
             local icon = ns.ClassIcon(hit.class)
@@ -158,13 +164,14 @@ function Tooltip.BuildLines(id)
     return lines
 end
 
-local function Decorate(tooltip, id)
+local function Decorate(tooltip, id, link)
     if type(id) ~= "number" or not ns:GetOption("tooltip") then return end
     -- Restricted content hands out secret values, which must not be used as table keys.
     if issecretvalue and issecretvalue(id) then return end
     if tooltip.IsForbidden and tooltip:IsForbidden() then return end
 
-    local lines = Tooltip.BuildLines(id)
+    if issecretvalue and issecretvalue(link) then link = nil end
+    local lines = Tooltip.BuildLines(id, link)
     local cost = not Tooltip.skipPvPCost and ns.Sources.PvPCost(id)
     if not lines[1] and not cost then return end
     tooltip:AddLine(" ")
@@ -182,8 +189,8 @@ end
 local errorReported = false
 
 -- A tooltip must never break because of Easy BIS: report the first error, then stay quiet.
-local function SafeDecorate(tooltip, id)
-    local ok, message = pcall(Decorate, tooltip, id)
+local function SafeDecorate(tooltip, id, link)
+    local ok, message = pcall(Decorate, tooltip, id, link)
     if ok or errorReported then return end
     errorReported = true
     ns:Print(tostring(message))
@@ -193,7 +200,7 @@ local function Install()
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType
         and Enum.TooltipDataType.Item then
         TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
-            SafeDecorate(tooltip, data and data.id)
+            SafeDecorate(tooltip, data and data.id, data and data.hyperlink)
         end)
         return
     end
@@ -203,7 +210,7 @@ local function Install()
         if tooltip and tooltip.HookScript then
             tooltip:HookScript("OnTooltipSetItem", function(self)
                 local _, link = self:GetItem()
-                SafeDecorate(self, link and tonumber(link:match("item:(%d+)")))
+                SafeDecorate(self, link and tonumber(link:match("item:(%d+)")), link)
             end)
         end
     end

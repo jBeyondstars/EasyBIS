@@ -1,5 +1,10 @@
 """AoE item-tooltip memberships use the slot ranking and the tooltip preferences."""
+import sys
 import unittest
+from pathlib import Path
+
+TESTS = Path(__file__).resolve().parent
+sys.path[:0] = [str(TESTS.parent), str(TESTS)]
 
 from test_addon import Game, lupa
 

@@ -179,7 +179,8 @@ class AoeTest(unittest.TestCase):
             with self.subTest(slot=slot), self.assertRaisesRegex(ValueError, error):
                 luaout.aoe_file(db, archive)
             slots[slot][field] = original
-        archive["specs"]["PRIEST 1"] = archive["specs"]["PRIEST 3"]
+        # A spec without weapon pairs re-measured for a dropped effect, which would be refused first.
+        archive["specs"]["PRIEST 1"] = archive["specs"]["HUNTER 1"]
         with self.assertRaisesRegex(ValueError, "specializations"):
             luaout.aoe_file(db, archive)
 
@@ -577,7 +578,8 @@ class AoeTest(unittest.TestCase):
 
     def test_feral_cat_published_helm_order(self):
         factions = combined_rankings()["DRUID 4"]
-        for side, leaders in (("a", [252485, 279253]), ("h", [279253, 252485])):
+        # Measured again whole on 2026-12-02 (new companion ring): 226792 leads, Blue Suede Hat stays third.
+        for side, leaders in (("a", [226792, 279253]), ("h", [226792, 252485])):
             self.assertEqual([row["id"] for row in factions[side]["head"]["items"][:3]],
                              leaders + [252482])
 
@@ -614,9 +616,12 @@ class AoeTest(unittest.TestCase):
         game = Game()
         db = fdb.load(BUILD / "cache" / "ForeverDB")
         display_specs = rules.dungeon_specializations(db)
+        archive = aoe.read(BUILD / "corrections" / "aoe.json")
         for key, factions in combined_rankings().items():
             cls, _ = key.split()
             spec = display_specs[key]
+            record = archive["specs"][key]
+            profile = aoe_combined.measured_profile(aoe.read(aoe.PROFILES / record["profile"]), record, aoe.PROFILES)
             ranged_hunter = cls == "HUNTER" and db.classes[cls]["specs"][spec]["role"] == "Ranged DPS"
             for faction, slots in factions.items():
                 published = game.ns.data.aoe.lists[f"{cls}:{spec}:{faction}"]
@@ -627,6 +632,12 @@ class AoeTest(unittest.TestCase):
                         items = block["items"]
                         if ranged_hunter and slot == "trinket":
                             items = [item for item in items if item["id"] != ladders.HAND_OF_JUSTICE]
+                        if slot in ("main", "off"):
+                            # a weapon only the other faction can have keeps its measure and is not shown here
+                            hands = luaout._aoe_weapons_shown(db, profile)[faction]
+                            partners = hands["off" if slot == "main" else "main"]
+                            items = [item for item in items if item["id"] in hands[slot]
+                                     and (not item.get("partner") or item["partner"] in partners)]
                         self.assertEqual(len(display), len(items))
                         self.assertEqual(display.pointStat is not None, weapon)
                         previous = float("inf")

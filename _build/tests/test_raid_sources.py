@@ -1,5 +1,9 @@
+import sys
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import phases
 import raid_sources
@@ -34,3 +38,7 @@ class RaidSourceTest(unittest.TestCase):
             raid_sources.apply(SimpleNamespace(items={23237: ring}))
             self.assertEqual(ring["sources"], sources)
             self.assertEqual(phases.item_phase(ring), phases.PRE_RAID)
+
+
+if __name__ == "__main__":
+    unittest.main()

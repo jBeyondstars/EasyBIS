@@ -69,6 +69,7 @@ QUEST_WINGS = {
     4974: "u", 5102: "u",    # For The Horde!, General Drakkisath's Demise
     5166: "u", 5167: "u",    # the Chromatic Carapace is Gyth's
     5125: "u",               # Aurius' Reckoning: Baron Rivendare
+    5213: "u",               # The Active Agent: the Baron's chest
     1318: "n", 7703: "n",    # Unfinished Gordok Business: the king's tribute
     8949: "n",               # Falrin's Vendetta: the warbeads of the Gordok ogres
     7462: "w", 7877: "w",    # The Treasure of the Shen'dralar: after Immol'thar and the prince

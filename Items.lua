@@ -5,8 +5,11 @@ What Easy BIS knows about the listed items besides what the game says
 (Data\Items.lua): an English name to fall back on, and where each comes from.
 
   Items.Get(id)    { id, name, groups, flags, sources = { { kind, ..., label = letter }, ... } } or nil
-  Items.Name(id)   the game's name, or the English one until the game has loaded the item
-  Items.Link(id)   the game's link, or "[name]"
+  Items.Name(id, suffix)   the game's name, or the English one until the game has loaded the item
+  Items.Link(id, suffix)   the game's link, or "[name]"
+                   suffix: the random suffix a list picks the piece with, nil for a piece without one
+  Items.Ref(id, suffix)    what the game's item functions take: the id, or the link of the piece with that suffix
+  Items.SuffixOf(link)     the random suffix of a link, nil when it has none the lists know
   Items.Find(text, limit)
                    the worn items whose name holds text (Data\Names.lua), best matches first:
                    a list of at most limit ids, and how many items match in all
@@ -17,6 +20,7 @@ local Items = {}
 ns.Items = Items
 
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local GetName = (C_Item and C_Item.GetItemNameByID) or GetInfo
 
 local lines   -- [id] = the item's line, split on first use
 local cache = {}
@@ -60,7 +64,29 @@ function Items.Get(id)
     return item
 end
 
-function Items.Name(id)
+-- On Forever a random suffix is a bonus id of the item's link, the field after how many there are.
+function Items.Ref(id, suffix)
+    return suffix and ("item:%d%s1:%d"):format(id, (":"):rep(12), suffix) or id
+end
+
+function Items.SuffixOf(link)
+    local fields = {}
+    for field in ((type(link) == "string" and link:match("item:([%-%d:]+)") or "") .. ":"):gmatch("([^:]*):") do
+        fields[#fields + 1] = tonumber(field) or 0
+    end
+    for index = 1, fields[13] or 0 do
+        local bonus = fields[13 + index]
+        if ns.data and ns.data.suffixes and ns.data.suffixes[bonus] then return bonus end
+    end
+end
+
+function Items.Name(id, suffix)
+    if suffix then
+        local plain, name = Items.Name(id), GetName and GetName(Items.Ref(id, suffix))
+        if name and name ~= plain then return name end
+        local english = ns.data and ns.data.suffixes and ns.data.suffixes[suffix]
+        return english and (plain .. " " .. english) or plain
+    end
     local name = GetInfo and GetInfo(id)
     if name then return name end
     local item = Items.Get(id)
@@ -68,13 +94,13 @@ function Items.Name(id)
     return Items.EnglishName(id) or ("#" .. id)
 end
 
-function Items.Link(id)
+function Items.Link(id, suffix)
     local link
     if GetInfo then
         local _
-        _, link = GetInfo(id)
+        _, link = GetInfo(Items.Ref(id, suffix))
     end
-    return link or ("[" .. Items.Name(id) .. "]")
+    return link or ("[" .. Items.Name(id, suffix) .. "]")
 end
 
 -- The search by name. The data's names are in English; on a game in another language, the game's own

@@ -16,6 +16,11 @@
     python build.py --import-prices [FILE]
                                        keep what the vendors' windows showed in the game (corrections/costs.json),
                                        then build
+    python build.py --import-rolls FILE
+                                       keep which random suffixes a piece can roll (random_suffix.py); FILE is
+                                       WoWSims Forever's assets/database/db.json (no build)
+    python build.py --import-suffixes [FILE]
+                                       keep what each random suffix adds, as /ebiscapture read it, then build
     python build.py --audit-consumables
                                        list where the game disagrees with ForeverDB's catalogue of consumables
     python build.py --import-questie [FOLDER]
@@ -43,6 +48,7 @@ The local copy is _build/cache/ForeverDB. Data from ForeverDB.net
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -59,6 +65,7 @@ import ladders  # noqa: E402
 import luaout  # noqa: E402
 import phases  # noqa: E402
 import questie  # noqa: E402
+import random_suffix  # noqa: E402
 import reputations  # noqa: E402
 import runs  # noqa: E402
 import source  # noqa: E402
@@ -119,7 +126,8 @@ def build(cache_dir: Path = CACHE, out_dir: Path = OUT, details: bool = False) -
     else:
         print(f"Game (build {game.build}): {game.absent} items of the data are not in the game, {len(game.dropped)} of "
               f"them left out of the lists; {len(game.added)} pieces the game has and ForeverDB does not list are "
-              f"added, with no known source and for the last phase"
+              f"added, {sum('u' in db.items[i]['groups'] for i in game.added if i in db.items)} of them with no "
+              f"known source and for the last phase, {len(db.crafted or ())} with the craft ForeverDB's recipes give"
               + (f"; {len(game.listed)} more are listed by ForeverDB now" if game.listed else "")
               + (f"; {len(game.withheld)} more that no player gets are not (corrections.NOT_FOR_PLAYERS, withdrawn)"
                  if game.withheld else "")
@@ -127,6 +135,12 @@ def build(cache_dir: Path = CACHE, out_dir: Path = OUT, details: bool = False) -
         if game.stale:
             print(f"  The data is of game build {db.meta['build']}, later than that reading: read the game again "
                   "(/ebiscapture all).")
+
+    worn = db.suffixes
+    if worn:
+        print(f"Random suffixes: {sum(map(len, worn.adds.values()))} of {len(worn.adds)} pieces, as the game showed them; "
+              f"{len(worn.created)} of these pieces are not in the data, {len(worn.placed)} were in no pool, "
+              f"{len(worn.world)} with no known source are taken as world drops.")
 
     filled = db.filled
     if not filled or not filled.known:
@@ -340,6 +354,12 @@ def main(argv=None) -> int:
                         help="compare what /ebiscapture read with the data, stat by stat, and stop")
     parser.add_argument("--import-capture", nargs="?", const="", metavar="FILE",
                         help="keep what /ebiscapture read; FILE defaults to the newest EasyBIS_Capture.lua of WTF")
+    parser.add_argument("--import-rolls", metavar="FILE",
+                        help="keep which random suffixes a piece can roll, from WoWSims Forever's db.json, and stop")
+    parser.add_argument("--wowsims-commit", default="", metavar="SHA", help="the commit --import-rolls's FILE is of")
+    parser.add_argument("--import-suffixes", nargs="?", const="", metavar="FILE",
+                        help="keep the random suffixes /ebiscapture read; FILE defaults to the newest "
+                             "EasyBIS_Capture.lua of WTF that holds some")
     parser.add_argument("--import-prices", nargs="?", const="", metavar="FILE",
                         help="keep what the vendors' windows showed in the game; FILE defaults to the newest "
                              "EasyBIS_Capture.lua of WTF that holds one")
@@ -456,6 +476,26 @@ def main(argv=None) -> int:
                 print(f"The capture holds {result.shown} of the {result.listed} items of its list, in {result.locale}: not "
                       f"enough to say which items the game has ({capture.COMPLETE:.0%} in English are needed). "
                       f"{corrections.GAME_FILE.name} is left as it is.")
+    if args.import_rolls:
+        rolls = random_suffix.collect_rolls(json.loads(Path(args.import_rolls).read_text(encoding="utf-8")))
+        random_suffix.save_rolls(rolls, args.wowsims_commit)
+        print(f"Kept in {random_suffix.ROLLS.relative_to(HERE.parent)}: {len(rolls.bonuses)} pieces, "
+              f"{sum(map(len, rolls.bonuses.values()))} suffixes. Install the capture again (--capture-tool).")
+        return 0
+    if args.import_suffixes is not None:
+        saved = Path(args.import_suffixes) if args.import_suffixes else random_suffix.find_saved(GAME)
+        if saved is None or not saved.exists():
+            print(f"No random suffix read under {GAME / 'WTF'}: run /ebiscapture suffixes in the game, then /reload.")
+            return 1
+        print(f"Capture: {saved}")
+        try:
+            result = random_suffix.import_suffixes(saved)
+        except ValueError as error:
+            print(f"{saved.name}: {error}")
+            return 1
+        for line in random_suffix.report(result):
+            print(line)
+        print(f"Kept in {random_suffix.FILE.relative_to(HERE.parent)}.")
     if args.import_prices is not None:
         saved = Path(args.import_prices) if args.import_prices else capture.find_vendors(GAME)
         if saved is None or not saved.exists():

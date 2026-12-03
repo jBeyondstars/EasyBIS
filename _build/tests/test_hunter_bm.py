@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 BUILD = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BUILD))
+sys.path[:0] = [str(BUILD), str(BUILD / "tests")]
 import fdb
 import hunter_bm
 import ladders
@@ -115,6 +115,8 @@ class HunterBmTest(unittest.TestCase):
         db = fdb.load(BUILD / "cache" / "ForeverDB")
         full = {s: ladders.full_ladder(db, "HUNTER", 1, "pve", s) for s in hunter_bm.SLOTS}
         kept = {s: ladders.kept_ladder(s, v) for s, v in full.items()}
+        # Wildstalker's Gauntlets (273901), of the Artisan's Tier, count from the first raids' phase
+        # (phases.RAID_LIMITS, 2026-12-02): Theramore Gloves and Gauntlets of Accuracy lead before it.
         for side, gloves in (("a", 271948), ("h", 18349)):
             expected = {"hands": gloves, "back": 13340, "waist": 272397, "neck": 15411, "wrist": 18375}
             if "feet" in hunter_bm.read()["slots"]:
@@ -126,10 +128,9 @@ class HunterBmTest(unittest.TestCase):
             main, off = ladders.weapon_lists(visible["main"], visible["off"])
             other_main, other_off = ladders.other_weapons(visible["main"], visible["off"])
             self.assertEqual((main[0].shown(side), off), (250619, []))
-            self.assertEqual(other_main[0].shown(side), 279259)
-            self.assertEqual(other_off[0].shown(side), 286613)
-            self.assertTrue(other_off[0].pvp_utility)
-            self.assertEqual(next(e.shown(side) for e in other_off if not e.pvp_utility), 280021)
+            self.assertEqual(other_main[0].shown(side), 12783)
+            self.assertEqual([e.shown(side) for e in other_off if not e.pvp_utility][:2], [2163, 280021])
+            self.assertTrue(next(e for e in other_off if e.shown(side) == 286613).pvp_utility)
             self.assertAlmostEqual(main[0].score - other_main[0].score - other_off[0].score, 22.5, delta=0.5)
         for source in (full, kept):
             for flt in ladders.FILTERS:
@@ -143,3 +144,7 @@ class HunterBmTest(unittest.TestCase):
         self.assertFalse(hasattr(ladders.full_ladder(db, "HUNTER", 1, "pvp", "hands"), "contexts"))
         self.assertFalse(hasattr(ladders.full_ladder(db, "HUNTER", 2, "pve", "hands"), "contexts"))
         self.assertFalse(hasattr(ladders.full_ladder(db, "HUNTER", 1, "pve", "hands", rank_rewards=False), "contexts"))
+
+
+if __name__ == "__main__":
+    unittest.main()

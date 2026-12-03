@@ -1,5 +1,7 @@
 # EasyBIS · audit des équipements au 22 novembre 2026
 
+Depuis les correctifs du 1er décembre 2026, un point d'Endurance donne 15 points de vie au lieu de 10. Le poids de l'Endurance dans les listes JcJ suit ce changement. [Revue du 2 décembre](endurance-jcj-2026-12-02.md)
+
 Le contrôle du 25 novembre recense les objets écartés par le filtre de provenance et les sources depuis observées dans ForeverDB. [Inventaire des objets masqués](sources-inconnues.md)
 
 La revue des classements du 25 novembre couvre aussi le catalogue Raid, PvP et AoE actuel, avec de nouveaux duels sur les effets de toucher et de proc. [Résultats de la revue](classements-2026-11-25.md)

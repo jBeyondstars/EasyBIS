@@ -78,6 +78,31 @@ La deuxième passe a couvert 30 des 59 objets pré-raid sans source dans le cata
 | 275390, 286590, 284070 | Shallow Bindings, Silithid Queen’s Husk, Dreadwhisper’s Touch | Source inconnue · l’armurerie montre la cuirasse et l’hôtel des ventes la baguette. La voie d’obtention des trois pièces reste inconnue. | [Brassards](https://forever-tavern.com/items/275390-shallow-bindings/) · [Cuirasse](https://outof.games/realms/forever/item/286590-silithid-queens-husk/) · [Baguette](https://foreverdb.net/fr/item/284070) |
 | 277259, 274383, 269501 | Fermented Restoration Potion, Kanai’s Knife, Elven Chain Wristguards | Source inconnue · les fiches consultées décrivent les objets sans documenter leur acquisition. Fermented Restoration Potion est une pièce de main gauche. | [Main gauche](https://ahledger.com/items/277259-fermented-restoration-potion) · [Dague](https://forevercraft.ru/database/item/274383/) · [Brassards](https://metabot.gg/en/wow-forever/items/elven-chain-wristguards) |
 
+## Passe du 30 novembre 2026
+
+Cette passe couvre les pièces que le lot ForeverDB du 30 novembre 2026 laisse sans source utilisable. Les preuves viennent de la capture de la version 1.60.1.71139, de QuestieDB 1.1.7 et des addons locaux GearQuest et ForeverDungeonJournal. foreverchanges.pro a servi de contrôle, page par page.
+
+### Quatre pièces demandées
+
+| ID | Objet | Acquisition retenue | Preuve |
+| ---: | --- | --- | --- |
+| 812 | Glowing Brightwood Staff | Butin mondial, deux factions, lié quand équipé | Objet lu dans la capture. GearQuest le range dans les butins mondiaux des niveaux 48 à 57. foreverchanges.pro relève 1 prise sur 591. |
+| 943 | Warden Staff | Butin mondial, deux factions, lié quand équipé | Objet lu dans la capture. GearQuest, niveaux 42 à 50. foreverchanges.pro relève 1 prise sur 434 sur une créature d’Alcaz Prison. |
+| 3075 | Eye of Flame | Butin mondial, deux factions, lié quand équipé | Objet lu dans la capture. GearQuest, niveaux 38 à 60. foreverchanges.pro cite Noxious Plaguebat (Maleterres de l’Est) et Rustleaf Fox (Hyjal). |
+| 20133 | Skyfury Gauntlets | Chaman, *The Darkreaver Menace*, quêtes 8258 (Horde) et 97169 (Alliance) | ForeverDungeonJournal, `Data/Dungeons.lua` lignes 7841 à 7874, récompenses {20134, 20133} des deux quêtes. GearQuestForever (Chaman) et QuestieDB portent la même quête. |
+
+Pour les trois butins mondiaux, aucune créature ne porte un nombre de prises qui permette de donner un taux. Ils sont affichés « Butin mondial », sans pourcentage.
+
+### Pièces traitées en même temps
+
+| ID | Objet | Acquisition retenue | Preuve |
+| ---: | --- | --- | --- |
+| 18467 | Royal Seal of Eldre’Thalas | Démoniste, *Harnessing Shadows* (7502) | QuestieDB, sans restriction de race. La capture affiche 18 puissance des sorts et 15 résistance nature. |
+| 18471 | Royal Seal of Eldre’Thalas | Chaman, *Frost Shock and You* (7505) | Même preuve. Les sept autres sceaux ont été relus, leurs statistiques sont celles du jeu. |
+| 20134 | Skyfury Helm | Chaman, deux factions, mêmes quêtes que 20133 | Mêmes preuves que 20133. ForeverDB le réservait à la Horde. |
+| 279908, 279910, 279912 | Crystal-Infused Cleaver, Beastslayer’s Trident, Faintly Glowing Orb | Deux factions, *The Dark Crystal* (95926, Horde) et *Mapping the Way Forward* (95925, Alliance), The Shaper’s Terrace | ForeverDungeonJournal, `Data/QuestUpdates.lua` lignes 2206 et 2243. NeedRoll, `Data/Quests.lua` lignes 1086 et 1088. |
+| 276069, 276073, 276434, 284282, 287014, 287020, 287021, 287026 | Pièces déjà tranchées plus haut | Routes inchangées | Le nouveau lot les avait remplacées. La route relue est à nouveau celle qui s’affiche. |
+
 ## Shadow PvP
 
 - **Underworld Band (1980)** devient la première alternative pré-raid sur les deux factions. Son score de 28,5 inclut 12 endurance, 5 intelligence et 14 dégâts d’Ombre. ForeverDB enregistre un drop sur Silverback Patriarch. Le taux reste inconnu. [Underworld Band](https://foreverdb.net/item/1980)

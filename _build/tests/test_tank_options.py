@@ -11,9 +11,11 @@ from test_addon import Game, lupa, strip_colors
 @unittest.skipIf(lupa is None, "lupa is not installed")
 class TankOptionTest(unittest.TestCase):
     def test_protection_paladin_pre_raid_order(self):
+        # Hammer of the Fallen Thane's 5 Stamina put it before Mind Carver since the tanks' PvE Stamina weighs
+        # 1.25 (specs.tank_stamina).
         for faction, weapons in (
-                ("Alliance", [22383, 2243, 18048, 18396, 227935, 11784, 279261]),
-                ("Horde", [22383, 2243, 18048, 281586, 18396, 227935, 11784])):
+                ("Alliance", [22383, 2243, 18048, 227935, 18396, 11784, 279261]),
+                ("Horde", [22383, 2243, 18048, 281586, 227935, 18396, 11784])):
             with self.subTest(faction=faction):
                 game = Game(faction=faction)
                 ns = game.ns

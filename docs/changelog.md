@@ -1,3 +1,12 @@
+# Easy BIS 1.11.0
+
+- **New data.** Items, sources, consumables and enchants follow ForeverDB's data of 30 November 2026, checked against game build 1.60.1.71139. More crafted pieces show their profession and skill, read from ForeverDB's recipes.
+- **PvP rankings.** Stamina counts 1.5 times as much in every PvP list, after the 1 December hotfix that raised health per point of Stamina from 10 to 15. Premier honor gear now carries its required rank and leads many PvP slots. With **Available Now**, your weekly rank cap still applies.
+- **Tank rankings.** For the same hotfix, Stamina counts 1.25 times as much in the PvE lists of Feral (Bear) Druid, Protection Paladin and Protection Warrior. Mark of Tyranny is scored with the new health value.
+- **Raid rankings.** The lists of the 20 damage specializations measure the candidates the new data added in WoWSims Forever. Fury Warrior, Shockadin Paladin, Marksmanship and Survival Hunter and Subtlety Rogue are re-measured in full.
+- **AoE / Dungeons.** These lists measure the new candidates as well. Lord Sakrasis' Scepter no longer leads the caster off hands: the simulator triggered its effect on every cast, and the scepter is now measured without it.
+- **Pre-raid.** Pieces that need a raid no longer show before it: The Watchers' rings, Artisan's Tier crafts, crafts made from raid materials such as Bloodvine Goggles and Force Reactive Disk, and the Zul'Gurub necklaces.
+
 # Easy BIS 1.10.12
 
 - **Sixty Upgrades import.** On a custom list, **Import** now opens a menu with **WoWSims** and **Sixty Upgrades**. In Sixty Upgrades, click **Export** on your set, then **Copy to Clipboard**, and paste the result into the dialog. Importing replaces the list's items and enchants. Shirts, tabards, ammunition and random suffixes are left out.

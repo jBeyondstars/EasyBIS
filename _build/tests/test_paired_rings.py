@@ -5,7 +5,8 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+TESTS = Path(__file__).resolve().parent
+sys.path[:0] = [str(TESTS.parent), str(TESTS)]
 import hunter_bm
 import ladders
 import notes
@@ -98,3 +99,7 @@ class PairedRingsTest(unittest.TestCase):
                 self.assertEqual(displayed[20].gap, -17)
                 self.assertFalse(displayed[20].tie)
                 self.assertTrue(displayed[40].tie)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -97,11 +97,11 @@ local view
 ---------------------------------------------------------------------------
 
 -- name in its quality's colour, r, g, b, picture
-local function Look(id)
+local function Look(id, suffix)
     local name, quality, texture, _
     if GetInfo then name, _, quality, _, _, _, _, _, _, texture = GetInfo(id) end
     local r, g, b, hex = ns.QualityColor(quality)
-    return hex .. (name or ns.Items.Name(id)) .. "|r", r, g, b, texture or (GetIcon and GetIcon(id)) or UNKNOWN_ICON
+    return hex .. (not suffix and name or ns.Items.Name(id, suffix)) .. "|r", r, g, b, texture or (GetIcon and GetIcon(id)) or UNKNOWN_ICON
 end
 
 -- A picture in a square of its quality's colour, with room for the two marks: the player has it, a quest gives it.
@@ -138,7 +138,7 @@ local function FillIcon(icon, piece, quest)
         icon.border:SetColorTexture(1, 1, 1, 0.12)
         return ""
     end
-    local name, r, g, b, texture = Look(piece.id)
+    local name, r, g, b, texture = Look(piece.id, piece.suffix)
     icon.border:SetColorTexture(r, g, b, 0.9)
     icon.art:SetTexture(texture)
     icon.art:SetDesaturated(piece.owned == true)
@@ -200,7 +200,7 @@ end
 -- Shift-click links the item; a click opens its slot among the items.
 local function PieceClick(piece)
     if not piece then return end
-    if piece.id and Browser.ModifiedClick(piece.id) then return end
+    if piece.id and Browser.ModifiedClick(piece.id, piece.suffix) then return end
     Widgets.Click()
     Browser.ShowSlot(piece.slot, piece.list)
 end

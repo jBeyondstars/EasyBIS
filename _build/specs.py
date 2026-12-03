@@ -48,6 +48,24 @@ Feral Combat, which its weights, its enchants and its coach all treat as a bear.
    and Force Reactive Disk). In the lists of that role that are ranked on the
    weights, such an item has no score and stands level with the best picks, flag x: it is never a best pick
    itself, the addon shows it as their equal and prints no figure.
+
+5. The PvP weight of Stamina follows the hotfixes of 2026-12-01 (pvp_stamina). Blizzard's notes (STAMINA_SOURCE):
+   a point of Stamina above the first 20 gives 15 health, 10 before. ForeverDB's data of 2026-12-02 still has the
+   weights it had before. Each spec's PvP Stamina weight is multiplied by the health a point now gives over the
+   health it gave, 15 / 10 = 1.5: the addon's author chose that factor on 2026-12-02. A lower one, 1.5 * health
+   before / health after (1.10 to 1.18, since every pool grew by about a third while damage did not), was measured
+   and set aside; docs/audit-forever/endurance-jcj-2026-12-02.md keeps it. A spec whose weight in the data is not the
+   one recorded here (PVP_STAMINA_BEFORE) keeps the data's: ForeverDB may revise its own weights, and the patch must
+   not be counted twice.
+
+6. The tanks' PvE weight of Stamina follows the same hotfixes, by less (tank_stamina): times 1.25, the addon's
+   author's choice of 2026-12-02. The full 1.5 put Stamina above Defense and dodge: on the lists of what can be had
+   before the raids it took the Protection Warrior's two Defense rings (12 Defense, 6 dodge) and the bear's and the
+   Protection Paladin's dodge cloak for Stamina and armor. At 1.25 one ring of the Warrior's changes (3 Defense,
+   6 dodge) and the cloak stays. Armor, Defense and dodge are worth more on a larger pool too, which is why the
+   health a point gives is not the whole factor. The other roles' PvE weights are left alone: the author holds
+   Stamina of no use to them there. Mark of Tyranny's health counts at the 15 a point gives now
+   (tank_trinket_bonuses).
 """
 from __future__ import annotations
 
@@ -125,6 +143,8 @@ class Report:
     #                                                 power got, the ranged attack power's added
     unbound: dict = field(default_factory=dict)     # (class, spec) -> the other classes' enchants its
     #                                                 lists no longer hold
+    stamina: dict = field(default_factory=dict)     # (class, spec) -> (the data's PvP Stamina weight, the one given)
+    tank_stamina: dict = field(default_factory=dict)  # (class, spec, PvE profile) of a tank -> the same two weights
 
 
 def load_effects(path=EFFECTS_FILE) -> dict:
@@ -173,16 +193,17 @@ def load_class_unknown(path=CLASSES_FILE) -> frozenset:
 
 
 def ranged_power(db, report: Report) -> None:
-    """Count an item's attack power as the ranged attack power it also is, in a Hunter's weights. ForeverDB weighs
-    "ranged attack power" and gives "attack power" next to nothing, or nothing: a Drake Fang Talisman's 56 scored 0."""
+    """Count an item's attack power as the ranged attack power it also is, in a Hunter's weights. ForeverDB weighed
+    "ranged attack power" and gave "attack power" next to nothing, or nothing: a Drake Fang Talisman's 56 scored 0.
+    Its data of 2026-11-30 gives each Hunter spec of its own the sum this made of the earlier ones (0.1 and 0.45 became
+    0.55): an attack power that counts for at least its ranged part is left as the data has it, or it would count
+    twice."""
     for number, spec in db.classes.get(HUNTER, {}).get("specs", {}).items():
         for profile, weights in spec["weights"].items():
             if spec["role"] == "Ranged DPS" and HIT in weights:
                 weights["ranged_hit"] = weights[HIT] * RATING_PER_PERCENT[HIT]
-            if weights.get(RANGED_ATTACK_POWER):
-                melee = spec.setdefault("melee_power", {})   # ForeverDB's own weight, kept: applying twice adds once
-                melee.setdefault(profile, weights.get(ATTACK_POWER, 0))
-                weights[ATTACK_POWER] = round(melee[profile] + weights[RANGED_ATTACK_POWER], 3)
+            if weights.get(ATTACK_POWER, 0) < weights.get(RANGED_ATTACK_POWER, 0):
+                weights[ATTACK_POWER] = round(weights.get(ATTACK_POWER, 0) + weights[RANGED_ATTACK_POWER], 3)
                 report.ranged[HUNTER, number, profile] = weights[ATTACK_POWER]
 
 
@@ -196,8 +217,9 @@ def tank_trinket_bonuses(cls: str, spec: int, weights: dict) -> dict:
     armor = TANK_HORN_ARMOR.get((cls, spec))
     if armor is None:
         return {}
-    # Mark of Tyranny gives 620 maximum health for 15 s every 5 min. At base stats, 10 HP = 1 Stamina.
-    mark_stamina = (620 / 10) * (15 / 300)
+    # Mark of Tyranny gives 620 maximum health for 15 s every 5 min. A point of Stamina gives 15 health since the
+    # hotfixes of 2026-12-01 (HEALTH_PER_STAMINA): its health is worth fewer points than it was.
+    mark_stamina = (620 / HEALTH_PER_STAMINA[1]) * (15 / 300)
     bonuses = {14557: armor * weights.get("armor", 0), 13966: mark_stamina * weights.get(STAMINA, 0)}
     # Arena Grand Master's absorb can win on a short fight. Its nine-minute cooldown reverses
     # that comparison against Grip in the long tests, so it remains a situational alternative.
@@ -306,6 +328,9 @@ def apply(db) -> Report:
     db.effects_but = load_effects_but()
     db.placed = load_placed()
     db.class_only = load_class_only()
+    # The class line the game's tooltip shows (corrections.align keeps it) outranks the simulator's database,
+    # which is of an older build and lacks the pieces new in Forever.
+    db.class_only.update(getattr(db, "game_classes", None) or {})
     for item_id, record in getattr(db, "verified_sources", {}).items():
         if "quest_classes" in record:
             allowed = frozenset(record["quest_classes"])
@@ -346,7 +371,72 @@ def apply(db) -> Report:
             if ATTACK_POWER in pvp and HUMANOID_ATTACK_POWER not in pvp:
                 pvp[HUMANOID_ATTACK_POWER] = pvp[ATTACK_POWER]
                 report.humanoid_power.add((cls, number))
+    pvp_stamina(db, report)   # last: the cat, the Survival at range and the Shockadin copy their Stamina above
+    tank_stamina(db, report)
     return report
+
+
+# -- PvP Stamina after the hotfixes of 2026-12-01 (5. of the module's notes) ----------------------------------------
+
+STAMINA_SOURCE = ("WoW: Forever hotfixes of December 1, 2026, Classes and Player versus Player "
+                  "(https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026)")
+HEALTH_PER_STAMINA = (10, 15)   # before and after the hotfixes, per point of Stamina above the first 20
+# The PvP Stamina weight each spec had before the hotfixes: ForeverDB's, in its data up to 2026-12-02.5bdca88c (the
+# cat copies the bear's, the Survival at range the Survival's, the Shockadin shockadin.FOREVERDB_PVP_STAMINA).
+PVP_STAMINA_BEFORE = {
+    ("DRUID", "balance"): 1.0, ("DRUID", "feral-cat"): 1.1, ("DRUID", "feral"): 1.1, ("DRUID", "restoration"): 1.0,
+    ("HUNTER", "beast-mastery"): 0.8, ("HUNTER", "marksmanship"): 0.75, ("HUNTER", "survival"): 0.9,
+    ("HUNTER", "survival-ranged"): 0.9,
+    ("MAGE", "arcane"): 1.0, ("MAGE", "fire"): 1.0, ("MAGE", "frost"): 1.0,
+    ("PALADIN", "holy"): 1.0, ("PALADIN", "protection"): 1.3, ("PALADIN", "retribution"): 1.0,
+    ("PALADIN", "shockadin"): 1.0,
+    ("PRIEST", "discipline"): 1.0, ("PRIEST", "holy"): 1.0, ("PRIEST", "shadow"): 1.0,
+    ("ROGUE", "assassination"): 0.9, ("ROGUE", "combat"): 0.9, ("ROGUE", "subtlety"): 1.0,
+    ("SHAMAN", "elemental"): 1.1, ("SHAMAN", "enhancement"): 1.0, ("SHAMAN", "restoration"): 1.1,
+    ("WARLOCK", "affliction"): 1.1, ("WARLOCK", "demonology"): 1.3, ("WARLOCK", "destruction"): 1.0,
+    ("WARRIOR", "arms"): 0.9, ("WARRIOR", "fury"): 0.9, ("WARRIOR", "protection"): 1.0,
+}
+
+
+def stamina_factor(cls: str, slug: str) -> float:
+    """What the hotfixes of 2026-12-01 multiply a spec's PvP Stamina weight by: the health a point gives now over
+    the health it gave, the same for every spec."""
+    return HEALTH_PER_STAMINA[1] / HEALTH_PER_STAMINA[0]
+
+
+def pvp_stamina(db, report: Report) -> None:
+    """Give each spec the PvP Stamina weight of after the hotfixes of 2026-12-01, where the data still has the one
+    of before (PVP_STAMINA_BEFORE). Three decimals: 0.75 becomes 1.125."""
+    for cls, data in db.classes.items():
+        for number, spec in data["specs"].items():
+            key, pvp = (cls, spec.get("slug")), spec["weights"].get("pvp")
+            if not pvp or key not in PVP_STAMINA_BEFORE or pvp.get(STAMINA) != PVP_STAMINA_BEFORE[key]:
+                continue
+            report.stamina[cls, number] = (pvp[STAMINA], round(pvp[STAMINA] * stamina_factor(*key), 3))
+            pvp[STAMINA] = report.stamina[cls, number][1]
+
+
+# -- The tanks' PvE Stamina after the same hotfixes (6. of the module's notes) --------------------------------------
+
+TANK_STAMINA_FACTOR = 1.25   # the addon's author, 2026-12-02: 1.5 was too much against Defense and dodge
+PVE_PROFILES = ("lvl", "raid")
+# The PvE Stamina weight each tank had before the hotfixes: ForeverDB's, in its data up to 2026-12-02.5bdca88c.
+TANK_STAMINA_BEFORE = {("DRUID", "feral"): 1.0, ("PALADIN", "protection"): 1.0, ("WARRIOR", "protection"): 1.0}
+
+
+def tank_stamina(db, report: Report) -> None:
+    """Give each tank the PvE Stamina weight of after the hotfixes of 2026-12-01, where the data still has the one
+    of before (TANK_STAMINA_BEFORE): a weight ForeverDB revised is kept, and applying twice counts once."""
+    for cls, data in db.classes.items():
+        for number, spec in data["specs"].items():
+            before = TANK_STAMINA_BEFORE.get((cls, spec.get("slug")))
+            if before is None or spec.get("role") != TANK:
+                continue
+            for profile in PVE_PROFILES:
+                weights = spec["weights"].get(profile)
+                if weights and weights.get(STAMINA) == before:
+                    weights[STAMINA] = round(before * TANK_STAMINA_FACTOR, 3)
+                    report.tank_stamina[cls, number, profile] = (before, weights[STAMINA])
 
 
 def order(db, cls: str) -> list:

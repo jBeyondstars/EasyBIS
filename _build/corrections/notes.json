@@ -436,8 +436,8 @@
     "PALADIN 4"
    ],
    "slot": "main",
-   "en": "Despite its 68 spell power, its 3.70 swing triggers Seal of Righteousness less often than Hanna’s 2.00 swing.",
-   "fr": "Malgré ses 68 de puissance des sorts, sa vitesse de 3,70 s déclenche moins souvent le Sceau de piété que Hanna à 2,00 s."
+   "en": "Scored with Seal of Command, its better seal: about 27 DPS behind Hanna on Seal of Righteousness.",
+   "fr": "Score mesuré avec le Sceau d'autorité, son meilleur sceau : environ 27 DPS derrière Hanna sous Sceau de piété."
   },
   {
    "items": [
@@ -448,8 +448,8 @@
    ],
    "slot": "trinket",
    "simulated": true,
-   "en": "The extra attack adds about 6 DPS to Shockadin, versus 9.5 from Weakness Analyzer or Smolderweb’s Eye.",
-   "fr": "L’attaque supplémentaire vaut environ 6 DPS en Shockadin, contre 9,5 pour Weakness Analyzer ou Smolderweb’s Eye."
+   "en": "The extra attack adds about 7 DPS to Shockadin.",
+   "fr": "L’attaque supplémentaire vaut environ 7 DPS en Shockadin."
   },
   {
    "items": [
@@ -548,18 +548,6 @@
    "simulated": true,
    "en": "Their extra 28 crit rating gives them the edge over Virtuous Hands.",
    "fr": "Leurs 28 de critique supplémentaires leur donnent l’avantage sur Virtuous Hands."
-  },
-  {
-   "items": [
-    18316
-   ],
-   "specs": [
-    "PRIEST 3"
-   ],
-   "slot": "off",
-   "simulated": true,
-   "en": "With the book’s skeleton inactive, 0.5% crit puts the Bauble ahead of Book of the Dead.",
-   "fr": "Quand le squelette du Livre des morts est inactif, le 0,5 % de critique place le globe devant."
   },
   {
    "items": [
@@ -1172,28 +1160,6 @@
   },
   {
    "items": [
-    17111
-   ],
-   "specs": [
-    "ROGUE 2"
-   ],
-   "simulated": true,
-   "en": "Its proc, Fire Strike, is worth about 4 DPS.",
-   "fr": "Son proc, Fire Strike, vaut environ 4 DPS."
-  },
-  {
-   "items": [
-    17111
-   ],
-   "specs": [
-    "ROGUE 1"
-   ],
-   "simulated": true,
-   "en": "Its proc, Fire Strike, is worth about 5 DPS.",
-   "fr": "Son proc, Fire Strike, vaut environ 5 DPS."
-  },
-  {
-   "items": [
     867
    ],
    "specs": [
@@ -1551,29 +1517,6 @@
   },
   {
    "items": [
-    9412
-   ],
-   "specs": [
-    "HUNTER 2"
-   ],
-   "simulated": true,
-   "en": "Its proc, a Fire Blast for 28 Fire damage, is worth about 9 DPS.",
-   "fr": "Son proc, un trait de feu de 28 dégâts de Feu, vaut environ 9 DPS."
-  },
-  {
-   "items": [
-    9418
-   ],
-   "specs": [
-    "PALADIN 3"
-   ],
-   "simulated": true,
-   "slot": "main",
-   "en": "Its proc, 196 Physical damage, is worth about 32 DPS.",
-   "fr": "Son proc, 196 dégâts physiques, vaut environ 32 DPS."
-  },
-  {
-   "items": [
     10847
    ],
    "specs": [
@@ -1822,13 +1765,24 @@
     13353
    ],
    "specs": [
-    "PRIEST 3",
+    "PRIEST 3"
+   ],
+   "simulated": true,
+   "slot": "off",
+   "en": "Its Use effect summons a skeleton: about 9 DPS.",
+   "fr": "Son effet Utiliser invoque un squelette : environ 9 DPS."
+  },
+  {
+   "items": [
+    13353
+   ],
+   "specs": [
     "WARLOCK 1"
    ],
    "simulated": true,
    "slot": "off",
-   "en": "Its Use effect summons a skeleton, which is not simulated: it is ranked without it.",
-   "fr": "Son effet Utiliser invoque un squelette, qui n'est pas simulé : il est classé sans lui."
+   "en": "Its Use effect summons a skeleton: about 14 DPS.",
+   "fr": "Son effet Utiliser invoque un squelette : environ 14 DPS."
   },
   {
    "items": [
@@ -1910,8 +1864,8 @@
    ],
    "simulated": true,
    "slot": "main",
-   "en": "Its Use effect, Intellect for the party, is worth about 5 DPS.",
-   "fr": "Son effet Utiliser, de l'Intelligence pour le groupe, vaut environ 5 DPS."
+   "en": "Its Use effect, Intellect for the party, is worth about 2 DPS.",
+   "fr": "Son effet Utiliser, de l'Intelligence pour le groupe, vaut environ 2 DPS."
   },
   {
    "items": [
@@ -2119,7 +2073,6 @@
     "PALADIN 3",
     "SHAMAN 1",
     "SHAMAN 2",
-    "WARLOCK 2",
     "WARLOCK 3"
    ],
    "simulated": true,
@@ -3887,17 +3840,6 @@
   },
   {
    "items": [
-    20295
-   ],
-   "specs": [
-    "SHAMAN 1"
-   ],
-   "simulated": true,
-   "en": "With 3 pieces of Blue Dragon Mail, the set's bonus adds about 18 DPS, which this score does not count.",
-   "fr": "Avec 3 pièces de Blue Dragon Mail, le bonus du set ajoute environ 18 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
     272484,
     272486,
     272487,
@@ -4201,20 +4143,6 @@
    "simulated": true,
    "en": "With 2 pieces of Champion's Threads, the set's bonus adds about 18 DPS, which this score does not count.",
    "fr": "Avec 2 pièces de Champion's Threads, le bonus du set ajoute environ 18 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
-    19605,
-    19848,
-    19849,
-    20033
-   ],
-   "specs": [
-    "WARLOCK 1"
-   ],
-   "simulated": true,
-   "en": "With 3 pieces of Demoniac's Threads, the set's bonus adds about 15 DPS, which this score does not count.",
-   "fr": "Avec 3 pièces de Demoniac's Threads, le bonus du set ajoute environ 15 DPS, que ce score ne compte pas."
   },
   {
    "items": [
@@ -4579,20 +4507,6 @@
    "simulated": true,
    "en": "With 4 pieces of Champion's Threads, the set's bonus adds about 22 DPS, which this score does not count.",
    "fr": "Avec 4 pièces de Champion's Threads, le bonus du set ajoute environ 22 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
-    19605,
-    19848,
-    19849,
-    20033
-   ],
-   "specs": [
-    "WARLOCK 3"
-   ],
-   "simulated": true,
-   "en": "With 2 pieces of Demoniac's Threads, the set's bonus adds about 10 DPS, which this score does not count.",
-   "fr": "Avec 2 pièces de Demoniac's Threads, le bonus du set ajoute environ 10 DPS, que ce score ne compte pas."
   },
   {
    "items": [
@@ -5103,8 +5017,8 @@
    ],
    "simulated": true,
    "slot": "main",
-   "en": "Seal of Righteousness adds 12% of spell power to every swing: at 2.0 speed, about 44 DPS more than at 3.3.",
-   "fr": "Seal of Righteousness ajoute 12 % de la puissance des sorts à chaque coup : à 2,0 de vitesse, environ 44 DPS de plus qu'à 3,3."
+   "en": "Scored with Seal of Righteousness, which does more than Seal of Command with this weapon.",
+   "fr": "Score mesuré avec Seal of Righteousness, qui fait mieux que Seal of Command avec cette arme."
   },
   {
    "items": [
@@ -5128,6 +5042,30 @@
    "simulated": true,
    "en": "Careful Aim turns its 38 Intellect into attack power.",
    "fr": "Careful Aim convertit ses 38 d'Intelligence en puissance d'attaque."
+  },
+  {
+   "items": [
+    12653
+   ],
+   "specs": [
+    "HUNTER 3"
+   ],
+   "slot": "ranged",
+   "simulated": true,
+   "en": "With Legionite Glaive it does as much as Deep Jungle Rifle with Arcanite Reaper (about 3 DPS less).",
+   "fr": "Avec Legionite Glaive, fait jeu égal avec Deep Jungle Rifle + Arcanite Reaper (environ 3 DPS de moins)."
+  },
+  {
+   "items": [
+    250619
+   ],
+   "specs": [
+    "HUNTER 3"
+   ],
+   "slot": "main",
+   "simulated": true,
+   "en": "With Riphook it does as much as Arcanite Reaper with Deep Jungle Rifle (about 3 DPS less).",
+   "fr": "Avec Riphook, fait jeu égal avec Arcanite Reaper + Deep Jungle Rifle (environ 3 DPS de moins)."
   }
  ]
 }

@@ -28,17 +28,21 @@ class ComparisonTest(unittest.TestCase):
         def batch(dps):
             return {key: {"item": 16571, "rival": 13255, "dps_se": {"item": [dps, 1], "all_stats": [23.795, 1]}}}
         batches = [(500, batch(12.319)), (5000, batch(10)), (20000, batch(9.5))]
-        imported = notes.import_trials(pairs, batches, self.db.simulated, "21377c070b")
+        revision = self.db.simulated.specs["HUNTER", 1].record["wowsims"]
+        imported = notes.import_trials(pairs, batches, self.db.simulated, revision)
         self.assertEqual(imported["groups"]["HUNTER 1 hands"], [[16463, 16571, 13255, 10.5, 9.5, 1, 23.795, 20000]])
         with self.assertRaisesRegex(ValueError, "original item pair"):
-            notes.import_trials({key: [16571, 111, 10.5]}, batches, self.db.simulated, "21377c070b")
+            notes.import_trials({key: [16571, 111, 10.5]}, batches, self.db.simulated, revision)
         with self.assertRaisesRegex(ValueError, "Missing"):
-            notes.import_trials(pairs, [], self.db.simulated, "21377c070b")
+            notes.import_trials(pairs, [], self.db.simulated, revision)
 
     def test_only_the_tested_faction_id_in_the_original_inversion_can_get_the_note(self):
         profile = self.db.simulated.specs["HUNTER", 1].record
-        row = [16463, 16571, 13255, 10.5, 12.319, 1.523, 23.795, 500]
-        source = {"wowsims": "21377c070b", "profiles": {"HUNTER 1": notes.profile_key(profile)},
+        scores = self.db.simulated.specs["HUNTER", 1].slots["hands"].scores
+        archived = scores[16463] - scores[13255]
+        self.assertGreater(archived, 0, "the pool item scores above its rival, against the weights")
+        row = [16463, 16571, 13255, archived, 12.319, 1.523, 23.795, 500]
+        source = {"wowsims": profile["wowsims"], "profiles": {"HUNTER 1": notes.profile_key(profile)},
                   "groups": {"HUNTER 1 hands": [row]}}
         slot = {"hands": self.hands}
         tree = {"HUNTER": {1: {"pve": slot}}}
@@ -59,7 +63,7 @@ class ComparisonTest(unittest.TestCase):
         self.assertFalse(values())
         with patch.dict(profile, {"without_effect": [13255]}):
             self.assertEqual(values()[("HUNTER", 1, "hands")][0][-1], "nm")
-        for column, invalid in ((0, 999), (1, 16463), (2, 999), (3, -10.5)):
+        for column, invalid in ((0, 999), (1, 16463), (2, 999), (3, -archived)):
             with self.subTest(column=column):
                 source["groups"]["HUNTER 1 hands"] = [row[:column] + [invalid] + row[column + 1:]]
                 self.assertFalse(values())
@@ -93,7 +97,9 @@ class ComparisonTest(unittest.TestCase):
                 state = game.lua.table_from({"class": "WARLOCK", "spec": 3, "list": "pve", "slot": "shoulder"})
                 rows, _ = game.ns.Rows.Items(state)
                 shoulders = {row.id: (row.gap, row.why) for row in rows.values() if row.id in (19059, 18681)}
-                self.assertEqual(shoulders, {19059: (-11, None), 18681: (-15, None)})
+                # Against Mantle of the Timbermaw: Demonheart Spaulders, of the Artisan's Tier, count from the
+                # first raids' phase (phases.RAID_LIMITS, 2026-12-02).
+                self.assertEqual(shoulders, {19059: (-19, None), 18681: (-19, None)})
 
 
 if __name__ == "__main__":

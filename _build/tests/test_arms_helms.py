@@ -50,7 +50,8 @@ class ArmsHelmsTest(unittest.TestCase):
             self.assertEqual(db.gear[light]["stats"], db.gear[heavy]["stats"])
             self.assertGreater(db.gear[heavy]["armor"], db.gear[light]["armor"])
             self.assertEqual(db.items[light]["sources"][0][:2], db.items[heavy]["sources"][0][:2])
-            self.assertEqual(db.items[light]["sources"][1], db.items[heavy]["sources"][1])
+            # the reputation the vendor asks for, on the Alliance's pieces: ForeverDB's data of 2026-11-30 says it there only
+            self.assertEqual(db.items[light]["sources"][1:], db.items[heavy]["sources"][1:])
         for cls, spec, mode, alliance, horde in (
                 ("HUNTER", 1, "pve", 271956, 272106),
                 ("SHAMAN", 2, "pve", 271956, 272106),
@@ -81,3 +82,7 @@ class ArmsHelmsTest(unittest.TestCase):
             self.assertNotIn(light, hunter_ids)
             self.assertIn(light, rogue_ids)
             self.assertNotIn(heavy, rogue_ids)
+
+
+if __name__ == "__main__":
+    unittest.main()

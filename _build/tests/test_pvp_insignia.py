@@ -87,3 +87,7 @@ class InsigniaTest(unittest.TestCase):
                     self.assertFalse(row.bis or row.tie)
                     self.assertIsNone(row.gap)
                     self.assertIn(term, row.why)
+
+
+if __name__ == "__main__":
+    unittest.main()

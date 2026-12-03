@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BUILD))
+sys.path[:0] = [str(BUILD), str(BUILD / "tests")]
 
 import aoe_eligibility as eligibility
 import aoe_weapons as weapons
@@ -198,3 +198,7 @@ class RangedHunterTest(unittest.TestCase):
                             dungeon.route.route_samples(result, 64)
                         else:
                             sim.samples(result, 64, p["damageChecks"], p.get("requiredPet"))
+
+
+if __name__ == "__main__":
+    unittest.main()

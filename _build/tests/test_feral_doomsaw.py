@@ -43,10 +43,18 @@ class FeralDoomsawTest(unittest.TestCase):
             flt = (side, False, False, 0, False, 6)
             two = [e for e in ladders.visible(new, flt) if e.two_hand]
             ordinary = [e for e in two if not e.pvp_utility]
-            self.assertEqual([e.item_id for e in ordinary[:7]], [250619, 280018, 12583, 18725, 13393, 274419, 280059])
+            # Fist of Omokk and Slavedriver's Cane, pooled by ForeverDB for other classes, come to the Druid's lists
+            # (shared_pools.py) with the score their stats give: none of the measured ones moves for it.
+            shared = {13167, 13372}
+            self.assertLessEqual(shared, set(self.db.shared))
+            self.assertEqual([e.item_id for e in ordinary if e.item_id not in shared][:7],
+                             [250619, 280018, 12583, 18725, 13393, 274419, 280059])
+            self.assertEqual({e.item_id for e in ordinary[5:7]}, shared)
             self.assertEqual(ordinary[2].stored, 1295)
-            self.assertEqual(two[1].item_id, 18420)
-            self.assertTrue(two[1].pvp_utility)
+            # the situational two-handers stand where their score puts them: Beastslayer's Trident, which ForeverDB
+            # pools for the Druid since 2026-11-30, then Bonecrusher
+            self.assertEqual([e.item_id for e in two[1:3]], [279910, 18420])
+            self.assertTrue(two[1].pvp_utility and two[2].pvp_utility)
         with patch.object(feral_gear, "calibrated_two_hand_scores", side_effect=AssertionError("wrong scope")):
             for cls, spec, mode, slot in (("DRUID", 4, "pvp", "main"), ("DRUID", 4, "pve", "off"),
                                          ("DRUID", 2, "pve", "main"), ("PALADIN", 2, "pve", "main")):

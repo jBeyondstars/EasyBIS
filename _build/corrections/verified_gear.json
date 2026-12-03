@@ -1,6 +1,26 @@
 {
  "about": "Verified permanent stats only, checked against Forever tooltip dataEnv 16 and WoWSims Forever at 3289d8314fec155f97c79b08ab0dff85b5555e68 (1.60.1.71037). Each stat field records [old, new]. Stat 40 is feral attack power, and 124 is all resistances. Zone bonuses are excluded. See docs/audit-forever/soins-et-jcj.json.",
  "items": {
+  "18467": {
+   "name": "Royal Seal of Eldre'Thalas",
+   "fields": {
+    "45": [
+     0,
+     18
+    ]
+   },
+   "source": "In-game capture, build 1.60.1.71139 (ITEM_MOD_SPELL_POWER)"
+  },
+  "18471": {
+   "name": "Royal Seal of Eldre'Thalas",
+   "fields": {
+    "45": [
+     0,
+     18
+    ]
+   },
+   "source": "In-game capture, build 1.60.1.71139 (ITEM_MOD_SPELL_POWER)"
+  },
   "19101": {
    "name": "Whiteout Staff",
    "fields": {
@@ -254,6 +274,16 @@
    },
    "source": "https://www.wowhead.com/forever/item=226992"
   },
+  "270225": {
+   "name": "Jewel of the Guard Captain",
+   "fields": {
+    "45": [
+     0,
+     8
+    ]
+   },
+   "source": "In-game capture, build 1.60.1.71139 (ITEM_MOD_SPELL_POWER)"
+  },
   "270275": {
    "name": "Cleansed Vilebranch Medallion",
    "fields": {
@@ -263,6 +293,16 @@
     ]
    },
    "source": "https://www.wowhead.com/forever/item=270275"
+  },
+  "270276": {
+   "name": "Cleansed Vilebranch Icon",
+   "fields": {
+    "45": [
+     0,
+     8
+    ]
+   },
+   "source": "In-game capture, build 1.60.1.71139 (ITEM_MOD_SPELL_POWER)"
   },
   "271903": {
    "name": "Enriched Seal",

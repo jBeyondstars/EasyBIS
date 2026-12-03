@@ -1,3 +1,3 @@
--- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.70938. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
+-- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.71139. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
 local _, ns = ...
-ns.meta = {version="2026-11-17.f52e5099",built=1794877964,build="1.60.1.70938",cap=60,site="https://foreverdb.net",addon="0.62.1"}
+ns.meta = {version="2026-11-30.3b5590c2",built=1796032612,build="1.60.1.71139",cap=60,site="https://foreverdb.net",addon="0.78.0"}
