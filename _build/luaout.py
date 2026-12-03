@@ -825,6 +825,7 @@ def _aoe_weapons_shown(db, profile) -> dict:
                     for slot in ("main", "off")} for side in profile["races"]}
     for slot in ("main", "off"):
         excluded = set(profile["slots"].get(slot, [])) - set().union(*(hands[slot] for hands in shown.values()))
+        excluded -= aoe_combined.ARCHIVED_ONLY_ITEMS   # measured, then found to need a raid: kept, not shown
         if excluded:
             raise ValueError(f"{profile['class']}: unavailable pre-raid {slot} weapons {sorted(excluded)}")
     return shown
@@ -1041,7 +1042,11 @@ def combined_aoe_file(db, short, route, directory=None, priorities=None) -> tupl
     # Retain all publication checks for pre-raid equipment, faction, schools and
     # the historical pack before using it as one component of the score.
     _, used = aoe_file(db, short, directory)
-    combined = aoe_combined.rankings(short, route, directory, priorities)
+    profiles = {key: simulate_aoe.read((directory or simulate_aoe.PROFILES) / record["profile"])
+                for key, record in short["specs"].items()}
+    # Each faction's weapons before the raids: a weapon is ranked on its best pair with an available partner.
+    available = {key: _aoe_weapons_shown(db, profile) for key, profile in profiles.items() if "weaponSets" in profile}
+    combined = aoe_combined.rankings(short, route, directory, priorities, available=available)
     lines = _header(db, "AOE rankings. Weapons include curated placements.",
                     ("Each row starts with item ID, score (%) and conservative SE (percentage points).",
                      f"WoWSims Forever {short['wowsims']}."))
@@ -1055,8 +1060,8 @@ def combined_aoe_file(db, short, route, directory=None, priorities=None) -> tupl
         cls = key.split()[0]
         spec = display_specs[key]
         ranged_hunter = cls == "HUNTER" and db.classes[cls]["specs"][spec]["role"] == "Ranged DPS"
-        profile = simulate_aoe.read((directory or simulate_aoe.PROFILES) / short["specs"][key]["profile"])
-        hands = _aoe_weapons_shown(db, profile) if "weaponSets" in profile else {}
+        profile = profiles[key]
+        hands = available.get(key, {})
         for side, slots in sorted(factions.items()):
             lines.append(f'    ["{cls}:{spec}:{side}"] = {{')
             for slot, result in sorted(slots.items()):
@@ -1064,14 +1069,31 @@ def combined_aoe_file(db, short, route, directory=None, priorities=None) -> tupl
                 for field, value in result.items():
                     if field != "items":
                         lines.append(f"            {field} = {_aoe_lua(value)},")
+                if hands and slot in ("main", "off"):
+                    # Every weapon the faction can have keeps a row, on a pair it can hold.
+                    other = "off" if slot == "main" else "main"
+                    pos = 0 if slot == "main" else 1
+                    held = {p[pos] for p in profile["weaponSets"] if p[pos]
+                            and all(not w or w in hands[side][h] for w, h in zip(p, ("main", "off")))
+                            and (key not in aoe_combined.TWO_HANDED_ONLY or not p[1])}
+                    shown = {row["id"] for row in result["items"]}
+                    if shown != held:
+                        raise ValueError(f"{key} {side} {slot}: AoE weapon rows differ from the weapons with a pair to hold")
+                    alone = {w for w in hands[side][slot] - held if key not in aoe_combined.TWO_HANDED_ONLY
+                             or any(p[pos] == w and not p[1] for p in profile["weaponSets"])}
+                    if alone:
+                        raise ValueError(f"{key} {side} {slot}: no measured pair with an available partner for {sorted(alone)}")
+                    for row in result["items"]:
+                        pair = [row["id"], row["partner"]] if slot == "main" else [row["partner"], row["id"]]
+                        if (row["partner"] and row["partner"] not in hands[side][other]) or pair not in profile["weaponSets"]:
+                            raise ValueError(f"{key} {side} {slot}: {row['id']} ranked on an unavailable or untested pair")
+                        import aoe_weapons
+                        aoe_weapons.validate_client(db, profile, slot, row["id"], short["itemStats"].get(str(row["id"])))
+                        aoe_weapons.validate_pair_client(db, profile, *pair)
+                        used.update(i for i in pair if i)
                 for row in result["items"]:
                     if ranged_hunter and row["id"] == ladders.HAND_OF_JUSTICE:
                         continue
-                    if hands and slot in ("main", "off"):
-                        # A weapon the other faction alone can have keeps its measure and is shown to that one only.
-                        other = "off" if slot == "main" else "main"
-                        if row["id"] not in hands[side][slot] or (row.get("partner") and row["partner"] not in hands[side][other]):
-                            continue
                     positions = ("id", "score", "scoreSE")
                     fields = [_aoe_lua(row[k]) for k in positions]
                     fields.extend(f"{k} = {_aoe_lua(v)}" for k, v in row.items() if k not in positions)

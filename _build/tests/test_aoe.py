@@ -579,9 +579,9 @@ class AoeTest(unittest.TestCase):
     def test_feral_cat_published_helm_order(self):
         factions = combined_rankings()["DRUID 4"]
         # Measured again whole on 2026-12-02 (new companion ring): 226792 leads, Blue Suede Hat stays third.
-        for side, leaders in (("a", [226792, 279253]), ("h", [226792, 252485])):
-            self.assertEqual([row["id"] for row in factions[side]["head"]["items"][:3]],
-                             leaders + [252482])
+        # 279253, second for the Alliance, is made with Malleable Essence of Nature, a raid material since 2026-12-03.
+        for side in ("a", "h"):
+            self.assertEqual([row["id"] for row in factions[side]["head"]["items"][:3]], [226792, 252485, 252482])
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_published_feral_cat_helm_keeps_activation_and_cooldown_measurements(self):
@@ -601,7 +601,8 @@ class AoeTest(unittest.TestCase):
         short = aoe.read(BUILD / "corrections" / "aoe.json")
         proofs = aoe.read(BUILD / "corrections" / "aoe_weapon_priority.json")["specs"]
         for key, better, worse in (("WARRIOR 2", (22384, 279261), (12590, 279261)),
-                                   ("ROGUE 2", (279259, 12590), (12590, 279259))):
+                                   # Ironwood Blade (279259) was the Combat example until it became a raid craft.
+                                   ("ROGUE 2", (22384, 12590), (12590, 22384))):
             profile = aoe.read(aoe.PROFILES / short["specs"][key]["profile"])
             for side in ("a", "h"):
                 with self.subTest(spec=key, faction=side):

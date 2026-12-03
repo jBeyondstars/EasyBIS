@@ -1,3 +1,10 @@
+# Easy BIS 1.11.1
+
+- **Pre-raid.** The 25 crafted pieces that need Malleable Essence of Nature wait for the first raids, since the essence comes from disenchanting Hyjal Summit and Barrow Deeps gear. Fel Cape, Outlaw's Collar, Torch of Light, Evergreen Shield, Greenhammer and Hyper Deluxe Sniper Rifle Mk XVII are among them.
+- **AoE / Dungeons.** The same pieces leave these lists. A weapon that was ranked with one of them as its partner is now ranked on its best pair without it. Shadow Priest is measured again on a reference set without Fel Cape.
+- **Shockadin Paladin.** The Raid list returns to its 1.10.12 measures, with Blade of Hanna first. The full re-measure of 1.11.0 is set aside for review.
+- **PvP rank rewards.** The lists no longer show Classic's rank rewards that no vendor sells in Forever (Grand Marshal's and High Warlord's pieces without “Premier”), unless **Items with no known source** is on. The fallback weekly rank cap follows rank 9, open since 1 December.
+
 # Easy BIS 1.11.0
 
 - **New data.** Items, sources, consumables and enchants follow ForeverDB's data of 30 November 2026, checked against game build 1.60.1.71139. More crafted pieces show their profession and skill, read from ForeverDB's recipes.

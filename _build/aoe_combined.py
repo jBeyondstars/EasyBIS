@@ -18,7 +18,10 @@ import simulate_aoe
 # day measured before their raid was named: three Zul'Gurub necklaces (phases.RAID_QUESTS), Bloodvine Lens,
 # Bloodvine Goggles and Black Grasp of the Destroyer (phases.RAID_CRAFTS).
 ARCHIVED_ONLY_ITEMS = frozenset({22225, 23237, 275968, 275969, 275971, 275972, 275973, 275975, 275976, 275977, 275980,
-                                 275981, 275982, 19575, 19601, 19617, 19998, 19999, 22194})
+                                 275981, 275982, 19575, 19601, 19617, 19998, 19999, 22194,
+                                 # made with Malleable Essence of Nature, which the first raids give
+                                 279248, 279253, 279256, 279257, 279259, 279260, 279261, 279263, 279264, 279265,
+                                 279266, 279267, 279269, 279270, 279273})
 
 
 # Fights per measurement. The first campaign: 20,000 short packs per configuration and 1,024 dungeon routes, or
@@ -64,10 +67,20 @@ def validate_dropped_effects(archive):
                                if item in (r["main"], r["off"]))
                 if pairs:
                     held.setdefault(key, {})[side] = pairs
-        redone = [e["remeasuredPairs"] for e in archive.get("extensions", [])
-                  if e.get("campaign") == campaign and item in e.get("droppedEffects", [])]
-        if held and redone != [held]:
-            raise ValueError(f"Weapon pairs with {item} measured with the effect WoWSims gives it")
+        for key, sides in held.items():
+            for side, pairs in sides.items():
+                for pair in pairs:
+                    # The last later work that measured the pair: its own re-measure, its spec's whole re-measure,
+                    # or the campaign that added one of its weapons. It must have dropped the effect.
+                    last = None
+                    for entry in archive.get("extensions", []):
+                        added = entry.get("added", {}).get(key, {})
+                        if (pair in entry.get("remeasuredPairs", {}).get(key, {}).get(side, [])
+                                or key in entry.get("remeasured", [])
+                                or pair[0] in added.get("main", []) or pair[1] in added.get("off", [])):
+                            last = entry
+                    if last is None or item not in last.get("droppedEffects", []):
+                        raise ValueError(f"Weapon pairs with {item} measured with the effect WoWSims gives it")
 
 
 def spec_count(archive, record):
@@ -292,7 +305,11 @@ def _single_items(short, route, caps, priorities=None):
     return result
 
 
-def _weapon_items(short, route, caps, priorities=None, *, two_handed_only=False):
+# Specs whose AoE weapon list holds two-handers only.
+TWO_HANDED_ONLY = frozenset({"SHAMAN 2"})
+
+
+def _weapon_items(short, route, caps, priorities=None, *, two_handed_only=False, available=None):
     first = _ids(short["main"]["setMeasurements"], ["main", "off"])
     second = _ids(route["main"]["setMeasurements"], ["main", "off"])
     if not first or set(first) != set(second):
@@ -329,6 +346,13 @@ def _weapon_items(short, route, caps, priorities=None, *, two_handed_only=False)
         scores = {pair: value for pair, value in scores.items() if pair[1] == 0}
         if not scores:
             raise ValueError("No measured two-handed weapon sets")
+    # A pair is ranked only when both its weapons can be had before the raids (available: {hand: weapon ids} for
+    # one faction). A weapon whose best measured partner left that phase falls back on its best pair with one that
+    # did not; the rows and ranks are those of the pairs left.
+    scores = {pair: value for pair, value in scores.items() if not ARCHIVED_ONLY_ITEMS.intersection(pair)
+              and (available is None or all(not w or w in available[hand] for w, hand in zip(pair, ("main", "off"))))}
+    if not scores:
+        raise ValueError("No measured weapon pair can be had before the raids")
 
     def preference(pair):
         row = scores[pair]
@@ -379,8 +403,11 @@ def _route_evidence(row, trials, required_pet, baseline=False, uses_mana=None):
         raise ValueError("Unexpected mana refill for a class without mana")
 
 
-def rankings(short, route, directory=None, priorities=None, *, damage_only=False):
-    """Validate the dungeon campaign and return per-item scores, gains, SEs and independent ranks."""
+def rankings(short, route, directory=None, priorities=None, *, damage_only=False, available=None):
+    """Validate the dungeon campaign and return per-item scores, gains, SEs and independent ranks.
+
+    available: {spec: {faction: {hand: weapon ids}}}, the weapons each faction can have before the raids; a weapon
+    pair is ranked only when both are (without it, only ARCHIVED_ONLY_ITEMS is left out)."""
     import simulate_dungeon
 
     directory = directory or simulate_aoe.PROFILES
@@ -411,8 +438,9 @@ def rankings(short, route, directory=None, priorities=None, *, damage_only=False
     remeasured = {}
     for entry in route.get("extensions", []):
         for name in entry.get("remeasuredBlocks", []):
-            if name in remeasured or name in refined:
-                raise ValueError(f"{name}: measured again twice, or also refined")
+            # A block measured again once more (a reference set changed again) takes the last count.
+            if name in refined:
+                raise ValueError(f"{name}: measured again and also refined")
             remeasured[name] = campaign_count(entry)
     validate_short_counts(short)
     actual_refined = set()
@@ -466,8 +494,9 @@ def rankings(short, route, directory=None, priorities=None, *, damage_only=False
             hands, ranged = None, None
             if not damage_only:
                 hands, ranged = weapon_priority.ratings(active, priority_record["factions"][side])
-            two_handed_only = key == "SHAMAN 2"
-            slots = _weapon_items(orig, new, caps, hands, two_handed_only=two_handed_only)
+            two_handed_only = key in TWO_HANDED_ONLY
+            slots = _weapon_items(orig, new, caps, hands, two_handed_only=two_handed_only,
+                                  available=(available or {}).get(key, {}).get(side))
             if not damage_only:
                 for block in slots.values():
                     block["pointStat"] = weapon_priority.point_stat(active)

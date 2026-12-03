@@ -12,10 +12,10 @@ from test_addon import Game, lupa, strip_colors
 class TankOptionTest(unittest.TestCase):
     def test_protection_paladin_pre_raid_order(self):
         # Hammer of the Fallen Thane's 5 Stamina put it before Mind Carver since the tanks' PvE Stamina weighs
-        # 1.25 (specs.tank_stamina).
+        # 1.25 (specs.tank_stamina). Energetic Rod follows since Greenhammer waits for the first raids.
         for faction, weapons in (
-                ("Alliance", [22383, 2243, 18048, 227935, 18396, 11784, 279261]),
-                ("Horde", [22383, 2243, 18048, 281586, 227935, 18396, 11784])):
+                ("Alliance", [22383, 2243, 18048, 227935, 18396, 18321, 11784]),
+                ("Horde", [22383, 2243, 18048, 281586, 227935, 18396, 18321])):
             with self.subTest(faction=faction):
                 game = Game(faction=faction)
                 ns = game.ns

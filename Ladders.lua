@@ -137,6 +137,9 @@ end
 -- filter.pvpRewards: whether the PvP rewards count, as { pve = bool, pvp = bool } or one answer for both
 -- lists; they count when the filter does not say. filter.rankCap: the rank the week's cap allows, nil when
 -- the list does not follow it. A list that follows it counts the Premier pieces it allows, source known or not.
+-- A Classic rank reward no vendor of Forever sells (NOT_SOLD) counts only with the items of no known source.
+local NOT_SOLD = 99  -- _build/ranks.py
+
 local function Visible(entries, filter, list, extras)
     local rewards = filter.pvpRewards
     if type(rewards) == "table" then rewards = rewards[list == "weave" and "pve" or list] end
@@ -151,6 +154,7 @@ local function Visible(entries, filter, list, extras)
         if id
             and entry.phase <= (filter.phase or 9)
             and (not cap or entry.rank <= cap)
+            and (entry.rank < NOT_SOLD or filter.unsourced)
             and (filter.unsourced or not Ladders.HasFlag(entry, "u") or (cap and Ladders.HasFlag(entry, "v")))
             and (rewards ~= false or not Ladders.HasFlag(entry, "p"))
             and (not filter.seenOnly or Ladders.HasFlag(entry, "s")) then

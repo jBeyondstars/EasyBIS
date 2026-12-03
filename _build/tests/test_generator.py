@@ -293,12 +293,13 @@ class GeneratorTest(unittest.TestCase):
 
     def test_the_shockadins_pve_list_is_ranked_by_simulation(self):
         """WoWSims has the build (Holy Shock, of its Retribution Paladin), so the PvE list is measured like the other
-        damage dealers'. Since the site's build swings Seal of Command, Destiny comes first; a fast two-hander is
-        scored on Seal of Righteousness when it does more with it (the per-faction table: test_addon)."""
+        damage dealers'. It puts the fast two-handers first, which the weights could not see: Seal of Righteousness
+        adds a share of the spell power to every swing, whatever the weapon's speed. (The measures are the ones of
+        1.10.12: the whole re-measure of 2026-12-01, which put Destiny first, is set aside on the user's word.)"""
         cls, spec = self.SHOCKADIN
         self.assertIn((cls, spec), self.db.simulated.specs)
         main = [entry for entry in self.full[cls, spec, "pve", "main"] if entry.passes(("a", False, False, 0, False, None))]
-        self.assertEqual(main[0].item_id, 647, "Destiny, the weapon of the site's Holy Shock build")
+        self.assertEqual(main[0].item_id, 2801, "Blade of Hanna, 2.0 a swing")
         zealous = next(place for place, entry in enumerate(main) if entry.item_id == 276397)   # the weights' first
         self.assertGreater(zealous, 10, "Hand of the Zealous, 3.7 a swing and 68 spell power")
         self.assertIsNone(simulated.ranking(self.db, cls, spec, "pvp", "main"))
@@ -645,12 +646,15 @@ class GeneratorTest(unittest.TestCase):
         self.assertTrue(entry(rank=13).passes((*week_3[:5], 13)))
         self.assertTrue(entry(rank=4).passes(week_3))
         self.assertFalse(entry(rank=ranks.NOT_SOLD).passes((*week_3[:5], 14)), "not even at rank 14")
+        self.assertFalse(entry(rank=ranks.NOT_SOLD).passes(everything), "no vendor sells it: not a pick to aim for")
+        self.assertTrue(entry(rank=ranks.NOT_SOLD).passes(("a", True, *everything[2:])),
+                        "it counts with the items of no known source")
         blue = ladders.Entry(
             item_id=1, score=1.0, side="", twin=None, seen=False, new=True, unsourced=True, unique=False,
             two_hand=False, random=False, limit=None, honor=True)
         self.assertFalse(blue.passes(everything), "with no source, it stays out of a list that ignores the cap")
         self.assertTrue(blue.passes(week_3), "the honor quartermasters sell it")
-        self.assertEqual(ranks.filter_caps(), (3, 5, 8, 9, 11, 12, 13, 14))
+        self.assertEqual(ranks.filter_caps(), (3, 5, 9, 10, 12, 13, 14))
 
     def test_entry_encoding_with_a_rank(self):
         entry = ladders.Entry(item_id=272787, score=50.0, side="a", twin=272788, seen=False, new=True,

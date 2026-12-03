@@ -243,6 +243,7 @@ ns.data.items = [==[
 12113|Sunborne Cape|Q|s|q^3907^Disharmony of Fire^51^h^s^1418^3.4^48.2^k~q^4263^Incendius!^51^a^s^1428^85.4^69.9^k
 12114|Nightfall Gloves|Q|s|q^3907^Disharmony of Fire^51^h^s^1418^3.4^48.2^k~q^4263^Incendius!^51^a^s^1428^85.4^69.9^k
 12462|Embrace of the Wind Serpent|d||d^109^Avatar of Hakkar^1.7^0^w
+12463|Drakefang Butcher|d|s|d^109^Hazzas^4.7^0^w~d^109^Weaver^2.7^0^w
 12465|Nightfall Drape|d|s|d^109^Morphaz^4.2^0^w~d^109^Weaver^5.4^0^w
 12466|Dawnspire Cord|d|s|d^109^Morphaz^8.6^0^w~d^109^Hazzas^8.6^0^w
 12470|Sandstalker Ankleguards|d|s|d^209^Zerillis^42.5^0^w
@@ -296,6 +297,7 @@ ns.data.items = [==[
 12794|Masterwork Stormhammer|c||c^Blacksmithing^300^16993^f
 12796|Hammer of the Titans|c||c^Blacksmithing^300^16988^f
 12797|Frostguard|c||c^Blacksmithing^300^16992^f
+12802|Darkspear|c||c^Blacksmithing^325^16987^f
 12895|Breastplate of the Chromatic Flight|Q||q^5166^Breastplate of the Chromatic Flight^57^^k^1422^39.4^66.6^k
 12903|Legguards of the Chromatic Defier|Q||q^5167^Legplates of the Chromatic Defier^57^^k^1422^39.4^66.6^k
 12926|Flaming Band|d|s|d^229^Pyroguard Emberseer^17.9^0^w
@@ -333,6 +335,7 @@ ns.data.items = [==[
 13040|Heartseeking Crossbow|rw|s|m^10408^Rockwing Gargoyle^0^s~m^248041^Hyjal Stag^0^s
 13044|Demonslayer|dwx|s|m^10470^Scholomance Neophyte^0^s~d^289^Darkmaster Gandling^0.01^0^k
 13052|Warmonger|wx|s|x^5758^Mithril Lockbox^k~w^0^0^k
+13060|The Needler|rw||w^0^0^k~d^249^Onyxia^2.52^1^k
 13063|Starfaller|wx|s|m^2251^Giant Yeti^0^s
 13064|Jaina's Firestarter|wx|s|m^709^Mosh'Ogg Warmonger^0^s~m^7346^Splinterbone Centurion^0^s
 13066|Wyrmslayer Spaulders|rwx|s|w^0^0^k~d^249^Onyxia^2.52^1^k
@@ -442,6 +445,7 @@ ns.data.items = [==[
 13505|Runeblade of Baron Rivendare|d||d^329^Baron Rivendare^0.1^0^w
 13515|Ramstein's Lightning Bolts|d|U|d^329^Ramstein the Gorger^^0^k
 13524|Skull of Burning Shadows|d|s|d^329^Maleki the Pallid^15^0^w
+13527|Lavawalker Greaves|d||d^329^Maleki the Pallid^10.1^0^w
 13529|Husk of Nerub'enkan|d|s|d^329^Nerub'enkan^20.1^0^w
 13534|Banshee Finger|d|s|d^329^Baroness Anastari^22.1^0^w
 13535|Coldtouch Phantom Wraps|d|s|d^329^Baroness Anastari^11.2^0^w
@@ -510,6 +514,7 @@ ns.data.items = [==[
 14537|Corpselight Greaves|d|s|d^289^Rattlegore^12.6^0^w
 14538|Deadwalker Mantle|d|s|d^289^Rattlegore^16.5^0^w
 14539|Bone Ring Helm|d|s|d^289^Rattlegore^11^0^w
+14541|Barovian Family Sword|d||d^289^Jandice Barov^12^0^w
 14545|Ghostloom Leggings|d|s|d^289^Jandice Barov^12.5^0^w
 14548|Royal Cap Spaulders|d||d^289^Jandice Barov^9.5^0^w
 14549|Boots of Avoidance|dw|s|d^349^^0^0^s~m^11791^Putridus Trickster^0^s
@@ -597,10 +602,10 @@ ns.data.items = [==[
 16342|Sergeant's Cape|pv|U|p^3^^f~v^12805^Officer Areyn^1453^76.8^65.9^44154^a^k
 16345|High Warlord's Blade|p||p^14^h^f
 16396|Knight-Lieutenant's Leather Gauntlets|p|U|p^7^a^f
-16398|Knight-Captain's Leather Belt|p|U|p^8^a^f
 16402|Knight-Captain's Chain Armguards|p|U|p^8^a^f
 16409|Knight-Lieutenant's Lamellar Sabatons|p|U|p^7^a^f
 16417|Knight-Captain's Leather Armor|p|U|p^8^a^f
+16418|Lieutenant Commander's Leather Veil|p|U|p^10^a^f
 16425|Knight-Captain's Chain Hauberk|p|U|p^8^a^f
 16426|Knight-Captain's Chain Leggings|p|U|p^8^a^f
 16429|Lieutenant Commander's Plate Helm|p|U|p^10^a^f
@@ -653,8 +658,8 @@ ns.data.items = [==[
 16486|First Sergeant's Silk Cuffs|pv|U|p^5^h^f
 16497|First Sergeant's Leather Armguards|pv|U|p^5^h^f
 16499|Blood Guard's Leather Vices|p|U|p^7^h^f
-16500|Legionnaire's Leather Girdle|p|U|p^8^h^f
 16505|Legionnaire's Leather Hauberk|p|U|p^8^h^f
+16506|Champion's Leather Headguard|p|U|p^10^h^f
 16514|Champion's Plate Headguard|p|U|p^10^h^f
 16517|Legionnaire's Chain Bracers|p|U|p^8^h^f
 16525|Legionnaire's Chain Breastplate|p|U|p^8^h^f
@@ -703,6 +708,7 @@ ns.data.items = [==[
 16579|General's Mail Leggings|p|U|p^12^h^f
 16580|Warlord's Mail Spaulders|p|U|p^13^h^f
 16666|Vest of Elements|d|s|d^229^General Drakkisath^9.4^0^w
+16667|Coif of Elements|d|s|d^289^Darkmaster Gandling^12.2^0^w
 16671|Bindings of Elements|w|s|m^10413^Crypt Beast^0^s~m^10478^Splintered Skeleton^0^s
 16672|Gauntlets of Elements|d|s|d^229^Pyroguard Emberseer^21.9^0^w
 16673|Cord of Elements|d||d^229^Quartermaster Zigris^6.2^0^w
@@ -919,13 +925,11 @@ ns.data.items = [==[
 18424|Sedge Boots|Q|s|q^7462^The Treasure of the Shen'dralar^56^a^s~q^7877^The Treasure of the Shen'dralar^56^h^s
 18425|Kreeg's Mug|d|s|d^429^Stomper Kreeg^0^0^s
 18429|First Sergeant's Plate Bracers|pv|U|p^5^h^f
-18434|First Sergeant's Dragonhide Armguards|pv|U|p^5^h^f
 18443|Master Sergeant's Insignia|pv|U|p^4^a^f~v^12805^Officer Areyn^1453^76.8^65.9^40000^a^k
 18445|Sergeant Major's Plate Wristguards|pv|U|p^5^a^f~v^12805^Officer Areyn^1453^76.8^65.9^29021^a^k
 18450|Robe of Combustion|d|s|d^429^Guard Mol'dar^6.9^0^w~d^429^Guard Fengus^11.9^0^w
 18451|Hyena Hide Belt|d|s|d^429^Guard Fengus^12.8^0^w~d^429^Guard Mol'dar^9^0^w
 18452|Sergeant Major's Leather Armsplints|pv|U|p^5^a^f~v^12805^Officer Areyn^1453^76.8^65.9^34553^a^k
-18454|Sergeant Major's Dragonhide Armsplints|pv|U|p^5^a^f~v^12805^Officer Areyn^1453^76.8^65.9^34815^a^k
 18456|Sergeant Major's Silk Cuffs|pv|U|p^5^a^f~v^12805^Officer Areyn^1453^76.8^65.9^28065^a^k
 18458|Modest Armguards|d||d^429^Guard Fengus^13.8^0^w~d^429^Guard Mol'dar^13.8^0^w
 18459|Gallant's Wristguards|d|s|d^429^Guard Fengus^3.7^0^w~d^429^Guard Slip'kik^12.3^0^w
@@ -1979,6 +1983,7 @@ ns.data.items = [==[
 227003|Pauldrons of The Five Thunders|u||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
 227007|Slippers of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
 227009|Bracers of The Five Thunders|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227010|Sash of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
 227011|Mantle of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
 227012|Leggings of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
 227013|Crown of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
@@ -2956,9 +2961,11 @@ ns.data.items = [==[
 275608|Swarmtender's Cord|c|n|c^Tailoring^290^1297124^f
 275609|Swarmtender's Footpads|c|n|c^Tailoring^295^1297125^f
 275612|Bileblister Boots|c|n|c^Leatherworking^295^1297128^f
+275616|Scalegut Clenchers|c|n|c^Leatherworking^285^1297132^f
 275617|Scalegut Belt|c|n|c^Leatherworking^290^1297133^f
 275618|Scalegut Treaders|c|n|c^Leatherworking^295^1297134^f
 275621|Broodwatcher's Treaders|c|n|c^Leatherworking^295^1297137^f
+275622|Goregasher Grips|c|n|c^Blacksmithing^285^1297138^f
 275623|Goregasher Support|c|n|c^Blacksmithing^290^1297139^f
 275624|Goregasher Stompers|c|n|c^Blacksmithing^295^1297140^f
 275626|Clutchlord's Support|c|n|c^Blacksmithing^290^1297142^f
@@ -3161,6 +3168,7 @@ ns.data.items = [==[
 282027|Scales of the Devourer|u|n|
 282049|Deathmaw's Guise|R|n|R^10077^Deathmaw^^t
 282071|Shin Slicers|R|n|R^9602^Hahk'Zor^^t
+282085|Dragonblood Greatsword|R|n|R^8976^Hematos^^t
 282094|Blackheart's Vest|R|n|R^8283^Slave Master Blackheart^^t
 282704|Shadow Council Apprentice's Mantle|R|n|R^2598^Darbel Montrose^^t
 282706|Rotting Meat|R|n|R^2601^Foulbelly^^t

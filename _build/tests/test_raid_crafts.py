@@ -35,10 +35,19 @@ class RaidCraftsTest(unittest.TestCase):
             for raid in raids:
                 checked += 1
                 with self.subTest(item=item["name"], raid=raid):
-                    self.assertEqual(phases.RAID_CRAFTS.get(item["name"]), raid)
+                    if phases.RAID_LIMITS.get(item.get("limit") or "") != raid:   # Artisan's Tier: by its limit
+                        self.assertEqual(phases.RAID_CRAFTS.get(item["name"]), raid)
+                    self.assertGreaterEqual(self.phase(item_id), min(phases.raid_phase(raid), phases.LATER))
                     if item["groups"] == frozenset("c"):   # no other way to get it
                         self.assertEqual(self.phase(item_id), phases.raid_phase(raid))
         self.assertGreater(checked, 60)
+
+    def test_what_malleable_essence_of_nature_makes_waits_for_the_first_raids(self):
+        for item_id, name in ((279269, "Fel Cape"), (279246, "Torch of Light"), (279262, "Evergreen Shield"),
+                              (279253, "Outlaw's Collar"), (279261, "Greenhammer")):
+            with self.subTest(item=name):
+                self.assertEqual(self.db.items[item_id]["name"], name)
+                self.assertEqual(self.phase(item_id), phases.raid_phase(phases.NEW_RAID))
 
     def test_the_pieces_the_review_found_available_too_early(self):
         later = phases.LATER

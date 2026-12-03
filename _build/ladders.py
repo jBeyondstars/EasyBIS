@@ -186,10 +186,13 @@ class Entry:
         """flt: (faction, with the items of no known source, seen in Forever only, phase), then whether the
         PvP rewards count in the list, which they do when the filter does not say, and the rank the week's
         cap allows, None when the list does not follow it. A list that follows the cap counts the Premier
-        pieces it allows, source known or not: the honor quartermasters sell them."""
+        pieces it allows, source known or not: the honor quartermasters sell them. A Classic rank reward
+        no vendor sells (ranks.NOT_SOLD) counts only with the items of no known source."""
         side, with_unsourced, seen_only, phase, *rest = flt
         cap = rest[1] if len(rest) > 1 else None
         if self.shown(side) is None or self.phase > phase:
+            return False
+        if self.rank >= ranks.NOT_SOLD and not with_unsourced:
             return False
         if self.pvp and rest and not rest[0]:
             return False

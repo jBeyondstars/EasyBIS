@@ -93,6 +93,29 @@ Re-mesure, le 2 décembre (`simulate_aoe_extend.py item-measure` / `item-apply`,
 
 Au passage, `aoe_combined` prend maintenant, pour une ligne d'extension de Helm of Fire, la durée de route de sa propre mesure de référence et non celle de l'emplacement. L'écart était de 0,00008 point pour la Fureur et la Vindicte.
 
+### Pièces à Malleable Essence of Nature, passées en phase de raid le 3 décembre
+
+D'après la description donnée par l'utilisateur, Malleable Essence of Nature (274030) s'obtient en désenchantant du butin de Hyjal Summit et de Barrow Deeps. Les 25 pièces qui en demandent passent donc en phase 1 (`phases.RAID_CRAFTS`, commit 942ad75). Les 15 que la campagne avait mesurées gardent leur mesure, mais ne sont plus montrées (`aoe_combined.ARCHIVED_ONLY_ITEMS`).
+
+Trois d'entre elles sont des armes : 279259 Ironwood Blade, 279260 Forest Defender's Axe et 279261 Greenhammer. Jusqu'ici, la liste AoE classait chaque arme sur sa meilleure paire mesurée, puis la publication sautait la ligne si la partenaire n'était plus disponible. Des armes encore disponibles disparaissaient ainsi avec leur partenaire : 37 lignes en tout, dont toute la main gauche AoE du Druide Farouche (chat) dans les deux factions.
+
+Désormais, `aoe_combined._weapon_items` ne classe que les paires dont les deux armes sont disponibles pour la faction (`available`, fourni par `luaout`). Une arme se replie donc sur sa meilleure paire avec une partenaire encore disponible, dans les deux scénarios et pour la priorité des armes. Les rangs sont recalculés sur les paires restantes. Le même repli couvre les armes qu'une seule faction peut avoir.
+
+La publication vérifie maintenant que chaque arme qu'une faction peut tenir a sa ligne. Elle refuse une arme disponible qui n'aurait aucune paire mesurée avec une partenaire disponible. Il n'y en a aucune : rien n'a été mesuré pour ce changement.
+
+Comparé à la version publiée 1.11.0 (314a0bc), `Data/Aoe.lua` passe de 6 834 à 6 718 lignes. Ce sont exactement les 116 lignes des 15 pièces. Aucune liste n'est vide, et aucune ne perd une autre pièce.
+
+Contrôles faits pour ce changement :
+- Aucune arme de référence, aucun compagnon fixe et aucun objet de comparaison n'est une des 15 pièces.
+- La tenue de référence du Prêtre Ombre portait en revanche au dos 279269 (Fel Cape), venue du preset WoWSims `testing.build.json`, et elle servait dans toutes les comparaisons de cette spé. L'utilisateur a demandé de la remplacer le 3 décembre.
+  - La cape de référence est maintenant 272411 Arcanoweave Cloak (`referenceItems.back`). C'est la règle suivie pour les anneaux de The Watchers : la meilleure cape que l'archive classe pour la spé dans les deux factions, une fois 279269 écartée. Elle mène nettement : 1,24 contre 1,08 pour l'Alliance, 1,16 contre 1,03 pour la Horde, avec une erreur de ±0,02.
+  - 279269 quitte les candidates de la spé.
+  - La spé est re-mesurée en entier, à 2 000 combats et 2 000 routes, dans les deux factions, avec les points de priorité des armes. L'effet de 5028 reste retiré.
+  - L'apply s'appuie sur le rejeu complet du 2 décembre (même checkout, même outil de mesure).
+  - Un bloc re-mesuré une seconde fois prend le dernier nombre de combats (`extensions[].remeasuredBlocks`). Le garde-fou de 5028 reconnaît une spé re-mesurée en entier sans l'effet.
+  - Résultat : aucun des 30 premiers choix de la spé ne change, ni les trois premières places de chaque liste. Seules des places plus basses s'échangent (à partir de la 4e pour les mains de la Horde, de la 5e pour la main droite et la taille de la Horde). Aucune autre spé ne bouge.
+- `secondarySchoolItems` des trois Démonistes cite 279269. Cela permet seulement de compter les dégâts de son école secondaire quand on juge si la cape est une candidate AoE. La cape restant mesurée et non montrée, cela n'a aucun autre effet. Si elle quittait un jour les candidats du profil, elle devrait aussi quitter cette liste (`validate_profile_selection`).
+
 ## Ce qui change dans les listes
 
 Les nouvelles lignes donnent 73 premiers choix (spé × faction × emplacement) parmi les spés étendues, et 611 lignes dans les sept premières places des listes. Les premiers choix qui changent, en vue par défaut :

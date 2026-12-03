@@ -1551,9 +1551,11 @@ items = [==[
 275608||609|5|r|15179||Pattern: Swarmtender's Cord|Tailoring|290|275584
 275609||609|5|r|15179||Pattern: Swarmtender's Footpads|Tailoring|295|275585
 275612||609|5|r|||Pattern: Bileblister Boots|Leatherworking|295|275588
+275616||609|4|r|||Pattern: Scalegut Clenchers|Leatherworking|285|275592
 275617||609|5|r|||Pattern: Scalegut Belt|Leatherworking|290|275593
 275618||609|5|r|||Pattern: Scalegut Treaders|Leatherworking|295|275594
 275621||609|5|r|||Pattern: Broodwatcher's Treaders|Leatherworking|295|275597
+275622||609|4|r|15176||Plans: Goregasher Grips|Blacksmithing|285|275598
 275623||609|5|r|15176||Plans: Goregasher Support|Blacksmithing|290|275599
 275624||609|5|r|15176||Plans: Goregasher Stompers|Blacksmithing|295|275600
 275626||609|5|r|15176||Plans: Clutchlord's Support|Blacksmithing|290|275602

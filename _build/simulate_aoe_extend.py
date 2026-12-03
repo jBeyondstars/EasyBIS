@@ -778,7 +778,8 @@ def apply(tools, plan):
     extension = {"campaign": plan["campaign"], "seed": None, "wideIterations": plan["wideIterations"]}
     archive, route, points = short.read(SHORT), short.read(ROUTE), short.read(PRIORITY)
     before = aoe_combined.digest(archive)
-    replayed = replay_summary(tools.work, archive)
+    # A plan may rely on the replay a former work folder of the same campaign already holds.
+    replayed = replay_summary(Path(plan.get("replayWork", tools.work)), archive)
     found = profiles_by_key()
     units = tools.work / "units"
     remeasured_blocks = []
@@ -856,7 +857,8 @@ def apply(tools, plan):
         "campaign": plan["campaign"], "iterations": n, "wideIterations": plan["wideIterations"],
         "tool": "simulate_aoe_extend.py",
         "toolSha256": hashlib.sha256((HERE / "simulate_aoe_extend.py").read_text(encoding="utf-8").encode()).hexdigest(),
-        "added": plan.get("add", {}), "remeasured": sorted(plan.get("remeasure", {}))})
+        "added": plan.get("add", {}), "remeasured": sorted(plan.get("remeasure", {})),
+        **({"droppedEffects": sorted(plan["dropEffects"])} if plan.get("dropEffects") else {})})
     refined = [b for b in route["refinedBlocks"] if b not in remeasured_blocks]
     route["refinedBlocks"] = refined
     route.setdefault("extensions", []).append({

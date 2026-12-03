@@ -114,6 +114,14 @@ RAID_CRAFTS = _by_id({
              "Icy Scale Bracers", "Icy Scale Breastplate", "Icy Scale Gauntlets",
              "Polar Bracers", "Polar Gloves", "Polar Tunic",
              "Glacial Cloak", "Glacial Gloves", "Glacial Vest", "Glacial Wrists"),
+    # Malleable Essence of Nature, "obtained by disenchanting gear from the Hyjal Summit and Barrow Deeps raids"
+    # (its description, given by the user on 2026-12-03). The Artisan's Tier pieces ask for it too: RAID_LIMITS.
+    NEW_RAID: ("Torch of Light", "Steadfast Libram", "Libram of Infusion", "Totem of Urgency", "Idol of Swiftness",
+               "Idol of the Ursine Twins", "Elderwild Waistcord", "Outlaw's Collar", "Elderwild Pants",
+               "Eternity Pauldrons", "Tranquil Wristguards", "Mourning Handguards", "Ironwood Blade",
+               "Forest Defender's Axe", "Greenhammer", "Evergreen Shield", "Depleted Thorium Sabatons",
+               "Heavy Thorium Gauntlets", "Azerothium Legplates", "Robes of Fiery Devastation", "Mana-infused Cord",
+               "Rime-encrusted Boots", "Fel Cape", "Cloak of Earth and Sky", "Hyper Deluxe Sniper Rifle Mk XVII"),
 })
 
 # The materials only a raid gives, by item id: what a recipe of ForeverDB's that asks for one needs. A crafted
@@ -124,6 +132,7 @@ RAID_REAGENTS = {
     19726: "zg", 19774: "zg", 19767: "zg", 19768: "zg",     # Bloodvine, Souldarite, Primal Bat and Tiger Leather
     22202: "aq", 22203: "aq",                               # Small and Large Obsidian Shard
     22682: "naxx",                                          # Frozen Rune
+    274030: NEW_RAID,                                       # Malleable Essence of Nature
 }
 
 # Enchants that need a raid, by ForeverDB's id (s<spell>, i<item>): what is applied is a raid reward, or the

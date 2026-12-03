@@ -135,6 +135,22 @@ class AoeCombinedTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Disqualified reference"):
             combined._weapon_items(short, route, CAPS)
 
+    def test_a_weapon_falls_back_on_its_best_pair_with_a_partner_it_can_still_have(self):
+        # 279261 Greenhammer needs a raid now: 1 keeps its row on its next pair, 12 had no other partner.
+        trials = [(1, 279261, 50), (1, 10, 3), (2, 10, 4), (279261, 12, 90)]
+        result = combined._weapon_items(archived_sets(trials, 100), archived_sets(trials, 200, True), CAPS)
+        self.assertEqual([(r["id"], r["partner"], r["shortRank"]) for r in result["main"]["items"]],
+                         [(2, 10, 1), (1, 10, 2)])
+        self.assertEqual([r["id"] for r in result["off"]["items"]], [10])
+        # A partner one faction cannot have: the next pair that faction can hold.
+        trials = [(1, 10, 9), (1, 11, 2), (2, 11, 1)]
+        short, route = archived_sets(trials, 100), archived_sets(trials, 200, True)
+        result = combined._weapon_items(short, route, CAPS, available={"main": {1, 2}, "off": {11}})
+        self.assertEqual([(r["id"], r["partner"]) for r in result["main"]["items"]], [(1, 11), (2, 11)])
+        self.assertEqual([r["id"] for r in result["off"]["items"]], [11])
+        with self.assertRaisesRegex(ValueError, "before the raids"):
+            combined._weapon_items(short, route, CAPS, available={"main": {1, 2}, "off": set()})
+
     def test_optimal_pair_can_differ_from_both_separate_winners(self):
         # (1, 10) wins the short fight, (1, 12) wins the route. (1, 11)
         # wins the equally weighted score, with no per-action details in the pack archive.
@@ -233,6 +249,11 @@ class AoeCombinedTest(unittest.TestCase):
         for stale in ({**entry, "remeasuredPairs": {"MAGE 1": {"a": [[1, 2]]}}}, {**entry, "droppedEffects": []}):
             with self.subTest(stale=stale), self.assertRaisesRegex(ValueError, "5028"):
                 combined.validate_short_counts({**short, "extensions": [stale]})
+        # A later whole re-measure of the spec without the effect covers every pair; one with it does not.
+        whole = {"campaign": "2026-12-02", "iterations": 2000, "remeasured": ["MAGE 1"], "droppedEffects": [5028]}
+        combined.validate_short_counts({**short, "extensions": [{**entry, "remeasuredPairs": {}}, whole]})
+        with self.assertRaisesRegex(ValueError, "5028"):
+            combined.validate_short_counts({**short, "extensions": [entry, {**whole, "droppedEffects": []}]})
 
     def test_a_later_helm_row_budgets_its_cooldown_over_its_own_reference_route(self):
         helm = {"id": 8348, "gain": 500, "se": 5, "schoolPct": {"fire": 10}, "usesPerRun": 1,
