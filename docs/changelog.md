@@ -1,3 +1,11 @@
+# Easy BIS 1.12.0
+
+- **Set bonuses.** When a set bonus changes the best item for a slot, **BiS set** marks the piece for the recommended outfit and **BiS off-set** marks the strongest piece on its own. Both stay visible with alternatives hidden. For a pre-raid Holy Priest with PvP rewards enabled, Virtuous Bracers and Dryad’s Wrist Bindings show the two choices.
+- **Combat Rogue PvP.** Darkmantle Cap shares first place when Warbear Helm leads. The note on both helms explains the trade-off between getting the opener with Darkmantle’s stealth bonus and surviving burst with Warbear’s 12 extra Stamina.
+- **Items and factions.** Restored missing Dungeon Set 2 pieces and corrected class restrictions, quest rewards and Premier gear for Alliance and Horde. Holy Paladins can now see their faction’s Premier gloves and boots together in the pre-raid healing set when PvP rewards and the required rank are available.
+- **Items with the same name.** Expand a row to compare eligible versions. Darkmantle Cap now has one entry for the Forever quest reward and its vendor repurchase. Removed 59 replaced Dungeon Set 2 items and 97 old PvP rank pieces with no verified acquisition on Forever from the recommendations.
+- **Raid and dungeon gear.** Updated item comparisons across specializations, including the four-piece Darkmantle set for Rogues and the Devilsaur gloves and leggings for Beast Mastery Hunters. These set recommendations follow the faction, gear and PvP filters used for each comparison.
+
 # Easy BIS 1.11.1
 
 - **Pre-raid.** The 25 crafted pieces that need Malleable Essence of Nature wait for the first raids, since the essence comes from disenchanting Hyjal Summit and Barrow Deeps gear. Fel Cape, Outlaw's Collar, Torch of Light, Evergreen Shield, Greenhammer and Hyper Deluxe Sniper Rifle Mk XVII are among them.

@@ -23,6 +23,8 @@ import hunter_weave
 import ladders
 import notes
 import phases
+import pvp_factions
+import audited_gear
 import random_suffix
 import reputations
 import ranks
@@ -300,6 +302,8 @@ def lists_file(db, all_ladders, weave=None) -> str:
         f"  rank: the PvP rank it needs, {ranks.NOT_SOLD} for a Classic rank reward no vendor sells; see _build/ranks.py",
         *(("  suffix: the bonus id of the random suffix the piece is scored with (the best one for the list)",)
           if db.suffixes else ()),
+        "  J <spec> pve <faction> <equipped ids> <slot:id:conditional DPS*10,...>   measured raid outfit",
+        "  G <spec> <list> <set> <threshold:bonus*10,...> <item ids>   scored armor set thresholds",
         "A PvP-rank reward is in both lists, ranked on its stats; foreverdb.net/bis leaves those out of its PvE pages.",
     ))
     lines.append("ns.data.lists = {")
@@ -309,6 +313,21 @@ def lists_file(db, all_ladders, weave=None) -> str:
             modes = all_ladders[cls][spec]
             spec_def = db.classes[cls]["specs"][spec]
             block.append("\t".join(("S", str(spec), spec_def["name"], spec_def["role"], spec_def["style"])))
+            for mode in ladders.MODES:
+                groups = {}
+                for slot in audited_gear.ARMOR:
+                    for e in modes[mode].get(slot, ()):
+                        if e.set_bonuses:
+                            groups.setdefault((e.set_id, e.set_bonuses), set()).add(e.item_id)
+                for (group, thresholds), items in sorted(groups.items()):
+                    bonuses = ",".join(f"{n}:{v}" for n, v in thresholds)
+                    ids = " ".join(map(str, sorted(items)))
+                    block.append(f"G\t{spec}\t{mode}\t{group}\t{bonuses} {ids}")
+            for trial in getattr(modes["pve"].get("shoulder"), "raid_trials", ()):
+                signature = ",".join(map(str, trial["reference"]))
+                changes = ",".join(f"{slot}:{item}:{round(trial['swaps'][slot][0] * 10)}"
+                                   for slot, item in trial["pieces"].items())
+                block.append(f"J\t{spec}\tpve\t{trial['side']}\t{signature} {changes}")
             for slot, duel in tank_options.DUELS.get((cls, spec), {}).items():
                 eligible = {entry.item_id for entry in modes["pve"].get(slot, ())}
                 if eligible.issuperset(duel[:2]):
@@ -419,11 +438,14 @@ def pvp_cost_rows(db) -> list[str]:
 def items_file(db, all_ladders, extra_ids=()) -> str:
     rows, instances, bosses, quests = [], set(), {}, {}
     places = getattr(db, "quest_places", None) or {}
-    for item_id in sorted(shown_ids(all_ladders).union(extra_ids, getattr(db, "verified_sources", {}))):
+    for item_id in sorted(shown_ids(all_ladders).union(extra_ids, getattr(db, "verified_sources", {}),
+                                      audited_gear.DUNGEON_ITEMS, audited_gear.TRINKETS, audited_gear.CATALOG_ADDITIONS)):
         item = db.items.get(item_id)
         if item is None:
             continue  # a twin ForeverDB has no line for: the addon falls back to the game's own item data
-        sources = phases.shown_sources(item)[:SOURCES_PER_ITEM]  # the first one is what the addon shows
+        # Keep both factions' turn-ins and both repurchase vendors for the dungeon upgrades.
+        limit = 4 if audited_gear.SET_OF.get(item_id) in audited_gear.DUNGEON_OWNERS else SOURCES_PER_ITEM
+        sources = phases.shown_sources(item)[:limit]
         if not sources and ranks.sold_for_honor(item):
             sources = [["p", str(ranks.required(item, db.gear.get(item_id))), item["side"], "f"]]
         for source in sources:
@@ -831,6 +853,12 @@ def _aoe_weapons_shown(db, profile) -> dict:
     return shown
 
 
+def _aoe_faction(db, side, item_id, partner):
+    # Both IDs are concrete equipped items, including the partner in a measured pair.
+    return all(not i or (pvp_factions.SIDES.get(i) or db.items.get(i, {}).get("side")) in (None, "", side)
+               for i in (item_id, partner))
+
+
 def aoe_file(db, archive, directory=None) -> tuple[str, set[int]]:
     """The measured pre-raid comparisons, keyed by spec and actual faction. No raid-score fallback."""
     if archive["mode"] != "aoe" or archive.get("metric") != "packDamage":
@@ -929,7 +957,8 @@ def aoe_file(db, archive, directory=None) -> tuple[str, set[int]]:
                 seen = set()
                 for entry in result["items"]:
                     item_id = entry["id"]
-                    if (item_id in aoe_combined.ARCHIVED_ONLY_ITEMS or item_id in ladders.DISQUALIFIED_ITEMS
+                    if (not _aoe_faction(db, side, item_id, entry.get("partner"))
+                            or item_id in aoe_combined.ARCHIVED_ONLY_ITEMS or item_id in ladders.DISQUALIFIED_ITEMS
                             or entry.get("partner") in ladders.DISQUALIFIED_ITEMS):
                         continue
                     if weapon:
@@ -1092,7 +1121,8 @@ def combined_aoe_file(db, short, route, directory=None, priorities=None) -> tupl
                         aoe_weapons.validate_pair_client(db, profile, *pair)
                         used.update(i for i in pair if i)
                 for row in result["items"]:
-                    if ranged_hunter and row["id"] == ladders.HAND_OF_JUSTICE:
+                    if (not _aoe_faction(db, side, row["id"], row.get("partner"))
+                            or (ranged_hunter and row["id"] == ladders.HAND_OF_JUSTICE)):
                         continue
                     positions = ("id", "score", "scoreSE")
                     fields = [_aoe_lua(row[k]) for k in positions]

@@ -1,6 +1,15 @@
 {
  "about": "A few words on rankings that surprise, shown by a mark on the item's row (see _build/notes.py). items: the item ids the note is for. specs: the specs it shows for, as CLASS N (left out: every spec). slot: the slot it shows in (left out: any). simulated: true when it speaks of the simulation, and shows only in a list ranked by it. en, fr: the text in each language. Of the notes of an item, the first that fits a row is shown. Effect values use the archived WoWSims Forever profile or the updated faction-specific controls documented in docs/audit-forever.",
  "notes": [
+  {"items": [226829, 252485], "specs": ["ROGUE 2"], "list": "pvp", "slot": "head", "en": "Darkmantle Cap’s tooltip shows +2 effective stealth levels. This helps you get close enough to open first. Warbear Helm gives 12 more Stamina to survive a burst. The two helms are equally recommended depending on your priority.", "fr": "La Darkmantle Cap affiche +2 au niveau effectif de furtivité. Tu peux t’approcher davantage pour prendre l’initiative. Le Warbear Helm apporte 12 points d’Endurance de plus pour encaisser un burst. Les deux casques se valent selon ta priorité."},
+  {"items": [19595, 226949, 226953], "specs": ["PRIEST 2"], "list": "pve", "slot": "wrist", "en": "Pre-raid, Virtuous Bracers rank first with Virtuous Crown and Virtuous Belt. Either Virtuous wrist activates the 3-piece bonus of 8 mana per 5 sec in that outfit. With Mooncloth Circlet and Whipvine Cord, Dryad’s Wrist Bindings beat Virtuous Wraps.", "fr": "En pré-raid, les Virtuous Bracers arrivent en tête avec la Virtuous Crown et la Virtuous Belt. Dans cette tenue, les Bracers comme les Wraps activent le bonus 3 pièces de 8 mana toutes les 5 s. Avec Mooncloth Circlet et Whipvine Cord, les Dryad’s Wrist Bindings passent devant les Virtuous Wraps."},
+  {"items": [226825, 226826, 226827, 226828, 226829, 226830, 226831, 226832], "specs": ["ROGUE 1", "ROGUE 2", "ROGUE 3"], "list": "pve", "en": "With four Darkmantle pieces, melee attacks can restore energy. The measured pre-raid outfit gains DPS from reaching this threshold.", "fr": "Avec quatre pièces Sombremante, les attaques de mêlée peuvent rendre de l’énergie. Atteindre ce seuil augmente les DPS de la tenue pré-raid mesurée."},
+  {"items": [15063, 15062], "specs": ["HUNTER 1"], "list": "pve", "en": "The Devilsaur gloves and leggings grant 2% hit together. The pair improves raid DPS in the measured pre-raid setup.", "fr": "Les gants et les jambières Diablosaure donnent ensemble 2 % de toucher. La paire augmente les DPS dans la tenue pré-raid mesurée."},
+  {"items": [274220, 274222, 273358, 273360], "specs": ["SHAMAN 3"], "list": "pve", "en": "Two pieces of this Premier set grant up to 44 additional healing. The ranking includes that bonus when both pieces can be equipped.", "fr": "Deux pièces de cet ensemble Premier confèrent jusqu’à 44 points de soins supplémentaires. Le classement en tient compte quand les deux pièces sont équipables."},
+  {"items": [273375, 273380, 272642, 272626], "specs": ["DRUID 3"], "list": "pve", "en": "Two pieces of this Premier set grant up to 44 additional healing. The ranking includes that bonus when both pieces can be equipped.", "fr": "Deux pièces de cet ensemble Premier confèrent jusqu’à 44 points de soins supplémentaires. Le classement en tient compte quand les deux pièces sont équipables."},
+  {"items": [272678, 273443, 272650, 272611], "specs": ["PRIEST 1", "PRIEST 2"], "list": "pve", "en": "Two pieces of this Premier set grant up to 44 additional healing. The ranking includes that bonus when both pieces can be equipped.", "fr": "Deux pièces de cet ensemble Premier confèrent jusqu’à 44 points de soins supplémentaires. Le classement en tient compte quand les deux pièces sont équipables."},
+  {"items": [273363, 274256], "specs": ["PALADIN 1"], "list": "pve", "slot": "hands", "en": "These gloves give Flash of Light 2 extra percentage points of crit. Pair them with the matching blue sabatons for +44 healing on all heals.", "fr": "Ces gants ajoutent 2 points de critique à Éclair lumineux. Avec les bottes du même set bleu, tu gagnes aussi +44 aux soins sur tous tes sorts de soins."},
+  {"items": [273365, 274258], "specs": ["PALADIN 1"], "list": "pve", "slot": "feet", "en": "Wear these sabatons with the matching blue gauntlets to activate +44 healing. The ranking compares both slots together.", "fr": "Porte ces bottes avec les gants du même set bleu pour activer le bonus de +44 aux soins. Le classement compare les deux pièces ensemble."},
   {"items": [12930], "slot": "trinket", "en": "The ranking uses +15 spell power. It doubles to +30 in marshes and swamps.", "fr": "Le classement compte +15 aux soins et aux dégâts des sorts. Ce bonus passe à +30 dans les marais."},
   {"items": [13968], "slot": "trinket", "list": "pve", "specs": ["DRUID 1", "MAGE 1", "MAGE 2", "MAGE 3", "PALADIN 4", "PRIEST 3", "SHAMAN 1", "WARLOCK 1", "WARLOCK 2", "WARLOCK 3"], "en": "Its 20-second spell hit bonus is worth more when you are below the hit cap.", "fr": "Ses 20 s de toucher des sorts gagnent en valeur si ton équipement est sous le cap toucher."},
   {"items": [13314], "specs": ["MAGE 1"], "list": "pve", "slot": "chest", "en": "Its 20 Intellect and extra spell power put it ahead of Robes of Dark Summons on the tested Arcane sets.", "fr": "Ses 20 d’Intelligence et sa puissance des sorts supérieure la placent devant Robes of Dark Summons sur les tenues Arcane testées."},
@@ -2425,22 +2434,6 @@
   },
   {
    "items": [
-    23278,
-    23279,
-    23292,
-    23293,
-    23306,
-    23307
-   ],
-   "specs": [
-    "HUNTER 1"
-   ],
-   "simulated": true,
-   "en": "With 2 pieces of Champion's Pursuance, the set's bonus adds about 12 DPS, which this score does not count.",
-   "fr": "Avec 2 pièces de Champion's Pursuance, le bonus du set ajoute environ 12 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
     272490,
     272492,
     272495,
@@ -2527,22 +2520,6 @@
    "simulated": true,
    "en": "With 6 pieces of Warlord's Pursuit, the set's bonus adds about 14 DPS, which this score does not count.",
    "fr": "Avec 6 pièces de Warlord's Pursuit, le bonus du set ajoute environ 14 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
-    23278,
-    23279,
-    23292,
-    23293,
-    23306,
-    23307
-   ],
-   "specs": [
-    "HUNTER 2"
-   ],
-   "simulated": true,
-   "en": "With 2 pieces of Champion's Pursuance, the set's bonus adds about 20 DPS, which this score does not count.",
-   "fr": "Avec 2 pièces de Champion's Pursuance, le bonus du set ajoute environ 20 DPS, que ce score ne compte pas."
   },
   {
    "items": [
@@ -2635,22 +2612,6 @@
    "simulated": true,
    "en": "With 6 pieces of Warlord's Pursuit, the set's bonus adds about 16 DPS, which this score does not count.",
    "fr": "Avec 6 pièces de Warlord's Pursuit, le bonus du set ajoute environ 16 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
-    23278,
-    23279,
-    23292,
-    23293,
-    23306,
-    23307
-   ],
-   "specs": [
-    "HUNTER 3"
-   ],
-   "simulated": true,
-   "en": "With 2 pieces of Champion's Pursuance, the set's bonus adds about 18 DPS, which this score does not count.",
-   "fr": "Avec 2 pièces de Champion's Pursuance, le bonus du set ajoute environ 18 DPS, que ce score ne compte pas."
   },
   {
    "items": [
@@ -3542,22 +3503,6 @@
   },
   {
    "items": [
-    23284,
-    23285,
-    23298,
-    23299,
-    23312,
-    23313
-   ],
-   "specs": [
-    "ROGUE 1"
-   ],
-   "simulated": true,
-   "en": "With 5 pieces of Lieutenant Commander's Guard, the set's bonus adds about 20 DPS, which this score does not count.",
-   "fr": "Avec 5 pièces de Lieutenant Commander's Guard, le bonus du set ajoute environ 20 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
     16707,
     16708,
     16709,
@@ -3666,22 +3611,6 @@
   },
   {
    "items": [
-    23284,
-    23285,
-    23298,
-    23299,
-    23312,
-    23313
-   ],
-   "specs": [
-    "ROGUE 2"
-   ],
-   "simulated": true,
-   "en": "With 5 pieces of Lieutenant Commander's Guard, the set's bonus adds about 19 DPS, which this score does not count.",
-   "fr": "Avec 5 pièces de Lieutenant Commander's Guard, le bonus du set ajoute environ 19 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
     272704,
     272708,
     272726,
@@ -3787,22 +3716,6 @@
    "simulated": true,
    "en": "With 3 pieces of Emblems of Veiled Shadows, the set's bonus adds about 23 DPS, which this score does not count.",
    "fr": "Avec 3 pièces de Emblems of Veiled Shadows, le bonus du set ajoute environ 23 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
-    23284,
-    23285,
-    23298,
-    23299,
-    23312,
-    23313
-   ],
-   "specs": [
-    "ROGUE 3"
-   ],
-   "simulated": true,
-   "en": "With 5 pieces of Lieutenant Commander's Guard, the set's bonus adds about 20 DPS, which this score does not count.",
-   "fr": "Avec 5 pièces de Lieutenant Commander's Guard, le bonus du set ajoute environ 20 DPS, que ce score ne compte pas."
   },
   {
    "items": [
@@ -4114,22 +4027,6 @@
   },
   {
    "items": [
-    23282,
-    23283,
-    23296,
-    23297,
-    23310,
-    23311
-   ],
-   "specs": [
-    "WARLOCK 1"
-   ],
-   "simulated": true,
-   "en": "With 2 pieces of Champion's Dreadgear, the set's bonus adds about 19 DPS, which this score does not count.",
-   "fr": "Avec 2 pièces de Champion's Dreadgear, le bonus du set ajoute environ 19 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
     272548,
     272549,
     272552,
@@ -4296,22 +4193,6 @@
   },
   {
    "items": [
-    23282,
-    23283,
-    23296,
-    23297,
-    23310,
-    23311
-   ],
-   "specs": [
-    "WARLOCK 2"
-   ],
-   "simulated": true,
-   "en": "With 4 pieces of Champion's Dreadgear, the set's bonus adds about 22 DPS, which this score does not count.",
-   "fr": "Avec 4 pièces de Champion's Dreadgear, le bonus du set ajoute environ 22 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
     272548,
     272549,
     272552,
@@ -4475,22 +4356,6 @@
    "simulated": true,
    "en": "With 3 pieces of Bloodvine Garb, the set's bonus adds about 16 DPS, which this score does not count.",
    "fr": "Avec 3 pièces de Bloodvine Garb, le bonus du set ajoute environ 16 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
-    23282,
-    23283,
-    23296,
-    23297,
-    23310,
-    23311
-   ],
-   "specs": [
-    "WARLOCK 3"
-   ],
-   "simulated": true,
-   "en": "With 4 pieces of Champion's Dreadgear, the set's bonus adds about 22 DPS, which this score does not count.",
-   "fr": "Avec 4 pièces de Champion's Dreadgear, le bonus du set ajoute environ 22 DPS, que ce score ne compte pas."
   },
   {
    "items": [
@@ -4667,22 +4532,6 @@
   },
   {
    "items": [
-    23286,
-    23287,
-    23300,
-    23301,
-    23314,
-    23315
-   ],
-   "specs": [
-    "WARRIOR 1"
-   ],
-   "simulated": true,
-   "en": "With 2 pieces of Champion's Battlearmor, the set's bonus adds about 10 DPS, which this score does not count.",
-   "fr": "Avec 2 pièces de Champion's Battlearmor, le bonus du set ajoute environ 10 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
     272477,
     272478,
     272479,
@@ -4779,22 +4628,6 @@
    "simulated": true,
    "en": "With 5 pieces of Battlegear of Valor, the set's bonus adds about 14 DPS, which this score does not count.",
    "fr": "Avec 5 pièces de Battlegear of Valor, le bonus du set ajoute environ 14 DPS, que ce score ne compte pas."
-  },
-  {
-   "items": [
-    23286,
-    23287,
-    23300,
-    23301,
-    23314,
-    23315
-   ],
-   "specs": [
-    "WARRIOR 2"
-   ],
-   "simulated": true,
-   "en": "With 3 pieces of Champion's Battlearmor, the set's bonus adds about 16 DPS, which this score does not count.",
-   "fr": "Avec 3 pièces de Champion's Battlearmor, le bonus du set ajoute environ 16 DPS, que ce score ne compte pas."
   },
   {
    "items": [

@@ -30,7 +30,7 @@ ARCHIVED_ONLY_ITEMS = frozenset({22225, 23237, 275968, 275969, 275971, 275972, 2
 # whole carries it at spec level. 2,000 fights for the campaign of 2026-12-02 (the user's decision: 1,500 to screen,
 # 2,000 to decide); its SEs are about three times those of a 20,000-fight row.
 SHORT_ITERATIONS = 20000
-CAMPAIGN_ITERATIONS = {"2026-12-02": 2000}
+CAMPAIGN_ITERATIONS = {"2026-12-02": 2000, "dungeon-set-2-2026-12-03": 2000}
 
 
 def campaign_count(entry):
@@ -528,8 +528,11 @@ def rankings(short, route, directory=None, priorities=None, *, damage_only=False
             if not damage_only and key == "PALADIN 4":
                 wrists = slots["wrist"]["items"]
                 # Identical damage: prefer the bracers with additional Stamina and Spirit.
-                if [row["id"] for row in wrists[:2]] == [18458, 18497] and wrists[0]["score"] == wrists[1]["score"]:
-                    wrists[0], wrists[1] = wrists[1], wrists[0]
+                order = {row["id"]: i for i, row in enumerate(wrists)}
+                first, preferred = order.get(18458), order.get(18497)
+                if (first is not None and preferred is not None and first < preferred
+                        and wrists[first]["score"] == wrists[preferred]["score"]):
+                    wrists.insert(first, wrists.pop(preferred))
             factions[side] = slots
         result[key] = factions
     if refined != actual_refined:

@@ -49,7 +49,7 @@ PREMIER_ARMOR = (
 
 QUEST_REWARDS = (
     # Shaper's Terrace: Panic at the Digsite / Crystalline Elements
-    (279903, 279904),
+    (279903, 279904), (279905, 279906),
     # Digestible Research / Essence of Seeping Slimes
     (279901, 279902), (279931, 279932),
     # Hinterlands: Saving Sharpbeak / Job Opening: Guard Captain of Revantusk Village
@@ -58,6 +58,19 @@ QUEST_REWARDS = (
 
 SIDES = {item_id: side for pair in (*PREMIER_ARMOR, *QUEST_REWARDS)
          for item_id, side in zip(pair, ("a", "h"))}
+
+
+# Bind-on-pickup rewards from faction-only Forever quests. The quest client data
+# names the side even where the upstream item's faction field is blank.
+# WoWhead Forever quests 94877, 94927, 93971, 92449/95026, 96674 and 78093.
+SIDES.update({
+    274919: "a", 274920: "a",              # Saving Sunnyglade
+    275021: "a", 275023: "a", 275025: "a",  # Dunston Checks Out
+    275040: "h", 275041: "h",              # Farholde Scouting Report
+    275438: "a", 276341: "h",              # Blight No More, separate quests and rewards
+    275827: "a",                           # Ewe Wandered Off
+    277205: "a",                           # Return to Delgren
+})
 
 
 def for_list(item_id, item):

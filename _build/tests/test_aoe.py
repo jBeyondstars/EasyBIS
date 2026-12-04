@@ -573,8 +573,10 @@ class AoeTest(unittest.TestCase):
     def test_shockadin_bracers(self):
         ranks = combined_rankings()
         wrists = ranks["PALADIN 4"]["a"]["wrist"]["items"]
-        self.assertEqual([row["id"] for row in wrists[:2]], [18497, 18458])
-        self.assertEqual(wrists[0]["score"], wrists[1]["score"])
+        self.assertEqual(wrists[0]["id"], 226970)  # Measured Soulforge Bracers.
+        tied = [row for row in wrists if row["id"] in (18497, 18458)]
+        self.assertEqual([row["id"] for row in tied], [18497, 18458])
+        self.assertEqual(tied[0]["score"], tied[1]["score"])
 
     def test_feral_cat_published_helm_order(self):
         factions = combined_rankings()["DRUID 4"]
@@ -630,7 +632,9 @@ class AoeTest(unittest.TestCase):
                     weapon = slot in ("main", "off") or (slot == "ranged" and cls not in ("DRUID", "PALADIN", "SHAMAN"))
                     with self.subTest(spec=key, faction=faction, slot=slot):
                         display = published[slot]
-                        items = block["items"]
+                        items = [row for row in block["items"] if all(
+                            not i or db.items[i]["side"] in ("", faction)
+                            for i in (row["id"], row.get("partner")))]
                         if ranged_hunter and slot == "trinket":
                             items = [item for item in items if item["id"] != ladders.HAND_OF_JUSTICE]
                         if slot in ("main", "off"):

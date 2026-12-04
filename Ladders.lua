@@ -17,7 +17,7 @@ content phase the list stops at, and how many alternatives a slot lists.
       a pick is { id = item for this faction, score = number, entry = its ladder entry }
       other: for the two weapon slots, the weapons of the style that lost (one-handers and their
       off hands when a two-hander is best, two-handers otherwise), offered as alternatives
-  Ladders.IsTie(picks, pick)         whether an alternative of a slot scores as much as a best pick
+  Ladders.IsTie(picks, pick)         whether an alternative shares a best pick's rank
   Ladders.Lead(picks)                the first pick that can be a best pick (not a placed one, flag e, nor one
                                      whose effect the weights cannot count, flag x)
   Ladders.Unscored(entry)            whether an entry lacks a comparable score (e, x, g, b, c)
@@ -33,7 +33,7 @@ ns.Ladders = Ladders
 -- Decoding
 ---------------------------------------------------------------------------
 
--- "id:score*10:flags:twin:limit:rank", the empty fields at the end left out.
+-- "id:score*10:flags:twin:limit:rank:suffix", the empty fields at the end left out.
 local function ParseEntry(text)
     local id, score, flags, twin, limit, rank, suffix =
         text:match("^(%d+):(%d+):?([%a%d]*):?(%d*):?([%a%d]*):?(%d*):?(%d*)$")
@@ -68,7 +68,7 @@ end
 function Ladders.Decode(class)
     local text = ns.data and ns.data.lists and ns.data.lists[class]
     if not text then return nil end
-    local data = { specs = {}, order = {}, lists = {}, measured = {}, contexts = {}, weaponSets = {},
+    local data = { class = class, specs = {}, order = {}, lists = {}, measured = {}, contexts = {}, weaponSets = {},
         rangedPairs = {}, tankDuels = {} }
     for line in text:gmatch("[^\n]+") do
         local kind, index, first, second, rest = line:match("^(%a)\t(%d+)\t([^\t]*)\t([^\t]*)\t?(.*)$")
@@ -76,6 +76,31 @@ function Ladders.Decode(class)
         if kind == "S" and index == ns.ActiveSpec(class, index) then
             if not data.specs[index] then data.order[#data.order + 1] = index end
             data.specs[index] = { index = index, name = first, role = second, style = rest }
+        elseif kind == "G" then
+            data.sets = data.sets or {}
+            data.sets[index] = data.sets[index] or {}
+            local groups = data.sets[index][first] or { byItem = {} }
+            data.sets[index][first] = groups
+            local thresholds, items = rest:match("^(%S+) (.+)$")
+            local group = { thresholds = {}, bonuses = {} }
+            for threshold, amount in thresholds:gmatch("(%d+):(%d+)") do
+                local n = tonumber(threshold)
+                group.thresholds[#group.thresholds + 1] = n
+                group.bonuses[n] = tonumber(amount)
+            end
+            groups[#groups + 1] = group
+            for id in items:gmatch("%d+") do groups.byItem[tonumber(id)] = group end
+        elseif kind == "J" and first == "pve" then
+            local signature, changes = rest:match("^(%S+) (.+)$")
+            data.raidOutfits = data.raidOutfits or {}
+            local sides = data.raidOutfits[index] or {}
+            data.raidOutfits[index] = sides
+            sides[second] = sides[second] or {}
+            local swaps = {}
+            for slot, id, gain in changes:gmatch("(%a+):(%d+):(%d+)") do
+                swaps[slot] = { id = tonumber(id), gain = tonumber(gain) }
+            end
+            sides[second][signature] = swaps
         elseif kind == "T" and first == "pve" then
             local values = {}
             for value in rest:gmatch("%S+") do values[#values + 1] = tonumber(value) end
@@ -250,6 +275,113 @@ local function First(picks, count)
     return first
 end
 
+-- The same finite search as audited_gear._outfit. Only subsets that can pay their
+-- threshold compete for a slot. The strongest eligible variant represents a set in each slot.
+local armorSlots = { "head", "shoulder", "chest", "wrist", "hands", "waist", "legs", "feet" }
+
+local function RankArmorSets(visible, groups, standalone)
+    local base, choices, plans = {}, {}, {}
+    for _, group in ipairs(groups) do choices[group] = {} end
+    for pos, slot in ipairs(armorSlots) do
+        local highest = {}
+        for _, pick in ipairs(visible[slot]) do
+            if CanBeBest(pick) and not Ladders.Unscored(pick.entry) and not Ladders.HasFlag(pick.entry, "j") then
+                base[pos] = base[pos] or pick
+                local group = groups.byItem[pick.entry.id]
+                if group and (not highest[group] or pick.entry.score10 > highest[group].entry.score10) then
+                    highest[group] = pick
+                end
+            end
+        end
+        for group, pick in pairs(highest) do
+            table.insert(choices[group], { pos = pos, pick = pick, diff = pick.entry.score10 - base[pos].entry.score10 })
+        end
+    end
+    for _, group in ipairs(groups) do
+        local options, bonus, pieces = {}, 0, choices[group]
+        for _, count in ipairs(group.thresholds) do
+            bonus = bonus + group.bonuses[count]
+            local subset = {}
+            local function choose(start, needed, gain)
+                if needed == 0 then
+                    if gain > 0 then
+                        local copy = { gain = gain }
+                        for i, piece in ipairs(subset) do copy[i] = piece end
+                        options[#options + 1] = copy
+                    end
+                    return
+                end
+                for i = start, #pieces - needed + 1 do
+                    subset[#subset + 1] = pieces[i]
+                    choose(i + 1, needed - 1, gain + pieces[i].diff)
+                    subset[#subset] = nil
+                end
+            end
+            choose(1, count, bonus)
+        end
+        if #options > 0 then plans[#plans + 1] = options end
+    end
+    local bestGain, selected, assigned = 0, {}, {}
+    local function search(start, gain)
+        if gain > bestGain then
+            bestGain = gain
+            for pos = 1, #armorSlots do selected[pos] = assigned[pos] end
+        end
+        for i = start, #plans do
+            for _, option in ipairs(plans[i]) do
+                local free = true
+                for _, piece in ipairs(option) do if assigned[piece.pos] then free = false; break end end
+                if free then
+                    for _, piece in ipairs(option) do assigned[piece.pos] = piece.pick end
+                    search(i + 1, gain + option.gain)
+                    for _, piece in ipairs(option) do assigned[piece.pos] = nil end
+                end
+            end
+        end
+    end
+    search(1, 0)
+    local counts = {}
+    for pos = 1, #armorSlots do
+        selected[pos] = selected[pos] or base[pos]
+        local group = selected[pos] and groups.byItem[selected[pos].entry.id]
+        if group then counts[group] = (counts[group] or 0) + 1 end
+    end
+    for pos, slot in ipairs(armorSlots) do
+        local rows, comparable, indices, changed = visible[slot], {}, {}, false
+        local own = selected[pos] and groups.byItem[selected[pos].entry.id]
+        for i, pick in ipairs(rows) do
+            if CanBeBest(pick) and not Ladders.Unscored(pick.entry) and not Ladders.HasFlag(pick.entry, "j") then
+                indices[#indices + 1] = i
+                comparable[#comparable + 1] = pick
+                local group = groups.byItem[pick.entry.id]
+                local bonus = group and group.bonuses[(counts[group] or 0) + (group == own and 0 or 1)]
+                if bonus then
+                    pick.setBonus = bonus
+                    local score10 = pick.entry.score10 + bonus
+                    pick.entry = setmetatable({ score10 = score10 }, { __index = pick.entry })
+                    pick.score = score10 / 10
+                    changed = true
+                end
+            end
+        end
+        if changed then
+            local order = {}
+            for i, pick in ipairs(comparable) do order[pick] = i end
+            table.sort(comparable, function(a, b)
+                if a.entry.score10 ~= b.entry.score10 then return a.entry.score10 > b.entry.score10 end
+                if a ~= b and (a == selected[pos] or b == selected[pos]) then return a == selected[pos] end
+                return order[a] < order[b]
+            end)
+            for i, at in ipairs(indices) do rows[at] = comparable[i] end
+            local winner, single = comparable[1], base[pos]
+            if winner.setBonus and winner ~= single and winner.entry.score10 - winner.setBonus
+                < single.entry.score10 - (single.setBonus or 0) then
+                standalone[slot] = single
+            end
+        end
+    end
+end
+
 -- Keep each weapon at its first appearance in the ranked pairs that pass the filters.
 local function RangedPairs(visible, pairs)
     local melee, ranged = {}, {}
@@ -328,10 +460,32 @@ local function TankOptions(picks, visible, duel, side)
     end
 end
 
+-- Stealth can decide who opens a PvP fight. Compare the two eligible helms after set bonuses,
+-- keeping their stat scores available for the outfit calculation.
+local function CombatHelms(picks, visible)
+    local darkmantle, warbear
+    for _, pick in ipairs(visible) do
+        if pick.id == 226829 then darkmantle = pick end
+        if pick.id == 252485 then warbear = pick end
+    end
+    if not darkmantle or not warbear or darkmantle.position < warbear.position then return end
+    darkmantle.stealthPeer = warbear
+    if picks.best[1] == warbear then picks.coBest = darkmantle end
+end
+
 -- A measured option outside the ordinary best picks stays visible at any alternative count.
 -- Keep the scored ladders intact for gear sets, ties and comparisons against the first pick.
 local EMPTY = {}
 function Ladders.DisplayAlts(picks, withAlts)
+    if picks.coBest then
+        if not withAlts then return { picks.coBest } end
+        if picks.alts[1] == picks.coBest then return picks.alts end
+        local out = { picks.coBest }
+        for _, pick in ipairs(picks.alts) do
+            if pick ~= picks.coBest then out[#out + 1] = pick end
+        end
+        return out
+    end
     if not picks.options then return withAlts and picks.alts or EMPTY end
     if not withAlts then return picks.options end
     local out = {}
@@ -371,7 +525,18 @@ function Ladders.DisplayPicks(picks, withAlts)
         table.insert(displayed, position, pick)
     end
     if fourth then table.insert(displayed, math.min(#displayed + 1, 4), fourth) end
+    if picks.standalone then
+        for _, pick in ipairs(displayed) do
+            if pick == picks.standalone then return displayed end
+        end
+        displayed[#displayed + 1] = picks.standalone
+    end
     return displayed
+end
+
+function Ladders.BisLabel(context)
+    if context == "set" then return ns.L.RANK_BIS_SET end
+    if context == "standalone" then return ns.L.RANK_BIS_STANDALONE end
 end
 
 function Ladders.OptionNote(option)
@@ -384,6 +549,40 @@ function Ladders.OptionNote(option)
     local note = ns.L.TANK_DUEL:format(ns.Items.Name(option.rival),
         Signed(delta[2]), Signed(delta[3]), Signed(delta[1]))
     return option.exclusive and (note .. " " .. ns.L.TANK_EXCLUSIVE) or note
+end
+
+-- Marginals are measured by removing one piece from the winning outfit.
+-- Apply the swaps together, only if every candidate and the exact reference survive the filters.
+local function ApplyRaidOutfit(result, visible, trials, count, standalone)
+    local ids = {}
+    for _, slot in ipairs(ns.SLOTS) do
+        local best = result[slot].best
+        ids[#ids + 1] = best[1] and best[1].id or 0
+        if ns.PAIRED[slot] then ids[#ids + 1] = best[2] and best[2].id or 0 end
+    end
+    local swaps = trials[table.concat(ids, ",")]
+    if not swaps then return end
+    local indices = {}
+    for slot, swap in pairs(swaps) do
+        for i, pick in ipairs(visible[slot]) do
+            if pick.id == swap.id and CanBeBest(pick) and not Ladders.Unscored(pick.entry) then
+                indices[slot] = i
+                break
+            end
+        end
+        if not indices[slot] then return end
+    end
+    for slot, i in pairs(indices) do
+        local rows = visible[slot]
+        local pick = table.remove(rows, i)
+        local reference = result[slot].best[1]
+        if reference ~= pick and swaps[slot].gain > 0 then standalone[slot] = reference end
+        local score10 = reference.entry.score10 + swaps[slot].gain
+        pick.entry = setmetatable({ score10 = score10 }, { __index = pick.entry })
+        pick.score = score10 / 10
+        table.insert(rows, 1, pick)
+        result[slot].best, result[slot].alts = Picks(slot, rows, count)
+    end
 end
 
 -- The picks of every slot for a spec and a list, from decoded data.
@@ -410,6 +609,9 @@ function Ladders.Compute(data, spec, list, filter)
             end
         end
     end
+    local groups = data.sets and data.sets[spec] and data.sets[spec][list]
+    local standalone = {}
+    if groups then RankArmorSets(visible, groups, standalone) end
     local offSets = contexts.off
     if offSets and offSets.hasWeaponContexts then
         -- An off-hand gain depends on the hit and stats of this actual main hand.
@@ -439,6 +641,19 @@ function Ladders.Compute(data, spec, list, filter)
         result[slot] = { best = best, alts = alts, other = {} }
         if duels and duels[slot] then TankOptions(result[slot], visible[slot], duels[slot], filter.side) end
     end
+    local raids = list == "pve" and data.raidOutfits and data.raidOutfits[spec]
+    if raids and raids[filter.side] then ApplyRaidOutfit(result, visible, raids[filter.side], count, standalone) end
+    for slot, single in pairs(standalone) do
+        local picks = result[slot]
+        local best = picks.best[1]
+        if best and best ~= single and not best.option and not single.option then
+            picks.standalone = single
+            best.bisContext, single.bisContext = "set", "standalone"
+        end
+    end
+    if data.class == "ROGUE" and spec == 2 and list == "pvp" then
+        CombatHelms(result.head, visible.head)
+    end
     result.main.other = First(otherMain, 1 + count)
     result.off.other = First(otherOff, 1 + count)
     if offSets and offSets.hasWeaponContexts and twoHand then
@@ -451,7 +666,7 @@ function Ladders.Compute(data, spec, list, filter)
     return result
 end
 
--- An alternative that scores exactly as one of the best picks is its equal, not a second choice.
+-- Comparable scores can tie. The Combat PvP stealth choice can also share its peer's rank.
 -- picks: a slot of Compute's result. A placed item has no score of its own: it is nobody's equal. One whose effect
 -- the weights cannot count (flag x) has no measured score either.
 local function HasComparableScore(entry)
@@ -461,6 +676,7 @@ end
 function Ladders.IsTie(picks, pick)
     if not HasComparableScore(pick.entry) then return false end
     for _, best in ipairs(picks.best) do
+        if pick.stealthPeer == best then return true end
         if pick.pairedWith == best.pairedWith and HasComparableScore(best.entry)
             and pick.entry.score10 == best.entry.score10 then return true end
     end

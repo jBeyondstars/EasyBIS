@@ -3,7 +3,7 @@
 -- Where each listed item comes from: id|name|groups|flags|source~source
 -- Added to ForeverDB's data: 759 items and 19 enchants it gives no source have the one read in QuestieDB 1.1.7
 -- (https://github.com/Questie/QuestieDB, GPL-3.0), labelled t. An item of ForeverDB's lists counts from the phase that source needs;
--- 177 pieces added from the game among them stay flagged u and 9, with the source to show, and 247 more, which only a raid not open yet gives, count as sourced from that phase. See _build/questie.py.
+-- 173 pieces added from the game among them stay flagged u and 9, with the source to show, and 247 more, which only a raid not open yet gives, count as sourced from that phase. See _build/questie.py.
 -- Confirmed in Forever: 244 items take the boss and the rate Wowhead Forever counted, and 6 the boss it counted in place of the data's,
 -- read in the DungeonJournal 2.0.11 and GearQuest Forever addons, labelled w. See _build/drops.py.
 -- For 250 of them a creature the data gives no place is written as a boss of the dungeon it was counted in. See _build/runs.py.
@@ -29,6 +29,8 @@ local _, ns = ...
 ns.data = ns.data or {}
 ns.data.items = [==[
 647|Destiny|w|s|m^9041^Warder Stilgiss^0^s
+809|Bloodrazor|w|s|m^7034^Firegut Ogre Mage^0^s
+810|Hammer of the Northern Wind|w|s|m^9416^Scarshield Worg^0^s
 811|Axe of the Deep Woods|w||w^0^0^k
 812|Glowing Brightwood Staff|w|s|w^0^0^s
 867|Gloves of Holy Might|d||d^189^Scarlet Abbot^^0^t~d^70^Earthen Rocksmasher^^0^t
@@ -37,12 +39,13 @@ ns.data.items = [==[
 940|Robes of Insight|dw||d^209^Sandfury Shadowcaster^^0^t~m^2656^Jade Ooze^^t
 943|Warden Staff|w|s|w^0^0^s
 944|Elemental Mage Staff|w|s|m^9819^Blackhand Veteran^0^s
+1155|Rod of the Sleepwalker|d|s|d^48^Twilight Lord Kelris^33.33^0^s
 1168|Skullflame Shield|w||w^0^0^k
 1263|Brain Hacker|w||w^0^0^k
+1296|Blackrock Mace|w|s|m^4065^Blackrock Sentry^0^s~m^437^Blackrock Renegade^0^s
 1443|Jeweled Amulet of Cainwyn|w||w^0^0^k
 1447|Ring of Saviors|d||d^209^Hydromancer Velratha^^0^t
 1490|Guardian Talisman|Q|s|q^1445^The Temple of Atal'Hakkar^45^h^s^1435^48^55^k~q^1475^Into The Temple of Atal'Hakkar^45^a^s^1453^69.4^40.6^k
-1713|Ankh of Life|w|s|m^730^Tethis^0^s~m^12220^Constrictor Vine^0^s
 1716|Robe of the Magi|wx|s|m^4329^Firemane Scout^0^s~m^258104^NPC 258104^0^s
 1728|Teebu's Blazing Longsword|wx||x^16885^Heavy Junkbox^k~w^0^0^k
 1980|Underworld Band|w|s|m^1558^Silverback Patriarch^0^s
@@ -50,20 +53,22 @@ ns.data.items = [==[
 2099|Dwarven Hand Cannon|w|s|m^9096^Rage Talon Dragonspawn^0^s
 2100|Precisely Calibrated Boomstick|u||
 2163|Shadowblade|x||x^16885^Heavy Junkbox^k
-2243|Hand of Edward the Odd|w|U|w^0^0^k
+2243|Hand of Edward the Odd|w|Us|w^0^0^k
 2244|Krol Blade|w|s|w^0^0^k
 2245|Helm of Narv|w|s|m^10469^Scholomance Adept^0^s
 2246|Myrmidon's Signet|w|U|w^0^0^k
 2564|Elven Spirit Claws|rwx|s|m^13596^Rotgrip^0^s~d^249^Onyxia^2.52^1^k
-2721|Holy Shroud|wx|s|m^681^Young Stranglethorn Tiger^0^s~m^2377^Torn Fin Tidehunter^0^s
 2801|Blade of Hanna|w||w^0^0^k
 2824|Hurricane|w|s|m^9416^Scarshield Worg^0^s
 2915|Taran Icebreaker|w|s|m^8913^Twilight Emissary^0^s
 2951|Ring of the Underwood|wx|sU|m^4411^Darkfang Lurker^0^s
 3075|Eye of Flame|w|s|w^0^0^s
+3184|Hook Dagger|dw|sr|d^43^Lady Anacondra^5.13^0^s~d^36^Sneed^5.13^0^s
 3475|Cloak of Flames|w||w^0^0^k
 4130|Smotts' Compass|q|s|q^618^Facing Negolash^45^^s~q^8554^Facing Negolash^45^^s^1434^26.7^73.7^k
 4327|Icy Cloak|c||c^Tailoring^165^3862^f
+4434|Scarecrow Trousers|Rw|s|R^573^Foe Reaper 4000^0^s
+4455|Raptor Hide Harness|c|s|c^Leatherworking^140^4096^f
 4547|Gnomish Zapper|q|s|q^666^Sunken Treasure^35^^s^1417^33.8^80.5^k
 4696|Lapidis Tankard of Tidesippe|rwx||w^0^0^k~d^249^Onyxia^2.52^1^k
 5028|Lord Sakrasis' Scepter|Rw|s|R^2541^Lord Sakrasis^0^s
@@ -91,11 +96,11 @@ ns.data.items = [==[
 7724|Gauntlets of Divinity|d|s|d^189^High Inquisitor Whitemane^18.18^0^s
 7888|Jarkal's Enhancing Necklace|Q||q^2341^Necklace Recovery, Take 3^40^h^s^1454^59.4^36.9^k
 8216|Big Voodoo Cloak|c||c^Leatherworking^215^10562^f
+8224|Silithid Ripper|Rw|sr|R^4132^Silithid Ravager^0^s
 8248|Imperial Red Cloak|dwx||d^349^Princess Theradras^0.19^0^k
 8259|Serpentskin Cloak|dwx||d^349^Princess Theradras^0.19^0^k
 8260|Serpentskin Gloves|dwx|s|m^8892^Anvilrage Footman^0^s~d^349^Princess Theradras^0.19^0^k
 8262|Serpentskin Leggings|dwx|s|d^109^Shade of Eranikus^100^0^s~m^5709^Shade of Eranikus^0^s
-8294|Traveler's Boots|dwx|s|m^1788^Skeletal Warlord^0^s~m^10381^Ravaged Cadaver^0^s
 8295|Traveler's Bracers|dwx|s|m^8910^Blazing Fireguard^0^s~m^249228^Fleshflay Ravener^0^s
 8300|Traveler's Leggings|dwx|s|d^329^^0^0^s~m^10400^Thuzadin Necromancer^0^s
 8305|Hero's Gauntlets|dwx|s|m^10394^Black Guard Sentry^0^s~m^10418^Crimson Guardsman^0^s
@@ -108,6 +113,7 @@ ns.data.items = [==[
 9400|Baelog's Shortbow|d|s|d^70^The Lost Dwarves^100^0^s
 9401|Nordic Longshank|d|s|d^70^The Lost Dwarves^49.4^0^w
 9415|Grimlok's Tribal Vestments|d|s|d^70^Grimlok^60^0^s
+9425|Pendulum of Doom|d||d^70^Shadowforge Relic Hunter^0.01^0^k~d^70^Shadowforge Darkcaster^0.01^0^k
 9426|Monolithic Bow|d||d^70^Shadowforge Relic Hunter^0.01^0^k~d^70^Shadowforge Darkcaster^0.01^0^k
 9434|Elemental Raiment|wx|s|m^11788^Rock Worm^0^s
 9448|Spidertank Oilrag|d|s|d^90^Electrocutioner 6000^38.1^0^s
@@ -117,13 +123,14 @@ ns.data.items = [==[
 9474|Jinxed Hoodoo Kilt|d|s|d^209^Shadowpriest Sezz'ziz^20^0^s
 9479|Embrace of the Lycan|dw|s|d^209^Chief Ukorz Sandscalp^18.18^0^s~m^7797^Ruuzlu^0^s
 9484|Spellshock Leggings|d||d^209^Chief Ukorz Sandscalp^0.02^0^k~d^209^Witch Doctor Zum'rah^0.02^0^k
+9486|Supercharger Battle Axe|dw||d^90^Dark Iron Agent^0.03^0^k~d^90^Leprous Defender^0.03^0^k
 9512|Blackmetal Cape|d||d^209^Chief Ukorz Sandscalp^0.02^0^k~d^209^Witch Doctor Zum'rah^0.02^0^k
 9533|Masons Fraternity Ring|Q|s|q^2768^Divino-matic Rod^42^^s^1446^52.4^28.5^k
-9534|Engineer's Guild Headpiece|Q|s|q^2768^Divino-matic Rod^42^^s^1446^52.4^28.5^k
 9641|Lifeblood Amulet|d|s|d^209^Antu'sul^25^0^s
 9644|Thermotastic Egg Timer|q|s|q^648^Rescue OOX-17/TN!^43^^s^1446^60.2^64.7^k
 9647|Failed Flying Experiment|q|s|q^2767^Rescue OOX-22/FE!^40^^s
 9652|Gryphon Rider's Leggings|q|s|q^2994^Saving Sharpbeak^48^a^s^1425^9.8^44.5^k
+9941|Abjurer's Mantle|Rwx|sr|m^2655^Green Sludge^0^s~R^8207^Greater Firebird^0^s
 10002|Shadoweave Pants|c|s|c^Tailoring^190^12052^f
 10004|Shadoweave Robe|c|s|c^Tailoring^195^12055^f
 10008|White Bandit Mask|c|s|c^Tailoring^180^12059^f
@@ -131,13 +138,13 @@ ns.data.items = [==[
 10018|Red Mageweave Gloves|c||c^Tailoring^190^12066^f
 10019|Dreamweave Gloves|c|s|c^Tailoring^205^12067^f
 10020|Stormcloth Vest|c||c^Tailoring^190^12068^f
-10021|Dreamweave Vest|c|s|c^Tailoring^205^12070^f
 10023|Shadoweave Gloves|c||c^Tailoring^205^12071^f
 10025|Shadoweave Mask|c||c^Tailoring^200^12086^f
 10026|Black Mageweave Boots|cx|s|c^Tailoring^205^12073^f
 10033|Red Mageweave Headband|c|s|c^Tailoring^200^12084^f
 10039|Stormcloth Boots|c||c^Tailoring^205^12090^f
 10041|Dreamweave Circlet|c||c^Tailoring^220^12092^f
+10072|Righteous Gloves|Rdwx|sr|m^1822^Venom Mist Lurker^0^s~m^2645^Vilebranch Shadow Hunter^0^s
 10572|Freezing Shard|dw||d^129^Withered Warrior^0.02^0^k~d^129^Withered Reaver^0.02^0^k
 10624|Stinging Bow|dw||d^109^Shade of Eranikus^0.02^0^k~d^109^Jammal'an the Prophet^0.02^0^k
 10626|Ragehammer|dw|s|m^5259^Atal'ai Witch Doctor^0^s~m^5277^Nightmare Scalebane^0^s
@@ -159,7 +166,6 @@ ns.data.items = [==[
 10845|Warrior's Embrace|dw|s|d^109^Avatar of Hakkar^100^0^s~m^8440^Shade of Hakkar^0^s
 10847|Dragon's Call|d|s|d^109^Shade of Eranikus^2^0^w
 11193|Blazewind Breastplate|q|s|q^717^Tremors of the Earth^45^a^s^1418^61.9^54.3^k~q^793^Broken Alliances^45^h^s^1418^2.9^45.8^k
-11195|Warforged Chestplate|q|s|q^717^Tremors of the Earth^45^a^s^1418^61.9^54.3^k~q^793^Broken Alliances^45^h^s^1418^2.9^45.8^k
 11262|Orb of Lorica|Q|s|q^1053^In the Name of the Light^35^a^s^1424^51.4^58.4^k
 11263|Nether Force Wand|q|s|q^1952^Mage's Wand^35^^s^1445^46^57.2^k
 11302|Uther's Strength|rwx||w^0^0^k~d^249^Onyxia^2.52^1^k
@@ -391,7 +397,6 @@ ns.data.items = [==[
 13252|Cloudrunner Girdle|d|s|d^229^Quartermaster Zigris^10.5^0^w
 13253|Hands of Power|d|s|d^229^Quartermaster Zigris^6.5^0^w
 13255|Trueaim Gauntlets|d|s|d^229^Shadow Hunter Vosh'gajin^12.5^0^w
-13257|Demonic Runed Spaulders|d|s|d^229^Shadow Hunter Vosh'gajin^14^0^w
 13259|Ribsteel Footguards|d|s|d^229^Urok Doomhowl^20.3^0^w
 13261|Globe of D'sak|d|s|d^229^Spirestone Lord Magus^21.4^0^w
 13262|Ashbringer|u|U|
@@ -493,7 +498,6 @@ ns.data.items = [==[
 14134|Cloak of Fire|c||c^Tailoring^235^18422^f
 14136|Robe of Winter Night|c||c^Tailoring^245^18436^f
 14137|Mooncloth Leggings|c||c^Tailoring^245^18440^f
-14138|Mooncloth Vest|c||c^Tailoring^270^18447^f
 14139|Mooncloth Shoulders|c||c^Tailoring^275^18448^f
 14140|Mooncloth Circlet|c||c^Tailoring^280^18452^f
 14141|Ghostweave Vest|c||c^Tailoring^225^18416^f
@@ -502,6 +506,7 @@ ns.data.items = [==[
 14152|Robe of the Archmage|c||c^Tailoring^295^18457^f
 14153|Robe of the Void|c||c^Tailoring^295^18458^f
 14154|Truefaith Vestments|c||c^Tailoring^295^18456^f
+14186|Raincaller Mantle|Rdw|sr|d^48^^0^0^s~m^3803^Severed Keeper^0^s
 14340|Freezing Lich Robes|d|s|d^289^Ras Frostwhisper^13.3^0^w
 14457|Elunarian Cuffs|dwx|s|m^11475^Eldreth Phantasm^0^s~d^230^Plugger Spazzring^0.2^0^k
 14487|Bonechill Hammer|d||d^289^Ras Frostwhisper^18.9^0^w
@@ -530,6 +535,7 @@ ns.data.items = [==[
 14614|Bloodmail Belt|d|s|d^289^Instructor Malicia^1.2^0^w~d^289^Lord Alexei Barov^2.8^0^w
 14615|Bloodmail Gauntlets|d|s|d^289^Doctor Theolen Krastinov^3.6^0^w~d^289^Lord Alexei Barov^2.3^0^w
 14616|Bloodmail Boots|d|s|d^289^Lord Alexei Barov^2.3^0^w~d^289^Instructor Malicia^0.79^0^w
+14620|Deathbone Girdle|d||d^289^Lord Alexei Barov^0.92^0^w~d^289^Instructor Malicia^0.79^0^w
 14621|Deathbone Sabatons|d|s|d^289^Doctor Theolen Krastinov^2.2^0^w~d^289^Lord Alexei Barov^1.8^0^w
 14622|Deathbone Gauntlets|d|s|d^289^Lady Illucia Barov^0.81^0^w~d^289^Lord Alexei Barov^0.92^0^w
 14623|Deathbone Legguards|d|s|d^289^Doctor Theolen Krastinov^2.2^0^w~d^289^Lord Alexei Barov^5.5^0^w
@@ -569,6 +575,7 @@ ns.data.items = [==[
 15107|Orb of Noh'Orahil|q||q^4975^The Completed Orb of Noh'Orahil^35^^k^1413^62.5^35.5^k
 15108|Orb of Dar'Orahil|q|s|q^4964^The Completed Orb of Dar'Orahil^35^^s^1413^62.5^35.5^k
 15141|Onyxia Scale Breastplate|c||c^Leatherworking^320^19106^f
+15331|Wrangler's Wristbands|Rdw|sr|d^43^^0^0^s~d^47^^0^0^s
 15411|Mark of Fordring|q|s|q^5944^In Dreams^55^^s^1422^42^14.8^k
 15413|Ornate Adamantium Breastplate|q|s|q^5944^In Dreams^55^^s^1422^42^14.8^k
 15418|Shimmering Platinum Warhammer|q|s|q^5944^In Dreams^55^^s^1422^42^14.8^k
@@ -581,9 +588,9 @@ ns.data.items = [==[
 15802|Mooncloth Boots|c||c^Tailoring^285^19435^f
 15805|Penelope's Rose|Q||q^5384^Kirtonos the Herald^55^^k^1422^70.2^73.7^k
 15806|Mirah's Song|Q||q^5384^Kirtonos the Herald^55^^k^1422^70.2^73.7^k
+15814|Hameya's Slayer|q|s|q^6024^Hameya's Plea^55^^s^1423^22.9^73^k
 15822|Shadowskin Spaulders|q||q^6031^Runecloth^50^^k
 15824|Astoria Robes|Q|s|q^4701^Put Her Down^55^a^s^1428^85.7^68.9^k~q^4724^The Pack Mistress^55^h^s^1418^5.8^47.6^k
-15827|Jadescale Breastplate|Q|s|q^4701^Put Her Down^55^a^s^1428^85.7^68.9^k~q^4724^The Pack Mistress^55^h^s^1418^5.8^47.6^k
 15855|Ring of Protection|q||q^5942^Hidden Treasures^55^^k^1423^31.1^78^k
 15856|Archlight Talisman|q||q^5942^Hidden Treasures^55^^k^1423^31.1^78^k
 15858|Freewind Gloves|Q|s|q^4983^Bijou's Reconnaissance Report^55^h^s
@@ -601,16 +608,7 @@ ns.data.items = [==[
 16337|Sergeant Major's Cape|p|U|p^5^a^f
 16342|Sergeant's Cape|pv|U|p^3^^f~v^12805^Officer Areyn^1453^76.8^65.9^44154^a^k
 16345|High Warlord's Blade|p||p^14^h^f
-16396|Knight-Lieutenant's Leather Gauntlets|p|U|p^7^a^f
 16402|Knight-Captain's Chain Armguards|p|U|p^8^a^f
-16409|Knight-Lieutenant's Lamellar Sabatons|p|U|p^7^a^f
-16417|Knight-Captain's Leather Armor|p|U|p^8^a^f
-16418|Lieutenant Commander's Leather Veil|p|U|p^10^a^f
-16425|Knight-Captain's Chain Hauberk|p|U|p^8^a^f
-16426|Knight-Captain's Chain Leggings|p|U|p^8^a^f
-16429|Lieutenant Commander's Plate Helm|p|U|p^10^a^f
-16433|Knight-Captain's Lamellar Breastplate|p|U|p^8^a^f
-16434|Lieutenant Commander's Lamellar Headguard|p|U|p^10^a^f
 16437|Marshal's Silk Footwraps|p|U|p^12^a^f
 16440|Marshal's Silk Gloves|p|U|p^12^a^f
 16441|Field Marshal's Coronet|p|U|p^13^a^f
@@ -657,13 +655,7 @@ ns.data.items = [==[
 16484|Marshal's Plate Gauntlets|p|U|p^12^a^f
 16486|First Sergeant's Silk Cuffs|pv|U|p^5^h^f
 16497|First Sergeant's Leather Armguards|pv|U|p^5^h^f
-16499|Blood Guard's Leather Vices|p|U|p^7^h^f
-16505|Legionnaire's Leather Hauberk|p|U|p^8^h^f
-16506|Champion's Leather Headguard|p|U|p^10^h^f
-16514|Champion's Plate Headguard|p|U|p^10^h^f
 16517|Legionnaire's Chain Bracers|p|U|p^8^h^f
-16525|Legionnaire's Chain Breastplate|p|U|p^8^h^f
-16527|Legionnaire's Chain Leggings|p|U|p^8^h^f
 16533|Warlord's Silk Cowl|p|U|p^13^h^f
 16534|General's Silk Trousers|p|U|p^12^h^f
 16535|Warlord's Silk Raiment|p|U|p^13^h^f
@@ -732,7 +724,6 @@ ns.data.items = [==[
 16693|Devout Crown|d|s|d^289^Darkmaster Gandling^7.4^0^w
 16694|Devout Skirt|d|s|d^329^Baron Rivendare^7.9^0^w
 16695|Devout Mantle|d|s|d^229^Solakar Flamewreath^20^0^s
-16696|Devout Belt|d|s|d^229^Quartermaster Zigris^9.5^0^w
 16697|Devout Bracers|w|s|m^10398^Thuzadin Shadowcaster^0^s~m^10400^Thuzadin Necromancer^0^s
 16698|Dreadmist Mask|d||d^289^Darkmaster Gandling^10^0^w
 16699|Dreadmist Leggings|d|s|d^329^Baron Rivendare^11.3^0^w
@@ -782,6 +773,7 @@ ns.data.items = [==[
 17193|Sulfuron Hammer|c||c^Blacksmithing^300^21161^f
 17562|Knight-Lieutenant's Dreadweave Boots|p|U|p^7^a^f
 17566|Lieutenant Commander's Headguard|p|U|p^10^a^f
+17567|Knight-Captain's Dreadweave Leggings|p|U|p^8^a^f
 17570|Champion's Dreadweave Hood|p|U|p^10^h^f
 17571|Legionnaire's Dreadweave Leggings|p|U|p^8^h^f
 17578|Field Marshal's Coronal|p|U|p^13^a^f
@@ -798,12 +790,14 @@ ns.data.items = [==[
 17591|Warlord's Dreadweave Hood|p|U|p^13^h^f
 17592|Warlord's Dreadweave Robe|p|U|p^13^h^f
 17593|General's Dreadweave Pants|p|U|p^12^h^f
+17598|Lieutenant Commander's Diadem|p|U|p^10^a^f
 17602|Field Marshal's Headdress|p|U|p^13^a^f
 17603|Marshal's Satin Pants|p|U|p^12^a^f
 17604|Field Marshal's Satin Mantle|p|U|p^13^a^f
 17605|Field Marshal's Satin Vestments|p|U|p^13^a^f
 17607|Marshal's Satin Sandals|p|U|p^12^a^f
 17608|Marshal's Satin Gloves|p|U|p^12^a^f
+17610|Champion's Satin Cowl|p|U|p^10^h^f
 17618|General's Satin Boots|p|U|p^12^h^f
 17620|General's Satin Gloves|p|U|p^12^h^f
 17622|Warlord's Satin Mantle|p|U|p^13^h^f
@@ -828,7 +822,6 @@ ns.data.items = [==[
 17743|Resurgence Rod|Q|s|q^7064^Corruption of Earth and Seed^46^h^s^1443^26.9^77.7^k~q^7065^Corruption of Earth and Seed^46^a^s^1443^63.8^10.6^k
 17745|Noxious Shooter|d|s|d^349^Noxxion^28.57^0^s
 17748|Vinerot Sandals|d|s|d^349^Razorlash^57.14^0^s
-17749|Phytoskin Spaulders|d|s|d^349^Razorlash^28.57^0^s
 17751|Brusslehide Leggings|d|s|d^349^Razorlash^14.29^0^s
 17753|Verdant Keeper's Aim|Q|s|q^7064^Corruption of Earth and Seed^46^h^s^1443^26.9^77.7^k~q^7065^Corruption of Earth and Seed^46^a^s^1443^63.8^10.6^k
 17754|Infernal Trickster Leggings|d|s|d^349^Lord Vyletongue^42.86^0^s
@@ -936,17 +929,16 @@ ns.data.items = [==[
 18460|Unsophisticated Hand Cannon|d||d^429^Guard Fengus^12.8^0^w
 18461|Sergeant's Cloak|pv|U|p^3^^f
 18463|Ogre Pocket Knife|d|s|d^429^Guard Fengus^16.5^0^w~d^429^Guard Mol'dar^9^0^w
-18465|Royal Seal of Eldre'Thalas|Q|U|q^7498^Garona: A Study on Stealth and Treachery^55^^k
-18466|Royal Seal of Eldre'Thalas|Q|U|q^7499^Codex of Defense^55^^k
+18465|Royal Seal of Eldre'Thalas|Q|Us|q^7498^Garona: A Study on Stealth and Treachery^55^^k
+18466|Royal Seal of Eldre'Thalas|Q|Us|q^7499^Codex of Defense^55^^k
 18467|Royal Seal of Eldre'Thalas|Q|sU|q^7502^Harnessing Shadows^54^^k
-18468|Royal Seal of Eldre'Thalas|Q|U|q^7500^The Arcanist's Cookbook^55^^k
-18469|Royal Seal of Eldre'Thalas|Q|U|q^7504^Holy Bologna: What the Light Won't Tell You^55^^k
-18470|Royal Seal of Eldre'Thalas|Q|U|q^7506^The Emerald Dream...^55^^k
+18468|Royal Seal of Eldre'Thalas|Q|Us|q^7500^The Arcanist's Cookbook^55^^k
+18469|Royal Seal of Eldre'Thalas|Q|Us|q^7504^Holy Bologna: What the Light Won't Tell You^55^^k
+18470|Royal Seal of Eldre'Thalas|Q|Us|q^7506^The Emerald Dream...^55^^k
 18471|Royal Seal of Eldre'Thalas|Q|sU|q^7505^Frost Shock and You^54^^k
-18472|Royal Seal of Eldre'Thalas|Q|U|q^7501^The Light and How To Swing It^55^^k
-18473|Royal Seal of Eldre'Thalas|Q|U|q^7503^The Greatest Race of Hunters^55^^k
+18472|Royal Seal of Eldre'Thalas|Q|Us|q^7501^The Light and How To Swing It^55^^k
+18473|Royal Seal of Eldre'Thalas|Q|Us|q^7503^The Greatest Race of Hunters^55^^k
 18475|Oddly Magical Belt|dw||d^429^Gordok Mastiff^0.02^0^k
-18479|Carrion Scorpid Helm|dw||d^429^Gordok Mastiff^0.02^0^k
 18482|Ogre Toothpick Shooter|w||o^Gordok Tribute^25^k
 18484|Cho'Rush's Blade|d||d^429^Cho'Rush the Observer^36.4^0^w
 18485|Observer's Shield|d|s|d^429^Cho'Rush the Observer^51.5^0^w
@@ -1092,14 +1084,13 @@ ns.data.items = [==[
 19057|Gloves of the Dawn|c||c^Blacksmithing^300^23633^f
 19058|Golden Mantle of the Dawn|c||c^Leatherworking^295^23706^f
 19059|Argent Shoulders|c||c^Tailoring^290^23665^f
+19065|Emerald Circle|q|s|q^7741^Quest 7741^^^s
 19083|Frostwolf Legionnaire's Cloak|ev||v^13219^Jekyll Flandring^1416^62.7^59.3^75224^h^s
 19084|Stormpike Soldier's Cloak|ev|s|v^13217^Thanthaldis Snowgleam^1416^39.5^81.7^75500^a^s~r^730^5^Stormpike Guard^k
 19085|Frostwolf Advisor's Cloak|ev||v^13219^Jekyll Flandring^1416^62.7^59.3^75776^h^s
 19086|Stormpike Sage's Cloak|ev|s|v^13217^Thanthaldis Snowgleam^1416^39.5^81.7^76045^a^s~r^730^5^Stormpike Guard^k
-19087|Frostwolf Plate Belt|ev||v^13219^Jekyll Flandring^1416^62.7^59.3^50881^h^s
 19089|Frostwolf Leather Belt|ev||v^13219^Jekyll Flandring^1416^62.7^59.3^59304^h^s
 19090|Frostwolf Cloth Belt|ev||v^13219^Jekyll Flandring^1416^62.7^59.3^51428^h^s
-19091|Stormpike Plate Girdle|ev|s|v^13217^Thanthaldis Snowgleam^1416^39.5^81.7^47443^a^s~r^730^5^Stormpike Guard^k
 19093|Stormpike Leather Girdle|ev|s|v^13217^Thanthaldis Snowgleam^1416^39.5^81.7^59304^a^s~r^730^5^Stormpike Guard^k
 19094|Stormpike Cloth Girdle|ev|s|v^13217^Thanthaldis Snowgleam^1416^39.5^81.7^47443^a^s~r^730^5^Stormpike Guard^k
 19095|Frostwolf Legionnaire's Pendant|ev||v^13219^Jekyll Flandring^1416^62.7^59.3^71648^h^s
@@ -1134,6 +1125,10 @@ ns.data.items = [==[
 19168|Blackguard|c||c^Blacksmithing^300^23652^f
 19169|Nightfall|c||c^Blacksmithing^300^23653^f
 19170|Ebon Hand|c||c^Blacksmithing^300^23650^f
+19287|Darkmoon Card: Heroism|q|U|q^7928^Darkmoon Warlords Deck^60^^k
+19288|Darkmoon Card: Blue Dragon|q|U|q^7907^Darkmoon Beast Deck^60^^k
+19289|Darkmoon Card: Maelstrom|q|U|q^7929^Darkmoon Elementals Deck^60^^k
+19290|Darkmoon Card: Twisting Nether|q|U|q^7927^Darkmoon Portals Deck^60^^k
 19302|Darkmoon Ring|v|s|v^14846^Lhara^1429^41.3^69.8^75763^^s
 19308|Tome of Arcane Domination|evw|sU|v^13217^Thanthaldis Snowgleam^1416^39.5^81.7^500000^^s~r^730^7^Stormpike Guard^k
 19309|Tome of Shadow Force|evw|sU|v^13217^Thanthaldis Snowgleam^1416^39.5^81.7^500000^^s~r^730^7^Stormpike Guard^k
@@ -1276,8 +1271,8 @@ ns.data.items = [==[
 20171|Defiler's Lizardhide Girdle|ev|U|v^15126^Rutherford Twing^1417^73.4^29.9^70149^h^s
 20175|Defiler's Lizardhide Shoulders|ev|U|v^15126^Rutherford Twing^1417^73.4^29.9^161219^h^s
 20176|Defiler's Epaulets|ev|U|v^15126^Rutherford Twing^1417^73.4^29.9^129445^h^s
-20177|Defiler's Lamellar Girdle|ev|U|r^510^5^The Defilers^f
-20179|Defiler's Lamellar Girdle|ev|U|r^510^5^The Defilers^f
+20177|Defiler's Lamellar Girdle|ev|U|r^510^5^The Defilers^c
+20179|Defiler's Lamellar Girdle|ev|U|r^510^5^The Defilers^c
 20181|Defiler's Lamellar Greaves|ev|U|r^510^6^The Defilers^f
 20184|Defiler's Lamellar Spaulders|ev|U|r^510^7^The Defilers^f
 20186|Defiler's Leather Boots|ev|U|v^15126^Rutherford Twing^1417^73.4^29.9^103227^h^s
@@ -1317,7 +1312,6 @@ ns.data.items = [==[
 20643|Undercity Reservist's Cap|q|s|q^8273^Oran's Gratitude^42^h^s^1458^73.1^32.9^k
 20646|Sandstrider's Mark|q|s|q^8283^Wanted - Deathclasp, Terror of the Sands^54^^s^1451^51.3^38.2^k
 20649|Sunprism Pendant|q|sU|q^8321^Vyral the Vile^60^^s^1451^48.7^38^k
-20650|Desert Wind Gauntlets|q|s|q^8321^Vyral the Vile^60^^s^1451^48.7^38^k
 20682|Elemental Focus Band|w|U|m^15203^Prince Skaldrenox^33.98^k
 20685|Wavefront Necklace|w||m^15305^Lord Skwol^30.48^k
 20695|Abyssal War Beads|x||x^20601^Sack of Spoils^k
@@ -1497,68 +1491,6 @@ ns.data.items = [==[
 21839|Scepter of the False Prophet|u||
 21888|Gloves of the Immortal|r||d^531^Vekniss Soldier^^1^t~d^531^Vekniss Warrior^^1^t
 21890|Gloves of the Fallen Prophet|u||
-21994|Belt of Heroism|q||q^8937^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8944^Just Compensation^58^h^k^1454^35^38.3^k
-21995|Boots of Heroism|q||q^8959^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9022^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-21996|Bracers of Heroism|q||q^8912^An Earnest Proposition^58^a^k^1455^43.5^52.6^k~q^8920^An Earnest Proposition^58^h^k^1454^35^38.3^k
-21997|Breastplate of Heroism|q||q^9006^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9013^Saving the Best for Last^58^h^k^1454^35^38.3^k
-21998|Gauntlets of Heroism|q||q^8937^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8944^Just Compensation^58^h^k^1454^35^38.3^k
-21999|Helm of Heroism|q||q^9006^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9013^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22000|Legplates of Heroism|q||q^8959^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9022^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22001|Spaulders of Heroism|q||q^8959^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9022^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22002|Darkmantle Belt|q||q^8935^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8941^Just Compensation^58^h^k
-22003|Darkmantle Boots|q||q^8956^Anthion's Parting Words^58^a^k~q^9020^Anthion's Parting Words^58^h^k
-22004|Darkmantle Bracers|q||q^8910^An Earnest Proposition^58^a^k^1455^43.5^52.6^k~q^8917^An Earnest Proposition^58^h^k^1454^35^38.3^k
-22005|Darkmantle Cap|q||q^9004^Saving the Best for Last^58^a^k~q^9010^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22006|Darkmantle Gloves|q||q^8935^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8941^Just Compensation^58^h^k
-22007|Darkmantle Pants|q||q^8956^Anthion's Parting Words^58^a^k~q^9020^Anthion's Parting Words^58^h^k
-22008|Darkmantle Spaulders|q||q^8956^Anthion's Parting Words^58^a^k~q^9020^Anthion's Parting Words^58^h^k
-22009|Darkmantle Tunic|q||q^9004^Saving the Best for Last^58^a^k~q^9010^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22010|Beastmaster's Belt|q||q^8931^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8938^Just Compensation^58^h^k^1454^35^38.3^k
-22011|Beastmaster's Bindings|q||q^8906^An Earnest Proposition^58^a^k~q^8914^An Earnest Proposition^58^h^k^1454^35^38.3^k
-22013|Beastmaster's Cap|q||q^9000^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9008^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22016|Beastmaster's Mantle|q||q^8952^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9017^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22017|Beastmaster's Pants|q||q^8952^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9017^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22060|Beastmaster's Tunic|q||q^9000^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9008^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22061|Beastmaster's Boots|q||q^8952^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9017^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22062|Sorcerer's Belt|q||q^8932^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8939^Just Compensation^58^h^k^1454^35^38.3^k
-22063|Sorcerer's Bindings|q||q^8907^An Earnest Proposition^58^a^k^1455^43.5^52.6^k~q^8915^An Earnest Proposition^58^h^k
-22064|Sorcerer's Boots|q||q^8953^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9018^Anthion's Parting Words^58^h^k
-22065|Sorcerer's Crown|q||q^9001^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9014^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22066|Sorcerer's Gloves|q||q^8932^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8939^Just Compensation^58^h^k^1454^35^38.3^k
-22067|Sorcerer's Leggings|q||q^8953^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9018^Anthion's Parting Words^58^h^k
-22068|Sorcerer's Mantle|q||q^8953^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9018^Anthion's Parting Words^58^h^k
-22069|Sorcerer's Robes|q||q^9001^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9014^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22070|Deathmist Belt|q||q^8936^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8943^Just Compensation^58^h^k^1454^35^38.3^k
-22071|Deathmist Bracers|q||q^8911^An Earnest Proposition^58^a^k~q^8919^An Earnest Proposition^58^h^k^1454^35^38.3^k
-22072|Deathmist Leggings|q||q^8958^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9021^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22073|Deathmist Mantle|q||q^8958^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9021^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22074|Deathmist Mask|q||q^9005^Saving the Best for Last^58^a^k~q^9012^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22075|Deathmist Robe|q||q^9005^Saving the Best for Last^58^a^k~q^9012^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22076|Deathmist Sandals|q||q^8958^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9021^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22077|Deathmist Wraps|q||q^8936^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8943^Just Compensation^58^h^k^1454^35^38.3^k
-22078|Virtuous Belt|q||q^8934^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8940^Just Compensation^58^h^k
-22079|Virtuous Bracers|q||q^8909^An Earnest Proposition^58^a^k^1455^43.5^52.6^k~q^8916^An Earnest Proposition^58^h^k^1454^35^38.3^k
-22080|Virtuous Crown|q||q^9003^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9009^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22081|Virtuous Gloves|q||q^8934^Just Compensation^58^a^k^1455^43.5^52.6^k~q^8940^Just Compensation^58^h^k
-22083|Virtuous Robe|q||q^9003^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9009^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22084|Virtuous Sandals|q||q^8955^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9019^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22085|Virtuous Skirt|q||q^8955^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9019^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22086|Soulforge Belt|q||q^8933^Just Compensation^58^a^k^1455^43.5^52.6^k
-22087|Soulforge Boots|q||q^8954^Anthion's Parting Words^58^a^k
-22088|Soulforge Bracers|q||q^8908^An Earnest Proposition^58^a^k^1455^43.5^52.6^k
-22089|Soulforge Breastplate|q||q^9002^Saving the Best for Last^58^a^k^1455^43.5^52.6^k
-22090|Soulforge Gauntlets|q||q^8933^Just Compensation^58^a^k^1455^43.5^52.6^k
-22091|Soulforge Helm|q||q^9002^Saving the Best for Last^58^a^k^1455^43.5^52.6^k
-22092|Soulforge Legplates|q||q^8954^Anthion's Parting Words^58^a^k
-22093|Soulforge Spaulders|q||q^8954^Anthion's Parting Words^58^a^k
-22095|Bindings of The Five Thunders|q||q^8918^An Earnest Proposition^58^h^k
-22096|Boots of The Five Thunders|q||q^8957^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22097|Coif of The Five Thunders|q||q^9011^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22099|Gauntlets of The Five Thunders|q||q^8942^Just Compensation^58^h^k^1454^35^38.3^k
-22102|Vest of The Five Thunders|q||q^9011^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22107|Feralheart Boots|q||q^8951^Anthion's Parting Words^58^a^k^1423^26.1^11.3^k~q^9016^Anthion's Parting Words^58^h^k^1423^26.1^11.3^k
-22109|Feralheart Cowl|q||q^8999^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9007^Saving the Best for Last^58^h^k^1454^35^38.3^k
-22113|Feralheart Vest|q||q^8999^Saving the Best for Last^58^a^k^1455^43.5^52.6^k~q^9007^Saving the Best for Last^58^h^k^1454^35^38.3^k
 22149|Beads of Ogre Mojo|Q||q^8949^Falrin's Vendetta^58^^k
 22150|Beads of Ogre Might|Q||q^8949^Falrin's Vendetta^58^^k
 22191|Obsidian Mail Tunic|c||c^Blacksmithing^300^27590^f
@@ -1757,32 +1689,7 @@ ns.data.items = [==[
 22750|Sentinel's Lizardhide Pants|ev|s|v^14753^Illiyana Moonblaze^1440^61.5^83.8^211869^a^s~r^890^7^Silverwing Sentinels^k
 22752|Sentinel's Silk Leggings|ev|sU|v^14753^Illiyana Moonblaze^1440^61.5^83.8^170748^a^s~r^890^7^Silverwing Sentinels^k
 22753|Sentinel's Lamellar Legguards|ev|s|v^14753^Illiyana Moonblaze^1440^61.5^83.8^171358^a^s~r^890^7^Silverwing Sentinels^k
-22843|Blood Guard's Chain Greaves|p|U|p^7^h^f
-22855|Blood Guard's Dreadweave Walkers|p|U|p^7^h^f
-22856|Blood Guard's Leather Walkers|p|U|p^7^h^f
-22858|Blood Guard's Plate Greaves|p|U|p^7^h^f
-22859|Blood Guard's Satin Walkers|p|U|p^7^h^f
-22860|Blood Guard's Silk Walkers|p|U|p^7^h^f
-22864|Blood Guard's Leather Grips|p|U|p^7^h^f
-22865|Blood Guard's Dreadweave Handwraps|p|U|p^7^h^f
-22867|Blood Guard's Mail Vices|p|U|p^7^h^f
-22868|Blood Guard's Plate Gauntlets|p|U|p^7^h^f
 22869|Blood Guard's Satin Handwraps|u|U|v^12792^Lady Palanseer^^^^^h^t
-22872|Legionnaire's Plate Hauberk|p|U|p^8^h^f
-22873|Legionnaire's Plate Leggings|p|U|p^8^h^f
-22874|Legionnaire's Chain Hauberk|p|U|p^8^h^f
-22875|Legionnaire's Chain Legguards|p|U|p^8^h^f
-22876|Legionnaire's Mail Hauberk|p|U|p^8^h^f
-22877|Legionnaire's Dragonhide Chestpiece|p|U|p^8^h^f
-22878|Legionnaire's Dragonhide Leggings|p|U|p^8^h^f
-22879|Legionnaire's Leather Chestpiece|p|U|p^8^h^f
-22880|Legionnaire's Leather Legguards|p|U|p^8^h^f
-22881|Legionnaire's Dreadweave Legguards|p|U|p^8^h^f
-22882|Legionnaire's Satin Legguards|p|U|p^8^h^f
-22883|Legionnaire's Silk Legguards|p|U|p^8^h^f
-22884|Legionnaire's Dreadweave Tunic|p|U|p^8^h^f
-22886|Legionnaire's Silk Tunic|p|U|p^8^h^f
-22887|Legionnaire's Mail Legguards|p|U|p^8^h^f
 22939|Band of Unanswered Prayers|r|U|d^533^Anub'Rekhan^^1^t
 22940|Icebane Pauldrons|r||d^533^Grand Widow Faerlina^^1^t
 22941|Polar Shoulder Pads|r||d^533^Grand Widow Faerlina^^1^t
@@ -1829,61 +1736,7 @@ ns.data.items = [==[
 23201|Libram of Divinity|d||d^289^Instructor Malicia^1.1^0^k~d^289^Doctor Theolen Krastinov^1.1^0^k
 23203|Libram of Fervor|dw|sU|d^289^Risen Warrior^0^0^s~w^0^0^k
 23237|Ring of the Eternal Flame|r|U|d^533^Dread Creeper^^1^t~d^533^Carrion Spinner^^1^t
-23243|Champion's Plate Shoulders|p|U|p^10^h^f
-23244|Champion's Plate Helm|p|U|p^10^h^f
-23251|Champion's Chain Helm|p|U|p^10^h^f
-23252|Champion's Chain Shoulders|p|U|p^10^h^f
-23255|Champion's Dreadweave Cowl|p|U|p^10^h^f
-23256|Champion's Dreadweave Spaulders|p|U|p^10^h^f
-23257|Champion's Leather Helm|p|U|p^10^h^f
-23258|Champion's Leather Shoulders|p|U|p^10^h^f
-23259|Champion's Mail Headguard|p|U|p^10^h^f
-23260|Champion's Mail Pauldrons|p|U|p^10^h^f
-23261|Champion's Satin Hood|p|U|p^10^h^f
-23262|Champion's Satin Mantle|p|U|p^10^h^f
-23263|Champion's Silk Cowl|p|U|p^10^h^f
-23264|Champion's Silk Mantle|p|U|p^10^h^f
-23272|Knight-Captain's Lamellar Breastplate|p|U|p^8^a^f
-23273|Knight-Captain's Lamellar Leggings|p|U|p^8^a^f
-23274|Knight-Lieutenant's Lamellar Gauntlets|p|U|p^7^a^f
-23275|Knight-Lieutenant's Lamellar Sabatons|p|U|p^7^a^f
-23276|Lieutenant Commander's Lamellar Headguard|p|U|p^10^a^f
-23277|Lieutenant Commander's Lamellar Shoulders|p|U|p^10^a^f
-23278|Knight-Lieutenant's Chain Greaves|p|U|p^7^a^f
-23282|Knight-Lieutenant's Dreadweave Handwraps|p|U|p^7^a^f
-23283|Knight-Lieutenant's Dreadweave Walkers|p|U|p^7^a^f
-23284|Knight-Lieutenant's Leather Grips|p|U|p^7^a^f
-23285|Knight-Lieutenant's Leather Walkers|p|U|p^7^a^f
-23286|Knight-Lieutenant's Plate Gauntlets|p|U|p^7^a^f
-23287|Knight-Lieutenant's Plate Greaves|p|U|p^7^a^f
 23288|Knight-Lieutenant's Satin Handwraps|u|U|v^12785^Sergeant Major Clate^^^^^a^t
-23289|Knight-Lieutenant's Satin Walkers|p|U|p^7^a^f
-23291|Knight-Lieutenant's Silk Walkers|p|U|p^7^a^f
-23292|Knight-Captain's Chain Hauberk|p|U|p^8^a^f
-23293|Knight-Captain's Chain Legguards|p|U|p^8^a^f
-23294|Knight-Captain's Dragonhide Chestpiece|p|U|p^8^a^f
-23295|Knight-Captain's Dragonhide Leggings|p|U|p^8^a^f
-23296|Knight-Captain's Dreadweave Legguards|p|U|p^8^a^f
-23297|Knight-Captain's Dreadweave Tunic|p|U|p^8^a^f
-23298|Knight-Captain's Leather Chestpiece|p|U|p^8^a^f
-23299|Knight-Captain's Leather Legguards|p|U|p^8^a^f
-23300|Knight-Captain's Plate Hauberk|p|U|p^8^a^f
-23301|Knight-Captain's Plate Leggings|p|U|p^8^a^f
-23302|Knight-Captain's Satin Legguards|p|U|p^8^a^f
-23304|Knight-Captain's Silk Legguards|p|U|p^8^a^f
-23305|Knight-Captain's Silk Tunic|p|U|p^8^a^f
-23306|Lieutenant Commander's Chain Helm|p|U|p^10^a^f
-23307|Lieutenant Commander's Chain Shoulders|p|U|p^10^a^f
-23310|Lieutenant Commander's Dreadweave Cowl|p|U|p^10^a^f
-23311|Lieutenant Commander's Dreadweave Spaulders|p|U|p^10^a^f
-23312|Lieutenant Commander's Leather Helm|p|U|p^10^a^f
-23313|Lieutenant Commander's Leather Shoulders|p|U|p^10^a^f
-23314|Lieutenant Commander's Plate Helm|p|U|p^10^a^f
-23315|Lieutenant Commander's Plate Shoulders|p|U|p^10^a^f
-23316|Lieutenant Commander's Satin Hood|p|U|p^10^a^f
-23317|Lieutenant Commander's Satin Mantle|p|U|p^10^a^f
-23318|Lieutenant Commander's Silk Cowl|p|U|p^10^a^f
-23319|Lieutenant Commander's Silk Mantle|p|U|p^10^a^f
 23451|Grand Marshal's Mageblade|p||p^14^a^f
 23452|Grand Marshal's Tome of Power|p||p^14^a^f
 23453|Grand Marshal's Tome of Restoration|p||p^14^a^f
@@ -1900,102 +1753,152 @@ ns.data.items = [==[
 24222|The Shadowfoot Stabber|w|s|m^11492^Alzzin the Wildshaper^0^s
 220606|Idol of the Dream|c||c^Enchanting^300^1249128^f
 221344|Personal Spellbook|Q|sU|q^82084^A Lesson in Literacy^45^^s
-226772|Feralheart Sash|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226774|Feralheart Galoshes|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226775|Feralheart Wraps|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226777|Feralheart Hands|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226778|Feralheart Spaulders|u||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226780|Feralheart Cord|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226781|Feralheart Sandals|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226782|Feralheart Bindings|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226783|Feralheart Embrace|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226784|Feralheart Gauntlets|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226785|Feralheart Mantle|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226786|Feralheart Headdress|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226787|Feralheart Pants|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226788|Feralheart Bands|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226789|Feralheart Girdle|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226790|Feralheart Epaulets|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226791|Feralheart Trousers|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226792|Feralheart Cap|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226793|Feralheart Fists|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226794|Feralheart Walkers|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226795|Feralheart Tunic|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226796|Feralheart Wristguards|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226797|Feralheart Waistguard|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226798|Feralheart Pauldrons|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226799|Feralheart Legguards|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226801|Feralheart Faceguard|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226802|Feralheart Grips|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226803|Feralheart Treads|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226804|Feralheart Armor|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226825|Darkmantle Tunic|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226826|Darkmantle Spaulders|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226827|Darkmantle Pants|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226828|Darkmantle Grips|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226829|Darkmantle Cap|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226830|Darkmantle Bracers|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226831|Darkmantle Footpads|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226832|Darkmantle Belt|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226857|Battleboots of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226860|Crown of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226865|Wristguards of Heroism|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226866|Waistguard of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226867|Pauldrons of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226868|Legguards of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226869|Faceguard of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226870|Handguards of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226871|Sabatons of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226872|Chestguard of Heroism|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226881|Beastmaster's Treads|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226883|Beastmaster's Gauntlets|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226772|Feralheart Sash|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226773|Feralheart Cowl|qv|s|q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226774|Feralheart Galoshes|qvx||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226775|Feralheart Wraps|qv||q^84147^An Earnest Proposition^58^a^f~q^84155^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226776|Feralheart Vest|qv|s|q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226777|Feralheart Hands|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226778|Feralheart Spaulders|qvx|s|q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226779|Feralheart Kilt|qv|s|q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226780|Feralheart Cord|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226781|Feralheart Sandals|qvx||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226782|Feralheart Bindings|qv||q^84147^An Earnest Proposition^58^a^f~q^84155^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226783|Feralheart Embrace|qvx||q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226784|Feralheart Gauntlets|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226785|Feralheart Mantle|qvx||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226786|Feralheart Headdress|qvx||q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226787|Feralheart Pants|qvx||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226788|Feralheart Bands|qv||q^84147^An Earnest Proposition^58^a^f~q^84155^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226789|Feralheart Girdle|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226790|Feralheart Epaulets|qvx||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226791|Feralheart Trousers|qvx||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226792|Feralheart Cap|qvx||q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226793|Feralheart Fists|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226794|Feralheart Walkers|qvx||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226795|Feralheart Tunic|qvx||q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226796|Feralheart Wristguards|qv||q^84147^An Earnest Proposition^58^a^f~q^84155^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226797|Feralheart Waistguard|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226798|Feralheart Pauldrons|qv||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226799|Feralheart Legguards|qv||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226801|Feralheart Faceguard|qv||q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226802|Feralheart Grips|qvx||q^84163^Just Compensation^58^a^f~q^84171^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226803|Feralheart Treads|qv||q^84179^Anthion's Parting Words^58^a^f~q^84187^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226804|Feralheart Armor|qv||q^84195^Saving the Best for Last^58^a^f~q^84203^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226825|Darkmantle Tunic|qv|s|q^84200^Saving the Best for Last^58^a^f~q^84207^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226826|Darkmantle Spaulders|qv|s|q^84184^Anthion's Parting Words^58^a^f~q^84191^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226827|Darkmantle Pants|qv|s|q^84184^Anthion's Parting Words^58^a^f~q^84191^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226828|Darkmantle Grips|qvx|s|q^84168^Just Compensation^58^a^f~q^84175^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226829|Darkmantle Cap|qv|s|q^84200^Saving the Best for Last^58^a^f~q^84207^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226830|Darkmantle Bracers|qv|s|q^84152^An Earnest Proposition^58^a^f~q^84159^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226831|Darkmantle Footpads|qvx|s|q^84184^Anthion's Parting Words^58^a^f~q^84191^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226832|Darkmantle Belt|qv|s|q^84168^Just Compensation^58^a^f~q^84175^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226857|Battleboots of Heroism|qvx||q^84186^Anthion's Parting Words^58^a^f~q^84194^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226858|Spaulders of Heroism|qv|s|q^84186^Anthion's Parting Words^58^a^f~q^84194^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226859|Legplates of Heroism|qv|s|q^84186^Anthion's Parting Words^58^a^f~q^84194^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226860|Crown of Heroism|qvx||q^84202^Saving the Best for Last^58^a^f~q^84210^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226861|Gauntlets of Heroism|qv|s|q^84170^Just Compensation^58^a^f~q^84178^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226862|Breastplate of Heroism|qv|s|q^84202^Saving the Best for Last^58^a^f~q^84210^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226863|Bracers of Heroism|qv|s|q^84154^An Earnest Proposition^58^a^f~q^84162^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226864|Belt of Heroism|qv|s|q^84170^Just Compensation^58^a^f~q^84178^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226865|Wristguards of Heroism|qv||q^84154^An Earnest Proposition^58^a^f~q^84162^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226866|Waistguard of Heroism|qvx||q^84170^Just Compensation^58^a^f~q^84178^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226867|Pauldrons of Heroism|qvx||q^84186^Anthion's Parting Words^58^a^f~q^84194^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226868|Legguards of Heroism|qvx||q^84186^Anthion's Parting Words^58^a^f~q^84194^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226869|Faceguard of Heroism|qvx||q^84202^Saving the Best for Last^58^a^f~q^84210^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226870|Handguards of Heroism|qvx||q^84170^Just Compensation^58^a^f~q^84178^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226871|Sabatons of Heroism|qvx||q^84186^Anthion's Parting Words^58^a^f~q^84194^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226872|Chestguard of Heroism|qvx||q^84202^Saving the Best for Last^58^a^f~q^84210^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226881|Beastmaster's Treads|qvx||q^84180^Anthion's Parting Words^58^a^f~q^84188^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226882|Beastmaster's Pants|qv|s|q^84180^Anthion's Parting Words^58^a^f~q^84188^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226883|Beastmaster's Gauntlets|qvx||q^84164^Just Compensation^58^a^f~q^84172^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226884|Beastmaster's Mantle|qv|s|q^84180^Anthion's Parting Words^58^a^f~q^84188^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226885|Beastmaster's Bindings|qv|s|q^84148^An Earnest Proposition^58^a^f~q^84156^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226886|Beastmaster's Tunic|qv|s|q^84196^Saving the Best for Last^58^a^f~q^84204^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226887|Beastmaster's Cap|qv|s|q^84196^Saving the Best for Last^58^a^f~q^84204^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226888|Beastmaster's Belt|qv|s|q^84164^Just Compensation^58^a^f~q^84172^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
 226901|Beastmaster's Helm|u||
 226904|Beastmaster's Chest|u||
-226930|Sorcerer's Gauntlets|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226931|Sorcerer's Sandals|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226936|Sorcerer's Mantle|u||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226950|Virtuous Mitts|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226953|Virtuous Wraps|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226955|Virtuous Epaulets|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226956|Virtuous Leggings|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226957|Virtuous Cowl|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226958|Virtuous Hands|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226959|Virtuous Slippers|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226960|Virtuous Gown|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226969|Soulforge Spaulders|u||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226974|Soulforge Warboots|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226976|Soulforge Greathelm|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226977|Soulforge Bindings|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226978|Soulforge Cord|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226979|Soulforge Epaulets|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226980|Soulforge Leggings|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226981|Soulforge Crown|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226983|Soulforge Treads|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226984|Soulforge Embrace|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226985|Soulforge Wristguards|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226986|Soulforge Waistguard|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226987|Soulforge Pauldrons|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226988|Soulforge Legguards|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226989|Soulforge Faceguard|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226990|Soulforge Handguards|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226991|Soulforge Sabatons|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-226992|Soulforge Chestguards|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227003|Pauldrons of The Five Thunders|u||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227007|Slippers of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227009|Bracers of The Five Thunders|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227010|Sash of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227011|Mantle of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227012|Leggings of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227013|Crown of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227015|Greaves of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227016|Tunic of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227017|Bands of The Five Thunders|v||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227018|Girdle of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227020|Legplates of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227021|Face of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227022|Fists of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227023|Treads of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
-227024|Chain of The Five Thunders|vx||v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226905|Deathmist Belt|qv|s|q^84169^Just Compensation^58^a^f~q^84177^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226906|Deathmist Robe|qv|s|q^84201^Saving the Best for Last^58^a^f~q^84209^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226907|Deathmist Bracers|qv|s|q^84153^An Earnest Proposition^58^a^f~q^84161^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226908|Deathmist Sandals|qv|s|q^84185^Anthion's Parting Words^58^a^f~q^84193^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226909|Deathmist Mask|qv|s|q^84201^Saving the Best for Last^58^a^f~q^84209^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226910|Deathmist Leggings|qv|s|q^84185^Anthion's Parting Words^58^a^f~q^84193^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226911|Deathmist Wraps|qv|s|q^84169^Just Compensation^58^a^f~q^84177^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226912|Deathmist Mantle|qv|s|q^84185^Anthion's Parting Words^58^a^f~q^84193^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226929|Sorcerer's Bindings|qv|s|q^84149^An Earnest Proposition^58^a^f~q^84157^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226930|Sorcerer's Gauntlets|qv||q^84165^Just Compensation^58^a^f~q^84173^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226931|Sorcerer's Sandals|qv||q^84181^Anthion's Parting Words^58^a^f~q^84189^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226932|Sorcerer's Robes|qv|s|q^84197^Saving the Best for Last^58^a^f~q^84205^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226933|Sorcerer's Leggings|qv|s|q^84181^Anthion's Parting Words^58^a^f~q^84189^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226934|Sorcerer's Belt|qv|s|q^84165^Just Compensation^58^a^f~q^84173^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226935|Sorcerer's Crown|qv|s|q^84197^Saving the Best for Last^58^a^f~q^84205^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226936|Sorcerer's Mantle|qvx|s|q^84181^Anthion's Parting Words^58^a^f~q^84189^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226945|Virtuous Robe|qv|s|q^84199^Saving the Best for Last^58^a^f~q^84206^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226946|Virtuous Skirt|qv|s|q^84183^Anthion's Parting Words^58^a^f~q^84190^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226947|Virtuous Crown|qv|s|q^84199^Saving the Best for Last^58^a^f~q^84206^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226948|Virtuous Belt|qv|s|q^84167^Just Compensation^58^a^f~q^84174^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226949|Virtuous Bracers|qv|s|q^84151^An Earnest Proposition^58^a^f~q^84158^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226950|Virtuous Mitts|qvx||q^84167^Just Compensation^58^a^f~q^84174^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226951|Virtuous Mantle|qv|s|q^84183^Anthion's Parting Words^58^a^f~q^84190^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226952|Virtuous Sandals|qv|s|q^84183^Anthion's Parting Words^58^a^f~q^84190^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226953|Virtuous Wraps|qv||q^84151^An Earnest Proposition^58^a^f~q^84158^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226954|Virtuous Cord|qvx||q^84167^Just Compensation^58^a^f~q^84174^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226955|Virtuous Epaulets|qvx||q^84183^Anthion's Parting Words^58^a^f~q^84190^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226956|Virtuous Leggings|qvx||q^84183^Anthion's Parting Words^58^a^f~q^84190^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226957|Virtuous Cowl|qvx||q^84199^Saving the Best for Last^58^a^f~q^84206^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226958|Virtuous Hands|qvx||q^84167^Just Compensation^58^a^f~q^84174^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226959|Virtuous Slippers|qvx||q^84183^Anthion's Parting Words^58^a^f~q^84190^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226960|Virtuous Gown|qvx||q^84199^Saving the Best for Last^58^a^f~q^84206^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226969|Soulforge Spaulders|qvx|s|q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226970|Soulforge Bracers|qv|s|q^84150^An Earnest Proposition^58^a^f~q^97411^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226971|Soulforge Belt|qv|s|q^84166^Just Compensation^58^a^f~q^97412^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226972|Soulforge Legplates|qv|s|q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226973|Soulforge Breastplate|qv|s|q^84198^Saving the Best for Last^58^a^f~q^97414^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226974|Soulforge Warboots|qvx||q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226975|Soulforge Gauntlets|qv|s|q^84166^Just Compensation^58^a^f~q^97412^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226976|Soulforge Greathelm|qvx||q^84198^Saving the Best for Last^58^a^f~q^97414^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226977|Soulforge Bindings|qv||q^84150^An Earnest Proposition^58^a^f~q^97411^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226978|Soulforge Cord|qvx||q^84166^Just Compensation^58^a^f~q^97412^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226979|Soulforge Epaulets|qvx||q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226980|Soulforge Leggings|qvx||q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226981|Soulforge Crown|qvx||q^84198^Saving the Best for Last^58^a^f~q^97414^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226982|Soulforge Fists|qvx||q^84166^Just Compensation^58^a^f~q^97412^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226983|Soulforge Treads|qvx||q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226984|Soulforge Embrace|qvx||q^84198^Saving the Best for Last^58^a^f~q^97414^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226985|Soulforge Wristguards|qv||q^84150^An Earnest Proposition^58^a^f~q^97411^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226986|Soulforge Waistguard|qvx||q^84166^Just Compensation^58^a^f~q^97412^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226987|Soulforge Pauldrons|qvx||q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226988|Soulforge Legguards|qvx||q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226989|Soulforge Faceguard|qvx||q^84198^Saving the Best for Last^58^a^f~q^97414^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226990|Soulforge Handguards|qvx||q^84166^Just Compensation^58^a^f~q^97412^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226991|Soulforge Sabatons|qvx||q^84182^Anthion's Parting Words^58^a^f~q^97413^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+226992|Soulforge Chestguards|qvx||q^84198^Saving the Best for Last^58^a^f~q^97414^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227001|Bindings of The Five Thunders|qv|s|q^97447^An Earnest Proposition^58^a^f~q^84160^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227002|Coif of The Five Thunders|qv|s|q^97450^Saving the Best for Last^58^a^f~q^84208^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227003|Pauldrons of The Five Thunders|qvx|s|q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227004|Vest of The Five Thunders|qv|s|q^97450^Saving the Best for Last^58^a^f~q^84208^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227005|Kilt of The Five Thunders|qv|s|q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227006|Gauntlets of The Five Thunders|qv|s|q^97448^Just Compensation^58^a^f~q^84176^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227007|Slippers of The Five Thunders|qvx||q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227008|Cord of The Five Thunders|qv|s|q^97448^Just Compensation^58^a^f~q^84176^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227009|Bracers of The Five Thunders|qv||q^97447^An Earnest Proposition^58^a^f~q^84160^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227010|Sash of The Five Thunders|qvx||q^97448^Just Compensation^58^a^f~q^84176^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227011|Mantle of The Five Thunders|qvx||q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227012|Leggings of The Five Thunders|qvx||q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227013|Crown of The Five Thunders|qvx||q^97450^Saving the Best for Last^58^a^f~q^84208^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227014|Grasp of The Five Thunders|qvx||q^97448^Just Compensation^58^a^f~q^84176^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227015|Greaves of The Five Thunders|qvx||q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227016|Tunic of The Five Thunders|qvx||q^97450^Saving the Best for Last^58^a^f~q^84208^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227017|Bands of The Five Thunders|qv||q^97447^An Earnest Proposition^58^a^f~q^84160^An Earnest Proposition^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227018|Girdle of The Five Thunders|qvx||q^97448^Just Compensation^58^a^f~q^84176^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227019|Spaulders of The Five Thunders|qv|s|q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227020|Legplates of The Five Thunders|qvx||q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227021|Face of The Five Thunders|qvx||q^97450^Saving the Best for Last^58^a^f~q^84208^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227022|Fists of The Five Thunders|qvx||q^97448^Just Compensation^58^a^f~q^84176^Just Compensation^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227023|Treads of The Five Thunders|qvx||q^97449^Anthion's Parting Words^58^a^f~q^84192^Anthion's Parting Words^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
+227024|Chain of The Five Thunders|qvx||q^97450^Saving the Best for Last^58^a^f~q^84208^Saving the Best for Last^58^h^f~v^230317^Mokvar^1454^34.96^38.26^^h^t~v^230319^Deliana^1455^43.56^52.65^^a^t
 227935|Hammer of the Fallen Thane|Q|s|q^84332^A Thane's Gratitude^59^^s
 228175|Libram of Holy Alacrity|c||c^Enchanting^300^1249152^f
 228176|Totem of Thunder|c||c^Enchanting^300^1249154^f
@@ -2148,7 +2051,6 @@ ns.data.items = [==[
 254067|Netherpearl Cuffs|c|n|c^Tailoring^205^1257459^f
 254069|Nethershine Cuffs|c|n|c^Tailoring^205^1257460^f
 254073|Ghostweave Cord|c|n|c^Tailoring^215^1257462^f
-254077|Earthenweave Cord|c|n|c^Tailoring^215^1257464^f
 254081|Gilded Waistcord|c|n|c^Tailoring^215^1257466^f
 254083|Frothing Waistcord|c|n|c^Tailoring^215^1257467^f
 254085|Fiery Waistcord|c|n|c^Tailoring^215^1257468^f
@@ -2192,18 +2094,17 @@ ns.data.items = [==[
 263412|Totem of Charged Flames|q|sn|q^94468^Call of Fire^10^a^s~q^1527^Call of Fire^10^h^s
 263435|Mark of Urs'endris|u|n|
 263436|Firestorm Totem|u|n|
+268873|Defender of the Barkskin|v|sU|v^256629^Dala Fairmaw^2482^21^78.4^263439:25^^s
 269501|Elven Chain Wristguards|u|n|
 270084|Master Hunter's Wand|q|sn|q^208^Big Game Hunter^38^^s^1434^35.7^10.8^k
 270102|Projectile Redirectors|q|sn|q^648^Rescue OOX-17/TN!^43^^s^1446^60.2^64.7^k
 270106|Vicious Throwing Stars|q|sn|q^7850^Dark Vessels^46^h^s^1425^78.2^81.2^k
-270110|First Mate's Armguards|q|sn|q^8554^Quest 8554^45^^s^1434^26.7^73.7^k
 270111|Forest Troll Leggings|q|sn|q^7847^Quest 7847^46^h^s^1425^59.6^77.9^k
 270112|Gryphon Rider's Crop|q|sn|q^2994^Saving Sharpbeak^40^a^s^1425^9.8^44.5^k
 270113|Singed Cloth Robe|q|sn|q^7701^WANTED: Overseer Maltorius^45^^s^1427^37.6^26.7^k
 270114|Dragonscale Pants|q|sn|q^3463^Set Them Ablaze!^47^^s^1427^39^39.1^k
 270115|Leggings of Freedom and Sorrow|Q|sn|q^1446^Jammal'an the Prophet^48^^s^1425^33.7^75.2^k
 270117|Shapeshifter's Helm|Q|sn|q^3528^The God Hakkar^48^^s^1446^66.9^22.4^k
-270118|Cindercloth Gown|Q|sn|q^4242^Quest 4242^49^a^s
 270119|Dark Iron Signet|Q|sn|q^7201^The Last Element^49^h^s^1418^3^47.7^k
 270120|Boots of Requite|Q|sn|q^4201^The Love Potion^50^^s
 270123|Ragnar's Favorite Hat|Q|sn|q^4134^Lost Thunderbrew Recipe^50^h^s^1418^3^47.8^k~q^4126^Hurley Blackbreath^50^a^s^1426^46.8^52.4^k
@@ -2310,47 +2211,47 @@ ns.data.items = [==[
 272439|Serenity Field|v|sn|v^227853^Pix Xizzix^1434^28.5^75.8^226404:125^^s
 272440|Defender's Grip Stabilizer|v|sn|v^227853^Pix Xizzix^1434^28.5^75.8^226404:125^^s
 272452|Premier High Warlord's Blade|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
-272453|Premier Magus Footwraps|u|n|p^0^^f
-272454|Premier Magus Cuffs|u|n|p^0^^f
-272455|Premier Magus Gloves|u|n|p^0^^f
-272456|Premier Magus Belt|u|n|p^0^^f
-272457|Premier Magus Hood|u|n|p^0^^f
-272458|Premier Magus Pants|u|n|p^0^^f
-272459|Premier Magus Robes|u|n|p^0^^f
-272461|Premier Kodohide Armguards|u|n|p^0^^f
-272462|Premier Dragonhide Boots|u|n|p^0^^f
-272463|Premier Dragonhide Waistband|u|n|p^0^^f
-272464|Premier Kodohide Gauntlets|u|n|p^0^^f
+272453|Premier Magus Footwraps|u|n|p^0^h^f
+272454|Premier Magus Cuffs|u|n|p^0^h^f
+272455|Premier Magus Gloves|u|n|p^0^h^f
+272456|Premier Magus Belt|u|n|p^0^h^f
+272457|Premier Magus Hood|u|n|p^0^h^f
+272458|Premier Magus Pants|u|n|p^0^h^f
+272459|Premier Magus Robes|u|n|p^0^h^f
+272461|Premier Kodohide Armguards|u|n|p^0^h^f
+272462|Premier Dragonhide Boots|u|n|p^0^h^f
+272463|Premier Dragonhide Waistband|u|n|p^0^h^f
+272464|Premier Kodohide Gauntlets|u|n|p^0^h^f
 272465|Premier Shadowhide Armguards|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272467|Premier Shadowhide Vices|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272468|Premier Shadowhide Girdle|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
-272469|Premier Dragonhide Spaulders|u|n|p^0^^f
-272470|Premier Dragonhide Trousers|u|n|p^0^^f
-272471|Premier Dragonhide Helm|u|n|p^0^^f
-272472|Premier Dragonhide Breastplate|u|n|p^0^^f
+272469|Premier Dragonhide Spaulders|u|n|p^0^h^f
+272470|Premier Dragonhide Trousers|u|n|p^0^h^f
+272471|Premier Dragonhide Helm|u|n|p^0^h^f
+272472|Premier Dragonhide Breastplate|u|n|p^0^h^f
 272473|Premier Shadowhide Hauberk|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272474|Premier Shadowhide Headguard|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272475|Premier Shadowhide Mantle|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272476|Premier Shadowhide Leggings|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
-272477|Premier Mortarplate Boots|u|n|p^0^^f
-272478|Premier Mortarplate Gloves|u|n|p^0^^f
-272479|Premier Mortarplate Armor|u|n|p^0^^f
-272480|Premier Mortarplate Headguard|u|n|p^0^^f
-272481|Premier Mortarplate Legguards|u|n|p^0^^f
+272477|Premier Mortarplate Boots|u|n|p^0^h^f
+272478|Premier Mortarplate Gloves|u|n|p^0^h^f
+272479|Premier Mortarplate Armor|u|n|p^0^h^f
+272480|Premier Mortarplate Headguard|u|n|p^0^h^f
+272481|Premier Mortarplate Legguards|u|n|p^0^h^f
 272483|Premier Chain Bracers|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
-272484|Premier Mail Walkers|u|n|p^0^^f
-272485|Premier Linked Grips|u|n|p^0^^f
-272486|Premier Mail Helm|u|n|p^0^^f
-272487|Premier Mail Chestpiece|u|n|p^0^^f
-272488|Premier Linked Leggings|u|n|p^0^^f
-272489|Premier Linked Shoulders|u|n|p^0^^f
+272484|Premier Mail Walkers|u|n|p^0^h^f
+272485|Premier Linked Grips|u|n|p^0^h^f
+272486|Premier Mail Helm|u|n|p^0^h^f
+272487|Premier Mail Chestpiece|u|n|p^0^h^f
+272488|Premier Linked Leggings|u|n|p^0^h^f
+272489|Premier Linked Shoulders|u|n|p^0^h^f
 272490|Premier Chain Breastplate|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272491|Premier Chain Headguard|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272492|Premier Chain Leggings|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272494|Premier Chain Girdle|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272495|Premier Chain Gauntlets|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
 272496|Premier Chain Boots|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
-272497|Premier Linked Wristguards|u|n|p^0^^f
+272497|Premier Linked Wristguards|u|n|p^0^h^f
 272498|Premier Warlord's Magus Cowl|p||p^13^h^c
 272499|Premier General's Magus Trousers|p||p^12^h^c
 272500|Premier Warlord's Magus Raiment|p||p^13^h^c
@@ -2429,8 +2330,8 @@ ns.data.items = [==[
 272576|Premier Warlord's Satin Robes|p||p^13^h^c
 272577|Premier General's Satin Leggings|p||p^12^h^c
 272578|Premier Sergeant's Cloak|pv|sn|v^12793^Brave Stonehide^1454^36.6^65.9^0^^s~p^3^^c
-272579|Premier Mortarplate Bracers|u|n|p^0^^f
-272582|Premier Dragonhide Armguards|u|n|p^0^^f
+272579|Premier Mortarplate Bracers|u|n|p^0^h^f
+272582|Premier Dragonhide Armguards|u|n|p^0^h^f
 272589|Premier Sergeant's Cape|pv|sn|v^12793^Brave Stonehide^1454^36.6^65.9^0^^s~p^3^^c
 272591|Premier High Warlord's Shield Wall|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
 272592|Premier High Warlord's Cleaver|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
@@ -2446,37 +2347,37 @@ ns.data.items = [==[
 272602|Premier High Warlord's Pig Sticker|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
 272603|Premier High Warlord's War Staff|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
 272604|Premier High Warlord's Greatsword|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
-272606|Premier Kodohide Treads|u|n|p^0^^f
+272606|Premier Kodohide Treads|u|n|p^0^h^f
 272608|Premier Shadowhide Walkers|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
-272609|Premier Linked Greaves|u|n|p^0^^f
+272609|Premier Linked Greaves|u|n|p^0^h^f
 272611|Premier Silken Walkers|u|n|p^0^h^f
-272614|Premier Dragonhide Grips|u|n|p^0^^f
-272617|Premier Mail Vices|u|n|p^0^^f
+272614|Premier Dragonhide Grips|u|n|p^0^h^f
+272617|Premier Mail Vices|u|n|p^0^h^f
 272619|Premier Silken Handwraps|u|n|p^0^h^f
-272625|Premier Linked Hauberk|u|n|p^0^^f
-272626|Premier Kodohide Chestpiece|u|n|p^0^^f
-272627|Premier Kodohide Leggings|u|n|p^0^^f
+272625|Premier Linked Hauberk|u|n|p^0^h^f
+272626|Premier Kodohide Chestpiece|u|n|p^0^h^f
+272627|Premier Kodohide Leggings|u|n|p^0^h^f
 272630|Premier Felweave Legguards|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^^h^s
 272634|Premier Silken Tunic|u|n|p^0^h^f
-272636|Premier Mail Legguards|u|n|p^0^^f
-272637|Premier Mortarplate Shoulders|u|n|p^0^^f
+272636|Premier Mail Legguards|u|n|p^0^h^f
+272637|Premier Mortarplate Shoulders|u|n|p^0^h^f
 272640|Premier Chain Shoulders|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^0^^s
-272641|Premier Kodohide Headguard|u|n|p^0^^f
-272642|Premier Kodohide Shoulders|u|n|p^0^^f
+272641|Premier Kodohide Headguard|u|n|p^0^h^f
+272642|Premier Kodohide Shoulders|u|n|p^0^h^f
 272643|Premier Felweave Cowl|v|sn|v^12792^Lady Palanseer^1454^37.2^64.7^^h^s
-272647|Premier Linked Headguard|u|n|p^0^^f
-272648|Premier Mail Pauldrons|u|n|p^0^^f
+272647|Premier Linked Headguard|u|n|p^0^h^f
+272648|Premier Mail Pauldrons|u|n|p^0^h^f
 272649|Premier Silken Hood|u|n|p^0^h^f
 272650|Premier Silken Mantle|u|n|p^0^h^f
 272656|Premier Lunarhide Leggings|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-272657|Premier Dreadweave Legguards|u|n|p^0^^f
+272657|Premier Dreadweave Legguards|u|n|p^0^a^f
 272663|Premier Silken Legguards|u|n|p^0^h^f
 272669|Premier Lunarhide Headguard|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272670|Premier Lunarhide Shoulders|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-272671|Premier Dreadweave Cowl|u|n|p^0^^f
+272671|Premier Dreadweave Cowl|u|n|p^0^a^f
 272677|Premier Mooncloth Hood|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272678|Premier Mooncloth Mantle|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-272680|Premier Magus Mantle|u|n|p^0^^f
+272680|Premier Magus Mantle|u|n|p^0^h^f
 272681|Premier High Warlord's Battle Mace|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
 272682|Premier High Warlord's Destroyer|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
 272683|Premier High Warlord's Spellblade|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
@@ -2486,10 +2387,10 @@ ns.data.items = [==[
 272693|Premier Grand Marshal's Longsword|pv|sn|v^32334^Nixi Fireclaw^1416^16.2^71.2^0^^s~p^14^a^c
 272698|Premier Sergeant's Cloak|pv|sn|v^32333^Captain "Dapper" Danik Blackshaft^1416^16.2^70.6^0^^s~p^3^^c
 272699|Premier Sergeant's Cape|pv|sn|v^32333^Captain "Dapper" Danik Blackshaft^1416^16.2^70.6^0^^s~p^3^^c
-272700|Premier Silk Sash|u|n|p^0^^f
-272701|Premier Silk Boots|u|n|p^0^^f
-272702|Premier Silk Cuffs|u|n|p^0^^f
-272703|Premier Silk Gloves|u|n|p^0^^f
+272700|Premier Silk Sash|u|n|p^0^a^f
+272701|Premier Silk Boots|u|n|p^0^a^f
+272702|Premier Silk Cuffs|u|n|p^0^a^f
+272703|Premier Silk Gloves|u|n|p^0^a^f
 272704|Premier Leather Boots|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^^a^s
 272705|Premier Beasthide Footwraps|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272706|Premier Leather Bracers|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^^a^s
@@ -2498,19 +2399,19 @@ ns.data.items = [==[
 272709|Premier Beasthide Gloves|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272710|Premier Leather Belt|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^^a^s
 272711|Premier Beasthide Girdle|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-272712|Premier Chainmail Girdle|u|n|p^0^^f
-272713|Premier Chainmail Boots|u|n|p^0^^f
-272715|Premier Chainmail Gauntlets|u|n|p^0^^f
+272712|Premier Chainmail Girdle|u|n|p^0^a^f
+272713|Premier Chainmail Boots|u|n|p^0^a^f
+272715|Premier Chainmail Gauntlets|u|n|p^0^a^f
 272716|Premier Plate Boots|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272717|Premier Plate Gauntlets|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272718|Premier Chevalier Sabatons|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272719|Premier Chevalier Gauntlets|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272720|Premier Chevalier Cinch|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272721|Premier Chevalier Armsplints|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-272722|Premier Silk Raiment|u|n|p^0^^f
-272723|Premier Silk Leggings|u|n|p^0^^f
-272724|Premier Silk Spaulders|u|n|p^0^^f
-272725|Premier Silk Crown|u|n|p^0^^f
+272722|Premier Silk Raiment|u|n|p^0^a^f
+272723|Premier Silk Leggings|u|n|p^0^a^f
+272724|Premier Silk Spaulders|u|n|p^0^a^f
+272725|Premier Silk Crown|u|n|p^0^a^f
 272726|Premier Leather Armor|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^^a^s
 272727|Premier Leather Veil|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^^a^s
 272728|Premier Leather Legguards|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^^a^s
@@ -2519,10 +2420,10 @@ ns.data.items = [==[
 272731|Premier Beasthide Leggings|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272732|Premier Beasthide Epaulets|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272733|Premier Beasthide Shroud|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-272734|Premier Chainmail Hauberk|u|n|p^0^^f
-272735|Premier Chainmail Leggings|u|n|p^0^^f
-272736|Premier Chainmail Pauldrons|u|n|p^0^^f
-272737|Premier Chainmail Helmet|u|n|p^0^^f
+272734|Premier Chainmail Hauberk|u|n|p^0^a^f
+272735|Premier Chainmail Leggings|u|n|p^0^a^f
+272736|Premier Chainmail Pauldrons|u|n|p^0^a^f
+272737|Premier Chainmail Helmet|u|n|p^0^a^f
 272738|Premier Plate Helm|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272739|Premier Plate Chestguard|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 272740|Premier Plate Leggings|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
@@ -2578,12 +2479,12 @@ ns.data.items = [==[
 272791|Premier Knight-Captain's Plate Girdle|p|n|p^8^a^c
 272792|Premier Knight-Champion's Plate Boots|p|n|p^9^a^c
 272793|Premier Lieutenant Commander's Plate Gauntlets|p|n|p^10^a^c
-272794|Premier Dreadweave Boots|u|n|p^0^^f
-272795|Premier Dreadweave Bracers|u|n|p^0^^f
-272796|Premier Dreadweave Gloves|u|n|p^0^^f
-272797|Premier Dreadweave Belt|u|n|p^0^^f
-272800|Premier Dreadweave Robe|u|n|p^0^^f
-272801|Premier Dreadweave Mantle|u|n|p^0^^f
+272794|Premier Dreadweave Boots|u|n|p^0^a^f
+272795|Premier Dreadweave Bracers|u|n|p^0^a^f
+272796|Premier Dreadweave Gloves|u|n|p^0^a^f
+272797|Premier Dreadweave Belt|u|n|p^0^a^f
+272800|Premier Dreadweave Robe|u|n|p^0^a^f
+272801|Premier Dreadweave Mantle|u|n|p^0^a^f
 272802|Premier Field Marshal's Dreadweave Coronal|p|n|p^13^a^c
 272803|Premier Marshal's Dreadweave Leggings|p|n|p^12^a^c
 272804|Premier Marshal's Dreadweave Shoulders|p|n|p^12^a^c
@@ -2641,7 +2542,7 @@ ns.data.items = [==[
 273042|Manascale Treads|d|sn|d^2959^Mana Devourer^42.86^0^s
 273049|Archmagister's Faceted Pendant|d|sn|d^2959^Shade of the Archmage^26.67^0^s
 273051|Violet Sorcerer's Mantle|d|sn|d^2959^Shade of the Archmage^46.67^0^s
-273324|Premier Mortarplate Girdle|u|n|p^0^^f
+273324|Premier Mortarplate Girdle|u|n|p^0^h^f
 273325|Premier Plate Girdle|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273327|Premier Knight-Captain's Luminous Armguards|p|n|p^8^a^c
 273328|Premier Knight-Captain's Luminous Belt|p|n|p^8^a^c
@@ -2667,16 +2568,16 @@ ns.data.items = [==[
 273349|Premier Warlord's Ringmail Helm|p||p^13^h^c
 273350|Premier General's Ringmail Leggings|p||p^12^h^c
 273351|Premier General's Ringmail Spaulders|p||p^12^h^c
-273352|Premier Linked Girdle|u|n|p^0^^f
-273353|Premier Mail Wristguards|u|n|p^0^^f
-273355|Premier Ringmail Walkers|u|n|p^0^^f
-273356|Premier Ringmail Helm|u|n|p^0^^f
-273357|Premier Ringmail Chestpiece|u|n|p^0^^f
-273358|Premier Ringmail Vices|u|n|p^0^^f
-273359|Premier Ringmail Legguards|u|n|p^0^^f
-273360|Premier Ringmail Pauldrons|u|n|p^0^^f
-273361|Premier Ringmail Wristguards|u|n|p^0^^f
-273362|Premier Ringmail Girdle|u|n|p^0^^f
+273352|Premier Linked Girdle|u|n|p^0^h^f
+273353|Premier Mail Wristguards|u|n|p^0^h^f
+273355|Premier Ringmail Walkers|u|n|p^0^h^f
+273356|Premier Ringmail Helm|u|n|p^0^h^f
+273357|Premier Ringmail Chestpiece|u|n|p^0^h^f
+273358|Premier Ringmail Vices|u|n|p^0^h^f
+273359|Premier Ringmail Legguards|u|n|p^0^h^f
+273360|Premier Ringmail Pauldrons|u|n|p^0^h^f
+273361|Premier Ringmail Wristguards|u|n|p^0^h^f
+273362|Premier Ringmail Girdle|u|n|p^0^h^f
 273363|Premier Luminous Gauntlets|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273364|Premier Luminous Armsplints|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273365|Premier Luminous Sabatons|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
@@ -2685,7 +2586,7 @@ ns.data.items = [==[
 273369|Premier Lunarhide Girdle|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273370|Premier Lunarhide Footwraps|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273371|Premier Lunarhide Tunic|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-273372|Premier Mail Girdle|u|n|p^0^^f
+273372|Premier Mail Girdle|u|n|p^0^h^f
 273373|Premier Dreamhide Leggings|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273374|Premier Dreamhide Headguard|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273375|Premier Dreamhide Shoulders|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
@@ -2693,14 +2594,14 @@ ns.data.items = [==[
 273378|Premier Dreamhide Girdle|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273379|Premier Dreamhide Footwraps|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
 273380|Premier Dreamhide Tunic|v|sn|v^12777^Captain Dirgehammer^1453^75.9^67^0^^s
-273381|Premier Wyrmhide Armguards|u|n|p^0^^f
-273382|Premier Wyrmhide Gauntlets|u|n|p^0^^f
-273383|Premier Wyrmhide Treads|u|n|p^0^^f
-273384|Premier Wyrmhide Chestpiece|u|n|p^0^^f
-273385|Premier Wyrmhide Leggings|u|n|p^0^^f
-273386|Premier Wyrmhide Headguard|u|n|p^0^^f
-273387|Premier Wyrmhide Shoulders|u|n|p^0^^f
-273388|Premier Wyrmhide Waistband|u|n|p^0^^f
+273381|Premier Wyrmhide Armguards|u|n|p^0^h^f
+273382|Premier Wyrmhide Gauntlets|u|n|p^0^h^f
+273383|Premier Wyrmhide Treads|u|n|p^0^h^f
+273384|Premier Wyrmhide Chestpiece|u|n|p^0^h^f
+273385|Premier Wyrmhide Leggings|u|n|p^0^h^f
+273386|Premier Wyrmhide Headguard|u|n|p^0^h^f
+273387|Premier Wyrmhide Shoulders|u|n|p^0^h^f
+273388|Premier Wyrmhide Waistband|u|n|p^0^h^f
 273389|Premier Knight-Captain's Lunarhide Bracers|p|n|p^8^a^c
 273390|Premier Knight-Captain's Lunarhide Waistguard|p|n|p^8^a^c
 273391|Premier Lieutenant Commander's Lunarhide Gauntlets|p|n|p^10^a^c
@@ -2930,7 +2831,6 @@ ns.data.items = [==[
 274652|Wall of Water|d|sn|d^209^Hydromancer Velratha^50^0^s
 274654|Sandfury Guillotine|d|sn|d^209^Chief Ukorz Sandscalp^54.55^0^s~d^209^Ruuzlu^36.3^0^w
 274655|Peacekeeper Wand|d|sn|d^209^Chief Ukorz Sandscalp^27.27^0^s~d^209^Ruuzlu^28.3^0^w
-274657|Hydra Leather Legs|d|sn|d^209^Gahz'rilla^22.22^0^s
 274658|Dune Hacker|d|sn|d^209^Zerillis^50.9^0^w
 274659|Bloodsand Belt|d|sn|d^209^Sandarr Dunereaver^51.6^0^w
 274751|Sunburn Spaulders|ev|sn|v^265576^Rettrick^1446^51.7^28.7^29423^^s~r^369^4^Gadgetzan^f
@@ -2948,7 +2848,6 @@ ns.data.items = [==[
 275007|Mugg's Jabber|d|sn|d^3039^Overlord Mugg^24.7^0^w
 275009|Emblem of Slamming|d|sn|d^3039^Overlord Mugg^21.1^0^w
 275021|Prisoner Handwraps|q|sn|q^94927^Dunston Checks Out^39^^s
-275023|Bolder'ok Loincloth|q|sn|q^94927^Dunston Checks Out^39^^s
 275040|Head-Harvest Crossbow|q|n|q^93971^Farholde Scouting Report^36^h^t
 275049|Farholde Bastion|q|sn|q^94890^Bring Me His Head^41^^s^2548^30.7^49.1^k
 275051|Twilight Barrier|q|sn|q^94768^Bring Me His Head^41^^s^2548^33.4^38^k
@@ -2982,7 +2881,6 @@ ns.data.items = [==[
 275739|Wild Wristguards|q|sn|q^93848^Quest 93848^55^^s^2482^68.9^50.5^k
 275740|Ring of Nature's Cycles|q|sn|q^93848^Quest 93848^55^^s^2482^68.9^50.5^k
 275741|Ketharas' Linked Belt|q|sn|q^93848^Work Well Done^54^^s^2482^68.9^50.5^k
-275827|Wool-Stitched Waistband|q|sn|q^96674^Quest 96674^51^^s^2482^15.8^52.9^k
 275831|Highfeather Bangle|q|sn|q^96252^Quest 96252^53^^s
 275832|Crowfeather Tunic|q|sn|q^95316^Quest 95316^52^^s^2482^48.3^85.8^k
 275837|Felflick's Fire Flicker|q|sn|q^96322^A Revenge Now Bitter^54^^s^2482^49.3^77.2^k
@@ -3006,6 +2904,7 @@ ns.data.items = [==[
 276071|The Black Helm|d|sn|d^289^Marduk Blackpool^0^0^s
 276072|Soulwoven Drape|d|sn|d^289^Vectus^0^0^s
 276073|Band of the Damned|d|sn|d^289^Vectus^0^0^s
+276102|Bladewind|q|sn|q^95912^WANTED: Blademaster Kaijo^37^^s^2548^65.9^81.1^k
 276203|Primitive Fishing Pole|ev|sn|v^255897^Friz Frazzlespark^2548^77.2^52.9^118729^^s~r^2827^5^Powderfuse^f
 276204|Thrash's Trash|ev|sn|v^255897^Friz Frazzlespark^2548^77.2^52.9^61019^^s~r^2827^5^Powderfuse^f
 276332|Abigail's Hope|q|sn|q^97007^Quest 97007^52^h^s^1458^69.6^43.3^k
@@ -3020,6 +2919,7 @@ ns.data.items = [==[
 276397|Hand of the Zealous|d|sn|d^329^Malor the Zealous^37.5^0^w
 276398|Scarlet Malice|d|sn|d^329^Malor the Zealous^29.8^0^w
 276399|Plate of the Scarlet Bastion|d|sn|d^329^Malor the Zealous^28.6^0^w
+276403|Scarlet Bonebreaker|w|sn|m^11120^Crimson Hammersmith^0^s
 276404|Masterwork Crimson Hammer|w|sn|m^11120^Crimson Hammersmith^0^s
 276419|Lightcrest Hammer|w|sn|m^11120^Crimson Hammersmith^0^s
 276434|Black Guard Skullcap|d|sn|d^329^Black Guard Swordsmith^0^0^s
@@ -3038,7 +2938,6 @@ ns.data.items = [==[
 276740|Sentimental Locket|d|sn|d^2994^Katerina the Cleaner^35.3^0^w
 276741|Defias Enforcer's Shoulderpads|d|sn|d^2994^The Questioner^31.9^0^w
 276742|Girdle of Extracted Answers|d|sn|d^2994^The Questioner^30.5^0^w
-276743|Fingerbreaker Stamp|d|sn|d^2994^The Questioner^36.1^0^w
 276744|Zarla's Snack Pouch|d|sn|d^2994^Blazeroar^35.1^0^w
 276745|Beastbond Robe|d||d^2994^Blazeroar^28.6^0^w
 276746|Defias Enforcer's Legguards|d|sn|d^2994^Blazeroar^33.8^0^w
@@ -3047,6 +2946,7 @@ ns.data.items = [==[
 276879|Backroom Bulwark|d|sn|d^230^Phalanx^23.5^0^w
 276884|Verek's Loyal Wraps|Rd|sn|d^230^^0^0^s~R^9042^Verek^0^s
 276904|Shimmerwine Spirits|q|sn|q^96609^Quest 96609^47^^s^1416^18.4^65.8^k
+277011|Cloudy Stormsewn Cuffs|c|sn|c^Tailoring^50^1301440^f
 277117|Savage Gladiator Shoulders|d|n|d^230^Grizzle^19^0^w
 277202|Artifact Seeker's Pendant|q|sn|q^84394^Greater Friend of the Library^50^^s
 277205|Cloak of the Divine Storm|q|n|q^78093^Return to Delgren^22^a^t
@@ -3165,12 +3065,11 @@ ns.data.items = [==[
 282005|Saltwater Shawl|R|n|R^14446^Fingat^^t
 282019|Braided Seer Stones|R|n|R^8298^Akubar the Seer^^t
 282020|Stonegaze Wand|R|n|R^8302^Deatheye^^t
-282027|Scales of the Devourer|u|n|
 282049|Deathmaw's Guise|R|n|R^10077^Deathmaw^^t
 282071|Shin Slicers|R|n|R^9602^Hahk'Zor^^t
 282085|Dragonblood Greatsword|R|n|R^8976^Hematos^^t
 282094|Blackheart's Vest|R|n|R^8283^Slave Master Blackheart^^t
-282704|Shadow Council Apprentice's Mantle|R|n|R^2598^Darbel Montrose^^t
+282632|Scalding Staff|u|n|
 282706|Rotting Meat|R|n|R^2601^Foulbelly^^t
 282716|Imbued Scaled Cuffs|R|n|R^14276^Scargil^0.3^w
 284064|Cliffbreaker's Pauldrons|R|n|R^8215^Grimungous^^t
@@ -3179,12 +3078,10 @@ ns.data.items = [==[
 284070|Dreadwhisper's Touch|u|n|
 284079|High Clerist's Seal|R|n|R^1839^Scarlet High Clerist^^t
 284086|Scarlet Executioner's Guise|R|sn|R^1841^Scarlet Executioner^0^s
-284091|Scarlet Forgemaster's Bindings|u|n|
 284097|Everstaring Abomination Eye|R|n|R^1850^Putridius^^t
 284100|Horseman's Unyielding Shroud|u|n|
 284102|Signet of the Soulless Rider|u|n|
 284104|Cultist's Cuffs|R|sn|R^10827^Deathspeaker Selendre^0^s
-284105|Wildhammer Soldier's Spaulders|u|n|
 284158|Mossflayer Warlord's Girdle|R|sn|R^10822^Warlord Thresh'jin^0^s
 284215|Ancient Lichen Vestments|R|sn|R^7104^Dessecus^0^s
 284228|Vial of Vile Liquid|R|n|R^14340^Alshirr Banebreath^^t
@@ -3243,6 +3140,7 @@ ns.data.items = [==[
 287034|Grove Subjugator's Blade|w|sn|m^255347^Legashi Slayer^0^s
 287035|Demon Worshipper's Necklace|w|n|m^247237^Blackmaw Berserker^^t~m^250023^Blackmaw Thrall^^t
 287036|Satyr's Touch|w|n|m^255247^Swarming Imp^^t~m^255347^Legashi Slayer^^t
+287037|Shaper's Robe|u|n|
 287039|Tattered Explorer's Cuffs|u|n|
 287040|Dinosaur Hide Belt|u|n|
 287041|Time-Forgotten Bindings|u|n|
@@ -3256,6 +3154,7 @@ ns.data.instances = {
 [33]="Shadowfang Keep^dungeon^1421^Silverpine Forest",
 [34]="Stormwind Stockade^dungeon^1429^Elwynn Forest",
 [36]="Deadmines^dungeon^1436^Westfall",
+[43]="Wailing Caverns^dungeon^1413^The Barrens",
 [47]="Razorfen Kraul^dungeon^1413^The Barrens",
 [48]="Blackfathom Deeps^dungeon^1440^Ashenvale",
 [70]="Uldaman^dungeon^1418^Badlands",

@@ -54,6 +54,8 @@ ns.data.names = [==[
 797|5|Rough Leather Gloves
 798|5|Rough Leather Pants
 799|5|Rough Leather Vest
+809|45|Bloodrazor
+810|49|Hammer of the Northern Wind
 811|52|Axe of the Deep Woods
 812|49|Glowing Brightwood Staff
 816|6|Small Hand Blade
@@ -121,6 +123,7 @@ ns.data.names = [==[
 1116||Ring of Pure Silver
 1121|19|Feet of the Lynx
 1154||Belt of the People's Militia
+1155|24|Rod of the Sleepwalker
 1156|17|Lavishly Jeweled Ring
 1161||Militia Shortsword
 1168|54|Skullflame Shield
@@ -157,6 +160,7 @@ ns.data.names = [==[
 1282||Sparkmetal Coif
 1287|10|Giant Tarantula Fang
 1292|20|Butcher's Cleaver
+1296|16|Blackrock Mace
 1299|17|Lesser Belt of the Spire
 1300|15|Lesser Staff of the Spire
 1302||Black Whelp Gloves
@@ -708,6 +712,7 @@ ns.data.names = [==[
 3160||Ironplate Buckler
 3161||Robe of the Keeper
 3166||Ironheart Chain
+3184|15|Hook Dagger
 3185|29|Acrobatic Staff
 3186|25|Viking Sword
 3187|39|Sacrificial Kris
@@ -1089,6 +1094,7 @@ ns.data.names = [==[
 4379|21|Silver-plated Shotgun
 4383|24|Moonsight Rifle
 4430||Ethereal Talisman
+4434|17|Scarecrow Trousers
 4436|18|Jewel-encrusted Sash
 4437|18|Channeler's Staff
 4438|25|Pugilist Bracers
@@ -1101,6 +1107,7 @@ ns.data.names = [==[
 4448|24|Husk of Naraxis
 4449|24|Naraxis' Fang
 4454|23|Talon of Vultros
+4455|28|Raptor Hide Harness
 4456|28|Raptor Hide Belt
 4463|28|Beaded Raptor Collar
 4464|29|Trouncing Boots
@@ -2182,6 +2189,7 @@ ns.data.names = [==[
 8209|42|Tough Scorpid Boots
 8216|43|Big Voodoo Cloak
 8223|34|Blade of the Basilisk
+8224|33|Silithid Ripper
 8225|31|Tainted Pierce
 8226|26|The Butcher
 8245|51|Imperial Red Tunic
@@ -2306,6 +2314,7 @@ ns.data.names = [==[
 9422|38|Shadowforge Bushmaster
 9423|40|The Jackhammer
 9424|36|Ginn-su Sword
+9425|39|Pendulum of Doom
 9426|36|Monolithic Bow
 9427|37|Stonevault Bonebreaker
 9429|39|Miner's Hat of the Deep
@@ -2341,6 +2350,7 @@ ns.data.names = [==[
 9483|44|Flaming Incinerator
 9484|45|Spellshock Leggings
 9485|25|Vibroblade
+9486|23|Supercharger Battle Axe
 9487|24|Hi-Tech Supergun
 9488|23|Oscillating Power Hammer
 9489|26|Gyromatic Icemaker
@@ -2530,6 +2540,7 @@ ns.data.names = [==[
 9921|40|Tracker's Headband
 9927|37|Brigade Bracers
 9935|40|Embossed Plate Shield
+9941|44|Abjurer's Mantle
 9947|43|Chieftain's Belt
 9958|45|Warmonger's Buckler
 9966|40|Embossed Plate Armor
@@ -2573,6 +2584,7 @@ ns.data.names = [==[
 10047|10|Simple Kilt
 10048|14|Colorful Kilt
 10068|46|Righteous Boots
+10072|46|Righteous Gloves
 10073|47|Righteous Helmet
 10078|48|Lord's Crest
 10086|44|Gothic Plate Armor
@@ -3540,6 +3552,7 @@ ns.data.names = [==[
 14170|17|Buccaneer's Mantle
 14173|15|Buccaneer's Cord
 14178|26|Watcher's Cap
+14186|24|Raincaller Mantle
 14189|27|Raincaller Cap
 14193|26|Raincaller Pants
 14329|57|Eternal Boots
@@ -4046,6 +4059,7 @@ ns.data.names = [==[
 15323|45|Percussion Shotgun
 15324|51|Burnside Rifle
 15325|55|Sharpshooter Harquebus
+15331|18|Wrangler's Wristbands
 15335||Briarsteel Shortsword
 15336|22|Wrangler's Leggings
 15341|25|Pathfinder Footpads
@@ -4195,6 +4209,7 @@ ns.data.names = [==[
 15810|20|Short Spear
 15812||Orchid Amice
 15813||Gold Link Belt
+15814||Hameya's Slayer
 15822||Shadowskin Spaulders
 15823||Bricksteel Gauntlets
 15824||Astoria Robes
@@ -5041,6 +5056,7 @@ ns.data.names = [==[
 19057|56|Gloves of the Dawn
 19058|56|Golden Mantle of the Dawn
 19059|56|Argent Shoulders
+19065||Emerald Circle
 19083|55|Frostwolf Legionnaire's Cloak
 19084|55|Stormpike Soldier's Cloak
 19085|55|Frostwolf Advisor's Cloak
@@ -5096,6 +5112,10 @@ ns.data.names = [==[
 19168|60|Blackguard
 19169|60|Nightfall
 19170|60|Ebon Hand
+19287|60|Darkmoon Card: Heroism
+19288|60|Darkmoon Card: Blue Dragon
+19289|60|Darkmoon Card: Maelstrom
+19290|60|Darkmoon Card: Twisting Nether
 19292|29|Last Month's Mutton
 19293|50|Last Year's Mutton
 19302|50|Darkmoon Ring
@@ -6059,9 +6079,13 @@ ns.data.names = [==[
 221344||Personal Spellbook
 221518||Whisper
 226772||Feralheart Sash
+226773||Feralheart Cowl
 226774||Feralheart Galoshes
 226775||Feralheart Wraps
+226776||Feralheart Vest
 226777||Feralheart Hands
+226778||Feralheart Spaulders
+226779||Feralheart Kilt
 226780||Feralheart Cord
 226781||Feralheart Sandals
 226782||Feralheart Bindings
@@ -6095,7 +6119,13 @@ ns.data.names = [==[
 226831||Darkmantle Footpads
 226832||Darkmantle Belt
 226857||Battleboots of Heroism
+226858||Spaulders of Heroism
+226859||Legplates of Heroism
 226860||Crown of Heroism
+226861||Gauntlets of Heroism
+226862||Breastplate of Heroism
+226863||Bracers of Heroism
+226864||Belt of Heroism
 226865||Wristguards of Heroism
 226866||Waistguard of Heroism
 226867||Pauldrons of Heroism
@@ -6105,12 +6135,39 @@ ns.data.names = [==[
 226871||Sabatons of Heroism
 226872||Chestguard of Heroism
 226881||Beastmaster's Treads
+226882||Beastmaster's Pants
 226883||Beastmaster's Gauntlets
+226884||Beastmaster's Mantle
+226885||Beastmaster's Bindings
+226886||Beastmaster's Tunic
+226887||Beastmaster's Cap
+226888||Beastmaster's Belt
 226901||Beastmaster's Helm
 226904||Beastmaster's Chest
+226905||Deathmist Belt
+226906||Deathmist Robe
+226907||Deathmist Bracers
+226908||Deathmist Sandals
+226909||Deathmist Mask
+226910||Deathmist Leggings
+226911||Deathmist Wraps
+226912||Deathmist Mantle
+226929||Sorcerer's Bindings
 226930||Sorcerer's Gauntlets
 226931||Sorcerer's Sandals
+226932||Sorcerer's Robes
+226933||Sorcerer's Leggings
+226934||Sorcerer's Belt
+226935||Sorcerer's Crown
+226936||Sorcerer's Mantle
+226945||Virtuous Robe
+226946||Virtuous Skirt
+226947||Virtuous Crown
+226948||Virtuous Belt
+226949||Virtuous Bracers
 226950||Virtuous Mitts
+226951||Virtuous Mantle
+226952||Virtuous Sandals
 226953||Virtuous Wraps
 226954||Virtuous Cord
 226955||Virtuous Epaulets
@@ -6119,7 +6176,13 @@ ns.data.names = [==[
 226958||Virtuous Hands
 226959||Virtuous Slippers
 226960||Virtuous Gown
+226969||Soulforge Spaulders
+226970||Soulforge Bracers
+226971||Soulforge Belt
+226972||Soulforge Legplates
+226973||Soulforge Breastplate
 226974||Soulforge Warboots
+226975||Soulforge Gauntlets
 226976||Soulforge Greathelm
 226977||Soulforge Bindings
 226978||Soulforge Cord
@@ -6137,7 +6200,14 @@ ns.data.names = [==[
 226990||Soulforge Handguards
 226991||Soulforge Sabatons
 226992||Soulforge Chestguards
+227001||Bindings of The Five Thunders
+227002||Coif of The Five Thunders
+227003||Pauldrons of The Five Thunders
+227004||Vest of The Five Thunders
+227005||Kilt of The Five Thunders
+227006||Gauntlets of The Five Thunders
 227007||Slippers of The Five Thunders
+227008||Cord of The Five Thunders
 227009||Bracers of The Five Thunders
 227010||Sash of The Five Thunders
 227011||Mantle of The Five Thunders
@@ -6148,6 +6218,7 @@ ns.data.names = [==[
 227016||Tunic of The Five Thunders
 227017||Bands of The Five Thunders
 227018||Girdle of The Five Thunders
+227019||Spaulders of The Five Thunders
 227020||Legplates of The Five Thunders
 227021||Face of The Five Thunders
 227022||Fists of The Five Thunders
@@ -6779,6 +6850,7 @@ ns.data.names = [==[
 267090||Semblance of Twilight
 267369||Wolfsbane
 268484||Moonsilver Blade
+268873|55|Defender of the Barkskin
 269501|55|Elven Chain Wristguards
 269502|53|Dwarven Plate
 269503|56|Poacher Boots
@@ -8026,6 +8098,7 @@ ns.data.names = [==[
 276071|54|The Black Helm
 276072|56|Soulwoven Drape
 276073|56|Band of the Damned
+276102||Bladewind
 276105||Scoutmaster's Eyepatch
 276188||Eluvi'ana
 276200|40|Crawler's Clackers
@@ -8050,6 +8123,7 @@ ns.data.names = [==[
 276397|55|Hand of the Zealous
 276398|55|Scarlet Malice
 276399|55|Plate of the Scarlet Bastion
+276403|55|Scarlet Bonebreaker
 276404|55|Masterwork Crimson Hammer
 276419|55|Lightcrest Hammer
 276434|55|Black Guard Skullcap
@@ -8119,6 +8193,7 @@ ns.data.names = [==[
 277008|7|Cloudy Windraveled Pants
 277009|6|Cloudy Windraveled Footwraps
 277010|7|Cloudy Stormsewn Vest
+277011|5|Cloudy Stormsewn Cuffs
 277013|5|Cloudy Stormsewn Cord
 277014|7|Cloudy Stormsewn Leggings
 277016|7|Azure Skyforged Chainmail
@@ -8620,6 +8695,7 @@ ns.data.names = [==[
 282561|37|Siegebreaker's Blaster
 282568|45|Fireflare Handwraps
 282631|44|Xorothian Footwraps
+282632|46|Scalding Staff
 282633|48|Mastrogonde's Sinister Gown
 282636|16|Silkspun Gloves
 282639|16|Emogg's "Crusher"

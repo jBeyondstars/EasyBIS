@@ -220,11 +220,23 @@ function Sources.Describe(id)
         return { category = "unknown", detail = "", percent = "", origin = "f" }
     end
     local category, detail, zone, percent, origin = reader(source)
-    return {
+    local result = {
         category = category, detail = detail or "", zone = zone, percent = percent or "", origin = origin,
         profession = source.kind == "c" and source[2] or nil,
         cost = pvpCost or Cost(source),
     }
+    if category == "quest" and item.groups:find("v", 1, true) then
+        local side = ns.PlayerSide()
+        for _, other in ipairs(item.sources) do
+            if other.kind == "v" and (other[8] == "" or other[8] == side) then
+                local kind, name, place, chance, evidence = READERS.v(other)
+                result.vendor = { category = kind, detail = name, zone = place, percent = chance,
+                    origin = evidence, cost = Cost(other) }
+                break
+            end
+        end
+    end
+    return result
 end
 
 function Sources.Manual()

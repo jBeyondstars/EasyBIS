@@ -20,7 +20,8 @@ class VerifiedSourcesTest(unittest.TestCase):
 
     def test_all_reviewed_acquisitions_are_pre_raid(self):
         reviewed = self.db.verified_sources
-        self.assertEqual(len(reviewed), 93)
+        self.assertEqual(len(reviewed), 98)
+        self.assertTrue({268873, 226778, 226936, 226969, 227003} <= set(reviewed))
         alliance = {270112, 270275, 270276, 272704, 272706, 272708, 272710, *range(272726, 272730),
                     277236, 279931}
         horde = {260196, 270126, 270225, *range(272548, 272554), 272630, 272643, 279932,

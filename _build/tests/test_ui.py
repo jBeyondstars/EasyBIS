@@ -32,8 +32,8 @@ from test_addon import (  # noqa: E402
 
 lupa = test_addon.lupa
 
-EYE_OF_REND = 12587             # a drop of Warchief Rend Blackhand: Enhancement Shaman's fourth PvE head
-THREE_ALTERNATIVES = "EasyBISDB = { altCount = 3 }"   # enough for the Eye of Rend to be displayed
+EYE_OF_REND = 12587             # a drop of Warchief Rend Blackhand: an Enhancement Shaman head alternative
+FOUR_ALTERNATIVES = "EasyBISDB = { altCount = 4 }"   # enough for the Eye of Rend to be displayed
 DRAGONSCALE_HELM = 252605       # Black Dragonscale Helm, Leatherworking 300: Enhancement Shaman's best PvE head
 TOTEM_OF_RAGE = 22395           # Enhancement Shaman's recommended pre-raid relic
 TIMBERMAW_TUNIC = 252484        # crafted, Leatherworking 300
@@ -94,6 +94,133 @@ def open_import(game, source):
 
 @unittest.skipIf(lupa is None, "lupa is not installed")
 class ItemScenarioTest(unittest.TestCase):
+    def test_only_equivalent_rows_share_a_version_group(self):
+        game = Game()
+        def row(item, **fields):
+            return game.lua.table(kind="item", id=item, slot="head", **fields)
+
+        def fold(*rows):
+            result = game.ns.Rows.ItemVersions(game.lua.table_from(rows), game.lua.table())
+            return [(r.id, r.versionCount) for r in result.values()]
+
+        first, second = 19595, 19596  # the two obtainable reputation bracers for different levels
+        self.assertEqual(fold(row(first), row(first)), [(first, None)])
+        self.assertEqual(fold(row(first), row(second), row(second)), [(first, 2)])
+        self.assertEqual(fold(row(first, bis=True), row(second, bis=True)), [(first, None), (second, None)])
+        for fields in ({"custom": True}, {"other": True}, {"option": game.lua.table()},
+                       {"suffix": 42}, {"weaponPartner": 17}):
+            self.assertEqual(fold(row(first), row(second, **fields)), [(first, None), (second, None)])
+
+    def test_darkmantle_turn_in_and_repurchase_show_the_same_forever_id(self):
+        for faction, vendor, locale in (("Alliance", "Deliana", "frFR"), ("Horde", "Mokvar", "enUS")):
+            with self.subTest(faction=faction):
+                game = Game(cls="ROGUE", spec=("ROGUE", 2), faction=faction, locale=locale)
+                browser = game.ns.Browser
+                browser.Open()
+                browser.ShowSlot("head", "pve")
+                window = browser.window
+
+                def caps():
+                    return [frame for frame in window.rows.values() if frame.shown
+                            and frame.data.id in (22005, 226829)]
+
+                primary, = caps()
+                self.assertEqual(primary.data.id, 226829)
+                self.assertTrue(primary.data.bis)
+                self.assertEqual(primary.data.source.detail, "Saving the Best for Last")
+                self.assertEqual(primary.data.source.vendor.detail, vendor)
+                self.assertIsNone(primary.data.versionCount)
+                game.stub.itemNames[226829] = "Darkmantle Cap"
+                game.stub.modifier = True
+                game.stub.run(primary, "OnClick")
+                self.assertIn("item:226829", game.stub.linked)
+                self.assertEqual(len(caps()), 1)
+                game.stub.modifier = False
+                for category in ("quest", "vendor"):
+                    browser.ShowSource(category, "pve")
+                    frame, = caps()
+                    self.assertEqual((frame.data.id, frame.data.source.category), (226829, category))
+                    self.assertTrue(frame.data.bis)
+                self.assertIsNone(game.ns.Index.ForItem(22005))
+
+    def test_combat_pvp_stealth_helm_shares_warbears_rank(self):
+        for faction, locale in (("Alliance", "frFR"), ("Horde", "enUS")):
+            with self.subTest(faction=faction):
+                game = Game(cls="ROGUE", spec=("ROGUE", 2), faction=faction, locale=locale)
+                ns = game.ns
+                ns.SetPhase(ns, 0)
+                ns.SetPvPRewards(ns, "pvp", False)
+                ns.SetOption(ns, "listAlts", False)
+                ns.Browser.Open()
+                ns.Browser.ShowSlot("head", "pvp")
+
+                def rows():
+                    return {f.data.id: f for f in ns.Browser.window.rows.values() if f.shown and f.data.id}
+
+                shown = rows()
+                self.assertEqual(set(shown), {252485, 226829})
+                self.assertEqual(strip_colors(shown[226829].rank.text), ns.L.RANK_TIE)
+                self.assertIsNone(shown[226829].data.ratio)
+                for frame in shown.values():
+                    self.assertIn("+2", frame.data.why)
+                    self.assertIn("12", frame.data.why)
+                hits = ns.Index.ForItem(226829)
+                self.assertTrue(any(h.bis for h in hits.values() if h["class"] == "ROGUE"
+                                    and h.spec == 2 and h.list == "pvp"))
+                for spec, mode in ((1, "pvp"), (3, "pvp"), (2, "pve")):
+                    self.assertIsNone(ns.Ladders.For("ROGUE", spec, mode).head.coBest)
+                    self.assertNotEqual(ns.Notes.For(226829, "ROGUE", spec, mode, "head"),
+                                        ns.Notes.For(226829, "ROGUE", 2, "pvp", "head"))
+
+                ns.SetPhase(ns, 1)
+                self.assertFalse(set(rows()) & {252485, 226829})
+                ns.SetAlternatives(ns, 6)
+                ns.SetOption(ns, "listAlts", True)
+                self.assertEqual(strip_colors(rows()[226829].rank.text), ns.L.RANK_STEALTH)
+                self.assertFalse(rows()[226829].data.tie)
+                ns.SetPhase(ns, 0)
+                ns.SetOption(ns, "seenOnly", True)
+                self.assertNotIn(252485, rows())
+                self.assertEqual(strip_colors(rows()[226829].rank.text), ns.L.RANK_BIS)
+
+    def test_holy_priest_wrist_note_in_the_raid_list(self):
+        for faction in ("Alliance", "Horde"):
+            for locale, phrase in (("frFR", "8 mana toutes les 5 s"), ("enUS", "8 mana per 5 sec")):
+                game = Game(cls="PRIEST", spec=("PRIEST", 2), faction=faction, locale=locale, saved=WITH_PVP)
+                game.ns.Browser.Open()
+                game.ns.Browser.ShowSlot("wrist", "pve")
+                frames = [f for f in game.ns.Browser.window.rows.values() if f.shown
+                          and f.data.id in (19595, 226949, 226953)]
+                self.assertEqual({f.data.id for f in frames}, {19595, 226949, 226953})
+                for frame in frames:
+                    self.assertTrue(frame.why.shown)
+                    self.assertIn(phrase, frame.data.why)
+                    self.assertIn("Whipvine Cord", frame.data.why)
+                    for spec, mode in ((1, "pve"), (2, "pvp"), (3, "pve")):
+                        self.assertNotEqual(game.ns.Notes.For(frame.data.id, "PRIEST", spec, mode, "wrist"),
+                                            frame.data.why)
+                game.ns.SetOption(game.ns, "listAlts", False)
+                shown = {f.data.id: strip_colors(f.rank.text) for f in game.ns.Browser.window.rows.values()
+                         if f.shown and f.data.id}
+                standalone = game.ns.L.RANK_BIS_STANDALONE
+                self.assertEqual(shown, {226949: game.ns.L.RANK_BIS_SET, 19595: standalone})
+                self.assertTrue(any(standalone in right for _, right in game.lines(19595)))
+
+    def test_obtainable_dryad_levels_can_still_be_compared(self):
+        game = Game(cls="PRIEST", spec=("PRIEST", 1),
+                    saved="EasyBISDB = { altCount = 6, pvpRewards = { pve = true } }")
+        browser = game.ns.Browser
+        browser.Open()
+        browser.ShowSlot("wrist", "pve")
+        window = browser.window
+        primary = next(f for f in window.rows.values() if f.shown and f.data.id == 19595)
+        self.assertIn("[+] 2 versions", primary.sub.text)
+        game.stub.run(primary, "OnClick")
+        self.assertTrue(any(f.shown and f.data.id == 19596 and "#19596" in f.sub.text
+                            for f in window.rows.values()))
+        game.stub.run(primary, "OnClick")
+        self.assertFalse(any(f.shown and f.data.id == 19596 for f in window.rows.values()))
+
     def test_dungeon_button_fits_its_label_in_both_locales(self):
         for locale in ("enUS", "frFR"):
             with self.subTest(locale=locale):
@@ -575,17 +702,43 @@ class WindowTest(unittest.TestCase):
                 fourth = next((e for e in alternatives if e.fourth_option), None)
                 if fourth:
                     displayed.insert(3, fourth)
-            for entry in displayed:
+            stealth = test_addon.combat_stealth_choice(token, spec, mode, slot, visible[slot])
+            if stealth and best[0].item_id == 252485 and stealth not in displayed:
+                displayed.insert(1, stealth)
+            contexts = []
+            if best and slot in ladders.audited_gear.ARMOR:
+                plain = ladders.visible(slots[slot], flt)
+                solo = lead(plain)
+                before = next((e for e in plain if e.item_id == best[0].item_id), None)
+                if solo and before and solo.item_id != before.item_id and (before.stored < solo.stored
+                        or getattr(slots["shoulder"], "raid_trials", ())):
+                    alternative = next(e for e in visible[slot] if e.item_id == solo.item_id)
+                    contexts = [best[0], alternative]
+                    if alternative not in displayed:
+                        displayed.append(alternative)
+
+            def collapsed(entries, best=(), duel=()):
+                # The window shows the highest-ranked version of a name in each weapon style.
+                groups = {}
+                for entry in entries:
+                    if entry not in duel:
+                        key = (self.db.items[entry.shown(side)]["name"], entry.suffix)
+                        groups.setdefault(key, []).append(entry)
+                hidden = {entry for group in groups.values() if not any(e in best or e in contexts for e in group[1:])
+                          for entry in group[1:]}
+                return [entry for entry in entries if entry not in hidden]
+
+            for entry in collapsed(displayed, best, duel):
                 if entry in best:
                     gap = None if entry in duel or entry.recommended else 0
-                elif entry.unscored or entry in duel:
+                elif entry.unscored or entry in duel or entry == stealth:
                     gap = None
                 else:
                     gap = self.gap(entry.stored / 10, best[1 if entry.paired_with else 0].stored / 10)
                 rows.append(("item", entry.shown(side), slot, entry in best, gap))
             if alts and other.get(slot):
                 rows.append(("note", None, slot, None, None))
-                for entry in other[slot]:
+                for entry in collapsed(other[slot]):
                     rows.append(("item", entry.shown(side), slot, False, other_gap(slot, entry)))
             elif slot == "off" and two_hand:
                 rows.append(("note", None, slot, None, None))
@@ -687,7 +840,7 @@ class WindowTest(unittest.TestCase):
     # -- what a row says --------------------------------------------------------------------
 
     def test_item_row_texts(self):
-        game = Game(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
+        game = Game(spec=ENHANCEMENT, saved=FOUR_ALTERNATIVES)
         game.stub.itemNames[DRAGONSCALE_HELM] = "Black Dragonscale Helm"
         game.stub.itemNames[EYE_OF_REND] = "Eye of Rend"
         game.ns.Browser.Open()
@@ -705,12 +858,12 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(row.height, ONE_LINE)
         self.assertFalse(row.remove.shown)
 
-        fourth = self.frames(game)[3]
-        self.assertEqual(fourth.name.text, "|cffa335eeEye of Rend|r")
-        self.assertRegex(strip_colors(fourth.rank.text), r"^-\d+%$")
-        self.assertLess(fourth.bar.width, BAR, "an alternative's bar is shorter")
-        self.assertEqual(fourth.sourceIcon.texture, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
-        self.assertEqual(strip_colors(fourth.detail.text), "Warchief Rend Blackhand - Blackrock Spire (15%)",
+        eye = next(frame for frame in self.frames(game) if frame.data.id == EYE_OF_REND)
+        self.assertEqual(eye.name.text, "|cffa335eeEye of Rend|r")
+        self.assertRegex(strip_colors(eye.rank.text), r"^-\d+%$")
+        self.assertLess(eye.bar.width, BAR, "an alternative's bar is shorter")
+        self.assertEqual(eye.sourceIcon.texture, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
+        self.assertEqual(strip_colors(eye.detail.text), "Warchief Rend Blackhand - Blackrock Spire (15%)",
                          "a drop counted in Forever wears no sign")
         third = self.frames(game)[2]
         self.assertEqual(strip_colors(third.name.text), "Skyfury Helm")
@@ -728,8 +881,8 @@ class WindowTest(unittest.TestCase):
         self.assertTrue(row.kind.shown)
         self.assertEqual(strip_colors(row.kind.text), "Crafted")
         self.assertEqual(strip_colors(row.rank.text), "BIS")
-        self.assertEqual(strip_colors(fourth.kind.text), "Dungeon")
-        self.assertEqual(fourth.detail.text, "Warchief Rend Blackhand - Blackrock Spire (15%)")
+        self.assertEqual(strip_colors(eye.kind.text), "Dungeon")
+        self.assertEqual(eye.detail.text, "Warchief Rend Blackhand - Blackrock Spire (15%)")
 
     def test_rows_use_larger_fonts(self):
         """A row's texts are the game's own fonts made larger, so the list reads at a glance."""
@@ -1212,7 +1365,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve"))
 
     def test_source_and_zone_filters(self):
-        game = self.open(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
+        game = self.open(spec=ENHANCEMENT, saved=FOUR_ALTERNATIVES)
         window, state = game.ns.Browser.window, game.ns.Browser.state
         everything = self.shown_rows(game)
 
@@ -1246,7 +1399,7 @@ class WindowTest(unittest.TestCase):
         state.zone = "A zone nobody has"
         game.ns.SetOption(game.ns, "minimap", False)
         self.assertIsNone(state.zone)
-        self.assertEqual(self.shown_rows(game), self.reference_rows("PRIEST", 2, "pve", count=3))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("PRIEST", 2, "pve", count=4))
 
     def test_nothing_to_show(self):
         game = self.open(spec=ENHANCEMENT)
@@ -1701,10 +1854,11 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(game.ns.Sources.OriginName("t"), "Questie's data")
         self.assertEqual(game.ns.Sources.OriginMark("t"), "*")
         self.assertEqual(game.ns.Sources.OriginRemark("t"), "* Source from Questie's database, not confirmed in Forever.")
-        sash = describe(226772)   # a set piece sold in Ironforge and in Orgrimmar: the vendor of the player's side
-        self.assertEqual((sash.category, sash.detail, sash.zone, sash.origin), ("vendor", "Deliana", "Map 1455", "t"))
+        sash = describe(226772)
+        self.assertEqual((sash.category, sash.detail, sash.origin), ("quest", "Just Compensation", "f"))
+        self.assertEqual((sash.vendor.category, sash.vendor.detail, sash.vendor.zone), ("vendor", "Deliana", "Map 1455"))
         sash = Game(faction="Horde").ns.Sources.Describe(226772)
-        self.assertEqual((sash.category, sash.detail, sash.zone), ("vendor", "Mokvar", "Map 1454"))
+        self.assertEqual((sash.vendor.category, sash.vendor.detail, sash.vendor.zone), ("vendor", "Mokvar", "Map 1454"))
         # a picture per category; a crafted item gets its profession's
         self.assertEqual(game.ns.Sources.Icon("vendor"), ("Interface\\GossipFrame\\VendorGossipIcon", False))
         self.assertEqual(game.ns.Sources.Icon(tunic.category, tunic.profession),
@@ -1825,7 +1979,7 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(any(line.startswith("Score ") for line in lines), "no score in its tooltip either")
 
     def test_tooltip_opens_beside_the_window(self):
-        game = Game(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
+        game = Game(spec=ENHANCEMENT, saved=FOUR_ALTERNATIVES)
         game.stub.itemNames[EYE_OF_REND] = "Eye of Rend"
         game.ns.Browser.Open()
         window, tooltip = game.ns.Browser.window, game.lua.globals().GameTooltip
@@ -1915,7 +2069,7 @@ class WindowTest(unittest.TestCase):
 
     def test_add_an_item_by_hand(self):
         crown, blade, potion = 990001, 990002, 990003
-        game = Game(spec=ENHANCEMENT, saved=THREE_ALTERNATIVES)
+        game = Game(spec=ENHANCEMENT, saved=FOUR_ALTERNATIVES)
         stub = game.stub
         stub.equipLocs[crown], stub.itemNames[crown] = "INVTYPE_HEAD", "Crown of Tests"
         stub.equipLocs[blade], stub.itemNames[blade] = "INVTYPE_WEAPON", "Blade of Tests"
@@ -1938,7 +2092,7 @@ class WindowTest(unittest.TestCase):
         self.assertIn("is not something to wear", dialog.result.text)
         self.assertFalse(add.Submit(str(EYE_OF_REND))[0])
         self.assertIn("is already in this list", dialog.result.text)
-        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve", count=3))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve", count=4))
 
         # typed by name, with the button
         dialog.box.text = "Crown of Tests"
@@ -1977,7 +2131,7 @@ class WindowTest(unittest.TestCase):
         self.assertNotIn(crown, [r[1] for r in self.shown_rows(game)])
         self.assertEqual(game.lines(crown), [])
         game.ns.Custom.Remove("SHAMAN", 2, "pve", blade)
-        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve", count=3))
+        self.assertEqual(self.shown_rows(game), self.reference_rows("SHAMAN", 2, "pve", count=4))
 
         # dropped on the dialog; with the window on the off hand, a one-hander goes there
         game.ns.Browser.state.slot = "off"

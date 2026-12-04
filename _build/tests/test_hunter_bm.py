@@ -118,7 +118,7 @@ class HunterBmTest(unittest.TestCase):
         # Wildstalker's Gauntlets (273901), of the Artisan's Tier, count from the first raids' phase
         # (phases.RAID_LIMITS, 2026-12-02): Theramore Gloves and Gauntlets of Accuracy lead before it.
         for side, gloves in (("a", 271948), ("h", 18349)):
-            expected = {"hands": gloves, "back": 13340, "waist": 272397, "neck": 15411, "wrist": 18375}
+            expected = {"hands": gloves, "back": 13340, "waist": 272397, "neck": 15411, "wrist": 226885 if side == "a" else 18375}
             if "feet" in hunter_bm.read()["slots"]:
                 expected["feet"] = 226881
             flt = (side, False, False, 0, False, 6)

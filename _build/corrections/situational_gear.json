@@ -73,5 +73,84 @@
       "source": ["d", "329", "Ramstein the Gorger", "", "0", "k"]
     },
     "evidence": "https://www.wowhead.com/forever/item=13515"
+  },
+  {
+    "id": 268873,
+    "name": "Defender of the Barkskin",
+    "mode": "pve",
+    "slot": "trinket",
+    "en": "Summons a fighting and healing ancestor for 20 sec. Requires Exalted with Barkskin Burrow. Pairs with Defender of the Timbermaw.",
+    "fr": "Invoque un ancêtre qui combat et soigne pendant 20 s. Requiert Exalté auprès de Barkskin Burrow. Forme un ensemble avec Defender of the Timbermaw.",
+    "specs": ["DRUID 3", "PALADIN 1", "PRIEST 1", "PRIEST 2", "SHAMAN 3"],
+    "missing_trinket": {
+      "group": "v",
+      "flags": "sU",
+      "required_level": 55,
+      "source": ["v", "256629", "Dala Fairmaw", "2482", "21", "78.4", "263439:25", "", "s"]
+    },
+    "evidence": "https://foreverdb.net/item/268873"
+  },
+  {
+    "id": 19287,
+    "name": "Darkmoon Card: Heroism",
+    "mode": "pve",
+    "slot": "trinket",
+    "en": "Melee hits can heal you for 158–238. The effect occurs twice as often in strongholds and cities.",
+    "fr": "Les coups de mêlée peuvent vous rendre 158 à 238 PV. L’effet se déclenche deux fois plus souvent dans les forteresses et les villes.",
+    "specs": ["DRUID 2", "DRUID 4", "PALADIN 2", "PALADIN 3", "ROGUE 1", "ROGUE 2", "ROGUE 3", "SHAMAN 2", "WARRIOR 1", "WARRIOR 2", "WARRIOR 3"],
+    "missing_trinket": {
+      "group": "q",
+      "flags": "U",
+      "required_level": 60,
+      "source": ["q", "7928", "Darkmoon Warlords Deck", "60", "", "k"]
+    },
+    "evidence": "https://foreverdb.net/item/19287"
+  },
+  {
+    "id": 19288,
+    "name": "Darkmoon Card: Blue Dragon",
+    "mode": "pve",
+    "slot": "trinket",
+    "en": "Successful spellcasts have a 3% chance to grant 150 Spirit for 15 sec.",
+    "fr": "Chaque sort réussi a 3 % de chances de conférer 150 d’Esprit pendant 15 s.",
+    "specs": ["DRUID 3", "PALADIN 1", "PRIEST 1", "PRIEST 2", "SHAMAN 3"],
+    "missing_trinket": {
+      "group": "q",
+      "flags": "U",
+      "required_level": 60,
+      "source": ["q", "7907", "Darkmoon Beast Deck", "60", "", "k"]
+    },
+    "evidence": "https://foreverdb.net/item/19288"
+  },
+  {
+    "id": 19289,
+    "name": "Darkmoon Card: Maelstrom",
+    "mode": "pve",
+    "slot": "trinket",
+    "en": "Melee hits can deal 200–300 Nature damage, doubled against aquatic enemies.",
+    "fr": "Les coups de mêlée peuvent infliger 200 à 300 dégâts de Nature, doublés contre les ennemis aquatiques.",
+    "specs": ["DRUID 2", "DRUID 4", "PALADIN 2", "PALADIN 3", "ROGUE 1", "ROGUE 2", "ROGUE 3", "SHAMAN 2", "WARRIOR 1", "WARRIOR 2", "WARRIOR 3"],
+    "missing_trinket": {
+      "group": "q",
+      "flags": "U",
+      "required_level": 60,
+      "source": ["q", "7929", "Darkmoon Elementals Deck", "60", "", "k"]
+    },
+    "evidence": "https://foreverdb.net/item/19289"
+  },
+  {
+    "id": 19290,
+    "name": "Darkmoon Card: Twisting Nether",
+    "mode": "pve",
+    "slot": "trinket",
+    "en": "On death, grants a 10% chance to resurrect with 20% health and mana.",
+    "fr": "À la mort, confère 10 % de chances de ressusciter avec 20 % des PV et du mana.",
+    "missing_trinket": {
+      "group": "q",
+      "flags": "U",
+      "required_level": 60,
+      "source": ["q", "7927", "Darkmoon Portals Deck", "60", "", "k"]
+    },
+    "evidence": "https://foreverdb.net/item/19290"
   }
 ]

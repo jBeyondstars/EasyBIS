@@ -20,16 +20,20 @@ class SituationalGearTest(unittest.TestCase):
         cls.db = fdb.load(BUILD / "cache" / "ForeverDB")
         gear.include(cls.db)
 
+    def original_trinkets(self, cls, index):
+        return tuple(i for i in gear.item_ids(cls, index, "pve", "trinket")
+                     if i in (19812, 13209, 11810, 17774))
+
     def test_dawn_rewards_are_scoped_to_offensive_profiles_and_the_same_equip_limit(self):
-        self.assertEqual(gear.item_ids("PALADIN", 3, "pve", "trinket"), (19812, 13209))
+        self.assertEqual(self.original_trinkets("PALADIN", 3), (19812, 13209))
         for player_class, index, wanted in (
                 ("DRUID", 4, 13209), ("HUNTER", 2, 13209), ("ROGUE", 3, 13209),
                 ("SHAMAN", 2, 13209), ("DRUID", 1, 19812), ("PALADIN", 4, 19812),
                 ("PRIEST", 3, 19812), ("MAGE", 2, 19812), ("WARLOCK", 3, 19812)):
             with self.subTest(player_class=player_class, index=index):
-                self.assertEqual(gear.item_ids(player_class, index, "pve", "trinket"), (wanted,))
+                self.assertEqual(self.original_trinkets(player_class, index), (wanted,))
         for player_class, index in (("DRUID", 3), ("PALADIN", 1), ("PRIEST", 1), ("PRIEST", 2), ("SHAMAN", 3)):
-            self.assertEqual(gear.item_ids(player_class, index, "pve", "trinket"), ())
+            self.assertEqual(self.original_trinkets(player_class, index), ())
         self.assertEqual(self.db.quest_places[5213], (329, "u"))
         for item in (19812, 13209):
             self.assertEqual(self.db.gear[item]["stats"], {})
@@ -38,9 +42,9 @@ class SituationalGearTest(unittest.TestCase):
             self.assertEqual(self.db.items[item]["side"], "")
 
     def test_defensive_and_threat_options_keep_their_tested_role_and_slot(self):
-        self.assertEqual(gear.item_ids("DRUID", 2, "pve", "trinket"), (11810, 17774))
-        self.assertEqual(gear.item_ids("PALADIN", 2, "pve", "trinket"), (11810,))
-        self.assertEqual(gear.item_ids("WARRIOR", 3, "pve", "trinket"), (11810, 13209))
+        self.assertEqual(self.original_trinkets("DRUID", 2), (11810, 17774))
+        self.assertEqual(self.original_trinkets("PALADIN", 2), (11810,))
+        self.assertEqual(self.original_trinkets("WARRIOR", 3), (11810, 13209))
         self.assertEqual(gear.item_ids("WARRIOR", 3, "pve", "off"), (1168,))
         self.assertEqual(gear.item_ids("PALADIN", 2, "pve", "off"), ())
         self.assertEqual(gear.item_ids("WARRIOR", 3, "pve", "main"), ())
@@ -194,7 +198,7 @@ class SituationalGearClientTest(unittest.TestCase):
                         boots = next(pick for pick in balance.alts.values() if pick.id == 13954)
                         self.assertTrue(ladders.HasFlag(boots.entry, "j"))
                         restoration = ladders.Compute(data, 3, "pve", flt).feet.best[1]
-                        self.assertEqual(restoration.id, 13954)
+                        self.assertEqual(restoration.id, 226781)  # Feralheart Boots with the equipped set.
                         self.assertFalse(ladders.HasFlag(restoration.entry, "k"))
 
     def test_combat_rogue_hand_of_justice_is_bis_only_with_a_comparable_score(self):
@@ -363,7 +367,10 @@ class SituationalGearClientTest(unittest.TestCase):
                     rows = [row for row in browser.window.rowData.values() if row.kind == "item"]
                     added = self.target_options("DRUID", 2, "pve") | {22321}
                     self.assertTrue(all(row.level and not row.bis for row in rows if row.id in added))
-                    # The measured Threat option joins the two existing situational recommendations.
+                    # Independent conditional cards stay alongside the measured threat option and ordered bear picks.
+                    cards = {19287, 19289, 19290}
+                    self.assertTrue(cards <= {row.id for row in rows})
+                    added |= cards
                     self.assertEqual(sum(row.id not in added for row in rows), 1 + count + 3)
                     self.assertEqual(rows[2].id, 272437)
                     self.assertEqual(rows[2].option.label, "Threat")

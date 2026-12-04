@@ -179,8 +179,8 @@ local function TrackedSlots(state, withAlts)
                 -- ahead: the pieces the player has among those this list ranks before the one being added
                 local room, ahead = ns.PAIRED[slot] and 2 or 1, 0
                 -- The picks of a slot are added best first. unranked: a piece the list gives no place of its own.
-                local function Add(id, best, option, unranked)
-                    local pick = { id = id, list = list.key, option = option }
+                local function Add(id, best, option, unranked, bisContext)
+                    local pick = { id = id, list = list.key, option = option, bisContext = bisContext }
                     if best then
                         slotGoals[id] = true
                         copies[id] = (copies[id] or 0) + 1
@@ -210,13 +210,15 @@ local function TrackedSlots(state, withAlts)
                     for rank, sample in ns.Rows.AoePicks(aoe[slot] or {}, withAlts) do Add(sample[1], rank == 1) end
                 elseif ladder then
                     local picks = ladder[slot]
-                    for _, pick in ipairs(picks.best) do Add(pick.id, true, pick.option) end
+                    for _, pick in ipairs(picks.best) do Add(pick.id, true, pick.option, false, pick.bisContext) end
                     for _, id in ipairs(ns.Custom.List(state.class, state.spec, list.key, slot)) do
                         if not slotGoals[id] then Add(id, true, nil, true) end
                     end
                     if withAlts then
-                        for _, pick in ipairs(ns.Ladders.DisplayAlts(picks, true)) do
-                            Add(pick.id, false, pick.option, ns.Ladders.HasFlag(pick.entry, "x"))
+                        for _, pick in ipairs(ns.Ladders.DisplayPicks(picks, true)) do
+                            if pick ~= picks.best[1] and pick ~= picks.best[2] then
+                                Add(pick.id, false, pick.option, ns.Ladders.HasFlag(pick.entry, "x"), pick.bisContext)
+                            end
                         end
                     end
                 end
@@ -278,7 +280,7 @@ function Dungeons.For(state)
 
     local function Piece(slot, rank, pick, best)
         return { id = pick.id, suffix = pick.suffix, slot = slot, rank = rank, best = best, option = pick.option, list = pick.list,
-            owned = ns.Sources.Owned(pick.id, pick.copy),
+            bisContext = pick.bisContext, owned = ns.Sources.Owned(pick.id, pick.copy),
             source = ns.Items.Get(pick.id) and ns.Sources.Describe(pick.id) or ns.Sources.Manual() }
     end
 

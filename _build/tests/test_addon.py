@@ -75,6 +75,13 @@ def visible_duel(token, spec, mode, slot, entries, flt):
     return [by_id[i] for i in ids] if all(i in by_id for i in ids) else []
 
 
+def combat_stealth_choice(token, spec, mode, slot, entries):
+    if (token, spec, mode, slot) == ("ROGUE", 2, "pvp", "head"):
+        helms = [e for e in entries if e.item_id in (226829, 252485)]
+        if [e.item_id for e in helms] == [252485, 226829]:
+            return helms[1]
+
+
 def toc_files() -> list[Path]:
     files = []
     for line in (ADDON / "EasyBIS.toc").read_text(encoding="utf-8").splitlines():
@@ -157,11 +164,14 @@ class AddonTest(unittest.TestCase):
             best, alternatives = ladders.picks(slot, entries, count)
             out[slot] = ([e.shown(side) for e in best], [e.shown(side) for e in alternatives])
             out["options"][slot] = [e.shown(side) for e in visible_duel(token, spec, mode, slot, entries, flt)]
-            # Only equal, comparable scores count as a tie.
             out["ties"][slot] = {e.shown(side) for e in alternatives
                                  if not e.unscored and not e.estimated and any(
                                      not b.unscored and not b.estimated and e.stored == b.stored
                                      and e.paired_with == b.paired_with for b in best)}
+            stealth = combat_stealth_choice(token, spec, mode, slot, entries)
+            if stealth and out[slot][0] == [252485]:
+                out["ties"][slot].add(stealth.item_id)
+                out["options"][slot].append(stealth.item_id)
         shown = 1 + count
         out["other"] = {slot: [e.shown(side) for e in ladders.first_with_options(entries, shown)]
                         for slot, entries in (("main", other_main), ("off", other_off))}
@@ -252,7 +262,8 @@ class AddonTest(unittest.TestCase):
             fallback = game.ns.Ladders.Compute(data, 1, "pve", flt)
             self.assertEqual((fallback.main.best[1].id, fallback.off.best[1].id), (2243, 18316))
             rules[key] = True
-            for (seen, reward, expected) in ((True, False, 13964),
+            # Both weapons are now observed in Forever, so the exact duel survives the observation filter.
+            for (seen, reward, expected) in ((True, False, 13937),
                                              (False, True, 20069 if side == "a" else 20220)):
                 flt.seenOnly, flt.pvpRewards, flt.rankCap = seen, reward, None
                 self.assertEqual(game.ns.Ladders.Compute(data, 1, "pve", flt).main.best[1].id, expected)
@@ -364,6 +375,7 @@ class AddonTest(unittest.TestCase):
                 self.assertTrue(all(pick.entry.rank <= 6 for pick in picks), slot)
         head = game.ns.Ladders.For("PRIEST", 3, "pvp").head.best[1]
         self.assertEqual(self.db.items[head.id]["name"], "Virtuous Cowl", "a second dungeon set's, read in the game on 2026-11-30")
+        game.ns.SetAlternatives(game.ns, 3)  # The Premier helm ties the second alternative on its own stats.
         alternatives = [pick.id for pick in game.ns.Ladders.For("PRIEST", 3, "pvp").head.alts.values()]
         self.assertIn(272814, alternatives, "Premier Voidcloth Diadem, the Alliance honor helm, with no rank")
         self.assertEqual(game.ns.Sources.Describe(272814).detail, "Captain Dirgehammer")
@@ -373,7 +385,7 @@ class AddonTest(unittest.TestCase):
     def test_shadow_pvp_lists_only_the_players_premier_helm(self):
         for faction, own, opposing in (("Alliance", 272814, 272562), ("Horde", 272562, 272814)):
             with self.subTest(faction=faction):
-                game = Game(cls="PRIEST", faction=faction, saved="EasyBISDB = { availableNow = true }")
+                game = Game(cls="PRIEST", faction=faction, saved="EasyBISDB = { availableNow = true, altCount = 3 }")
                 head = game.ns.Ladders.For("PRIEST", 3, "pvp").head
                 # Virtuous Cowl, of the second dungeon set, is ahead of it since the game was read on 2026-11-30
                 self.assertEqual([pick.id for pick in head.best.values()], [226957])
@@ -1926,6 +1938,7 @@ class DungeonsTest(unittest.TestCase):
         for faction, quest in (("Alliance", "Maxwell's Mission"), ("Horde", "Warlord's Command")):
             with self.subTest(faction=faction):
                 game = Game(cls="PRIEST", faction=faction)
+                game.ns.SetAlternatives(game.ns, 3)  # The two verified Virtuous cuffs precede the shackles.
                 model = self.model(game, "PRIEST", 1)
                 entries = [entry for run in model.runs.values() if run.key == "229:l"
                            for entry in run.entries.values() if entry.piece.id == 13958]

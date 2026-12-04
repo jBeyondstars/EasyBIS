@@ -103,7 +103,7 @@ local function Links(picks, rank)
     local links = {}
     for _, pick in ipairs(picks) do
         local link = ns.Items.Link(pick.id, pick.suffix)
-        local label = pick.option and pick.option.label or rank
+        local label = ns.Ladders.BisLabel(pick.bisContext) or pick.option and pick.option.label or rank
         links[#links + 1] = label and (label .. " " .. link) or link
     end
     return table.concat(links, " ")
@@ -136,7 +136,11 @@ local function ListCommand(rest)
     for _, slot in ipairs(ns.SLOTS) do
         local picks = slots[slot]
         local text
-        if picks.options then
+        if picks.standalone then
+            text = Links({ picks.best[1], picks.standalone })
+        elseif picks.coBest then
+            text = Links(picks.best, L.RANK_BIS) .. "  " .. Links({ picks.coBest }, L.RANK_TIE)
+        elseif picks.options then
             text = Links(picks.best, L.RANK_BIS)
         elseif picks.best[1] then
             text = "|cffffd100" .. L.RANK_BIS .. "|r " .. Links(picks.best)
@@ -146,7 +150,14 @@ local function ListCommand(rest)
             text = L.LIST_EMPTY
         end
         -- the alternatives, then the weapons of the other style
-        local alternatives = Links(ns.Ladders.DisplayAlts(picks, true), picks.options and L.RANK_ALT)
+        local alts = ns.Ladders.DisplayAlts(picks, true)
+        local shown = picks.standalone or picks.coBest
+        if shown then
+            local others = {}
+            for _, pick in ipairs(alts) do if pick ~= shown then others[#others + 1] = pick end end
+            alts = others
+        end
+        local alternatives = Links(alts, picks.options and L.RANK_ALT)
         if picks.other[1] then
             alternatives = (alternatives ~= "" and alternatives .. " " or "") .. Links(picks.other)
         end

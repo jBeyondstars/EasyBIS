@@ -44,9 +44,12 @@ local SEPARATOR = " |cff808080·|r "
 -- How much a spec wants an item for a list: the highest of its hits counts.
 local ADDED, ALT, RECOMMENDED, BIS = 1, 2, 3, 4
 local THREAT, MITIGATION = 5, 6
+local STANDALONE, SET = 7, 8
 
 local function RankText(status)
     local rank = status.rank
+    if rank == SET then return BIS_COLOR .. L.RANK_BIS_SET .. "|r" end
+    if rank == STANDALONE then return BIS_COLOR .. L.RANK_BIS_STANDALONE .. "|r" end
     if rank == THREAT then return BIS_COLOR .. L.RANK_THREAT .. "|r" end
     if rank == MITIGATION then return BIS_COLOR .. L.RANK_MITIGATION .. "|r" end
     if rank == BIS then return BIS_COLOR .. L.RANK_BIS .. "|r" end
@@ -109,6 +112,7 @@ function Tooltip.BuildLines(id, link)
     local perSpec, memberships = {}, {}
     for _, hit in ipairs(hits or {}) do
         local rank = hit.custom and ADDED or hit.recommended and RECOMMENDED or hit.bis and BIS or ALT
+        if hit.bisContext then rank = hit.bisContext == "set" and SET or STANDALONE end
         if hit.option then rank = hit.option.sign == 1 and THREAT or MITIGATION end
         local shown = ns:ListShown(hit.list) and (not onlyClass or hit.class == onlyClass)
             and (not suffix or not hit.suffix or hit.suffix == suffix)

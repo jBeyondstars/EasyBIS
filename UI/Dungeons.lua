@@ -340,11 +340,12 @@ local function FillChip(chip, run, entry)
     chip.icon.border:ClearAllPoints()
     chip.icon.border:SetPoint("LEFT", chip, "LEFT", 2 + inset, 0)
     chip.name:SetText(FillIcon(chip.icon, piece, entry.quest ~= nil))
-    chip.tag:SetText(piece.option and piece.option.label or L.RANK_ALT)
-    chip.tag:SetShown(piece.option ~= nil or not piece.best)
+    local label = ns.Ladders.BisLabel(piece.bisContext) or (piece.option and piece.option.label)
+    chip.tag:SetText(label or L.RANK_ALT)
+    chip.tag:SetShown(label ~= nil or not piece.best)
     chip.name:ClearAllPoints()
     chip.name:SetPoint("TOPLEFT", chip, "TOPLEFT", ICON + 10, -3)
-    if piece.best and not piece.option then
+    if piece.best and not label then
         chip.name:SetPoint("RIGHT", chip, "RIGHT", -4, 0)
     else
         chip.name:SetPoint("RIGHT", chip.tag, "LEFT", -6, 0)

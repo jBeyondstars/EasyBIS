@@ -5,6 +5,11 @@
   "currencies": {"263439": {"name": "Deadwood Tribal Beads"}},
   "vendors": {"256629": ["Dala Fairmaw", "2482", "21", "78.4"], "32333": ["Captain \"Dapper\" Danik Blackshaft", "1416", "16.2", "70.6"]},
   "items": {
+    "226778": {"name": "Feralheart Spaulders", "side": "", "sources": [["v", "230317", "Mokvar", "1454", "34.96", "38.26", "", "h", "t"], ["v", "230319", "Deliana", "1455", "43.56", "52.65", "", "a", "t"], ["x", "227360", "Astral Boots, Legs, and Shoulders Set", "t"]], "groups": "vx", "evidence": "https://foreverdb.net/item/226778"},
+    "226936": {"name": "Sorcerer's Mantle", "side": "", "sources": [["v", "230317", "Mokvar", "1454", "34.96", "38.26", "", "h", "t"], ["v", "230319", "Deliana", "1455", "43.56", "52.65", "", "a", "t"]], "groups": "vx", "evidence": "https://foreverdb.net/item/226936"},
+    "226969": {"name": "Soulforge Spaulders", "side": "", "sources": [["v", "230317", "Mokvar", "1454", "34.96", "38.26", "", "h", "t"], ["v", "230319", "Deliana", "1455", "43.56", "52.65", "", "a", "t"], ["x", "227369", "Radiant Boots, Legs, and Shoulders Set", "t"]], "groups": "vx", "evidence": "https://foreverdb.net/item/226969"},
+    "227003": {"name": "Pauldrons of The Five Thunders", "side": "", "sources": [["v", "230317", "Mokvar", "1454", "34.96", "38.26", "", "h", "t"], ["v", "230319", "Deliana", "1455", "43.56", "52.65", "", "a", "t"], ["x", "227376", "Eruption's Boots, Legs, and Shoulders Set", "t"]], "groups": "vx", "evidence": "https://foreverdb.net/item/227003"},
+    "268873": {"name": "Defender of the Barkskin", "groups": "v", "side": "", "sources": [["V", "256629", "263439:25", "", "s"]], "reputation": [2747, 7]},
     "812": {"name": "Glowing Brightwood Staff", "groups": "w", "side": "", "sources": [["w", "0", "0", "s"]]},
     "873": {"name": "Staff of Jordan", "groups": "w", "side": "", "sources": [["m", "262169", "Twilight Ritualist", "0", "s"]]},
     "943": {"name": "Warden Staff", "groups": "w", "side": "", "sources": [["w", "0", "0", "s"]]},

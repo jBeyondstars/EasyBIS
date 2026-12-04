@@ -11,7 +11,7 @@ What the window lists, as plain tables: the frames only draw them.
                    reputation   what the item asks for (Reputation.Requirement), or nil
                    gap      percent behind the best (0 or less); nil for an item added by hand
                    ratio    its score as a share of the best's (0 to 1), for the score bar; nil likewise
-                   tie      true for an alternative that scores exactly as a best pick
+                   tie      true for an alternative that shares a best pick's rank
                    other    true for a weapon of the style that is not the best one (see below)
                    custom   true for an item the player added by hand (Custom.lua): no score
                    estimated  true for an alternative whose score is no full measure (flag g): it keeps its
@@ -37,7 +37,7 @@ What the window lists, as plain tables: the frames only draw them.
       a cell   { place = "left"|"right"|"bottom", slot, rank, id, source, ties, enchant, twoHand, reputation }
                    rank      1, or 2 for the second ring and the second trinket
                    id        nil when the list has nothing for the slot
-                   ties      the other items that score exactly as this one: { id, ... }
+                   ties      the other items that share this pick's best rank: { id, ... }
                    enchant   the best enchant of the phase that goes on the item (Enchants.Info), or nil
                    twoHand   true for the off hand a two-hander leaves empty
                Items added by hand have no score: they stay in the list and are not on the sheet.
@@ -102,6 +102,10 @@ local function AddItem(all, facets, slot, id, row)
     local source = ns.Sources.Describe(id)
     if row.custom and not source.cost and not ns.Items.Get(id) then source = ns.Sources.Manual() end
     facets.sources[source.category] = true
+    if source.vendor then
+        facets.sources.vendor = true
+        if source.vendor.zone then facets.zones[source.vendor.zone] = true end
+    end
     if source.zone then facets.zones[source.zone] = true end
     row.kind, row.id, row.slot, row.source = "item", id, slot, source
     row.reputation = ns.Reputation.Requirement(id)
@@ -112,6 +116,10 @@ local function FilterItems(all, facets, state)
     if not state.source and not state.zone and not state.reputation then return all, facets end
     local rows = {}
     for _, row in ipairs(all) do
+        local vendor = row.source and row.source.vendor
+        if vendor and (state.source == "vendor" or (not state.source and state.zone and state.zone == vendor.zone)) then
+            row.source = vendor
+        end
         if row.kind == "item"
             and (not state.source or row.source.category == state.source)
             and (not state.zone or row.source.zone == state.zone)
@@ -201,6 +209,11 @@ function Rows.Items(state, withAlts, list)
     local suffixes
     local function Add(slot, id, row)
         row.suffix = suffixes[id]
+        local picks = slots[slot]
+        if picks.standalone then
+            if id == picks.standalone.id then row.bisContext = "standalone"
+            elseif id == picks.best[1].id then row.bisContext = "set" end
+        end
         if not weave then row.why = ns.Notes.For(id, state.class, state.spec, list, slot) end
         AddItem(all, facets, slot, id, row)
     end
@@ -223,6 +236,8 @@ function Rows.Items(state, withAlts, list)
                     else
                         Add(slot, pick.id, { bis = true, gap = 0, ratio = 1 })
                     end
+                elseif pick.stealthPeer then
+                    Add(slot, pick.id, { bis = false, tie = pick == picks.coBest, stealth = true })
                 elseif ns.Ladders.HasFlag(pick.entry, "x") then
                     Add(slot, pick.id, { bis = false, level = true })
                 elseif ns.Ladders.HasFlag(pick.entry, "e") then
@@ -276,6 +291,50 @@ function Rows.Items(state, withAlts, list)
     return FilterItems(all, facets, state)
 end
 
+-- Fold namesakes only after filtering. Each version keeps its own score, source and item link.
+-- Leave player-added items, explicit role options and both pieces of a recommended pair visible.
+function Rows.ItemVersions(rows, expanded)
+    local groups, membership, distinct = {}, {}, {}
+    for _, row in ipairs(rows) do
+        local item = row.kind == "item" and not row.custom and not row.option and ns.Items.Get(row.id)
+        if item then
+            local key = table.concat({ row.slot, item.name, row.suffix or 0, row.other and 1 or 0,
+                row.weaponPartner or 0 }, "|")
+            local group = groups[key]
+            if not group then
+                group = { key = key, first = row, ids = {}, count = 0 }
+                groups[key] = group
+            elseif row.bis or row.bisContext then
+                group.keepAll = true
+            end
+            if not group.ids[row.id] or row.bis or row.bisContext then
+                group.ids[row.id] = true
+                group.count = group.count + 1
+                membership[row] = group
+                distinct[#distinct + 1] = row
+            end
+        else
+            distinct[#distinct + 1] = row
+        end
+    end
+    local visible = {}
+    for _, row in ipairs(distinct) do
+        local group = membership[row]
+        if not group or group.count == 1 or group.keepAll then
+            visible[#visible + 1] = row
+        elseif row == group.first or expanded[group.key] then
+            local version = {}
+            for k, v in pairs(row) do version[k] = v end
+            version.versionExpanded = expanded[group.key]
+            if row == group.first then
+                version.versionKey, version.versionCount = group.key, group.count
+            end
+            visible[#visible + 1] = version
+        end
+    end
+    return visible
+end
+
 function Rows.Grouped(rows, list)
     local grouped, last = {}, nil
     for _, row in ipairs(rows) do
@@ -308,13 +367,13 @@ local SHEET = {
     { "bottom", "main" }, { "bottom", "off" }, { "bottom", "ranged" },
 }
 
--- The alternatives that score exactly as a best pick. When two rings or two trinkets score the same,
+-- The alternatives that share a best pick's rank. When two rings or two trinkets score the same,
 -- the second one carries them, so they are not counted twice.
 local function Ties(picks, rank)
     local pick, ties = picks.best[rank], {}
     local second = picks.best[2]
     if rank == 1 and second and ns.Ladders.IsTie({ best = { pick } }, second) then return ties end
-    for _, alt in ipairs(picks.alts) do
+    for _, alt in ipairs(picks.coBest and ns.Ladders.DisplayAlts(picks, true) or picks.alts) do
         if ns.Ladders.IsTie({ best = { pick } }, alt) then ties[#ties + 1] = alt.id end
     end
     return ties
@@ -336,6 +395,7 @@ function Rows.Character(state)
         if pick then
             cell.id, cell.suffix = pick.id, pick.suffix
             cell.option = pick.option
+            cell.bisContext = pick.bisContext
             if pick.option or (rank == 1 and not (picks.best[2] and picks.best[2].option)) then
                 cell.tankOptions = picks.options
             end

@@ -138,6 +138,9 @@ end
 -- "BIS", "Tied", "-12%", "Added", "Estimated" (placed, no score of its own); an enchant has no score, so its alternatives read "Alt". A consumable is
 -- the best of its category and nothing more, so it never reads "BIS".
 local function RankText(row)
+    if row.bisContext then
+        return GOLD_TEXT .. ns.Ladders.BisLabel(row.bisContext) .. "|r"
+    end
     if row.option then return GOLD_TEXT .. row.option.label .. "|r" end
     if row.unranked then return GREY_TEXT .. L.RANK_UNRANKED .. "|r" end
     if row.kind == "consumable" and row.bis then return GOLD_TEXT .. L.RANK_BEST .. "|r" end
@@ -148,6 +151,7 @@ local function RankText(row)
     if row.estimated then return "" end   -- its score is no full measure: no figure is shown for it
     if row.bis then return GOLD_TEXT .. L.RANK_BIS .. "|r" end
     if row.tie then return GOLD_TEXT .. L.RANK_TIE .. "|r" end
+    if row.stealth then return GREY_TEXT .. L.RANK_STEALTH .. "|r" end
     if row.gap == nil then return GREY_TEXT .. L.RANK_ALT .. "|r" end
     if row.gap < 0 then return GREY_TEXT .. L.GAP:format(row.gap) .. "|r" end
     return GREY_TEXT .. L.GAP_NONE .. "|r"   -- behind, by less than half a percent
@@ -592,6 +596,8 @@ local function WeaponPair(main, off)
     return off ~= 0 and (name .. " + " .. AoeItemName(off)) or name
 end
 
+local expandedVersions = {}
+
 local function ItemTooltip(owner, data, side)
     PlaceTooltip(owner, side)
     ns.Tooltip.skipPvPCost = true
@@ -611,6 +617,18 @@ local function ItemTooltip(owner, data, side)
     local where = ns.Sources.CategoryName(source.category) .. (line ~= "" and (" - " .. line) or "")
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L.TIP_SOURCE:format(where), 1, 0.82, 0, true)
+    if source.vendor then
+        GameTooltip:AddLine(ns.Sources.CategoryName("vendor") .. " - " .. ns.Sources.Line(source.vendor), 1, 0.82, 0, true)
+        local remark = ns.Sources.OriginRemark(source.vendor.origin)
+        if remark then GameTooltip:AddLine(remark, MUTED[1], MUTED[2], MUTED[3], true) end
+    end
+    if data.bisContext then
+        GameTooltip:AddLine(data.bisContext == "set" and L.TIP_BIS_SET or L.TIP_BIS_STANDALONE, 1, 0.82, 0, true)
+    end
+    if data.versionKey then
+        GameTooltip:AddLine(data.versionExpanded and L.ITEM_VERSIONS_CLOSE or L.ITEM_VERSIONS_OPEN,
+            1, 0.82, 0, true)
+    end
     if source.cost then
         for _, costLine in ipairs(ns.Sources.CostLines(source.cost)) do
             GameTooltip:AddLine(costLine, 1, 0.82, 0, true)
@@ -763,8 +781,14 @@ end
 local function RowClick(row)
     local data = row.data
     if not data then return end
-    ModifiedClick(((data.kind == "item" or data.kind == "consumable") and data.id)
-        or (data.kind == "enchant" and data.enchant.kind == "item" and data.enchant.number) or nil, data.suffix)
+    local id = ((data.kind == "item" or data.kind == "consumable") and data.id)
+        or (data.kind == "enchant" and data.enchant.kind == "item" and data.enchant.number)
+    if ModifiedClick(id, data.suffix) then return end
+    if data.versionKey then
+        expandedVersions[data.versionKey] = not expandedVersions[data.versionKey] or nil
+        Refresh()
+        if GameTooltip:IsOwned(row) then RowTooltip(row) end
+    end
 end
 
 local function Text(row, font)
@@ -980,7 +1004,7 @@ end
 local function ShowRank(row, data)
     local ratio = data.ratio
     if data.kind == "enchant" then ratio = data.bis and 1 or nil end
-    local hasBar = ratio ~= nil
+    local hasBar = ratio ~= nil and not data.bisContext
     row.barBack:SetShown(hasBar)
     row.bar:SetShown(hasBar)
     if hasBar then
@@ -1080,11 +1104,13 @@ local function FillRow(row, data)
         row.icon:SetTexture(texture or (GetIcon and GetIcon(data.id)) or UNKNOWN_ICON)
         row.name:SetText(QualityHex(quality) .. (not data.suffix and name or ns.Items.Name(data.id, data.suffix)) .. "|r"
             .. ns.Reputation.UnknownMark(data.reputation))
-        if data.weaponPartner and data.weaponPartner > 0 then
-            row.sub:SetText(L.AOE_WITH:format(AoeItemName(data.weaponPartner)))
-        else
-            row.sub:SetText(TypeLine(data.slot, subType, equipLoc, classID, subclassID, compact))
+        local detail = data.weaponPartner and data.weaponPartner > 0 and L.AOE_WITH:format(AoeItemName(data.weaponPartner))
+            or TypeLine(data.slot, subType, equipLoc, classID, subclassID, compact)
+        if data.versionExpanded then detail = "#" .. data.id .. "  " .. detail end
+        if data.versionCount then
+            detail = (data.versionExpanded and "[-] " or "[+] ") .. L.ITEM_VERSIONS:format(data.versionCount) .. "  " .. detail
         end
+        row.sub:SetText(detail)
         local source = data.source
         local category, line, mark = ns.Sources.CategoryName(source.category), ns.Sources.Line(source), Mark(source.origin)
         SetIcon(row.sourceIcon, ns.Sources.Icon(source.category, source.profession))
@@ -1654,6 +1680,7 @@ Refresh = function()
             if state.zone and not facets.zones[state.zone] then state.zone = nil end
             rows, facets = itemRows(state, nil, state.itemList)
         end
+        if not gear then rows = ns.Rows.ItemVersions(rows, expandedVersions) end
     elseif consumables then
         -- a category the new spec or list does not have: back to "all"
         if state.category and not ns.Consumables.Has(state.class, state.spec, state.list, state.category) then

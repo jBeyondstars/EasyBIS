@@ -47,11 +47,20 @@ class PvpFactionTest(unittest.TestCase):
                 game.ns.SetOption(game.ns, "unsourced", True)
                 for token in self.db.classes:
                     for spec in game.ns.Ladders.Specs(token).values():
-                        state = game.lua.table_from({"class": token, "spec": spec.index, "list": "pvp"})
-                        rows, _ = game.ns.Rows.Items(state, True)
-                        for row in rows.values():
-                            if row.kind == "item" and row.id in pvp_factions.SIDES:
-                                self.assertEqual(pvp_factions.SIDES[row.id], side, (token, spec.index, row.id))
+                        for mode in ("pvp", "pve"):
+                            state = game.lua.table_from({"class": token, "spec": spec.index, "list": mode})
+                            rows, _ = game.ns.Rows.Items(state, True)
+                            for row in rows.values():
+                                if row.kind == "item" and row.id in pvp_factions.SIDES:
+                                    self.assertEqual(pvp_factions.SIDES[row.id], side, (token, spec.index, row.id))
+                        aoe = game.ns.data.aoe.lists[f"{token}:{spec.index}:{side}"]
+                        for items in aoe.values() if aoe else ():
+                            for pos in range(1, len(items) + 1):
+                                pick = items[pos]
+                                for item_id in (pick[1], pick.partner):
+                                    if item_id in pvp_factions.SIDES:
+                                        self.assertEqual(pvp_factions.SIDES[item_id], side,
+                                                         (token, spec.index, "aoe", item_id))
 
     def test_rank_cap_and_observation_stay_specific_to_each_item(self):
         # The Alliance hunter chest was added from a capture. Both chests are blue honor gear.
@@ -66,6 +75,42 @@ class PvpFactionTest(unittest.TestCase):
             visible = {e.shown(side) for e in rogue if e.passes((side, False, True, 0, True, 6))}
             self.assertIn(item, visible)
             self.assertNotIn(other, visible)
+
+    @unittest.skipIf(lupa is None, "lupa is not installed")
+    def test_holy_pve_compares_the_eligible_aegis_pair_with_one_set_bonus(self):
+        for side, (gloves, boots) in {"a": (273363, 273365), "h": (274256, 274258)}.items():
+            game = Game()
+            client = game.ns.Ladders
+            data = client.Decode("PALADIN")
+            flt = game.lua.table(side=side, phase=0, alternatives=2, pvpRewards=True, rankCap=0)
+
+            def best_pair():
+                picks = client.Compute(data, 1, "pve", flt)
+                return picks.hands.best[1].id, picks.feet.best[1].id
+
+            self.assertEqual(best_pair(), (gloves, boots))
+            flt.pvpRewards = False
+            self.assertEqual(best_pair(), (18409, 13954))
+            flt.pvpRewards = True
+            feet = data.lists[1].pve.feet
+            sabatons = next(e for e in feet.values() if e.id == boots)
+            sabatons.rank = 1
+            self.assertNotEqual(best_pair()[1], boots)
+            # Other slots can now complete Aegis too. Isolate these two members to test the crossover.
+            groups = data.sets[1].pve
+            for item in list(groups.byItem):
+                if item not in (gloves, boots):
+                    groups.byItem[item] = None
+            self.assertEqual(best_pair(), (18409, 13954))
+            sabatons.rank = 0
+            # At 50 points, Mooncloth + Verdant total 97.0 against 99.3 for Aegis. At 55 they win.
+            mooncloth = next(e for e in data.lists[1].pve.hands.values() if e.id == 18409)
+            previous = mooncloth.score10
+            mooncloth.score10 = 500
+            self.assertEqual(best_pair(), (gloves, boots))
+            mooncloth.score10 = 550
+            self.assertEqual(best_pair(), (18409, 13954))
+            mooncloth.score10 = previous
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_shadow_pvp_shows_underworld_band_and_keeps_julio_as_a_hit_option(self):

@@ -138,6 +138,12 @@ class GeneratorTest(unittest.TestCase):
         reference = ladders.full_ladder(self.published, "WARRIOR", 1, "pve", "main", rank_rewards=False)
         self.assertTrue(any(entry.item_id == 9449 for entry in reference))
 
+    def test_replaced_quest_and_rank_armor_stays_out_of_generated_recommendations(self):
+        retired = ladders.audited_gear.CLASSIC_DUNGEON_REWARDS | ladders.audited_gear.CLASSIC_RANK_ARMOR
+        self.assertFalse(retired & luaout.shown_ids(self.kept))
+        for key, entries in self.full.items():
+            self.assertFalse(any(e.item_id in retired or e.twin in retired for e in entries), key)
+
     def test_reads_every_class_and_spec(self):
         self.assertEqual(len(self.db.classes), 9)
         self.assertEqual(sum(len(data["specs"]) for data in self.published.classes.values()), 27)
@@ -208,12 +214,12 @@ class GeneratorTest(unittest.TestCase):
         # ... but for armor, which counts more: plate matters to this build in PvP, said the addon's author, and at
         # ForeverDB's 0.02 a cloth belt led the waists over a plate one with 331 more armor and 14 more Stamina.
         # Since the hotfixes of 2026-12-01 Stamina counts more too (specs.pvp_stamina): Brigam Girdle's 18 put it
-        # ahead of Vindicator's Belt, and Belt of the Archmage, cloth, is fifth.
+        # ahead of Vindicator's Belt and the cloth Belt of the Archmage.
         self.assertEqual(pvp["armor"], 0.05)
         flt = ("a", False, False, phases.CURRENT, True, None)
         waists = [e.item_id for e in self.full[*self.SHOCKADIN, "pvp", "waist"] if e.passes(flt) and not e.rank]
         redeemer, soulforge, brigam, vindicator, archmage = 272405, 226986, 13142, 272404, 18405
-        self.assertEqual(waists[:5], [redeemer, soulforge, brigam, vindicator, archmage])
+        self.assertEqual(waists[:6], [redeemer, 226971, soulforge, brigam, vindicator, archmage])
         self.assertAlmostEqual(pvp[31], (ep[31] - shockadin.EP_HOLY_SPELL_HIT) / ep[45], places=3)
 
     def test_the_shockadin_changes_no_other_list(self):
@@ -315,7 +321,8 @@ class GeneratorTest(unittest.TestCase):
                         continue
                     if entry.level:
                         continue   # Hand of Justice: no score of its own, level with the best (specs.unvalued)
-                    self.assertAlmostEqual(entry.score, ladders.score(self.db, entry.item_id, weights, cls),
+                    self.assertAlmostEqual(entry.score, ladders.score(self.db, entry.item_id, weights, cls,
+                                                                     include_set=not entry.set_id),
                                            msg=f"{mode} {slot} {entry.item_id}")
                     self.assertFalse(entry.estimated or entry.placed, "no simulation ranks it")
                     stats = self.db.gear[entry.item_id]["stats"]
@@ -1117,6 +1124,10 @@ class GeneratorTest(unittest.TestCase):
                         # an item level with the best picks carries the ladder's first score, whatever is first
                         own = lambda shown: [[dataclasses.replace(entry, score=0.0) if entry.level else entry
                                               for entry in rows] for rows in shown]
+                        armor = ladders.audited_gear.ARMOR
+                        changed_sets = {e.set_id for s in armor
+                                        if [e.item_id for e in now[s][0]] != [e.item_id for e in then[s][0]]
+                                        for e in (*now[s][0], *then[s][0]) if e.set_bonuses}
                         for slot in now:
                             # a one-hander that comes to the main hand can turn the style shown: the off hands
                             # follow (Sageblade, crafted, takes the staff's place in the Arcane Mage's list)
@@ -1129,6 +1140,17 @@ class GeneratorTest(unittest.TestCase):
                                 #            ForeverDB's recipes make it, its source was verified by hand, or a
                                 #            raid not open yet gives it (shown once every phase counts)
                             if own(now[slot]) != own(then[slot]):
+                                # A captured shoulder can change the marginal score of a helm. Verify the
+                                # unchanged single-slot control before attributing a difference to the outfit.
+                                affected = any(e.set_id in changed_sets for pair in (now[slot], then[slot])
+                                               for rows in pair for e in rows)
+                                trials = ladders.audited_gear.raid_trials(token, spec) if mode == "pve" else ()
+                                if slot in armor and (affected or any(slot in t["pieces"] for t in trials)):
+                                    baseline = was[token][spec][mode][slot]
+                                    raw_then = ladders.picks(slot, ladders.visible(baseline, flt))
+                                    raw_now = ladders.picks(slot, ladders.visible(slots[slot], flt))
+                                    if own(raw_now) == own(raw_then):
+                                        continue
                                 shown_then = {entry.item_id for rows in then[slot] for entry in rows}
                                 # ... or the game's tooltip opens to this class a piece the data keeps for another
                                 if any(token not in before.class_only.get(entry.item_id, (token,))

@@ -35,7 +35,7 @@ import caster_gear
 import feral_gear
 import hunter_bm
 import phases
-import pvp_factions
+import audited_gear
 import pvp_insignia
 import random_suffix
 import ranks
@@ -55,12 +55,12 @@ SLOTS = (
 )
 PAIRED = frozenset(("finger", "trinket"))
 MODES = {"pve": "raid", "pvp": "pvp"}  # Easy BIS list -> ForeverDB weight profile
-DISQUALIFIED_ITEMS = frozenset({9449})  # Manual Crowd Pummeler
+# Legacy sources are preserved in the unmodified site comparison. Live rankings use Forever acquisition routes.
+DISQUALIFIED_ITEMS = audited_gear.CLASSIC_DUNGEON_REWARDS | audited_gear.CLASSIC_RANK_ARMOR | {9449}
 STAFF_OF_JORDAN = 873
 HAND_OF_JUSTICE = 11815
 HEART_OF_WYRMTHALAK = 22321
 KING_MOSHS_TOOTH = 286613
-
 SOURCE_GROUPS = frozenset("qQvcdrwRpex")  # ForeverDB's source groups, minus "u" (no known source)
 PVP_RANK_GROUP = ranks.RANK_GROUP
 # What else is a PvP reward, besides the PvP-rank rewards: what the honor quartermasters and the
@@ -157,6 +157,8 @@ class Entry:
     weapon_set_side: str | None = None  # set only in the pre-raid view
     fourth_option: bool = False  # display this situational option fourth, including at the default list length
     recommended: bool = False  # ordered by its documented effect, without a numeric score
+    set_id: int = 0
+    set_bonuses: tuple = ()  # (threshold, weighted bonus in tenths), for stat-ranked armor only
 
     @property
     def stored(self) -> int:
@@ -203,7 +205,8 @@ class Entry:
         return self.seen or not seen_only
 
 
-def score(db, item_id: int, weights: dict, cls: str, melee: bool = False, gear: dict | None = None) -> float | None:
+def score(db, item_id: int, weights: dict, cls: str, melee: bool = False, gear: dict | None = None,
+          include_set: bool = True) -> float | None:
     """Weighted item stats. For a melee Hunter with corrected weights, value melee weapon DPS by the
     attack power that adds as much damage to white swings. Ranged weapons keep their published weight.
     `gear` is the piece with a random suffix, instead of the plain one."""
@@ -234,9 +237,10 @@ def score(db, item_id: int, weights: dict, cls: str, melee: bool = False, gear: 
     if extra:
         if extra.get("hit") and HIT not in stats and HIT in weights:
             total += weights[HIT] * extra["hit"]
-        for stat, value in extra.get("set", {}).items():
-            if stat in weights:
-                total += weights[stat] * value
+        if include_set:
+            for stat, value in extra.get("set", {}).items():
+                if stat in weights:
+                    total += weights[stat] * value
     return total
 
 
@@ -343,6 +347,12 @@ def full_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None
     if options:
         entries = _annotatable(entries)
         entries.options = options
+    trials = audited_gear.raid_trials(cls, spec) if mode == "pve" else ()
+    if trials and (slot == "shoulder" or any(slot in trial["pieces"] for trial in trials)):
+        entries = _annotatable(entries)
+        if slot == "shoulder":
+            entries.raid_trials = trials
+        entries.trial_items = {trial["pieces"][slot] for trial in trials if slot in trial["pieces"]}
     return entries
 
 
@@ -400,6 +410,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
         spell = weights["dps"] * specs.PALADIN_SPELL_DAMAGE_IN_WEAPON_DPS
         weights = {**weights, specs.SPELL_POWER: spell, specs.SPELL_DAMAGE: spell, specs.HOLY_DAMAGE: spell}
     ranked = slot_ranking(db, cls, spec, mode, slot) if ours else None
+    weighted_sets = ours and ranked is None
     trinkets = (getattr(db, "pre_raid_trinkets", {}).get((cls, spec), {})
                 if ranked and mode == "pve" and slot == "trinket" else {})
     pre_measured = {int(item) for side in ("a", "h") for item, row in trinkets.get(slot, {}).get(side, {}).items()
@@ -433,8 +444,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             gear, item = db.gear.get(item_id), db.items.get(item_id)
             if gear is None or item is None:
                 continue
-            if mode == "pvp" and rank_rewards:
-                item = pvp_factions.for_list(item_id, item)
+            set_id = audited_gear.SET_OF.get(item_id, 0) if weighted_sets else 0
             if cls not in class_only.get(item_id, (cls,)):
                 continue   # another class's piece: ForeverDB pools by armor type
             if daggers and gear["kind"] != DAGGER:
@@ -464,7 +474,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             sourced = bool(item["groups"] & groups)
             if not sourced and "u" not in item["groups"]:
                 continue
-            value = (score(db, item_id, weights, cls, melee, gear) or 0.0) + bonuses.get(item_id, 0)
+            value = (score(db, item_id, weights, cls, melee, gear, include_set=not set_id) or 0.0) + bonuses.get(item_id, 0)
             value = two_hand_scores.get(item_id, value)
             armour_only = gear["armor"] > 0 and not gear["dps"] and not stats
             # A list ranked by simulation also holds what the weights give nothing and the simulator measures: a
@@ -481,6 +491,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             entries.append(Entry(
                 item_id=item_id, suffix=suffix,
                 score=(random_suffix.estimate if suffix else type(ranked).value)(ranked, item_id, value) if ranked else value,
+                set_id=set_id, set_bonuses=audited_gear.thresholds(set_id, weights),
                 side=item["side"], twin=twin,
                 seen="s" in flags, new="n" in flags, unique="U" in flags,
                 unsourced=not sourced or (rank_rewards and reputations.unconfirmed_watcher_ring(item)),
@@ -693,6 +704,7 @@ def visible(entries: list[Entry], flt, companion: int | None = None) -> list[Ent
 def visible_slots(slots: dict, flt) -> dict:
     """Visible entries before the comparison of one-handed and two-handed sets."""
     result = {slot: visible(entries, flt) for slot, entries in slots.items()}
+    audited_gear.rank_sets(result)
     for slot in PAIRED:
         ladder = slots.get(slot)
         contexts = _contexts(ladder, flt[3])
@@ -706,7 +718,36 @@ def visible_slots(slots: dict, flt) -> dict:
         main_id = main.shown(flt[0]) if main else None
         if main_id and (flt[0], main_id) in slots["off"].contexts:
             result["off"] = visible(slots["off"], flt, main_id)
+    trials = getattr(slots.get("shoulder"), "raid_trials", ())
+    if trials and all(slot in result for slot, _ in SLOTS):
+        _measured_armor(result, flt[0], trials)
     return result
+
+
+def _measured_armor(result, side, trials):
+    # Ring partners and the winning weapon style are part of the simulator's reference.
+    worn = dict(result)
+    worn["main"], worn["off"] = weapon_lists(worn["main"], worn["off"])
+    signature = []
+    for slot, _ in SLOTS:
+        n = 2 if slot in PAIRED else 1
+        ids = [e.shown(side) for e in picks(slot, worn[slot], 0)[0]]
+        signature.extend((ids + [0] * n)[:n])
+    for trial in trials:
+        if trial["side"] != side or trial["reference"] != signature:
+            continue
+        swaps = {}
+        for slot, item in trial["pieces"].items():
+            rows = result[slot]
+            candidate = next((e for e in rows if e.shown(side) == item and e.can_be_best and not e.unscored), None)
+            if candidate is None:
+                break
+            gain = round(trial["swaps"][slot][0] * 10)
+            swaps[slot] = [replace(candidate, score=(lead(rows).stored + gain) / 10),
+                           *(entry for entry in rows if entry is not candidate)]
+        else:
+            result.update(swaps)
+            return
 
 
 class OptionLadder(list):
@@ -719,21 +760,25 @@ def _annotatable(entries):
 
 def kept_ladder(slot: str, ladder: list[Entry], retained=()) -> list[Entry]:
     """The part of the ladder the addon needs, whatever it filters on."""
+    retained = set(retained) | getattr(ladder, "trial_items", set())
     kept = _kept_ladder(slot, ladder, retained)
+    if hasattr(ladder, "raid_trials"):
+        kept = _annotatable(kept)
+        kept.raid_trials = ladder.raid_trials
     if hasattr(ladder, "pre_contexts"):
         kept = _annotatable(kept)
         kept.pre_contexts = _keep_contexts(slot, ladder.pre_contexts, pre_raid=True,
-                                          options=getattr(ladder, "options", ()))
+                                          options=getattr(ladder, "options", ()), retained=retained)
     if hasattr(ladder, "options"):
         kept = _annotatable(kept)
         kept.options = ladder.options
     return kept
 
 
-def _keep_contexts(slot, source, pre_raid=False, options=()):
+def _keep_contexts(slot, source, pre_raid=False, options=(), retained=()):
     contexts = {}
     for key, candidates in source.items():
-        keep = {entry for entry in candidates if entry.preraid_option}
+        keep = {entry for entry in candidates if entry.preraid_option or entry.item_id in retained}
         for flt in FILTERS:
             if flt[0] != key[0] or (pre_raid and flt[3] != phases.PRE_RAID):
                 continue
@@ -756,7 +801,7 @@ def _kept_ladder(slot, ladder, retained):
     if isinstance(ladder, hunter_bm.ContextLadder):
         # Older clients read only L rows. Keep every entry their original order needs,
         # as well as all new entries selected by any supported faction or weapon.
-        contexts = _keep_contexts(slot, ladder.contexts, options=getattr(ladder, "options", ()))
+        contexts = _keep_contexts(slot, ladder.contexts, options=getattr(ladder, "options", ()), retained=retained)
         ids = {entry.item_id for entry in kept_ladder(slot, list(ladder), retained)}
         ids.update(e.item_id for rows in contexts.values() for e in rows)
         return hunter_bm.ContextLadder([entry for entry in ladder if entry.item_id in ids], contexts)
@@ -775,7 +820,7 @@ def _kept_ladder(slot, ladder, retained):
         keep.update(entry for entry in eligible if entry.shown(flt[0]) in conditional)
         keep.update(_needed(slot, [entry for entry in eligible if not (
             flt[3] == phases.PRE_RAID and (entry.preraid_option or entry.shown(flt[0]) in conditional))]))
-    return [entry for entry in ladder if entry in keep or entry.item_id in retained]
+    return [entry for entry in ladder if entry in keep or entry.item_id in retained or entry.set_bonuses]
 
 
 def _ranked_options(options, flt):

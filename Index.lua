@@ -68,6 +68,7 @@ local function ReadClass(class, filter)
                     Add(byItem, pick.id, { class = class, spec = spec, list = list, slot = slot, position = position,
                         beyondAltLimit = position > lastAltPosition or nil,
                         bis = best or ns.Ladders.IsTie(picks, pick), option = pick.option,
+                        bisContext = pick.bisContext,
                         recommended = best and list ~= "weave" and ns.Ladders.HasFlag(pick.entry, "c") or nil,
                         suffix = pick.suffix })
                 end

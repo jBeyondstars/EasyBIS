@@ -211,10 +211,14 @@ def validate_planned(key, profile, gear, tools, plan, old):
     current data gives it (The Watchers' rings, now a raid's, are archived finger candidates of most specs)."""
     client_items = checked_clients(tools, plan)
     rules.validate_profile_selection(profile)
-    short.validate_equipment(profile, gear, tools.items, client_items, tools.client.gear)
     whole = key in plan.get("remeasure", {})
     fresh = {slot: [i for i in ids if whole or i not in old["slots"].get(slot, [])]
              for slot, ids in profile["slots"].items()}
+    # Historical candidates can since have acquired a faction restriction. Validate the
+    # actual reference outfit and all newly measured candidates on both factions.
+    check_slots = {slot: ids for slot, ids in fresh.items() if ids}
+    short.validate_equipment(profile if whole else dict(profile, slots=check_slots), gear,
+                             tools.items, client_items, tools.client.gear)
     if "weaponSets" in profile:
         checked = dict(profile, slots={**profile["slots"], **{h: fresh[h] for h in ("main", "off") if h in fresh}})
         weapons.validate_availability(tools.client, checked)
@@ -663,8 +667,17 @@ def _merge(block, rows, n, extension):
     if ids & {r["id"] for r in rows}:
         raise ValueError("An extension row repeats an archived candidate")
     merged = block["items"] + [_row(r, n) for r in rows]
+    prior = block.get("extension")
+    ids = {r["id"] for r in rows}
+    if prior:
+        # A slot has one extension denominator. Reuse it only when the independent
+        # reference run reproduces the earlier baseline and its full evidence.
+        if (prior["iterations"] != n or prior["seed"] != extension["seed"]
+                or _baseline_fields(prior) != _baseline_fields(extension)):
+            raise ValueError("Additional candidates require the same measured reference as earlier extension rows")
+        ids.update(prior["items"])
     block["items"] = sorted(merged, key=lambda r: (-r["gain"], r["id"]))
-    block["extension"] = {**extension, "iterations": n, "items": sorted(r["id"] for r in rows)}
+    block["extension"] = {**extension, "iterations": n, "items": sorted(ids)}
 
 
 def _baseline_fields(block):
@@ -779,8 +792,15 @@ def apply(tools, plan):
     archive, route, points = short.read(SHORT), short.read(ROUTE), short.read(PRIORITY)
     before = aoe_combined.digest(archive)
     # A plan may rely on the replay a former work folder of the same campaign already holds.
-    replayed = replay_summary(Path(plan.get("replayWork", tools.work)), archive)
+    armor_additions = plan.get("verifyArmorBaselines", False)
+    if armor_additions:
+        if plan.get("remeasure") or not plan.get("add") or any(
+                slot not in short.ARMOR_SLOTS for slots in plan["add"].values() for slot in slots):
+            raise ValueError("Only additive armor measurements can use archived armor controls")
+    replayed = 0 if armor_additions else replay_summary(Path(plan.get("replayWork", tools.work)), archive)
+    matched_baselines = 0
     found = profiles_by_key()
+    staged_profiles = {}
     units = tools.work / "units"
     remeasured_blocks = []
     keys = sorted(set(plan.get("add", {})) | set(plan.get("remeasure", {})))
@@ -801,14 +821,15 @@ def apply(tools, plan):
         for side in profile["races"]:
             base = units / key / side
             factions, route_side = record["factions"][side], route_record["factions"][side]
+            matching = 0
             if whole:
                 record["scalingControls"][side] = done(base / "controls.json")
             for slot in profile["slots"]:
                 if slot in ("main", "off"):
                     continue
                 got_short, got_route = done(base / f"short-{slot}.json"), done(base / f"route-{slot}.json")
-                if got_short is None:
-                    if whole:
+                if got_short is None or got_route is None:
+                    if whole or slot in plan.get("add", {}).get(key, {}):
                         raise ValueError(f"{key} {side} {slot}: not measured")
                     continue
                 if whole:
@@ -816,12 +837,18 @@ def apply(tools, plan):
                     route_side[slot] = got_route[slot]
                     remeasured_blocks.append(f"{key}/{side}/{slot}")
                 else:
+                    if factions[slot].get("extension") and route_side[slot].get("extension"):
+                        matching += 1
                     _merge(factions[slot], got_short["items"], n,
                            {**extension, "seed": short.SEED, "baseline": got_short["baseline"],
                             "baselineSchoolPct": got_short["baselineSchoolPct"],
                             "baselineTargetsHitPerPack": got_short["baselineTargetsHitPerPack"]})
                     _merge(route_side[slot], got_route[slot]["items"], n,
                            {**extension, "seed": dungeon.SEED, **_baseline_fields(got_route[slot])})
+            if armor_additions:
+                if not matching:
+                    raise ValueError(f"{key} {side}: no prior short and route armor baseline independently reproduced")
+                matched_baselines += matching * 2
             got_short, got_route = done(base / "short-weapons.json"), done(base / "route-weapons.json")
             if got_short is not None:
                 if whole:
@@ -844,14 +871,14 @@ def apply(tools, plan):
                     side_points["sets"] += proof["sets"]
                     side_points["ranged"] += proof["ranged"]
         rot, gear = inputs["rotation"], inputs["gear"]
-        write_profile(path, profile)
+        staged_profiles[key] = (path, profile)
         digest = rules.profile_digest(profile, short.PROFILES)
         record["profileSha256"] = route_record["profileSha256"] = point_record["profileSha256"] = digest
         record["inputsSha256"] = hashlib.sha256(json.dumps([profile, rot, gear], sort_keys=True).encode()).hexdigest()
         for slot, ids in profile["slots"].items():
             for item_id in ids:
                 archive["itemStats"][str(item_id)] = rules.native_stats(tools.items[item_id])
-    ranked = [profiles_by_key()[k][1] for k in archive["specs"]]
+    ranked = [staged_profiles.get(k, found[k])[1] for k in archive["specs"]]
     archive["comparisonNames"] = short.comparison_names(ranked, tools.items)
     archive.setdefault("extensions", []).append({
         "campaign": plan["campaign"], "iterations": n, "wideIterations": plan["wideIterations"],
@@ -863,9 +890,14 @@ def apply(tools, plan):
     route["refinedBlocks"] = refined
     route.setdefault("extensions", []).append({
         "campaign": plan["campaign"], "iterations": n, "remeasuredBlocks": sorted(remeasured_blocks),
-        "shortArchiveSha256Before": before, "replayedIdentical": replayed})
+        "shortArchiveSha256Before": before, "replayedIdentical": replayed,
+        **({"matchedArmorBaselines": matched_baselines} if armor_additions else {})})
     route["shortArchiveSha256"] = aoe_combined.digest(archive)
-    points.setdefault("extensions", []).append({"campaign": plan["campaign"], "iterations": priority.ITERATIONS})
+    if not armor_additions:
+        points.setdefault("extensions", []).append({"campaign": plan["campaign"], "iterations": priority.ITERATIONS})
+    # Validate all factions, slots and controls before replacing an active profile.
+    for path, profile in staged_profiles.values():
+        write_profile(path, profile)
     with tempfile.NamedTemporaryFile("w", dir=CORRECTIONS, encoding="utf-8", newline="\n", delete=False) as fh:
         json.dump(archive, fh, indent=2)
         fh.write("\n")

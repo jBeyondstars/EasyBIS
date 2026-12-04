@@ -3,7 +3,7 @@
 -- The best enchant, armor kit or scope per spec and slot at level 60.
 -- Added to ForeverDB's data: 759 items and 19 enchants it gives no source have the one read in QuestieDB 1.1.7
 -- (https://github.com/Questie/QuestieDB, GPL-3.0), labelled t. An item of ForeverDB's lists counts from the phase that source needs;
--- 177 pieces added from the game among them stay flagged u and 9, with the source to show, and 247 more, which only a raid not open yet gives, count as sourced from that phase. See _build/questie.py.
+-- 173 pieces added from the game among them stay flagged u and 9, with the source to show, and 247 more, which only a raid not open yet gives, count as sourced from that phase. See _build/questie.py.
 --   E <spec> <slot key> <ids>    ids best first; s<spell id> an enchant, i<item id> a kit, spike or scope;
 --   U <spec> <slot key> <ids>    situational choices without a rank
 --                                id:<phase> when it needs a raid (as in Lists.lua; see _build/phases.py)

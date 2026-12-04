@@ -29,7 +29,8 @@ import random_suffix
 import raid_sources
 import verified_sources
 import relics
-import aoe_eligibility
+import audited_gear
+import pvp_factions
 import aoe_jewelry
 import aoe_ranged
 import runs
@@ -159,6 +160,7 @@ def load(data_dir, corrected: bool = True) -> Database:
         corrections.fill(db, corrections.load_sources())
         corrections.confirm(db, corrections.load_drops())
         corrections.price(db, corrections.load_costs())
+        situational_gear.include(db)
         db.verified_sources = verified_sources.apply(db)
         corrections.assign_sides(db)
         corrections.pair_faction_items(db)
@@ -166,15 +168,16 @@ def load(data_dir, corrected: bool = True) -> Database:
         raid_sources.apply(db)
         verified_gear.apply(db)
         random_suffix.apply(db)
-        db.quest_places = runs.quest_places(db, runs.load_quests())
+        db.quest_places = {**runs.quest_places(db, runs.load_quests()), **db.quest_places}
         shared_pools.share(db)   # once every source is settled, and before the specs that draw on the class's pools
         db.specs = specs.apply(db)
         caster_gear.include(db)
         relics.apply(db)
-        situational_gear.include(db)
         aoe_ranged.include_relics(db)
         aoe_jewelry.include_trinkets(db)
-        aoe_eligibility.include_darkmantle(db)
+        audited_gear.include(db)
+        for item_id in pvp_factions.SIDES.keys() & db.items.keys():
+            db.items[item_id] = pvp_factions.for_list(item_id, db.items[item_id])
         db.simulated = simulated.load() if simulated.IN_USE else simulated.Reading()
         if simulated.IN_USE:
             db.pre_raid_trinkets = caster_trinkets.tables()
@@ -190,6 +193,7 @@ def _recipes(data_dir) -> dict:
 def load_for_capture(data_dir):
     """Start with the published catalogue and also request the caster items verified in Forever."""
     db = load(data_dir, corrected=False)
+    audited_gear.include_catalogue(db)
     caster_gear.include_items(db)
     caster_gear.include(db)
     return db
