@@ -6,17 +6,19 @@
     info_rows(db, ids)          {item: (name, effect, where it comes from, origin label, zone rule)}
     coach_differences(db, ...)  ForeverDB's coach against these lists (tests/compare_coach.py prints it)
 
-What is ranked. A flask, elixir, food, scroll, weapon stone or oil and combat potion scores the sum of weight x stat
-of the spec's "raid" weights in the PvE list and "pvp" weights in the PvP list. A healing potion, a mana potion and
+What is ranked. Flasks, elixirs, food, scrolls, weapon buffs, Blasted Lands quest rewards and combat potions score
+the sum of weight x stat using the spec's "raid" weights in PvE and "pvp" weights in PvP. A healing potion, a mana potion and
 a bandage score the amount they restore. The PER_CATEGORY best are kept for each content phase, and what ties with
-the last of them, since nothing tells those apart.
+the last of them, since nothing tells those apart. For hunters, arrows and bullets are ranked separately by the DPS
+each projectile adds to the corresponding weapon. They are expended by ranged attacks.
 
 The rules that go with that score:
   - A conditional effect (one zone, one kind of creature) counts for nothing; the effect's text keeps the condition.
   - An effect on spells alone counts for casters and healers, one on a melee weapon for melee and tanks.
   - Flat weapon damage counts as WEAPON_SPEED makes it: damage per second, at the spec's "dps" weight.
-  - What the weights do not cover (maximum health, maximum mana, resistances) is not converted into a stat: an item
-    whose whole worth is that is listed without rank, the strongest of each kind.
+  - Healers and ranged hunters value a larger starting mana pool over a three-minute encounter when their profile
+    gives mana regeneration a weight. Defensive flasks remain optional when only the mana contributes.
+    Flat health uses the level-60 health per Stamina conversion. Resistances remain encounter choices.
   - An item usable in one place only (a battleground's bandage) is in the PvP list alone.
   - An item whose tooltip names the classes that can use it is listed for those classes alone.
   - An item the game holds twice is listed once, the one that is easiest to get, and a weaker rank of a scroll is left
@@ -26,8 +28,7 @@ The rules that go with that score:
   - Warriors and rogues have no mana: nothing that only gives mana is listed for them.
   - What players cannot get (corrections/recipe_origins.json, unobtainable) is not listed.
 
-Every list stands alone. Nothing here says how the categories stack or that they make a set: how consumables stack
-in Forever is only partly known.
+The category rankings compare one item at a time. consumable_sets builds the separate list of compatible buffs.
 
 A content phase is that of the easiest way to get the item. A recipe that only raid bosses drop needs that raid. An
 item with no known source at all counts once every phase does, as the pieces added from the game do.
@@ -39,17 +40,21 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 
+import consumable_stacking
 import consumables
 import phases
+import specs
 
 PER_CATEGORY = 3
 WEAPON_SPEED = 2.5   # seconds: an average weapon's, to turn flat damage into damage per second
 MODES = {"pve": "raid", "pvp": "pvp"}
-SCORED = ("flask", "elixir", "food", "scroll", "weapon", "combat")
+SCORED = ("flask", "elixir", "food", "scroll", "weapon", "blasted", "combat")
 RESTORED = {"healing": "health", "mana": "mana", "bandage": "health"}
+AMMUNITION = ("arrows", "bullets")
 SITUATIONAL = "situational"
-CATEGORIES = (*SCORED, *RESTORED, SITUATIONAL)   # the order the tab shows them in
+CATEGORIES = (*SCORED, *AMMUNITION, *RESTORED, SITUATIONAL)   # the order the tab shows them in
 UNRANKED_IN = ("flask", "elixir", "combat")      # where an effect the weights do not cover is listed without rank
 
 NO_MANA = frozenset({"WARRIOR", "ROGUE"})
@@ -70,22 +75,79 @@ _ON_A_MELEE_WEAPON = re.compile(r"\b(?:melee|blunt|sharp|sharpened) weapon\b", r
 _MELEE_POWER = re.compile(r"\bmelee attack power\b", re.I)
 _EDGE = re.compile(r"\b(sharp|blunt) weapon\b", re.I)
 _RANK = re.compile(r" (?:II|III|IV|V|VI)$")
-_UTILITY_ITEMS = frozenset({9088, 12217, 21151})  # Gift of Arthas, Dragonbreath Chili, Rumsey Rum Black Label
+_UTILITY_ITEMS = frozenset({9088, 12217, 21151, 9224, 250954, 250955})  # procs, rum and creature-specific potions
+# Engineering in the catalogue is the crafting skill. The Forever item tooltips
+# give the use requirements, and spell 13241 gives the Sapper Charge's radius.
+_EXPLOSIVE_USE = {
+    18588: "Requires level 30. Usable without Engineering. 1 min cooldown",
+    10646: "Requires Engineering 205 to use. 10 yard radius around the user. 5 min cooldown",
+    260814: "Usable without Engineering. 1 min cooldown",
+}
 _FIREWATERS = frozenset({12820, 246948})
 
 # Effects from the Forever item tooltips and WoWSims evidence in the 2026-11-25 audit.
 # The recipes and quest sources are recorded separately in recipe_origins.json.
-_MANA_RUNES = frozenset({12662, 20520})
+_MANA_UTILITY = frozenset({12458, 12662, 20520})  # Juju Guile, Demonic Rune and Dark Rune
 _RUNE_EFFECT = {"restores": {"mana": 1200}, "ranges": {"mana": (900, 1500)},
                 "utility": ["Costs 600 to 1000 health", "Shares the conjured item cooldown"]}
 _SUPPLEMENTAL = {
     8410: {"name": "R.O.I.D.S.", "stats": {"4": 25}, "utility": ["Lasts 1 hour"]},
+    8411: {"name": "Lung Juice Cocktail", "stats": {"7": 25}, "utility": ["Lasts 1 hour"]},
     8412: {"name": "Ground Scorpok Assay", "stats": {"3": 25}, "utility": ["Lasts 1 hour"]},
+    8423: {"name": "Cerebral Cortex Compound", "stats": {"5": 25}, "utility": ["Lasts 1 hour"]},
+    8424: {"name": "Gizzard Gum", "stats": {"6": 25}, "utility": ["Lasts 1 hour"]},
+    8928: {"name": "Instant Poison VI", "classes": ["ROGUE"], "duration": 1800,
+           "utility": ["Main hand in the single-target raid set", "20% chance per attack to deal instant Nature damage"]},
+    8985: {"name": "Deadly Poison IV", "classes": ["ROGUE"], "duration": 1800,
+           "utility": ["Off hand in the single-target raid set", "30% chance per attack to deal Nature damage over 12 sec, up to 5 stacks"]},
     12451: {"name": "Juju Power", "stats": {"4": 30}, "utility": ["Lasts 30 min"]},
+    12458: {"name": "Juju Guile", "stats": {"5": 30}, "utility": ["Lasts 30 min"]},
     12460: {"name": "Juju Might", "stats": {"38": 40}, "utility": ["Lasts 10 min"]},
     12662: {"name": "Demonic Rune", **_RUNE_EFFECT},
+    13603: {"name": "Major Spellstone", "classes": ["WARLOCK"], "stats": {"88": 21}, "spell_stats": {"36": 20}},
+    13701: {"name": "Major Firestone", "classes": ["WARLOCK"], "stats": {"85": 21}, "spell_stats": {"32": 28}},
+    18284: {"name": "Kreeg's Stout Beatdown", "stats": {"6": 25, "5": -5}, "utility": ["Lasts 15 min"]},
     20520: {"name": "Dark Rune", **_RUNE_EFFECT},
+    # Tooltip DPS is the damage per second the projectile adds to its matching ranged weapon.
+    12654: {"name": "Doomshot", "category": "arrows", "ammo_dps": 20},
+    18042: {"name": "Thorium Headed Arrow", "category": "arrows", "ammo_dps": 17.5},
+    19316: {"name": "Ice Threaded Arrow", "category": "arrows", "ammo_dps": 16.5},
+    274387: {"name": "Swiftfeather Arrow", "category": "arrows", "ammo_dps": 24.5},
+    13377: {"name": "Miniature Cannon Balls", "category": "bullets", "ammo_dps": 20.5},
+    11630: {"name": "Rockshard Pellets", "category": "bullets", "ammo_dps": 18},
+    15997: {"name": "Thorium Shells", "category": "bullets", "ammo_dps": 17.5},
+    274388: {"name": "Swiftstrike Shot", "category": "bullets", "ammo_dps": 24.5},
+    260814: {"name": "SAF-T Clever Dynamite", "cooldown": 60,
+             "utility": ["Inflicts 340 to 460 Fire damage in a 5 yard radius"]},
 }
+
+
+class HealingOils(NamedTuple):
+    throughput: int
+    regeneration: int
+
+
+def holy_priest_rewards(mode):
+    """Cerebral Cortex for the starting mana pool, Gizzard Gum for sustained healing, Lung Juice for PvP survival."""
+    return (8423, 8424) if mode == "pve" else (8411, 8423)
+
+
+def healing_oils(eligible, records) -> HealingOils | None:
+    """Compare the available oils by healing bonus and mana per five seconds."""
+    bonuses = {}
+    for item in eligible:
+        record = records[item]
+        if record["category"] == "weapon":
+            stats = record.get("stats", {})
+            healing = stats.get(str(consumables.HEALING), 0) + stats.get(str(consumables.SPELL_POWER), 0)
+            if healing:
+                bonuses[item] = (healing, stats.get(str(consumables.MANA_REGEN), 0))
+    if bonuses:
+        throughput = max(bonuses, key=bonuses.get)
+        regeneration = max(bonuses, key=lambda item: tuple(reversed(bonuses[item])))
+        if throughput != regeneration:
+            return HealingOils(throughput, regeneration)
+    return None
 
 
 @dataclass
@@ -94,25 +156,64 @@ class Shelf:
     ranked: list = field(default_factory=list)     # (item, phase, score x 10), best first
     unranked: list = field(default_factory=list)   # (item, phase)
     twins: frozenset = frozenset()                 # the ranked items that share the place of the entry before them
+    preferred: list = field(default_factory=list)  # recommended ahead of the generic stat ranking, without a score
+    healing_oils: list = field(default_factory=list)  # (first phase, mutually exclusive throughput and mana options)
+
+
+def preferred_weapon(cls: str, spec: str, mode: str):
+    """Shadow Oil leads the single-target raid builds for Retribution and Holy Shock."""
+    if cls == "PALADIN" and spec in ("retribution", "shockadin") and mode == "pve":
+        return 3824
+
+
+def consumable_weights(cls: str, spec: dict, mode: str) -> dict:
+    weights = spec["weights"][MODES[mode]]
+    if (cls, spec["slug"], mode) == ("HUNTER", "beast-mastery", "pve") and consumables.MANA_REGEN not in weights:
+        # BM turret, 180 s, 1 Agility = 1 EP. Fill the missing MP5 weight for consumables only.
+        # https://raw.githubusercontent.com/toxickevinferm/hunter-guide/4d10d1374edf8cd14e98295baa7bf8c5e7ad2151/data.js
+        return {**weights, consumables.MANA_REGEN: 0.38 * weights.get(consumables.AGILITY, 0)}
+    return weights
 
 
 def _key(stat: str):
     return int(stat) if stat.isdigit() else stat
 
 
-def score(record: dict, weights: dict, role: str) -> float:
-    """Weight x stat of what a consumable gives everywhere and to everyone."""
-    melee_only = bool(_ON_A_MELEE_WEAPON.search(record.get("text", "")))
-    if melee_only and role not in MELEE:
-        return 0.0
-    stats = record.get("stats", {})
-    total = sum(weights.get(_key(stat), 0) * value for stat, value in stats.items())
-    if role not in MELEE and _MELEE_POWER.search(record.get("text", "")):
-        total -= weights.get(consumables.ATTACK_POWER, 0) * stats.get(str(consumables.ATTACK_POWER), 0)
+def score_parts(record: dict, weights: dict, role: str) -> dict:
+    """Unconditional points by stat, also used to compare overlapping elixir bonuses."""
+    text = record.get("text", "")
+    if _ON_A_MELEE_WEAPON.search(text) and role not in MELEE:
+        return {}
+    parts = {}
+    for key, value in record.get("stats", {}).items():
+        stat = _key(key)
+        weight = weights.get(stat, 0)
+        if stat == consumables.SPELL_DAMAGE:
+            # Damage and healing serves the damage rotation of a hybrid even if the gear profile
+            # only publishes the combined stat. Damage by itself never increases a heal.
+            weight = 0 if role == "Healer" else weights.get(stat, weights.get(consumables.SPELL_POWER, 0))
+        elif role == "Healer" and stat in consumables.SCHOOLS.values():
+            weight = 0
+        elif stat == consumables.ATTACK_POWER and role not in MELEE and _MELEE_POWER.search(text):
+            weight = 0
+        parts[key] = weight * value
     if role in CASTERS:
-        total += sum(weights.get(_key(stat), 0) * value for stat, value in record.get("spell_stats", {}).items())
-    damage = record.get("extras", {}).get(consumables.WEAPON_DAMAGE, 0)
-    return total + weights.get("dps", 0) * damage / WEAPON_SPEED
+        for key, value in record.get("spell_stats", {}).items():
+            parts["spell_" + key] = weights.get(_key(key), 0) * value
+    extras = record.get("extras", {})
+    if consumables.MAX_MANA in extras and role in ("Healer", "Ranged DPS"):
+        # Spending the reserve over the reference 180 s gets 36 five-second ticks' worth.
+        parts[consumables.MAX_MANA] = extras[consumables.MAX_MANA] * weights.get(consumables.MANA_REGEN, 0) / 36
+    if consumables.MAX_HEALTH in extras and (role != "Healer" or record.get("category") != "flask"):
+        parts[consumables.MAX_HEALTH] = (extras[consumables.MAX_HEALTH] / specs.HEALTH_PER_STAMINA[1]
+                                         * weights.get(consumables.STAMINA, 0))
+    if consumables.WEAPON_DAMAGE in extras:
+        parts[consumables.WEAPON_DAMAGE] = extras[consumables.WEAPON_DAMAGE] * weights.get("dps", 0) / WEAPON_SPEED
+    return parts
+
+
+def score(record: dict, weights: dict, role: str) -> float:
+    return sum(score_parts(record, weights, role).values())
 
 
 def _uncovered(record: dict, cls: str) -> dict:
@@ -287,6 +388,8 @@ def _restored(record: dict) -> list:
 def effect(record: dict) -> str:
     """What a consumable does, with the condition its bonus depends on."""
     parts = [*_stat_parts(record.get("stats", {})), *_stat_parts(record.get("spell_stats", {}), spells=True)]
+    if "ammo_dps" in record:
+        parts.append(f"+{record['ammo_dps']:g} ranged weapon DPS")
     if _MELEE_POWER.search(record.get("text", "")):
         parts = [part.replace(" Attack Power", " Melee Attack Power") if part.endswith(" Attack Power") else part
                  for part in parts]
@@ -298,6 +401,8 @@ def effect(record: dict) -> str:
     parts += _restored(record) + list(record.get("utility", ()))
     if record.get("only"):
         parts.append(f"usable only in {record['only']}")
+    if record.get("text", "").startswith("Imbue a staff"):
+        parts.append("Requires a staff")
     return re.sub(r"\s+", " ", "; ".join(parts)).replace("|", "/")
 
 
@@ -389,6 +494,8 @@ def _shelf(cls: str, role: str, weights: dict, mode: str, category: str, records
             amount = record.get("restores", {}).get(restored, 0)
             home = record["category"] == category or (category == "mana" and record["category"] == "healing")
             value = amount if home else 0
+        elif category in AMMUNITION:
+            value = record.get("ammo_dps", 0) if record["category"] == category else 0
         else:
             value = score(record, weights, role) if record["category"] == category else 0
         if value > 0:
@@ -407,6 +514,13 @@ def _shelf(cls: str, role: str, weights: dict, mode: str, category: str, records
     shelf.twins = twins & {entry[0] for entry in shelf.ranked}
     listed = {entry[0] for entry in shelf.ranked}
     unranked = {item for _, item in strongest.values()}
+    if category == "flask" and role == "Ranged DPS":
+        # A flask can improve shots in Hyjal without adding any damage elsewhere.
+        unranked.update(item for item, record in records.items()
+                       if record["category"] == "flask" and _usable(record, mode, cls)
+                       and zone_rule(record).startswith("bonus:")
+                       and any(weights.get(_key(stat), 0) * value > 0
+                               for stat, value in record.get("conditional", {}).items()))
     if category == "elixir" and role in MELEE:
         unranked.update(item for item in _FIREWATERS & records.keys() if _usable(records[item], mode, cls))
     shelf.unranked = [(item, item_phases[item]) for item in sorted(unranked - listed)]
@@ -423,12 +537,22 @@ def _kept_readings(db) -> tuple:
     records = consumables.load().get("items", {}) if data is not None else {}
     if not records:
         return data, {}, {}
+    consumables.apply_recovery_hotfix(records)
+    records = {**consumables.proc_oil_readings(), **records}
     records = {item: {**record, "category": SITUATIONAL} if item in _UTILITY_ITEMS else record
                for item, record in records.items()}
     for item, record in _SUPPLEMENTAL.items():
         if item in load_origins():
-            records.setdefault(item, record)
-            records[item] = {**records[item], "category": SITUATIONAL}
+            if "ammo_dps" in record:
+                records[item] = {**records.get(item, {}), **record}
+            else:
+                records.setdefault(item, record)
+                category = "blasted" if item in consumable_stacking.BLASTED_LANDS_REWARDS else SITUATIONAL
+                records[item] = {**records[item], "category": category}
+    for item in _EXPLOSIVE_USE.keys() & records.keys():
+        record = records[item]
+        records[item] = {**record, "category": SITUATIONAL,
+                         "utility": [*record.get("utility", ()), _EXPLOSIVE_USE[item]]}
     bosses = _raid_bosses(db)
     return data, _readable(records), {item: item_phase(item, data, bosses) for item in (*records, *_waiting(data, records))}
 
@@ -441,13 +565,39 @@ def build(db) -> dict:
         lists[cls] = {}
         for spec, spec_def in class_def["specs"].items():
             modes = lists[cls][spec] = {}
-            for mode, profile in MODES.items():
+            for mode in MODES:
+                weights = consumable_weights(cls, spec_def, mode)
                 shelves = modes[mode] = {}
-                for category in (*SCORED, *RESTORED):
+                for category in (*SCORED, *AMMUNITION, *RESTORED):
+                    if category in AMMUNITION and cls != "HUNTER":
+                        continue
                     if category == "mana" and cls in NO_MANA:
                         continue
-                    shelf = _shelf(cls, spec_def["role"], spec_def["weights"][profile], mode, category, records, item_phases)
-                    if shelf.ranked or shelf.unranked:
+                    shelf = _shelf(cls, spec_def["role"], weights, mode, category, records, item_phases)
+                    if category == "flask" and not shelf.ranked and 13510 in dict(shelf.unranked):
+                        # A pure DPS profile can have no weight for any flask. Mark its defensive fallback without a score.
+                        shelf.preferred = [(13510, item_phases[13510])]
+                        shelf.unranked.remove(shelf.preferred[0])
+                    if category == "blasted" and (cls, spec_def["slug"], mode) == ("PRIEST", "holy", "pve"):
+                        primary, _ = holy_priest_rewards(mode)
+                        if any(item == primary for item, _, _ in shelf.ranked):
+                            shelf.preferred = [(primary, item_phases[primary])]
+                    if category == "weapon" and spec_def["role"] in MELEE:
+                        preferred = preferred_weapon(cls, spec_def["slug"], mode)
+                        for item in (3824, 3829):
+                            if item in records and _usable(records[item], mode, cls):
+                                group = shelf.preferred if item == preferred else shelf.unranked
+                                group.append((item, item_phases[item]))
+                    if category == "weapon" and cls == "PRIEST" and spec_def["slug"] == "holy":
+                        previous = None
+                        for phase in phases.PHASES:
+                            eligible = (item for item, record in records.items()
+                                        if item_phases[item] <= phase and _usable(record, mode, cls))
+                            oils = healing_oils(eligible, records)
+                            if oils != previous:
+                                shelf.healing_oils.append((phase, oils))
+                                previous = oils
+                    if shelf.ranked or shelf.unranked or shelf.preferred:
                         shelves[category] = shelf
     return lists
 
@@ -459,7 +609,7 @@ def situational(db, cls: str | None = None) -> list:
         return []
     found = {item: record["name"] for item, record in records.items() if record["category"] == SITUATIONAL
              and data.catalogue.get(item, {}).get("family") not in NOT_FOR_THE_CAP
-             and (item not in _MANA_RUNES or cls not in NO_MANA)
+             and (item not in _MANA_UTILITY or cls not in NO_MANA)
              and (cls is None or _for_class(record, cls))}
     found.update({item: data.catalogue[item]["name"] for item in _waiting(data, records)})
     return [(item, item_phases[item]) for item in sorted(found, key=lambda item: (found[item], item))]
@@ -488,6 +638,10 @@ def used_ids(lists: dict, others=()) -> set:
                 for shelf in shelves.values():
                     ids.update(entry[0] for entry in shelf.ranked)
                     ids.update(item for item, _ in shelf.unranked)
+                    ids.update(item for item, _ in shelf.preferred)
+                    for _, oils in shelf.healing_oils:
+                        if oils:
+                            ids.update(oils)
     return ids
 
 
@@ -541,7 +695,7 @@ def coach_differences(db, lists: dict) -> tuple:
             shelf = shelves.get(category)
             if shelf and any(entry[0] == item for entry in shelf.ranked):
                 continue
-            mine = score(record, spec_def["weights"]["raid"], spec_def["role"])
+            mine = score(record, consumable_weights(cls, spec_def, "pve"), spec_def["role"])
             kept = [entry[0] for entry in shelf.ranked] if shelf else []
             better = next((records[other]["name"] for other in kept if _gives_all_of(records[other], record)), None)
             note(category, (f"{better} gives all of it and more; " if better else "")

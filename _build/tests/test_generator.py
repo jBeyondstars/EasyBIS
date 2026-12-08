@@ -30,6 +30,7 @@ import build  # noqa: E402
 import capture  # noqa: E402
 import compare_site  # noqa: E402
 import consumable_lists  # noqa: E402
+import consumable_stacking  # noqa: E402
 import consumables  # noqa: E402
 import corrections  # noqa: E402
 import drops  # noqa: E402
@@ -3361,6 +3362,26 @@ class ConsumableListTest(unittest.TestCase):
         self.assertEqual(consumable_lists.score(stone, {"dps": 5.0}, "Melee DPS"), 5.0 * 8 / consumable_lists.WEAPON_SPEED)
         self.assertIn(self.DENSE_STONE, self.ranked("WARRIOR", 1, "pve", "weapon"))
 
+    def test_hunter_ammunition_uses_projectile_dps_and_matching_weapon(self):
+        categories = {"arrows": ([12654, 18042, 19316], [274387, 12654, 18042]),
+                      "bullets": ([13377, 11630, 15997], [274388, 13377, 11630])}
+        for token, specs in self.lists.items():
+            for modes in specs.values():
+                for shelves in modes.values():
+                    if token != "HUNTER":
+                        self.assertFalse(categories.keys() & shelves.keys())
+                        continue
+                    for category, (dungeon, raid) in categories.items():
+                        for phase, expected in ((0, dungeon), (1, raid), (9, raid)):
+                            visible = consumable_lists.shown(shelves[category].ranked, phase)
+                            self.assertEqual([item for item, _, _ in visible], expected)
+        ammo = {274387, 274388, 12654, 13377, 18042, 15997, 19316, 11630}
+        data, records, _ = consumable_lists._kept_readings(self.db)
+        for item in ammo:
+            self.assertIsNone(consumable_stacking.groups(item, records[item]), item)
+            self.assertNotEqual(consumable_lists.where(item, data, consumable_lists.load_origins()),
+                                consumable_lists.UNKNOWN_WHERE)
+
     def test_shown_keeps_what_ties_with_the_last(self):
         entries = [(1, 0, 50), (2, 0, 40), (3, 0, 30), (4, 0, 30), (5, 0, 20)]
         self.assertEqual([entry[0] for entry in consumable_lists.shown(entries, 0)], [1, 2, 3, 4])
@@ -3377,18 +3398,57 @@ class ConsumableListTest(unittest.TestCase):
                             self.assertIn(category, modes[mode])
 
     def test_each_phase_shows_the_best_of_what_it_has(self):
-        records = consumables.load()["items"]
+        _, records, _ = consumable_lists._kept_readings(self.db)
         for token, spec, mode in (("WARRIOR", 2, "pve"), ("MAGE", 2, "pvp"), ("PRIEST", 2, "pve")):
             for category, shelf in self.lists[token][spec][mode].items():
                 scores = [entry[2] for entry in shelf.ranked]
                 self.assertEqual(scores, sorted(scores, reverse=True), category)
                 self.assertTrue(all(not records[entry[0]].get("unread") for entry in shelf.ranked))
 
-    def test_maximum_health_and_mana_are_listed_without_rank(self):
-        for token, spec in (("WARRIOR", 3), ("MAGE", 2), ("PRIEST", 2)):
-            flasks = self.shelf(token, spec, "pve", "flask")
-            self.assertNotIn(self.TITANS, [entry[0] for entry in flasks.ranked])
-            self.assertIn(self.TITANS, [item for item, _ in flasks.unranked])
+    def test_holy_priest_weapon_offers_throughput_and_regeneration_by_phase(self):
+        for mode in consumable_lists.MODES:
+            shelf = self.shelf("PRIEST", 2, mode, "weapon")
+            self.assertEqual(shelf.healing_oils, [(0, (20750, 20747)), (9, (20749, 20748))])
+        # A partial capture can include only the brilliant mana formula, which then wins on both criteria.
+        data, records, item_phases = consumable_lists._kept_readings(self.db)
+        del records[20749]
+        with mock.patch.object(consumable_lists, "_kept_readings", return_value=(data, records, item_phases)):
+            partial = consumable_lists.build(self.db)["PRIEST"][2]["pve"]["weapon"]
+        self.assertEqual(partial.healing_oils, [(0, (20750, 20747)), (9, None)])
+
+    def test_beast_mastery_raid_consumables_account_for_mana(self):
+        for phase in phases.PHASES:
+            pve = self.shelf("HUNTER", 1, "pve", "flask")
+            pvp = self.shelf("HUNTER", 1, "pvp", "flask")
+            self.assertEqual(consumable_lists.shown(pve.ranked, phase)[0][0], self.WISDOM)
+            self.assertEqual(consumable_lists.shown(pvp.ranked, phase)[0][0], self.TITANS)
+            oils = self.shelf("HUNTER", 1, "pve", "weapon")
+            self.assertEqual(consumable_lists.shown(oils.ranked, phase)[0][0], 20748 if phase == phases.LATER else 20747)
+        spec = self.db.classes["HUNTER"]["specs"][1]
+        self.assertEqual(consumable_lists.consumable_weights("HUNTER", spec, "pvp"), spec["weights"]["pvp"])
+        raid = {consumables.AGILITY: 2}
+        profile = {**spec, "weights": {"raid": raid}}
+        self.assertEqual(consumable_lists.consumable_weights("HUNTER", profile, "pve")[consumables.MANA_REGEN], 0.76)
+        self.assertNotIn(consumables.MANA_REGEN, raid)
+        for published in (0, 0.5):
+            raid[consumables.MANA_REGEN] = published
+            self.assertEqual(consumable_lists.consumable_weights("HUNTER", profile, "pve")[consumables.MANA_REGEN], published)
+
+    def test_flasks_follow_the_role_in_each_phase(self):
+        for token, specs in self.db.classes.items():
+            for spec, definition in specs["specs"].items():
+                for mode in consumable_lists.MODES:
+                    shelf = self.shelf(token, spec, mode, "flask")
+                    for phase in phases.PHASES:
+                        choices = [item for item, _, _ in consumable_lists.shown(shelf.ranked, phase)]
+                        if definition["role"] == "Healer":
+                            self.assertEqual(choices[0], self.WISDOM, (token, spec, mode, phase))
+                            self.assertNotIn(self.SUPREME_POWER, choices)
+                            self.assertIn(self.TITANS, dict(shelf.unranked))
+                        if definition["role"] == "Tank":
+                            self.assertEqual(choices[0], self.TITANS, (token, spec, mode, phase))
+        for token, spec in (("PRIEST", 3), ("PALADIN", 3), ("PALADIN", 4), ("SHAMAN", 2)):
+            self.assertEqual(self.ranked(token, spec, "pve", "flask")[0], self.SUPREME_POWER)
         self.assertIn(self.WISDOM, [item for item, _ in self.shelf("MAGE", 2, "pve", "flask").unranked])
 
     def test_no_mana_for_who_has_none(self):
@@ -3439,7 +3499,9 @@ class ConsumableListTest(unittest.TestCase):
         self.assertEqual(consumable_lists.info_rows(self.db, [scroll])[scroll][2], "Container: Bundle of Scrolls")
         bosses = consumable_lists._raid_bosses(self.db)
         self.assertEqual(consumable_lists.item_phase(scroll, self.db.consumables, bosses), phases.PRE_RAID)
-        self.assertEqual(consumable_lists.item_phase(277499, self.db.consumables, bosses), phases.LATER, "nothing says where this one is")
+        for item in (277493, 277499, 277500, 277501, 277502):
+            self.assertEqual(consumable_lists.item_phase(item, self.db.consumables, bosses), phases.PRE_RAID)
+        self.assertEqual(consumable_lists.item_phase(277503, self.db.consumables, bosses), phases.LATER)
 
     def test_the_data_goes_before_a_recipe_placed_by_hand(self):
         recipe = {"profession": "Alchemy", "skill": 300, "learned": "i7"}
@@ -3475,12 +3537,12 @@ class ConsumableListTest(unittest.TestCase):
                 self.assertNotIn(self.ALTERAC_BANDAGE, self.ranked(token, spec, "pve", "bandage"), (token, spec))
 
     def test_what_a_class_cannot_use_is_not_listed_for_it(self):
-        records = consumables.load()["items"]
+        _, records, _ = consumable_lists._kept_readings(self.db)
         for token, specs in self.lists.items():
             for spec, modes in specs.items():
                 for mode, shelves in modes.items():
                     for category, shelf in shelves.items():
-                        for item in [entry[0] for entry in shelf.ranked] + [item for item, _ in shelf.unranked]:
+                        for item in [entry[0] for entry in shelf.ranked] + [item for item, _ in shelf.unranked + shelf.preferred]:
                             allowed = records[item].get("classes", [token])
                             self.assertIn(token, allowed, (token, spec, mode, category, item))
         self.assertIn(self.MIGHTY_RAGE, self.ranked("WARRIOR", 2, "pve", "combat"))
@@ -3500,7 +3562,7 @@ class ConsumableListTest(unittest.TestCase):
         records = {1: {"name": "Steak"}, 2: {"name": "Steak"}, 4: {"name": "Soup"}}
         entries = [(1, 0, 150), (2, 9, 150), (4, 0, 150)]
         self.assertEqual(consumable_lists._distinct(entries, records), [(1, 0, 150), (4, 0, 150)])
-        names = consumables.load()["items"]
+        _, names, _ = consumable_lists._kept_readings(self.db)
         for token, specs in self.lists.items():
             for spec, modes in specs.items():
                 for mode, shelves in modes.items():

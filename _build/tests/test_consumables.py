@@ -20,6 +20,8 @@ sys.path.insert(0, str(BUILD))
 sys.path.insert(0, str(TESTS))
 
 import capture  # noqa: E402
+import consumable_lists  # noqa: E402
+import consumable_sets  # noqa: E402
 import consumables  # noqa: E402
 import fdb  # noqa: E402
 import source  # noqa: E402
@@ -65,6 +67,62 @@ FILES = {
                  '{kind="consumable",id=13452,name="Elixir of the Mongoose",value=0.041,src={"sim"}}}}}}\n'
                  'ns.coachData.profiles["druid-feral"] = {class="DRUID",specName="Feral",role="tank",brackets={{levels={40,49}}}}\n',
 }
+
+
+class ExplosivesTest(unittest.TestCase):
+    def test_situational_for_all_classes_with_use_requirements_and_captured_damage(self):
+        db = fdb.load(BUILD / "cache" / "ForeverDB")
+        for cls in db.classes:
+            found = dict(consumable_lists.situational(db, cls))
+            self.assertEqual((found[18588], found[10646], found[260814]), (0, 0, 0), cls)
+            self.assertNotIn(18641, found)  # Dense Dynamite has the same damage and needs Engineering
+        info = consumable_lists.info_rows(db, [18588, 10646, 260814])
+        self.assertIn("213 to 287 Fire damage", info[18588][1])
+        self.assertIn("Requires level 30. Usable without Engineering", info[18588][1])
+        self.assertIn("Engineering 200", info[18588][2])  # skill to craft it
+        self.assertIn("375 to 625 damage to you", info[10646][1])
+        self.assertIn("Requires Engineering 205 to use", info[10646][1])
+        self.assertIn("10 yard radius around the user", info[10646][1])
+        self.assertIn("340 to 460 Fire damage", info[260814][1])
+        self.assertIn("Usable without Engineering", info[260814][1])
+        self.assertIn("Firegut Ogre", info[260814][2])
+        for rows in consumable_sets.build(db).values():
+            for spec, mode, phase, slots in rows:
+                self.assertTrue({18588, 10646, 260814}.isdisjoint(item for slot in slots for item in slot))
+
+
+class BlastedLandsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = fdb.load(BUILD / "cache" / "ForeverDB")
+        cls.lists = consumable_lists.build(cls.db)["PRIEST"]
+
+    def test_holy_priest_quest_rewards_have_a_rank_source_and_phase(self):
+        rewards = {8410, 8411, 8412, 8423, 8424}
+        self.assertTrue(rewards.isdisjoint(dict(consumable_lists.situational(self.db, "PRIEST"))))
+        info = consumable_lists.info_rows(self.db, rewards)
+        for item, stat in ((8424, "Spirit"), (8423, "Intellect"), (8411, "Stamina"),
+                           (8410, "Strength"), (8412, "Agility")):
+            self.assertIn(f"+25 {stat}", info[item][1])
+            self.assertIn("Blasted Lands", info[item][2])
+            self.assertEqual(info[item][3], "s", "the reward has been observed in Forever")
+        for mode, expected in (("pve", [8423, 8424, 8411]), ("pvp", [8411, 8423, 8424])):
+            shelf = self.lists[2][mode]["blasted"]
+            for phase in (0, 1, 9):
+                shown = consumable_lists.shown(shelf.ranked, phase)
+                preferred = [item for item, start in shelf.preferred if start <= phase]
+                order = preferred + [item for item, _, _ in shown if item not in preferred]
+                self.assertEqual(order, expected)
+
+    def test_raid_buffs_leave_the_same_quest_reward_first_in_each_set(self):
+        for raid_buffs in (False, True):
+            rows = consumable_sets.build(self.db, raid_buffs)["PRIEST"]
+            for spec, mode, first in ((2, "pve", 8423), (2, "pvp", 8411), (1, "pve", 8423)):
+                for phase in (0, 1, 9):
+                    slots = next(slots for s, m, p, slots in reversed(rows)
+                                 if (s, m) == (spec, mode) and p <= phase)
+                    picks = [slot[0] for slot in slots if slot[0] in {8410, 8411, 8412, 8423, 8424}]
+                    self.assertEqual(picks, [first])
 
 
 def write_files(folder: Path, files=FILES) -> None:
@@ -167,6 +225,29 @@ def read(*use, kind="elixir", family="Other", weapon=False, name="Test Item"):
 
 
 class DecodeTest(unittest.TestCase):
+    def test_only_the_strongest_mage_familiar_is_captured_at_level_60(self):
+        data = fixture()
+        for item, name, level, intellect in ((275069, "Rat", 5, 2), (277483, "Frog", 16, 6), (277493, "Cat", 25, 12)):
+            text = f"Summon a faithful {name.lower()} familiar for 1 hour. Its presence increases your Intellect by {intellect}."
+            lines = [f"Scroll of {name} Familiar", "Classes: Mage", f"Use: {text}"]
+            reading = consumables.decode(lines, [(1, "Familiar", text)], kind="scroll", family="Familiars")
+            self.assertTrue(reading.understood)
+            self.assertEqual((reading.category, reading.classes, reading.duration), ("scroll", ["MAGE"], 3600))
+            self.assertEqual(reading.stats, {consumables.INTELLECT: intellect})
+            data.catalogue[item] = {**data.catalogue[SCROLL], "name": lines[0], "family": "Familiars",
+                                    "level": level, "strength": intellect}
+        self.assertEqual(set(consumables.consumable_ids(data)) & {275069, 277483, 277493}, {277493})
+
+    def test_on_hit_oils_are_captured_and_describe_the_proc_without_a_stat(self):
+        data = fixture()
+        for item, record in consumables.proc_oil_readings().items():
+            data.recipes[item] = [{"name": record["name"], "skill": 165, "learned": "i6068"}]
+            self.assertEqual((record["category"], record["duration"]), ("weapon", 1800))
+            self.assertIn("chance on a melee weapon hit to cast", record["utility"][0])
+            self.assertNotIn("stats", record)
+            self.assertNotIn("unread", record)
+            self.assertIn(item, consumables.consumable_ids(data))
+
     def test_the_stat_ids_are_those_of_the_game(self):
         for stat in (consumables.AGILITY, consumables.STRENGTH, consumables.INTELLECT, consumables.SPIRIT, consumables.STAMINA,
                      consumables.CRIT, consumables.HIT, consumables.HASTE, consumables.DODGE, consumables.PARRY,
@@ -338,6 +419,38 @@ SAVED = "\n".join([
     r'[14529] = "Runecloth Bandage\nUse: Heals 900 damage over 8 sec.\n#stats ",',
     r'[12404] = "Dense Sharpening Stone\nUse: Wibbles your weapon by 8 for 30 min.\n#stats ",',
     '},', '}', ''])
+
+
+class RecoveryHotfixTest(unittest.TestCase):
+    def test_exact_hotfixed_values_and_resources(self):
+        records = {
+            14530: {"restores": {"health": 2000}},
+            249870: {"restores": {"mana": 2821}, "stats": {"41": 44}},
+            18253: {"restores": {"health": 1600, "mana": 1600},
+                    "ranges": {"health": [1440, 1760], "mana": [1440, 1760]}},
+            9144: {"restores": {"health": 750, "mana": 750},
+                   "ranges": {"health": [0, 1500], "mana": [0, 1500]}},
+            13724: {"restores": {"health": 2065, "mana": 4240}},
+            13444: {"restores": {"mana": 1800}, "ranges": {"mana": [1350, 2250]}},
+        }
+        consumables.apply_recovery_hotfix(records)
+        self.assertEqual(records[14530]["restores"], {"health": 2504})
+        self.assertEqual(records[249870], {"restores": {"mana": 3525}, "stats": {"41": 44}})
+        self.assertEqual(records[18253], {"restores": {"health": 2000, "mana": 1600},
+                                         "ranges": {"health": [1800, 2200], "mana": [1440, 1760]}})
+        self.assertEqual(records[9144]["ranges"], {"health": [1, 1875], "mana": [1, 1875]})
+        self.assertEqual(records[9144]["restores"], {"health": 938, "mana": 938})
+        self.assertEqual(records[13724]["restores"], {"health": 2065, "mana": 4240})
+        self.assertEqual(records[13444]["restores"], {"mana": 1800})
+        updated = records.copy()
+        consumables.apply_recovery_hotfix(records)
+        self.assertEqual(records, updated)
+
+    def test_a_new_capture_takes_precedence_over_the_hotfix(self):
+        new_potion = {"restores": {"health": 1400}, "ranges": {"health": [1100, 1700]}}
+        records = {13446: new_potion, 14530: {"restores": {"health": 2600}}}
+        consumables.apply_recovery_hotfix(records)
+        self.assertEqual(records, {13446: new_potion, 14530: {"restores": {"health": 2600}}})
 
 
 class ImportTest(unittest.TestCase):

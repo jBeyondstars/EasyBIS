@@ -4,12 +4,17 @@ local L = ns.L
 --[[
 The consumables of a spec, category by category (Data\Consumables.lua).
 
-  Consumables.For(class, spec, list, phase)   { { key = "flask", ranked = { { id, score, twin }, ... }, unranked = { id, ... } }, ... }
+  Consumables.For(class, spec, list, phase)   { { key, ranked = { { id, score, twin }, ... }, unranked = { id, ... }, preferred }, ... }
                                      in display order: of each category the first PER_CATEGORY of the content phase
                                      (ns.Phase when none is given), what ties with the last of them, then what is
                                      listed without a rank. A twin is the sharp or blunt version of the entry before
-                                     it: the weapon decides which is of use, and the two take one place
+                                     it: the weapon decides which is of use, and the two take one place.
+                                     A preferred ID is a documented first choice whose effect has no comparable score.
   Consumables.Has(class, spec, list, key)   whether that list has something in a category
+  Consumables.SetFor(class, spec, list, phase, raidBuffs)   ordered buff choices for the phase. Each choice is a list of IDs:
+                                     one item to use, or alternatives. Unmarked pairs are sharp/blunt stones.
+                                     choice.kind is "oil" for healing/mana or "blasted" for Blasted Lands rewards.
+                                     A D-prefixed ID is one optional survival buff with kind "defensive".
   Consumables.Info(id)               { id, name, effect, where, origin, zoneRule, zone } or nil, plus what the "where" sentence says:
                                      profession, skill, trainer, seller, drop, quest, found, unknownRecipe; or category,
                                      detail, place for what a vendor, a quest or a creature gives
@@ -22,8 +27,7 @@ The consumables of a spec, category by category (Data\Consumables.lua).
   Consumables.Icon(info)             its picture, or nil
   Consumables.KeyName(key)           the category's name
 
-A category is ranked on its own: the lists say nothing of how consumables stack, and do not make a set. The scores
-are the generator's (_build/consumable_lists.py): weight x stat, or the amount restored for what heals or gives mana.
+Each category has its own ranking. SetFor reads the generator's separate selection of compatible buffs.
 The effect and the source sentence are in English, as the generator wrote them; the tooltip is the game's.
 ]]
 
@@ -32,7 +36,7 @@ ns.Consumables = Consumables
 
 -- Display order.
 Consumables.CATEGORIES = {
-    "flask", "elixir", "food", "scroll", "weapon", "combat", "healing", "mana", "bandage", "situational",
+    "flask", "elixir", "food", "scroll", "weapon", "blasted", "combat", "arrows", "bullets", "healing", "mana", "bandage", "situational",
 }
 
 -- Shown per category, ties with the last one apart (the generator's PER_CATEGORY).
@@ -61,12 +65,24 @@ local function Listed(text)
     return entries
 end
 
+local function Choice(token)
+    local marker, first, second = token:match("^([HB]?)(%d+)/(%d+)$")
+    if first then
+        local kind = marker == "H" and "oil" or marker == "B" and "blasted" or nil
+        return { tonumber(first), tonumber(second), kind = kind }
+    end
+    local defensive = token:match("^D(%d+)$")
+    if defensive then return { tonumber(defensive), kind = "defensive" } end
+    local id = tonumber(token)
+    if id then return { id } end
+end
+
 local function Decode(class)
     if decoded[class] then return decoded[class] end
     local perSpec = {}
     local text = ns.data and ns.data.consumables and ns.data.consumables[class] or ""
     for line in text:gmatch("[^\n]+") do
-        local what, spec, list, key, tokens = line:match("^([CU])\t(%d+)\t(%a+)\t(%a+)\t(.*)$")
+        local what, spec, list, key, tokens = line:match("^([CUP])\t(%d+)\t(%a+)\t(%a+)\t(.*)$")
         if what then
             spec = tonumber(spec)
             perSpec[spec] = perSpec[spec] or {}
@@ -75,6 +91,17 @@ local function Decode(class)
             perSpec[spec][list][key] = shelf
             if what == "U" then
                 shelf.unranked = Listed(tokens)
+            elseif what == "P" then
+                shelf.preferred = Listed(tokens)[1]
+                for token in tokens:gmatch("%S+") do
+                    local ids, phase = token:match("^(H%d+/%d+):?(%d*)$")
+                    local endPhase = token:match("^H:(%d+)$")
+                    if ids or endPhase then
+                        shelf.oils = shelf.oils or {}
+                        -- An empty H:<phase> restores the ordinary ranking from that phase.
+                        shelf.oils[tonumber(phase or endPhase) or 0] = ids and Choice(ids) or false
+                    end
+                end
             else
                 for token in tokens:gmatch("%S+") do
                     -- id:phase:score*10, no phase before the raids, :t for a twin
@@ -131,14 +158,22 @@ function Consumables.For(class, spec, list, phase)
     for _, key in ipairs(Consumables.CATEGORIES) do
         local shelf = shelves[key]
         local ranked = shelf and Ranked(shelf.ranked, phase) or {}
+        local preferred = shelf and shelf.preferred
+        preferred = preferred and preferred.phase <= phase and preferred.id or nil
+        local oils, firstPhase = nil, -1
+        if shelf and shelf.oils then
+            for start, choices in pairs(shelf.oils) do
+                if start <= phase and start > firstPhase then oils, firstPhase = choices or nil, start end
+            end
+        end
         local unranked = {}
         if key == SITUATIONAL then
             unranked = Ids(Situational(class), phase)
         elseif shelf then
             unranked = Ids(shelf.unranked, phase)
         end
-        if ranked[1] or unranked[1] then
-            groups[#groups + 1] = { key = key, ranked = ranked, unranked = unranked }
+        if oils or preferred or ranked[1] or unranked[1] then
+            groups[#groups + 1] = { key = key, ranked = ranked, unranked = unranked, preferred = preferred, oils = oils }
         end
     end
     return groups
@@ -149,6 +184,25 @@ function Consumables.Has(class, spec, list, key)
         if group.key == key then return true end
     end
     return false
+end
+
+function Consumables.SetFor(class, spec, list, phase, raidBuffs)
+    phase = phase or ns.Phase()
+    local sets = ns.data and ns.data[raidBuffs and "consumableRaidSets" or "consumableSets"]
+    local selected, selectedPhase = "", -1
+    for line in (sets and sets[class] or ""):gmatch("[^\n]+") do
+        local number, mode, start, choices = line:match("^(%d+)\t(%a+)\t(%d+)\t(.*)$")
+        start = tonumber(start)
+        if tonumber(number) == spec and mode == list and start <= phase and start > selectedPhase then
+            selected, selectedPhase = choices, start
+        end
+    end
+    local result = {}
+    for token in selected:gmatch("%S+") do
+        local choice = Choice(token)
+        if choice then result[#result + 1] = choice end
+    end
+    return result
 end
 
 ---------------------------------------------------------------------------
@@ -164,7 +218,8 @@ end
 --   <Profession> <skill>: recipe, source unknown
 --   Vendor: <who> (<zone>)      Quest: <title>      Drop: <who>      Container: <what holds it>
 -- or: where it comes from isn't known yet
-local PLACED = { ["Vendor"] = "vendor", ["Quest"] = "quest", ["Drop"] = "drop", ["Container"] = "container" }
+local PLACED = { ["Vendor"] = "vendor", ["Quest"] = "quest", ["Drop"] = "drop", ["Container"] = "container",
+    ["Conjured"] = "conjured" }
 
 local function ReadWhere(record)
     local profession, skill, rest = record.where:match("^(%a[%a ]-) (%d+): (.*)$")

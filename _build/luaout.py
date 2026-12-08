@@ -12,6 +12,7 @@ import aoe_eligibility as aoe_rules
 import aoe_combined
 import simulate_aoe
 import consumable_lists
+import consumable_sets
 import consumables
 import enchantments
 import hashlib
@@ -732,6 +733,17 @@ def _listed_token(entry: tuple) -> str:
     return f"{item}:{phase}" if phase else str(item)
 
 
+def _buff_token(slot: tuple) -> str:
+    prefix = ""
+    if isinstance(slot, consumable_lists.HealingOils):
+        prefix = "H"
+    elif isinstance(slot, consumable_sets.BlastedLandsChoice):
+        prefix = "B"
+    elif isinstance(slot, consumable_sets.DefensiveBuff):
+        prefix = "D"
+    return prefix + "/".join(map(str, slot))
+
+
 def consumables_file(db) -> str:
     lists = consumable_lists.build(db)
     situational = consumable_lists.situational(db)
@@ -742,9 +754,11 @@ def consumables_file(db) -> str:
         "  C <spec> <list> <category> <entries>   ranked, best first; an entry is id:phase:score*10, no phase before the raids,",
         "                                         and :t when it shares the place of the entry before it (sharp and blunt stones)",
         "  U <spec> <list> <category> <ids>       listed without rank: the stat weights do not cover what it does",
+        "  P <spec> <list> <category> <id>        recommended choice without a comparable numeric score",
+        "                                         Hpower/mana[:phase] offers two healing oils; H:phase returns to ranked items",
         "  categories: " + " ".join(consumable_lists.CATEGORIES),
         f"The addon shows the first {consumable_lists.PER_CATEGORY} of the character's phase and what ties with the last of them.",
-        "Every category stands alone: nothing here says how they stack, or that they make a set.",
+        "Each category compares single items. consumableSets holds compatible lasting buffs.",
     ))
     lines.append("ns.data.consumables = {")
     for cls in sorted(db.classes):
@@ -759,8 +773,28 @@ def consumables_file(db) -> str:
                     if shelf and shelf.unranked:
                         tokens = " ".join(map(_listed_token, shelf.unranked))
                         block.append("\t".join(("U", str(spec), mode, category, tokens)))
+                    if shelf and shelf.preferred:
+                        tokens = " ".join(map(_listed_token, shelf.preferred))
+                        block.append("\t".join(("P", str(spec), mode, category, tokens)))
+                    if shelf and shelf.healing_oils:
+                        tokens = " ".join(_listed_token((_buff_token(oils) if oils else "H", phase))
+                                          for phase, oils in shelf.healing_oils)
+                        block.append("\t".join(("P", str(spec), mode, category, tokens)))
         lines.append(f"{cls} = {_block(block)},")
     lines.append("}")
+    lines.append("-- spec, mode, first eligible phase, active buffs. a/b: sharp/blunt, Ha/b: oils, Ba/b: Blasted Lands, Did: optional defense.")
+    set_ids = set()
+    for raid_buffs, table in ((False, "consumableSets"), (True, "consumableRaidSets")):
+        sets = consumable_sets.build(db, raid_buffs)
+        lines.append(f"ns.data.{table} = {{")
+        for cls in sorted(sets):
+            block = []
+            for spec, mode, phase, slots in sets[cls]:
+                tokens = [_buff_token(slot) for slot in slots]
+                set_ids.update(item for slot in slots for item in slot)
+                block.append("\t".join((str(spec), mode, str(phase), " ".join(tokens))))
+            lines.append(f"{cls} = {_block(block)},")
+        lines.append("}")
     lines.append("-- Per class, for every spec and both lists, without rank: what protects or helps in a fight that asks for it.")
     lines.append("ns.data.consumableSituational = {")
     for cls in sorted(db.classes):
@@ -768,7 +802,7 @@ def consumables_file(db) -> str:
     lines.append("}")
     lines.append("-- id|name|effect|where it comes from|source label when verified|zone rule "
                  "(only:<place> usable nowhere else, bonus:<place> a bonus that works there alone)")
-    info = consumable_lists.info_rows(db, consumable_lists.used_ids(lists, situational))
+    info = consumable_lists.info_rows(db, consumable_lists.used_ids(lists, situational) | set_ids)
     rows = ["|".join([str(item)] + [_field(text) for text in info[item]]) for item in sorted(info)]
     lines.append(f"ns.data.consumableInfo = {_block(rows)}")
     return "\n".join(lines) + "\n"

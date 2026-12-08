@@ -1666,6 +1666,46 @@ class ConsumablesTest(unittest.TestCase):
         self.assertEqual(list(self.game.ns.Consumables.CATEGORIES.values()), list(consumable_lists.CATEGORIES))
         self.assertEqual(self.game.ns.Consumables.PER_CATEGORY, consumable_lists.PER_CATEGORY)
 
+    def test_every_consumable_in_a_compatible_set_has_a_display_row(self):
+        api = self.game.ns.Consumables
+        for (token, spec), mode, phase, raid in product(self.specs(), consumable_lists.MODES, phases.PHASES, (False, True)):
+            with self.subTest(token=token, spec=spec, mode=mode, phase=phase, raid=raid):
+                choices = list(api.SetFor(token, spec, mode, phase, raid).values())
+                self.assertTrue(choices)
+                items = [choice[i] for choice in choices for i in range(1, len(choice) + 1)]
+                self.assertEqual(len(items), len(set(items)))
+                for item in items:
+                    info = api.Info(item)
+                    self.assertIsNotNone(info, item)
+                    self.assertTrue(info.effect, item)
+
+    def test_defensive_set_tokens_are_single_items(self):
+        self.game.ns.data.consumableSets["TEST"] = "1\tpve\t0\t13452 D250329 D21151 12404/12643 H20750/20747 B8423/8424"
+        choices = self.game.ns.Consumables.SetFor("TEST", 1, "pve", 0, False)
+        actual = [(row.kind, [row[i] for i in range(1, len(row) + 1)]) for row in choices.values()]
+        self.assertEqual(actual, [(None, [13452]), ("defensive", [250329]), ("defensive", [21151]),
+                                  (None, [12404, 12643]), ("oil", [20750, 20747]), ("blasted", [8423, 8424])])
+
+    def test_an_unscored_preference_only_applies_in_its_phase_and_list(self):
+        self.game.ns.data.consumables["TEST"] = "P\t1\tpve\tweapon\t3824:1"
+        self.assertNotIn("weapon", self.groups("TEST", 1, "pve", 0))
+        self.assertEqual(self.groups("TEST", 1, "pve", 1)["weapon"].preferred, 3824)
+        self.assertNotIn("weapon", self.groups("TEST", 1, "pvp", 1))
+
+    def test_oil_choices_use_the_latest_eligible_pair(self):
+        self.game.ns.data.consumables["OILS"] = "P\t2\tpve\tweapon\tH20749/20748:9 H20750/20747"
+        for phase, expected in ((0, (20750, 20747)), (1, (20750, 20747)), (9, (20749, 20748))):
+            oils = self.groups("OILS", 2, "pve", phase)["weapon"].oils
+            self.assertEqual((oils[1], oils[2], oils.kind), (*expected, "oil"))
+
+    def test_an_expired_oil_pair_returns_to_the_ranked_oils(self):
+        self.game.ns.data.consumables["PARTIAL"] = ("C\t2\tpve\tweapon\t20748:9:100 20750::50\n"
+                                                     "P\t2\tpve\tweapon\tH:9 H20750/20747")
+        self.assertEqual(self.groups("PARTIAL", 2, "pve", 1)["weapon"].oils[1], 20750)
+        group = self.groups("PARTIAL", 2, "pve", 9)["weapon"]
+        self.assertIsNone(group.oils)
+        self.assertEqual(group.ranked[1].id, 20748)
+
     def specs(self) -> list:
         """(class, spec) of every list: ForeverDB's three specs a class, and the ones the lists add."""
         return [(token, spec) for token in CLASSES for spec in sorted(self.lists[token])]
@@ -1683,6 +1723,8 @@ class ConsumablesTest(unittest.TestCase):
                     self.assertEqual(got, wanted)
                     unranked = list(group.unranked.values()) if group else []
                     self.assertEqual(unranked, [item for item, needed in shelf.unranked if needed <= phase])
+                    preferred = next((item for item, needed in shelf.preferred if needed <= phase), None)
+                    self.assertEqual(group.preferred if group else None, preferred)
 
     def test_a_sharp_and_a_blunt_stone_take_one_place(self):
         ranked = list(self.groups("PALADIN", 3, "pve", phases.PRE_RAID)["weapon"].ranked.values())

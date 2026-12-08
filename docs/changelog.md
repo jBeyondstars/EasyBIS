@@ -1,3 +1,11 @@
+# Easy BIS 1.13.0
+
+- **Consumables.** The tab now opens on a compatible set for your specialization, phase and PvE or PvP list. It shows which elixirs you can use together and where you need to choose one food, weapon coating or Blasted Lands reward. **By category** still lists alternatives, potions and runes.
+- **Raid buffs.** The checkbox starts on and remembers your choice. The set accounts for Arcane Intellect, Divine Spirit and Power Word: Fortitude when choosing elixirs, scrolls and jujus. Turn it off to plan with your own class buffs.
+- **Priests.** Holy and Discipline recommend Flask of Distilled Wisdom for healing, and Shadow recommends Flask of Supreme Power for spell damage. Holy shows Wizard Oil for stronger heals and Mana Oil for regeneration, using the best available version of each. Its first Blasted Lands choice is Intellect in PvE and Stamina in PvP.
+- **Hunters.** Beast Mastery and ranged Survival now recommend Distilled Wisdom, Greater Mageblood Elixir and a mana oil in PvE. Their sets show compatible defensive buffs as optional additions. Beast Mastery favors Attack Power food and Survival favors Agility. **By category** now ranks arrows and bullets by the damage they add and the phase when they become available.
+- **Recovery and tank tooltips.** Updated the health and mana restored by affected consumables after the December 1 hotfix. Quel’Serrar’s tank note now gives its Phase 1 quest and the Defense, Armor and Attack Power granted by its proc, including the extra Attack Power against Dragonkin.
+
 # Easy BIS 1.12.0
 
 - **Set bonuses.** When a set bonus changes the best item for a slot, **BiS set** marks the piece for the recommended outfit and **BiS off-set** marks the strongest piece on its own. Both stay visible with alternatives hidden. For a pre-raid Holy Priest with PvP rewards enabled, Virtuous Bracers and Dryad’s Wrist Bindings show the two choices.

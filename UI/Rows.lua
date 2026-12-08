@@ -25,8 +25,8 @@ What the window lists, as plain tables: the frames only draw them.
                Zone filters can offer for this spec, list and slot
   Rows.Enchants(state)   rows
       a row    { kind = "enchant", key, bis, enchant, reputation }
-  Rows.Consumables(state)   rows: a note, then each category's, ranked ones first
-      state    { class, spec, list, category }   category is nil for "all"
+  Rows.Consumables(state)   the compatible set in use order, or the rankings of the selected categories
+      state    { class, spec, list, consumableView, category, raidBuffs }   category is nil for "all"
       a row    { kind = "consumable", key, id, consumable, bis, twin, tie, gap, ratio, unranked }
                    gap, ratio  as for an item, against the best of the category
                    unranked    true for what is listed without a rank
@@ -338,7 +338,8 @@ end
 function Rows.Grouped(rows, list)
     local grouped, last = {}, nil
     for _, row in ipairs(rows) do
-        local enchant, consumable = row.kind == "enchant", row.kind == "consumable"
+        local enchant = row.kind == "enchant"
+        local consumable = row.kind == "consumable" or (row.kind == "note" and row.key ~= nil)
         local group = (enchant or consumable) and row.key or row.slot
         if group ~= last then
             last = group
@@ -412,26 +413,76 @@ function Rows.Character(state)
     return cells
 end
 
+local BUFF_CHOICES = {
+    stone = { note = L.CONS_SET_WEAPON, L.CONS_SET_SHARP, L.CONS_SET_BLUNT },
+    oil = { note = L.CONS_SET_OIL, L.CONS_HEALING_OUTPUT, L.CONS_MANA_REGEN },
+    blasted = {
+        note = L.CONS_SET_BLASTED, [8424] = L.CONS_SPIRIT, [8423] = L.CONS_INTELLECT, [8411] = L.CONS_STAMINA,
+    },
+}
+
+local function AddBuffChoices(rows, key, choices)
+    local rule = #choices > 1 and BUFF_CHOICES[choices.kind or "stone"]
+    if rule then rows[#rows + 1] = { kind = "note", key = key, text = rule.note } end
+    for index, id in ipairs(choices) do
+        local consumable = ns.Consumables.Info(id)
+        if consumable then
+            rows[#rows + 1] = {
+                kind = "consumable", key = key, consumable = consumable, id = id,
+                choiceLabel = rule and rule[choices.kind == "blasted" and id or index] or nil,
+                choiceNote = rule and rule.note or nil,
+            }
+        end
+    end
+end
+
 function Rows.Consumables(state)
+    if state.consumableView == "set" then
+        local rows, defensive = {}, {}
+        for _, choices in ipairs(ns.Consumables.SetFor(state.class, state.spec, state.list, nil, state.raidBuffs)) do
+            AddBuffChoices(choices.kind == "defensive" and defensive or rows, "set", choices)
+        end
+        if defensive[1] then
+            rows[#rows + 1] = { kind = "header", group = "defensive", text = L.CONS_OPTIONAL_SURVIVAL }
+            for _, row in ipairs(defensive) do rows[#rows + 1] = row end
+        end
+        if rows[1] then table.insert(rows, 1, { kind = "note", text = L.CONS_SET_NOTE }) end
+        return rows
+    end
     local rows = {}
     local withAlts = ns:GetOption("listAlts")
     for _, group in ipairs(ns.Consumables.For(state.class, state.spec, state.list)) do
         if not state.category or state.category == group.key then
             local top = group.ranked[1]
+            local preferred = group.preferred and ns.Consumables.Info(group.preferred)
+            local chosen = {}
+            if group.oils then
+                AddBuffChoices(rows, group.key, group.oils)
+                for _, id in ipairs(group.oils) do chosen[id] = true end
+            elseif preferred then
+                chosen[preferred.id] = true
+                rows[#rows + 1] = {
+                    kind = "consumable", key = group.key, id = preferred.id, consumable = preferred, bis = true,
+                    preferred = true,
+                }
+            end
+            local comparable = not next(chosen)
             for index, entry in ipairs(group.ranked) do
                 local consumable = ns.Consumables.Info(entry.id)
-                local best = index == 1 or (index == 2 and entry.twin == true)
-                if consumable and (best or withAlts) then
+                local best = comparable and (index == 1 or (index == 2 and entry.twin == true))
+                local tie = comparable and not best and entry.score == top.score
+                if consumable and not chosen[entry.id] and (best or tie or withAlts) then
                     rows[#rows + 1] = {
                         kind = "consumable", key = group.key, id = entry.id, consumable = consumable,
-                        bis = best, twin = entry.twin, tie = not best and entry.score == top.score or nil,
-                        gap = Gap(entry.score, top.score), ratio = Ratio(entry.score, top.score),
+                        bis = best, twin = entry.twin, tie = tie or nil,
+                        gap = comparable and Gap(entry.score, top.score) or nil,
+                        ratio = comparable and Ratio(entry.score, top.score) or nil,
                     }
                 end
             end
             for _, id in ipairs(group.unranked) do
                 local consumable = ns.Consumables.Info(id)
-                if consumable then
+                if consumable and not chosen[id] and (comparable or withAlts) then
                     rows[#rows + 1] = {
                         kind = "consumable", key = group.key, id = id, consumable = consumable, unranked = true,
                     }

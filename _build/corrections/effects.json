@@ -37,7 +37,7 @@
    "roles": [
     "Tank"
    ],
-   "effect": "Chance on hit: +300 armor and +30 defense for 10 s; the score counts its damage and its stamina alone."
+   "effect": "In Forever, a hit can grant 13 defense, 300 armor and 30 attack power for 10 s, with 36 more attack power against Dragonkin. The tank weights omit this proc."
   },
   "19024": {
    "name": "Arena Grand Master",

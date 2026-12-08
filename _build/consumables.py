@@ -43,7 +43,7 @@ ABOUT = ("What the consumables do, read from their tooltips in the game with the
 FROM_LEVEL = 40        # the level from which a catalogue row is read whatever else its family holds
 PERMANENT_KIND = "enhance"
 NOT_READ_FAMILIES = ("Alcohol",)
-_WEAPON_ITEM = re.compile(r"Sharpening Stone|Weightstone|Wizard Oil|Mana Oil")
+_WEAPON_ITEM = re.compile(r"Sharpening Stone|Weightstone|Wizard Oil|Mana Oil|Shadow Oil|Frost Oil")
 # Free Action, Swiftness and Restorative potions: of a low level, and what a raid or a battleground asks for at the cap.
 ALWAYS_READ = (5634, 2459, 9030)
 # Blizzard's 2026-11-23 cooking fixes include low-level dishes that the catalogue calls plain food.
@@ -162,10 +162,13 @@ _ZONE_RULES = (
 _AGAINST = re.compile(rf"^(?P<rest>.+?) (?:against|versus|vs\.?) (?P<creature>{_CREATURES})\b(?P<tail>.*)$", re.I)
 _MOVING = re.compile(r"movement speed|run speed", re.I)
 _APPLIED = re.compile(r"^(?:While|When) applied to (?:a |an |the |your |target )*[\w -]*weapon,? (?:it )?", re.I)
+_MELEE_OIL = re.compile(r"^When applied to a melee weapon it gives a (\d+)% chance of casting "
+                       r"([\w ]+) at the opponent when it hits$", re.I)
 _LEAD = re.compile(r"^(?:Also\s+)?(?:you (?:also )?gain|Increases?|Raises?|Improves?|Boosts?|Enhances?|Adds?|Grants?|Gives?|"
                    r"Gain)\s+", re.I)
 _LOWER = re.compile(r"^(?:Decreases?|Reduces?)\s+", re.I)
 _DRINK = re.compile(r"^Drink to\s+", re.I)
+_FAMILIAR_INTELLECT = re.compile(r"^Its presence increases your Intellect by (\d+)$", re.I)
 _IMBUE = re.compile(rf"^Imbue a [\w ]+? for {_TIME}, increasing (.+)$", re.I)
 _JOINS = re.compile(r",\s*and\s+|\s+and\s+|,\s+")
 _ASIDE = re.compile(r" and (?:size|gets you drunk to boot!?)$", re.I)   # what comes with a stat and is none
@@ -357,6 +360,10 @@ class _Decoder:
             return
         if not sentence or _NOTES.match(sentence):
             return
+        familiar = _FAMILIAR_INTELLECT.fullmatch(sentence)
+        if familiar:
+            reading.stats[INTELLECT] = int(familiar[1])
+            return
         sentence = _DRINK.sub("", sentence)
         imbue = _IMBUE.match(sentence)
         if imbue:
@@ -369,6 +376,10 @@ class _Decoder:
         well_fed = _WELL_FED.match(sentence)
         if well_fed:
             sentence = (well_fed[1] or well_fed[2]).strip()
+        oil = _MELEE_OIL.fullmatch(sentence)
+        if oil:
+            reading.utility.append(f"{oil[1]}% chance on a melee weapon hit to cast {oil[2]}")
+            return
         sentence = _APPLIED.sub("", sentence)
         timed = _FOR_TIME.search(sentence)
         if timed:
@@ -412,7 +423,9 @@ def category_of(kind: str, family: str, reading: Reading, weapon: bool = False) 
             return "mana"
         return "combat" if powers and not reading.utility else "situational"
     if kind in ("flask", "elixir", "scroll"):
-        if family in ("Familiars", "Teleports"):
+        if family == "Familiars":
+            return "scroll" if reading.stats.get(INTELLECT) else "other"
+        if family == "Teleports":
             return "other"
         return kind if powers or not reading.utility else "situational"
     if kind in ("food", "drink"):
@@ -454,6 +467,21 @@ def decode(lines: list, uses=(), kind: str = "", family: str = "", weapon: bool 
     _read_restrictions(lines[1:], reading)
     reading.category = category_of(kind, family, reading, weapon)
     return reading
+
+
+def proc_oil_readings() -> dict:
+    """Forever client effects for the two oils absent from the November capture (ForeverDB build 1.60.1.71309).
+
+    https://foreverdb.net/item/3824-shadow-oil and https://foreverdb.net/item/3829-frost-oil.
+    WoWSims' ui/specs/paladin/retribution/builds/holy_shock.siml uses Shadow Oil and Frost Oil on its swap weapon.
+    The proc is described as utility because its damage depends on the equipped weapon and character.
+    """
+    records = {}
+    for item, name, chance, spell in ((3824, "Shadow Oil", 15, "Shadowbolt III"), (3829, "Frost Oil", 10, "Frostbolt")):
+        lines = [name, f"Use: When applied to a melee weapon it gives a {chance}% chance of casting {spell} "
+                       "at the opponent when it hits. Lasts 30 minutes."]
+        records[item] = decode(lines, weapon=True).record()
+    return records
 
 
 # -- what the capture reads -------------------------------------------------------------------------------
@@ -540,6 +568,22 @@ def load(path=FILE) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     data["items"] = {int(item): record for item, record in data.get("items", {}).items()}
     return data
+
+
+def apply_recovery_hotfix(records: dict) -> None:
+    """Apply the December 1 recovery changes in memory. Partial captures may mix old and new tooltips."""
+    path = FILE.with_name("consumable_recovery.json")
+    for change in json.loads(path.read_text(encoding="utf-8"))["changes"]:
+        resource, before, after = change["resource"], change["before"], change["after"]
+        for item in change["items"]:
+            record = records.get(item, {})
+            amounts, ranges = record.get("restores", {}), record.get("ranges", {})
+            if list(ranges.get(resource, [amounts.get(resource)])) != before:
+                continue
+            updated = {**record, "restores": {**amounts, resource: _number(sum(after) / len(after))}}
+            if len(after) == 2:
+                updated["ranges"] = {**ranges, resource: after}
+            records[item] = updated
 
 
 def save(result: Imported, date: str, path=FILE) -> None:

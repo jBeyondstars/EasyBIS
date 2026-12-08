@@ -3377,12 +3377,93 @@ class WindowTest(unittest.TestCase):
     # -- the Consumables tab ---------------------------------------------------------------------
 
     def open_consumables(self, token="WARRIOR", spec=2, **options) -> Game:
+        """Open the category rankings."""
         game = self.open(cls=token, spec=(token, spec), **options)
         game.stub.run(game.ns.Browser.window.tabs.buttons[4], "OnClick")
+        game.stub.run(game.ns.Browser.window.consumableView.buttons[2], "OnClick")
         return game
 
     def consumable_rows(self, game) -> list:
         return [row for row in game.ns.Browser.window.rowData.values() if row.kind == "consumable"]
+
+    def test_consumable_views_fall_back_to_the_data_available_for_the_class(self):
+        personal = {"PRIEST": "2\tpve\t0\t13511"}
+        for solo, raid, enabled in ((None, None, True), ({}, {}, True), (personal, {}, True), (personal, {}, False)):
+            with self.subTest(solo=solo, raid=raid, enabled=enabled):
+                saved = "EasyBISDB = { raidBuffs = " + str(enabled).lower() + " }"
+                game = self.open(cls="PRIEST", spec=("PRIEST", 2), saved=saved)
+                game.ns.data.consumableSets = game.lua.table_from(solo) if solo is not None else None
+                game.ns.data.consumableRaidSets = game.lua.table_from(raid) if raid is not None else None
+                window = game.ns.Browser.window
+                game.stub.run(window.tabs.buttons[4], "OnClick")
+                self.assertFalse(window.raidBuffs.shown)
+                self.assertEqual(game.lua.globals().EasyBISDB.raidBuffs, enabled)
+                self.assertEqual(bool(window.consumableView.shown), bool(solo))
+                rows = self.consumable_rows(game)
+                if solo:
+                    self.assertEqual([row.id for row in rows], [13511])
+                    game.ns.data.consumableRaidSets["PRIEST"] = "2\tpve\t0\t13511 250333"
+                    game.stub.run(window.tabs.buttons[1], "OnClick")
+                    game.stub.run(window.tabs.buttons[4], "OnClick")
+                    self.assertTrue(window.raidBuffs.shown)
+                    self.assertEqual(bool(window.raidBuffs.GetChecked(window.raidBuffs)), enabled)
+                    self.assertEqual([row.id for row in self.consumable_rows(game)], [13511, 250333] if enabled else [13511])
+                else:
+                    self.assertTrue(window.slot.shown)
+                    self.assertGreater(len(rows), 1)
+                    self.assertTrue(any(row.key == "flask" and row.id == 13511 for row in rows))
+
+    def test_consumable_set_is_the_default_and_follows_the_filters(self):
+        game = self.open(cls="WARRIOR", spec=("WARRIOR", 2), locale="frFR")
+        lines = ["2\tpve\t9\t250351 18262", "2\tpve\t0\t250351 12404/12643", "2\tpvp\t0\t13453",
+                 "1\tpve\t0\t13510"]
+        game.ns.data.consumableSets = game.lua.table(WARRIOR="\n".join(lines))
+        game.ns.data.consumableRaidSets = game.lua.table(WARRIOR="2\tpve\t0\t12404/12643")
+        window = game.ns.Browser.window
+        game.stub.run(window.tabs.buttons[4], "OnClick")
+        self.assertEqual(label(window.consumableView.buttons[1]), "Ensemble compatible")
+        self.assertEqual(look(window.consumableView.buttons[1]), "lit")
+        self.assertFalse(window.slot.shown)
+        self.assertFalse(window.alts.shown)
+        self.assertTrue(window.raidBuffs.shown)
+        self.assertTrue(window.raidBuffs.GetChecked(window.raidBuffs))
+        self.assertEqual(window.rowData[1].text, game.ns.L.CONS_SET_NOTE)
+
+        def ids():
+            return [row.id for row in self.consumable_rows(game)]
+
+        self.assertEqual(ids(), [12404, 12643])
+        game.stub.run(window.raidBuffs, "OnClick")
+        self.assertFalse(window.raidBuffs.GetChecked(window.raidBuffs))
+        self.assertIs(game.lua.globals().EasyBISDB.raidBuffs, False)
+        self.assertEqual(ids(), [250351, 12404, 12643])
+        self.assertEqual(window.rowData[3].text, game.ns.L.CONS_SET_WEAPON)
+        frames = [frame for frame in self.frames(game) if frame.data.kind == "consumable"]
+        self.assertEqual([frame.rank.text for frame in frames], ["", "Arme tranchante", "Arme contondante"])
+        for frame in frames[1:]:
+            game.stub.run(frame, "OnEnter")
+            tip = game.lua.globals().GameTooltip
+            self.assertEqual(tip.item, frame.data.id)
+            self.assertIn(game.ns.L.CONS_SET_WEAPON, [plain(line[1]) for line in tip.lines.values()])
+            self.assertTrue(frame.detail.text)
+            self.assertFalse(frame.barBack.shown)
+        game.stub.run(window.raidBuffs, "OnEnter")
+        self.assertIn(game.ns.L.CONS_RAID_BUFFS_NOTE,
+                      [plain(line[1]) for line in game.lua.globals().GameTooltip.lines.values()])
+        game.ns.SetPhase(game.ns, 1)
+        self.assertEqual(ids(), [250351, 12404, 12643])
+        game.ns.SetPhase(game.ns, EVERYTHING)
+        self.assertEqual(ids(), [250351, 18262])
+        game.stub.run(window.list.buttons[2], "OnClick")
+        self.assertEqual(ids(), [13453])
+        game.stub.run(window.consumableView.buttons[2], "OnClick")
+        self.assertFalse(window.raidBuffs.shown)
+        self.assertTrue(window.slot.shown)
+        self.assertTrue(window.alts.shown)
+        self.assertGreater(len(ids()), 1)
+        game.stub.run(window.consumableView.buttons[1], "OnClick")
+        self.assertFalse(window.raidBuffs.GetChecked(window.raidBuffs))
+        self.assertEqual(ids(), [13453])
 
     def test_consumables_tab(self):
         game = self.open_consumables()
@@ -3397,7 +3478,7 @@ class WindowTest(unittest.TestCase):
         self.assertEqual((data[0].kind, data[0].text), ("note", game.ns.L.CONS_NOTE))
         self.assertEqual((data[1].kind, data[1].text), ("header", "Flasks"))
         headers = [row.text for row in data if row.kind == "header"]
-        self.assertEqual(headers, ["Flasks", "Elixirs", "Food", "Scrolls", "Weapon stones and oils", "Combat potions",
+        self.assertEqual(headers, ["Flasks", "Elixirs", "Food", "Scrolls", "Weapon stones and oils", "Blasted Lands", "Combat potions",
                                    "Healing potions", "Bandages", "Situational"], "a warrior has no mana to restore")
 
     def test_consumable_rows_show_rank_effect_and_source(self):
@@ -3410,24 +3491,23 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(grizzly.sub.text, "+25 Strength; +2% Critical Strike")
         self.assertEqual(grizzly.kind.text, "Alchemy (300)")
         self.assertTrue(grizzly.barBack.shown)
-        titans = frames[13510]
-        self.assertEqual(plain(titans.rank.text), "Not ranked")
-        self.assertFalse(titans.barBack.shown)
-        self.assertEqual(titans.sub.text, "+1200 Maximum Health")
-        self.assertEqual(plain(frames[250329].rank.text), "Not ranked", "the Phalanx: armor has no weight for a Fury warrior")
+        resistance = frames[13513]
+        self.assertEqual(plain(resistance.rank.text), "Not ranked")
+        self.assertFalse(resistance.barBack.shown)
+        self.assertEqual(resistance.sub.text, "+25 All Resistances")
         mongoose = frames[13452]
         self.assertRegex(plain(mongoose.rank.text), r"^-\d+%$")
 
     def test_consumable_tooltip(self):
         game = self.open_consumables()
         window = game.ns.Browser.window
-        index = next(index for index in range(1, len(window.rowData) + 1) if window.rowData[index].id == 13510)
+        index = next(index for index in range(1, len(window.rowData) + 1) if window.rowData[index].id == 13513)
         game.stub.run(window.rows[index], "OnEnter")
         tooltip = game.lua.globals().GameTooltip
-        self.assertEqual(tooltip.item, 13510)
+        self.assertEqual(tooltip.item, 13513)
         said = [plain(line[1]) for line in tooltip.lines.values()]
         self.assertIn(game.ns.L.TIP_CONS_UNRANKED, said)
-        self.assertIn("+1200 Maximum Health", said)
+        self.assertIn("+25 All Resistances", said)
 
     def test_the_category_filter(self):
         game = self.open_consumables()
@@ -3467,18 +3547,139 @@ class WindowTest(unittest.TestCase):
         game.ns.SetPhase(game.ns, EVERYTHING)
         self.assertEqual({row.key for row in self.consumable_rows(game)} >= {"flask", "food"}, True)
 
-    def test_without_alternatives_a_category_shows_its_best(self):
+    def test_optional_survival_buffs_share_a_section_and_keep_their_item_tooltips(self):
+        for locale, title in (("frFR", "Survie (facultatif)"), ("enUS", "Survival (optional)")):
+            with self.subTest(locale=locale):
+                game = self.open(cls="HUNTER", spec=("HUNTER", 1), locale=locale)
+                game.ns.data.consumableRaidSets["HUNTER"] = "1\tpve\t0\t13452 D250329 8412 D21151\n1\tpvp\t0\t13452 21151"
+                window = game.ns.Browser.window
+                game.stub.run(window.tabs.buttons[4], "OnClick")
+                rows = list(window.rowData.values())
+                self.assertEqual([(row.kind, row.id) for row in rows], [
+                    ("note", None), ("consumable", 13452), ("consumable", 8412), ("header", None),
+                    ("consumable", 250329), ("consumable", 21151)])
+                self.assertEqual(rows[3].text, title)
+                for frame in self.frames(game):
+                    if frame.data.id in (250329, 21151):
+                        self.assertEqual(frame.rank.text, "")
+                        game.stub.run(frame, "OnEnter")
+                        self.assertEqual(game.lua.globals().GameTooltip.item, frame.data.id)
+                game.stub.run(window.list.buttons[2], "OnClick")
+                self.assertEqual([row.id for row in self.consumable_rows(game)], [13452, 21151])
+                self.assertFalse(any(row.kind == "header" for row in window.rowData.values()))
+
+    def test_hunter_ammunition_follows_weapon_and_raid_unlock(self):
+        game = self.open_consumables("HUNTER", 4, locale="frFR")
+        window = game.ns.Browser.window
+        categories = (("Flèches (arc ou arbalète)", 12654, 274387), ("Balles (fusil)", 13377, 274388))
+        for title, dungeon, crafted in categories:
+            open_dropdown(game, window.slot.button)
+            find(game.stub.menu, title).pick()
+            game.ns.SetPhase(game.ns, 0)
+            self.assertEqual(self.consumable_rows(game)[0].id, dungeon)
+            game.ns.SetPhase(game.ns, 1)
+            self.assertEqual(self.consumable_rows(game)[0].id, crafted)
+            frame = next(frame for frame in self.frames(game) if frame.data.id == crafted)
+            self.assertEqual(frame.sub.text, "+24.5 ranged weapon DPS")
+            game.stub.run(frame, "OnEnter")
+            self.assertEqual(game.lua.globals().GameTooltip.item, crafted)
+            self.assertIn(game.ns.L.CONS_AMMO_NOTE,
+                          [plain(line[1]) for line in game.lua.globals().GameTooltip.lines.values()])
+        game.stub.run(window.consumableView.buttons[1], "OnClick")
+        self.assertFalse({row.id for row in self.consumable_rows(game)} & {12654, 274387, 13377, 274388})
+
+    def test_without_alternatives_a_category_keeps_every_top_score(self):
         game = self.open_consumables()
         window = game.ns.Browser.window
+        ranked = [row for row in self.consumable_rows(game) if not row.unranked]
+        top = [(row.key, row.id) for row in ranked if row.bis or row.tie]
+        self.assertLess(len(top), len(ranked))
+        self.assertIn(("food", 13932), top)  # Poached Sunscale Salmon and Mightfish Steak both give 40 AP
+        self.assertIn(("food", 13934), top)
         game.stub.run(window.alts, "OnClick")
-        ranked = [row for row in self.consumable_rows(game) if not row.unranked and not row.twin]
-        self.assertEqual(len(ranked), len({row.key for row in ranked}))
+        self.assertEqual([(row.key, row.id) for row in self.consumable_rows(game) if not row.unranked], top)
+        steak = next(frame for frame in self.frames(game) if frame.data.id == 13934)
+        self.assertEqual(plain(steak.rank.text), "Tied")
 
     def test_the_best_stone_is_shown_for_both_kinds_of_weapon(self):
-        game = self.open_consumables("PALADIN", 3)
+        game = self.open_consumables("WARRIOR", 2)
         game.stub.run(game.ns.Browser.window.alts, "OnClick")
-        stones = [row for row in self.consumable_rows(game) if row.key == "weapon"]
+        stones = [row for row in self.consumable_rows(game) if row.key == "weapon" and not row.unranked]
         self.assertEqual([(row.id, row.bis) for row in stones], [(12404, True), (12643, True)])
+
+    def test_a_preferred_oil_displays_without_comparing_its_proc_to_stat_scores(self):
+        game = self.open_consumables("PALADIN", 3)
+        window = game.ns.Browser.window
+        open_dropdown(game, window.slot.button)
+        find(game.stub.menu, "Weapon stones and oils").pick()
+        oils = [frame for frame in self.frames(game) if frame.data.kind == "consumable"]
+        self.assertEqual((oils[0].data.id, plain(oils[0].rank.text)), (3824, "Best"))
+        self.assertIn("Alt", [plain(frame.rank.text) for frame in oils[1:]])
+        self.assertTrue(all(not frame.barBack.shown for frame in oils))
+        self.assertTrue(all(not frame.data.tie and frame.data.gap is None for frame in oils))
+        game.stub.run(oils[0], "OnEnter")
+        self.assertIn(game.ns.L.CONS_PREFERRED,
+                      [plain(line[1]) for line in game.lua.globals().GameTooltip.lines.values()])
+        game.stub.run(window.alts, "OnClick")
+        self.assertEqual([row.id for row in self.consumable_rows(game)], [3824])
+
+    def test_holy_priest_oils_and_blasted_lands_choices_in_both_views(self):
+        game = self.open(cls="PRIEST", spec=("PRIEST", 2), locale="frFR")
+        window, loc = game.ns.Browser.window, game.ns.L
+        game.stub.run(window.tabs.buttons[4], "OnClick")
+
+        def choices(note):
+            return [(frame.data.id, plain(frame.rank.text)) for frame in self.frames(game)
+                    if frame.data.kind == "consumable" and frame.data.choiceNote == note]
+
+        for mode, rewards in ((1, [(8423, loc.CONS_INTELLECT), (8424, loc.CONS_SPIRIT)]),
+                              (2, [(8411, loc.CONS_STAMINA), (8423, loc.CONS_INTELLECT)])):
+            game.stub.run(window.list.buttons[mode], "OnClick")
+            for phase, healing, mana in ((0, 20750, 20747), (9, 20749, 20748)):
+                game.ns.SetPhase(game.ns, phase)
+                self.assertEqual(choices(loc.CONS_SET_BLASTED), rewards)
+                wanted = [(healing, loc.CONS_HEALING_OUTPUT), (mana, loc.CONS_MANA_REGEN)]
+                self.assertEqual(choices(loc.CONS_SET_OIL), wanted)
+                game.stub.run(window.consumableView.buttons[2], "OnClick")
+                open_dropdown(game, window.slot.button)
+                find(game.stub.menu, loc.CONS_weapon).pick()
+                self.assertEqual(choices(loc.CONS_SET_OIL), wanted)
+                ranked = self.consumable_rows(game)
+                self.assertEqual([row.id for row in ranked[:2]], [healing, mana])
+                self.assertGreater(len(ranked), 2)
+                self.assertEqual(len({row.id for row in ranked}), len(ranked))
+                self.assertTrue(all(row.ratio is None and not row.bis and not row.tie for row in ranked))
+                headers = [row.text for row in window.rowData.values() if row.kind == "header"]
+                self.assertEqual(headers, [loc.CONS_weapon])
+                game.stub.run(window.alts, "OnClick")
+                self.assertEqual([row.id for row in self.consumable_rows(game)], [healing, mana])
+                game.stub.run(window.alts, "OnClick")
+                game.stub.run(window.consumableView.buttons[1], "OnClick")
+
+    def test_holy_priest_intellect_reward_stays_first_and_explains_its_benefit(self):
+        for locale in ("enUS", "frFR"):
+            game = self.open(cls="PRIEST", spec=("PRIEST", 2), locale=locale)
+            window, loc = game.ns.Browser.window, game.ns.L
+            game.stub.run(window.tabs.buttons[4], "OnClick")
+            for view in ("set", "categories"):
+                if view == "categories":
+                    game.stub.run(window.consumableView.buttons[2], "OnClick")
+                    open_dropdown(game, window.slot.button)
+                    find(game.stub.menu, loc.CONS_blasted).pick()
+                    rewards = self.consumable_rows(game)
+                    self.assertEqual(rewards[0].id, 8423)
+                    self.assertEqual([row.id for row in rewards].count(8423), 1)
+                    self.assertIn(8424, [row.id for row in rewards[1:]])
+                    self.assertTrue(all(row.ratio is None for row in rewards))
+                    game.stub.run(window.alts, "OnClick")
+                    self.assertEqual([row.id for row in self.consumable_rows(game)], [8423])
+                frame = next(frame for frame in self.frames(game) if frame.data.id == 8423)
+                self.assertEqual(plain(frame.rank.text), loc.CONS_INTELLECT if view == "set" else loc.RANK_BEST)
+                game.stub.run(frame, "OnEnter")
+                lines = [plain(line[1]) for line in game.lua.globals().GameTooltip.lines.values()]
+                self.assertIn(loc.CONS_BLASTED_INTELLECT, lines)
+                self.assertEqual(lines.count(loc.CONS_SET_BLASTED), 1)
+                self.assertNotIn(loc.CONS_PREFERRED, lines)
 
     def test_compact_rows_apply_to_consumables(self):
         game = self.open_consumables()
@@ -3504,7 +3705,6 @@ class WindowTest(unittest.TestCase):
     def test_a_consumable_tied_to_a_zone_stands_out(self):
         game = self.open_consumables("WARRIOR", 3)
         game.ns.SetPhase(game.ns, EVERYTHING)
-        game.stub.run(game.ns.Browser.window.alts, "OnClick")
         frames = [frame for frame in self.frames(game) if frame.data.kind == "consumable"]
         marked = [frame for frame in frames if frame.zoneMark.shown]
         self.assertIn(274273, [frame.data.id for frame in marked])

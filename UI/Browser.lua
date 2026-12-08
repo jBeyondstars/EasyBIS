@@ -118,7 +118,7 @@ local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
 
 local window
-local state = { tab = "items", page = "lists" }   -- page: the side tab chosen, "lists" or "dungeons"
+local state = { tab = "items", page = "lists", consumableView = "set" }
 Browser.state = state
 local Refresh
 
@@ -138,6 +138,8 @@ end
 -- "BIS", "Tied", "-12%", "Added", "Estimated" (placed, no score of its own); an enchant has no score, so its alternatives read "Alt". A consumable is
 -- the best of its category and nothing more, so it never reads "BIS".
 local function RankText(row)
+    if row.choiceLabel then return row.choiceLabel end
+    if row.kind == "consumable" and row.key == "set" then return "" end
     if row.bisContext then
         return GOLD_TEXT .. ns.Ladders.BisLabel(row.bisContext) .. "|r"
     end
@@ -734,7 +736,13 @@ end
 
 local CONSUMABLE_RULES = {
     elixir = L.CONS_ELIXIR_RULE, scroll = L.CONS_SCROLL_RULE,
+    blasted = L.CONS_SET_BLASTED,
+    arrows = L.CONS_AMMO_NOTE, bullets = L.CONS_AMMO_NOTE,
     combat = L.CONS_POTION_RULE, healing = L.CONS_POTION_RULE, mana = L.CONS_POTION_RULE,
+}
+
+local PREFERRED_CONSUMABLE_NOTES = {
+    [13510] = L.CONS_DEFENSIVE_FLASK, [3824] = L.CONS_PREFERRED, [8423] = L.CONS_BLASTED_INTELLECT,
 }
 
 local function RowTooltip(row)
@@ -755,6 +763,9 @@ local function RowTooltip(row)
         if sourceRemark then GameTooltip:AddLine(sourceRemark, MUTED[1], MUTED[2], MUTED[3], true) end
         local rule = CONSUMABLE_RULES[data.key]
         if rule then GameTooltip:AddLine(rule, MUTED[1], MUTED[2], MUTED[3], true) end
+        local reason = (data.preferred or data.choiceNote) and PREFERRED_CONSUMABLE_NOTES[data.id]
+        if reason then GameTooltip:AddLine(reason, MUTED[1], MUTED[2], MUTED[3], true) end
+        if data.choiceNote then GameTooltip:AddLine(data.choiceNote, MUTED[1], MUTED[2], MUTED[3], true) end
         if data.unranked and data.key ~= "situational" then
             GameTooltip:AddLine(L.TIP_CONS_UNRANKED, MUTED[1], MUTED[2], MUTED[3], true)
         elseif data.ratio and not data.bis and not data.tie then
@@ -1478,7 +1489,9 @@ local function Build()
     window.reputation = Widgets.Dropdown(window, L.FILTER_REPUTATION, 110)
     SetupChoices(window.reputation.button, ReputationChoices,
         function() return state.reputation or ALL end, Choose("reputation"))
-    window.filters = { window.list, window.phase, window.slot, window.source, window.zone, window.reputation }
+    window.raidBuffs = Widgets.Check(window, L.CONS_RAID_BUFFS, function() return ns:GetOption("raidBuffs") end,
+        function(value) ns:SetOption("raidBuffs", value) end, function() return L.CONS_RAID_BUFFS_NOTE end)
+    window.filters = { window.list, window.phase, window.slot, window.source, window.zone, window.reputation, window.raidBuffs }
 
     -- On every tab: the items, the enchants, the character sheet and the tooltips all follow it. The filters
     -- fill their row, so it sits in the window's title bar.
@@ -1509,6 +1522,10 @@ local function Build()
     local inset = CreateInset(window)
     window.inset = inset
     PlaceNotice()
+    window.consumableView = Widgets.Segmented(inset, {
+        { value = "set", text = L.CONS_set }, { value = "categories", text = L.CONS_BY_CATEGORY },
+    }, function() return state.consumableView end, Choose("consumableView"))
+    window.consumableView:SetPoint("TOPLEFT", inset, "TOPLEFT", 8, -5)
     window.scenario = Widgets.Segmented(inset, SCENARIOS,
         function() return ItemList(state.list) end,
         function(value)
@@ -1661,6 +1678,15 @@ Refresh = function()
     local dungeons = state.page == "dungeons"
     local tab = not dungeons and state.tab or nil
     local items, character, consumables = tab == "items", tab == "character", tab == "consumables"
+    local sets = consumables and ns.data.consumableSets
+    local hasSets = sets and sets[state.class] ~= nil
+    local raidSets = hasSets and ns.data.consumableRaidSets
+    local hasRaidSets = raidSets and raidSets[state.class] ~= nil
+    if consumables then
+        if not hasSets then state.consumableView = "categories" end
+        state.raidBuffs = hasRaidSets and ns:GetOption("raidBuffs")
+    end
+    local showSet = consumables and state.consumableView == "set"
     local enchants, reputations = tab == "enchants", tab == "reputations"
     state.itemList = ItemList(state.list)
     local aoe = state.itemList == "aoe"
@@ -1683,7 +1709,7 @@ Refresh = function()
         if not gear then rows = ns.Rows.ItemVersions(rows, expandedVersions) end
     elseif consumables then
         -- a category the new spec or list does not have: back to "all"
-        if state.category and not ns.Consumables.Has(state.class, state.spec, state.list, state.category) then
+        if not showSet and state.category and not ns.Consumables.Has(state.class, state.spec, state.list, state.category) then
             state.category = nil
         end
         rows = ns.Rows.Consumables(state)
@@ -1717,14 +1743,19 @@ Refresh = function()
     window.import:SetShown(gear ~= nil)
     window.scenario:SetShown(showScenario)
     if showScenario then LayoutScenarios(state.itemList) end
-    if window.scenario.visible ~= showScenario then
-        window.scenario.visible = showScenario
+    window.consumableView:SetShown(hasSets)
+    if hasSets then window.consumableView:Refresh() end
+    local views = showScenario and window.scenario or hasSets and window.consumableView
+    if window.scroll.views ~= views then
+        window.scroll.views = views
         window.scroll:ClearAllPoints()
-        local top = showScenario and (-window.scenario:GetHeight() - 10) or -6
+        local top = views and (-views:GetHeight() - 10) or -6
         window.scroll:SetPoint("TOPLEFT", window.inset, "TOPLEFT", 6, top)
         window.scroll:SetPoint("BOTTOMRIGHT", window.inset, "BOTTOMRIGHT", -28, 6)
     end
-    window.slot:SetShown(listed)
+    window.slot:SetShown(listed and not showSet)
+    window.raidBuffs:SetShown(showSet and hasRaidSets)
+    if showSet and hasRaidSets then window.raidBuffs:Refresh() end
     window.source:SetShown(items)
     window.zone:SetShown(items)
     window.reputation:SetShown(items or enchants)
@@ -1737,7 +1768,7 @@ Refresh = function()
         end
     end
     window.add:SetShown(items and not aoe)
-    window.alts:SetShown((listed or dungeons) and not gear)
+    window.alts:SetShown((listed or dungeons) and not gear and not showSet)
     local unmeasuredSlot = aoe and state.slot and not ns.Rows.AoeList(state.class, state.spec)[state.slot]
     window.empty:SetText(gear and not next(gear.slots) and L.GEAR_EMPTY or unmeasuredSlot and L.AOE_NO_SLOT or L.NO_ROWS)
     window.tabs:SetShown(not dungeons)
@@ -1768,7 +1799,7 @@ Refresh = function()
     else
         ns.DungeonView.Hide()
     end
-    if listed then LayoutRows(ns.Rows.Grouped(rows, state.itemList)) end
+    if listed then LayoutRows(showSet and rows or ns.Rows.Grouped(rows, state.itemList)) end
 end
 
 local function ShowRankedItems(slot, source, list)

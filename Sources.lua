@@ -78,6 +78,7 @@ local ICONS = {
     world = { "Interface\\Icons\\INV_Misc_Map_01", true },
     chest = { "Interface\\Icons\\INV_Box_01", true },
     container = { "Interface\\Icons\\INV_Misc_OrnateBox", true },
+    conjured = { "Interface\\Icons\\INV_Misc_Book_09", true },
     unknown = { "Interface\\Icons\\INV_Misc_QuestionMark", true },
     manual = { "Interface\\Icons\\INV_Misc_Note_01", true },
 }

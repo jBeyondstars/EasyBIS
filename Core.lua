@@ -58,6 +58,7 @@ local DEFAULTS = {
     unsourced = false,     -- count the items with no known source
     seenOnly = false,      -- count only the items ForeverDB players have seen in Forever
     availableNow = false,  -- the window's checkbox: count only what a player can get today
+    raidBuffs = true,      -- assume raid buffs when choosing compatible consumables
     pvpRewards = { pve = false, pvp = true }, -- per list: count the PvP rewards (ranks, honor, battlegrounds)
     altCount = 2,          -- picks listed after the best one of a slot, second ring or trinket included
     minimap = true,        -- the button on the minimap
