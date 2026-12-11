@@ -19,6 +19,7 @@ class TankOptionTest(unittest.TestCase):
             with self.subTest(faction=faction):
                 game = Game(faction=faction)
                 ns = game.ns
+                ns.SetPhase(ns, 0)
                 ns.Alternatives = game.lua.eval("function() return 6 end")
                 state = game.lua.table_from({"class": "PALADIN", "spec": 2, "list": "pve", "slot": "main"})
                 rows, _ = ns.Rows.Items(state, True)
@@ -35,6 +36,7 @@ class TankOptionTest(unittest.TestCase):
         for side, faction in (("a", "Alliance"), ("h", "Horde")):
             game = Game(locale="frFR", faction=faction)
             ns = game.ns
+            ns.SetPhase(ns, 0)
             ns.SetOption(ns, "alternatives", False)
             for (cls, spec), duels in tank_options.DUELS.items():
                 for slot, duel in duels.items():
@@ -60,6 +62,7 @@ class TankOptionTest(unittest.TestCase):
     def test_scope_and_filtered_rival(self):
         game = Game()
         ns = game.ns
+        ns.SetPhase(ns, 0)
         self.assertIsNone(ns.Ladders.For("PALADIN", 2, "pve").off.options)
         self.assertIsNone(ns.Ladders.For("DRUID", 2, "pvp").hands.options)
         self.assertIsNone(ns.Ladders.For("DRUID", 4, "pve").hands.options)
@@ -74,6 +77,7 @@ class TankOptionTest(unittest.TestCase):
     def test_bear_list_and_character_sheet_use_one_trinket_at_a_time(self):
         game = Game(spec=("DRUID", 2))
         ns = game.ns
+        ns.SetPhase(ns, 0)
         ns.SetOption(ns, "listAlts", False)
         ns.Browser.Open()
         ns.Browser.ShowSlot("trinket")

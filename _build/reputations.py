@@ -23,12 +23,13 @@ What the build cannot place is reported, not left out in silence (gaps): a facti
 or a recipe of a listed piece asks for, and a listed piece a quartermaster sells that nothing says the
 requirement of.
 
-How a reputation is earned is QuestieDB's quest table and nothing else: the quests that reward it, their
+This importer reads how a reputation is earned from QuestieDB's quest table: the quests that reward it, their
 amounts, whether they repeat, and the standings they are offered between. The quests the Questie addon hides
 because the game does not have them (its QuestieQuestBlacklist.lua, read as on Forever) are left out. What
 no source says stays unknown. In particular the reputation creatures give is in no data file, and the sum of
 the quests done once is a ceiling: of quests that exclude one another (QuestieDB's exclusiveTo) and of the
-quests that follow each of them, it counts the branch that gives the most.
+quests that follow each of them, it counts the branch that gives the most. raid_reputations.py supplements
+this snapshot at build time with the quests and rewards of the opening raids.
 """
 from __future__ import annotations
 
@@ -53,7 +54,7 @@ def unconfirmed_watcher_ring(item: dict) -> bool:
     """These rings have a client standing requirement but no verified acquisition route in Forever."""
     return (item["limit"] == "WatchersRing" and "s" not in item["flags"]
             and item["groups"] == {"e"}
-            and bool(item["sources"]) and all(source[:2] == ["r", "2819"] and source[-1] == "f"
+            and bool(item["sources"]) and all(len(source) == 5 and source[:2] == ["r", "2819"] and source[-1] == "f"
                                               for source in item["sources"]))
 
 # The factions the lists ask for: id -> (the name ForeverDB's data writes, the side that can earn it).
@@ -78,6 +79,7 @@ FACTIONS = {
     2586: ("Azeroth Commerce Authority", "a"),
     2587: ("Durotar Supply and Logistics", "h"),
     2747: ("Barkskin Burrow", ""),
+    2765: ("Guardians of Hyjal", ""),
     2798: ("Darkspear Raiders", "h"),
     2799: ("Theramore Expeditionary Force", "a"),
     2819: ("The Watchers", ""),

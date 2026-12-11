@@ -70,6 +70,7 @@ function showTip(target,item,duel){
   }
   if(!item.lines?.length)tip.append(el('div',item.type));
   if(duel)tip.append(el('div',duel,'item-level'));
+  if(item.dropNote)tip.append(el('div',item.dropNote,'item-level'));
   tip.hidden=false;
   const rect=target.getBoundingClientRect();
   tip.style.left=Math.max(4,Math.min(rect.left+32,innerWidth-tip.offsetWidth-8))+'px';
@@ -117,7 +118,14 @@ function scoreCell(pick,item){
   return cell;
 }
 function rowFor(id,index,picks,ids){
-  const item=D.items[id],pick=picks.find(p=>p.id===id),row=el('li',null,'row');
+  const pick=picks.find(p=>p.id===id),base=D.items[id],row=el('li',null,'row');
+  const item=pick.suffix ? {...base,name:pick.name,lines:[
+    ...base.lines.flatMap(line=>line.split('\t')).filter(line=>line!==base.name&&!line.toLowerCase().includes('random enchantment')),
+    ...pick.bonus,
+  ]} : base;
+  if(pick.suffix&&(pick.source||base.source||'').includes('%')){
+    item.dropNote='Le taux de butin inclut tous les suffixes. La probabilité de ce jet précis est inconnue.';
+  }
   row.draggable=true;row.style.setProperty('--quality',colors[item.quality]||'#eee');
   const rank=el('div',null,'rank'),moves=el('div',null,'moves');
   for(const [step,label,sign] of [[-1,'Monter','▴'],[1,'Descendre','▾']]){
@@ -130,11 +138,12 @@ function rowFor(id,index,picks,ids){
   const obj=el('div',null,'obj');obj.tabIndex=0;
   obj.setAttribute('aria-describedby','tip');
   const details=el('div');details.append(el('strong',item.name),el('span',item.type,'sub'));obj.append(photo(id),details);
-  obj.onmouseenter=obj.onfocus=()=>showTip(obj,item,pick.duel);
+  obj.onmouseenter=obj.onfocus=()=>showTip(obj,item,pick.duel || pick.note || pick.enchantNote);
   obj.onmouseleave=obj.onblur=hideTip;
-  obj.onclick=()=>showTip(obj,item,pick.duel);
+  obj.onclick=()=>showTip(obj,item,pick.duel || pick.note || pick.enchantNote);
   const score=scoreCell(pick,item);
   const source=el('div',null,'source');source.append(el('small',pick.sourceType||item.sourceType),el('span',pick.source||item.source||'Source inconnue'));
+  if(item.dropNote)source.title=item.dropNote;
   row.append(rank,obj,score,source);
   row.ondragstart=e=>{dragIndex=index;hideTip();row.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(id))};
   row.ondragover=e=>{if(dragIndex!==null){e.preventDefault();row.classList.add('over');e.dataTransfer.dropEffect='move'}};
@@ -202,7 +211,7 @@ function exportLists(){
     return {class:cls,specId:Number(spec),spec:D.classes[cls].find(s=>String(s.id)===spec).name,mode,faction:side==='a'?'Alliance':'Horde',
       slots:Object.fromEntries(Object.keys(slots).map(s=>[s,getOrder(key,s).map((id,i)=>{
         const pick=D.profiles[key][s].find(p=>p.id===id);
-        return {rank:i+1,id,name:D.items[id].name,...(pick.option?{option:pick.option}:{}),...scoreSettings(key,s,pick)};
+        return {rank:i+1,id,name:pick.name||D.items[id].name,...(pick.suffix?{suffix:pick.suffix}:{}),...(pick.option?{option:pick.option}:{}),...scoreSettings(key,s,pick)};
       })]))};
   });
   const today=new Date();

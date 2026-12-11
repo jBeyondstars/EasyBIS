@@ -1,0 +1,182 @@
+{
+  "report": "https://foreverdb.net/report/PYTRDXS9tb",
+  "index": "https://foreverdb.net/api/reports",
+  "publicIndexSize": 32,
+  "postLaunchReports": 5,
+  "playersInReport": 20,
+  "raidZonePulls": 12,
+  "raidZoneEvents": 49003,
+  "reportEvents": 144560,
+  "playerEquipmentAvailable": false,
+  "matchingSpellRecords": {
+    "Rotcleaver": {
+      "1306622": 0
+    },
+    "Soulrip": {
+      "1307315": 0,
+      "1307288": 0
+    },
+    "Skyshatter": {
+      "1307696": 0
+    },
+    "Prism of Duality": {
+      "1308128": 0,
+      "1308131": 0,
+      "1308132": 0
+    },
+    "Ancient Cornerstone Grimoire": {
+      "1305405": 0,
+      "17490": 0
+    }
+  },
+  "interpretation": "No wearer denominator can be established from a replay without per-pull player equipment.",
+  "pulls": [
+    {
+      "index": 0,
+      "zone": "The Barrow Deeps",
+      "events": 743,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/0",
+      "sha256": "50b531b832334c55972666076f5563c72f25826f06d7fbf985228bf1b1611af1"
+    },
+    {
+      "index": 1,
+      "zone": "The Barrow Deeps",
+      "events": 864,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/1",
+      "sha256": "2b483f89db72713b94713a5756f58529d5cde541b1a32baf12de9edd5777b202"
+    },
+    {
+      "index": 2,
+      "zone": "The Barrow Deeps",
+      "events": 2453,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/2",
+      "sha256": "425a3b1e4f9364bf4e96bfbe692ca71cb17e2a234c3e2ff25129f5c7dd6af037"
+    },
+    {
+      "index": 3,
+      "zone": "The Barrow Deeps",
+      "events": 821,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/3",
+      "sha256": "6cb3f0861453e7485f2fb6e8b603cb56b73fdc758f9adcf3c43c9413d3661e85"
+    },
+    {
+      "index": 4,
+      "zone": "The Barrow Deeps",
+      "events": 3174,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/4",
+      "sha256": "245164fb5ebb230c8dd3bccd929252c9b668b5ef08d8fd7e17a431501daf0b0a"
+    },
+    {
+      "index": 5,
+      "zone": "The Barrow Deeps",
+      "events": 2435,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/5",
+      "sha256": "b235989be47fa3762b4baea07b321245e0f03b9627672d17bb594eb8d0d426cf"
+    },
+    {
+      "index": 6,
+      "zone": "The Barrow Deeps",
+      "events": 3510,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/6",
+      "sha256": "571f35e762cbc53460b089dce7bba748581b67807687a20cc8f095d266303ca9"
+    },
+    {
+      "index": 7,
+      "zone": "The Barrow Deeps",
+      "events": 4610,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/7",
+      "sha256": "b19fc69f3193cbdda7ccbabbde15e55c35f027b51a1932784bbbb077e06f7a64"
+    },
+    {
+      "index": 8,
+      "zone": "Mount Hyjal",
+      "events": 53,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/8",
+      "sha256": "7de9c162c0d02d518675ac2b8c54d535a83388489212b955d5176b85bbad8a12"
+    },
+    {
+      "index": 9,
+      "zone": "Hyjal Summit",
+      "events": 4886,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/9",
+      "sha256": "b7e33a060ad193824a02d635d9d315f5c753ca39e074f3eb94834150027320f6"
+    },
+    {
+      "index": 10,
+      "zone": "Hyjal Summit",
+      "events": 11072,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/10",
+      "sha256": "e60611d1f6deefa11694c0105302f8bf42fa8398079cdf867627298969fddb23"
+    },
+    {
+      "index": 11,
+      "zone": "The Rootspire",
+      "events": 14696,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/11",
+      "sha256": "13e10bb0242e0d9d193afba0d8e55421ecb56e605766252f9a67aa3fc2b23c20"
+    },
+    {
+      "index": 12,
+      "zone": "The Rootspire",
+      "events": 21210,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/12",
+      "sha256": "90c19ead9014c2241c5053f2bf6c601f2fb1556865ab33a084510ebc614a4da7"
+    },
+    {
+      "index": 13,
+      "zone": "The Rootspire",
+      "events": 13946,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/13",
+      "sha256": "c9cdd4da9a1d52063eae3bfcbc99e386e9b58d80b529e72049d3ddfdd0ad1916"
+    },
+    {
+      "index": 14,
+      "zone": "The Rootspire",
+      "events": 17347,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/14",
+      "sha256": "1d2bb5b08f0768f961fbe04b2c28c098a956159941faaef46934aebf652eb0cb"
+    },
+    {
+      "index": 15,
+      "zone": "Hyjal Summit",
+      "events": 1,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/15",
+      "sha256": "164062eb086bc623c431120d5c7112539d78048f2f4aa8ad5a2b08d54df0ddcc"
+    },
+    {
+      "index": 16,
+      "zone": "The Rootspire",
+      "events": 3788,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/16",
+      "sha256": "d74f28620a02e39ce194f09a7398e090f33ccf8aef0f528e71822f2169db4455"
+    },
+    {
+      "index": 17,
+      "zone": "The Rootspire",
+      "events": 15645,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/17",
+      "sha256": "51f6f465a68572dd9a216ac81c50cd3e687551a0740397fafa728dc52859eaa1"
+    },
+    {
+      "index": 18,
+      "zone": "Hyjal Summit",
+      "events": 14434,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/18",
+      "sha256": "98f5107f2e0723b387ef21ea6a61580c33de01feba7c34f5f9dcd80e4112f823"
+    },
+    {
+      "index": 19,
+      "zone": "The Rootspire",
+      "events": 8871,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/19",
+      "sha256": "e92312ebf380b7f424667b5f51040fec6d7c01566d4012c40e583e4e4c99c777"
+    },
+    {
+      "index": 20,
+      "zone": "Mount Hyjal",
+      "events": 1,
+      "url": "https://foreverdb.net/api/reports/PYTRDXS9tb/fights/20",
+      "sha256": "cdfc03f52993cde8e58301092a50c6dfcde8259fc849d94056b6579388ef4e48"
+    }
+  ]
+}

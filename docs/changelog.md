@@ -1,3 +1,38 @@
+# Easy BIS 1.13.4
+
+- **Raid loot.** The Raids tab now covers 296 items and 305 drop sources across Barrow Deeps, Hyjal Summit and Onyxia’s Lair. The December 11 update adds 110 items, including 82 pieces of equipment. In Hyjal, The Wild King drops all three Tier 1 chest tokens, and Tracker Stillwind drops Tome of Tranquilizing Shot. A question mark still flags an unconfirmed boss.
+- **Phase 1 rankings.** A top pick confirmed by simulation shows **BiS**. Simulated alternatives show **Sim. alt.**, and provisional picks show **Est. BiS** or **Est. alt.**. The DPS reference is a stationary level 63 boss on dry ground, with no creature or area bonus. Gear notes identify encounters where a different item wins.
+- **Tied BiS.** When the best pieces for a slot are confirmed to be within 1 DPS of each other on the same outfit, each shows **Tied BiS**, even with **Alternatives** off. Owning any of them fulfills that gear goal in Dungeons and Raids.
+- **Warriors.** Arms uses Destiny with Crystalstring Hornbow on both factions. Bracers of Royal Authority and Vambraces of the Sadist tie on that outfit. For Fury, Warbelt of the Wildlord ties with Winterhide Cinch on Alliance and Shattering Star Girdle on Horde. Crystalstring Hornbow leads on the reference boss, while Wraithfang Knives lead against Undead.
+- **Rogues, Hunters and Feral Cats.** Combat now recommends The Persuader with Rumination, and Subtlety recommends Rumination with Distracting Dagger. Their weapon pairs, Tier 1 pieces and rings remain estimates while Rumination’s effect is under review. Beast Mastery pairs Blackhand’s Breadth with Prism of Duality. Feral Cats keep Stillwater Striders ahead of their Tier 1 boots on dry ground.
+- **Shadow Priests.** Onyxia Tooth Pendant, Dark Advisor’s Pendant and Orb of the Darkmoon are tied BiS on both factions. Chains of the Lich also ties on Alliance. Nacreous Shell Necklace trails Onyxia Tooth Pendant by 1.25 DPS on Alliance and 1.26 on Horde. Alliance Shadow Priests can pair Warden’s Signet of Brilliance with either Elemental Focus Band or Don Mauricio’s Band of Domination.
+- **Warlocks and Retribution Paladins.** Destruction Warlocks can pair Songstone of Ironforge (Alliance) or Eye of Orgrimmar (Horde) with Warden’s Signet of Brilliance, Elemental Focus Band or Band of the Bound Wyrm. Horde Retribution Paladins favor Bloodmail Boots with the Tier 1 shoulders and chest.
+- **Healer weapons.** Pre-raid and Phase 1 lists show two setups even with **Alternatives** off. **Throughput BiS** uses a two-hander with Mighty Healing Power (+100 healing). **Mana regen BiS** uses a one-hander with Insight and a matching off-hand. In Phase 1, Discipline and Holy Priests pair Matron’s Call with Lei of the Lifegiver. Gift of the Elven Magi is their fourth main-hand recommendation.
+- **Caster weapons.** Enable **Alternatives** to see Hand of Edward the Odd with a compatible off-hand on eligible caster DPS lists. The mace grants +90 spell power and can make the next spell instant after a melee hit.
+
+# Easy BIS 1.13.3
+
+- **Phase 1 raid rankings.** All nine classes now have raid targets on their default PvE lists. New drops are ranked from their stats while simulations are pending. **Est. BiS** and **Est. alt.** identify those recommendations in the gear lists, Raids tab and tooltips. Comparisons involving an estimate omit DPS and percentage gaps.
+- **Raid weapons.** Enable **Alternatives** to see Blackmaw Chopper from Elder Tangleclaw in Barrow Deeps. Its estimated main-hand rank is 2 for Retribution Paladins and 3 for Enhancement Shamans on both factions. Fury Warriors track one-handed weapons for their dual-wield setup, including Stormwraith’s Talon. Raid tracking also includes eligible alternate weapon setups when alternatives are enabled.
+
+# Easy BIS 1.13.2
+
+- **Raids.** Open the dragon-head tab on the right to see where your specialization’s tracked gear drops in Barrow Deeps (10 players), Hyjal Summit (20) and Onyxia’s Lair (40). **By raid** groups pieces by encounter. **By piece** shows every matching raid. A question mark beside an encounter identifies a provisional attribution.
+- **Tracked lists.** Raids and Dungeons share your selection for each character and specialization. The Raids tab remembers its own view and **Upgrades only** setting. Click a piece to open its slot in the corresponding gear list.
+- **Phase 1 raids.** Characters without a saved phase now start in Phase 1. The catalogue includes 186 distinct items reported from Barrow Deeps, Hyjal Summit and Onyxia’s Lair. A question mark identifies the 31 items whose raid source still needs corroboration. A saved pre-raid selection is preserved. The raid and zone filters include secondary drops such as Valiant’s Waistguard from Ancient of Decay.
+- **The Watchers and Guardians of Hyjal.** Track the four Watchers ring choices from Friendly through Exalted, Nelanna’s upgrade jewel and her saber mount. Raid reputation quests appear from Phase 1. Crafted leg pieces identify Aisarra Nightmeadow’s pattern and the crafter’s Friendly Advice requirement. Outfits allow one Artisan’s Tier piece until the character uses the Rousing Seed Pod, which requires level 60 and Revered with the Guardians of Hyjal. Using it unlocks the second piece.
+- **Raid item rankings.** The new shaman totems appear as situational choices for the specializations that can use their effects. Verified raid weapon stats survive a data refresh when the new item record still omits them.
+- **PvP availability.** **Available Now** uses the cap reported by the game when available. Its fallback accounts for the regional reset. From the December 8 North American and December 9 European resets, the respective caps are rank 9 and rank 11.
+- **Equipment and consumables.** The item and enchant lists can highlight what you have equipped. The consumable set can mark items you already have in your bags.
+
+# Easy BIS 1.13.1
+
+- **Pre-raid weapons.** Mage (Arcane and Fire), Shadow Priest, Elemental Shaman and all three Warlock specializations now use faction-specific simulations to compare a staff enchanted with Spellblasting (+65 spell power) against a one-hander and an off-hand together. Healer rankings also include the available enchants for each weapon setup, including +100 healing on a two-hander. The item list shows when the two-handed enchant contributes to the recommendation.
+- **Pre-raid wrists.** Tearfall Bracers of Shadow Wrath (+22 Shadow damage) rank first for Affliction Warlocks and Shadow Priests on both factions when PvP rewards are disabled. The Unforgiven’s 20.8% drop rate in Stratholme covers all Tearfall rolls. The chance of the Shadow Wrath roll is unknown.
+- **Random suffixes.** Item tooltips identify the recommended roll. Dungeon tracking checks the suffix on the gear you own, so a different roll keeps the upgrade visible. The web editor shows the recommended bonus and includes the suffix in exported lists.
+- **PvP availability.** When the client cannot supply the weekly rank cap, **Available Now** uses rank 8 for week five and rank 9 from the December 9 EU reset.
+- **Enchantments.** Shift-click an enchantment in the browser to link its spell or item in chat.
+
 # Easy BIS 1.13.0
 
 - **Consumables.** The tab now opens on a compatible set for your specialization, phase and PvE or PvP list. It shows which elixirs you can use together and where you need to choose one food, weapon coating or Blasted Lands reward. **By category** still lists alternatives, potions and runes.

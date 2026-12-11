@@ -180,7 +180,7 @@ class AuctionTest(unittest.TestCase):
             -- the name as the game's list writes it: the auction's own, in its quality's color, no brackets
             assert(found[1].item.text == "|cffa335eeHelm of the Bear|r")
             assert(found[2].item.text == "|cffa335eeItem " .. alt .. "|r" and found[2].icon.texture == 123)
-            assert(found[1].rank.text:find("BIS") and found[2].rank.text == "Alternative")
+            assert(found[1].rank.text:find("BiS") and found[2].rank.text == "Alternative")
             assert(found[1].slot.text == ns.SlotName("head") and found[2].price.text == "40")
             click(found[1]); assert(house.selection.itemKey == variant and house.selection.minPrice == 90)
             assert(not EasyBISAuctionTab.selected and not p:IsShown())
@@ -296,7 +296,7 @@ class AuctionTest(unittest.TestCase):
             for _, id in ipairs(requests) do asked[id] = true end
             assert(asked[helm] and not asked[best])
             local found = shown()
-            assert(#found == 1 and found[1].data.key.itemID == helm and found[1].rank.text:find("BIS"))
+            assert(#found == 1 and found[1].data.key.itemID == helm and found[1].rank.text:find("BiS"))
 
             -- one choice for the tab and the window: each follows the other
             ns.Browser.Open()

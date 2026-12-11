@@ -1,0 +1,74 @@
+"""Verify the shipped raid-token exchange independently of the direct-drop catalogue."""
+from collections import Counter
+from pathlib import Path
+import sys
+import unittest
+
+BUILD = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(BUILD), str(BUILD / "tests")]
+
+import fdb
+import ladders
+import phases
+import raid_tier_quests
+import test_addon
+
+
+class RaidTierQuestsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = fdb.load(BUILD / "cache/ForeverDB")
+
+    def test_rewards_are_class_quests_and_use_only_the_four_released_slots(self):
+        rows = raid_tier_quests.read()
+        self.assertEqual(len(self.db.raid_tier_rewards), 72)
+        self.assertTrue(self.db.raid_tier_rewards.isdisjoint(self.db.raid_launch_items))
+        sets = Counter()
+        for key, row in rows["rewards"].items():
+            item_id, token = int(key), row["token"]
+            item = self.db.items[item_id]
+            quest = rows["quests"][str(token)]
+            self.assertEqual(item["sources"], [["q", str(quest["id"]), quest["name"], "60", "", "f"]])
+            self.assertEqual((item["groups"], phases.item_phase(item), self.db.gear[item_id]["req"]),
+                             ({"q"}, 1, 60))
+            self.assertEqual(phases.source_phase(item["sources"][0]), 1)
+            self.assertEqual(phases.source_raid(item["sources"][0]), "onyxia" if row["inv"] == 1 else "hyjal")
+            self.assertEqual(self.db.class_only[item_id], {row["owner"]})
+            self.assertNotIn("set", self.db.extra.get(item_id, ()))
+            self.assertIn(token, self.db.raid_launch_items)
+            slot = {1: "head", 3: "shoulder", 5: "chest", 20: "chest", 8: "feet"}[row["inv"]]
+            self.assertIn((item_id, 60), self.db.classes[row["owner"]]["pools"][slot])
+            sets[row["set"], slot] += 1
+        self.assertEqual((len(sets), len({s for s, _ in sets}), set(sets.values())), (72, 18, {1}))
+        self.assertEqual(len(rows["quests"]), 12)
+
+    def test_estimates_and_artisan_duplicates_stay_separate(self):
+        db = self.db
+        for cls, spec, slot, item_id in (("DRUID", 3, "shoulder", 280976), ("SHAMAN", 3, "feet", 280945),
+                                        ("MAGE", 1, "head", 280455), ("WARRIOR", 3, "chest", 280908)):
+            with self.subTest(cls=cls):
+                whole = ladders.full_ladder(db, cls, spec, "pve", slot)
+                for side in ("a", "h"):
+                    get = lambda phase: {e.item_id: e for e in ladders.visible(whole, (side, False, False, phase, False))}
+                    self.assertNotIn(item_id, get(0))
+                    self.assertTrue(get(1)[item_id].raid_estimate)
+        self.assertEqual(db.items[280976]["name"], db.items[273894]["name"])
+        self.assertEqual(db.items[273894]["limit"], "ArtisansTier")
+        self.assertIsNone(db.items[280976]["limit"])
+        rogue = ladders.full_ladder(db, "ROGUE", 1, "pve", "head")
+        self.assertNotIn(280455, {e.item_id for e in rogue})
+
+    @unittest.skipIf(test_addon.lupa is None, "lupa is not installed")
+    def test_generated_addon_names_the_token_and_quest_giver(self):
+        for locale in ("enUS", "frFR"):
+            game = test_addon.Game(locale=locale)
+            for item_id, token, quest, boss in ((280455, 279031, 98970, "Onyxia"),
+                                               (280902, 279026, 99019, None)):
+                source = game.ns.Sources.Describe(item_id)
+                self.assertEqual(source.category, "quest")
+                self.assertEqual(game.ns.data.raidTierQuestTokens[quest], token)
+                self.assertIn("Loren Ravenlock", source.detail)
+                self.assertIn(game.ns.Items.Name(token), source.detail)
+                self.assertEqual(game.ns.Sources.Describe(token).category, "raid")
+                if boss:
+                    self.assertIn(boss, source.detail)

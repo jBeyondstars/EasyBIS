@@ -1,0 +1,35 @@
+{
+  "observedOn": "2026-12-11",
+  "source": "Public Warcraft Logs Forever encounter equipment and damage tables",
+  "hunterRankingSearch": {
+    "requiredItem": 278304, "class": "Hunter",
+    "example": "https://forever.warcraftlogs.com/zone/rankings/3002?search=items.278304&boss=3346&class=Hunter",
+    "hyjalBossesReturningNoMatchedFight": ["Kathris the Haunted", "Anara Chillwind", "Elder Minderel", "Tracker Stillwind", "Ancient of Decay", "Bandalar, Summit Guardian", "Old Gloomlurker", "Gharalis the Abyssal", "Sylvestris Dusksong", "Council of Thorns", "Nythus the Dreambound"],
+    "limits": "Public ranked Hunter fights on these eleven specific bosses. This supplies no Hunter exposure or dynamite trigger rate."
+  },
+  "observations": [
+    {
+      "item": 278304,
+      "actorClass": "Mage",
+      "boss": "Kathris the Haunted",
+      "durationSeconds": 246.7,
+      "gear": "https://forever.warcraftlogs.com/reports/P4Qntwcyzk2X9fmg?fight=29&type=summary&source=7",
+      "damage": "https://forever.warcraftlogs.com/reports/P4Qntwcyzk2X9fmg?fight=29&type=damage-done&source=7",
+      "damageTableRows": [
+        {"spell": 1308132, "school": "Arcane", "hits": 10, "meanHitDisplayed": 225.9, "critPct": 40.0, "encounterDpsDisplayed": 9.2},
+        {"spell": 1308131, "school": "Nature", "hits": 9, "meanHitDisplayed": 203.7, "critPct": 22.2, "encounterDpsDisplayed": 7.4}
+      ],
+      "limits": "One mage, all encounter targets. Hits may include multiple targets. The encounter-average DPS and observed school counts do not estimate the trigger chance, school selection rule, or interaction with Hunter attacks and dynamite."
+    },
+    {
+      "item": 17067,
+      "actorClass": "Shaman",
+      "boss": "Elder Minderel",
+      "durationSeconds": 303.2,
+      "gear": "https://forever.warcraftlogs.com/reports/MfQ9dGHjD1hPRnpz?fight=25&type=summary&source=11",
+      "damage": "https://forever.warcraftlogs.com/reports/MfQ9dGHjD1hPRnpz?fight=25&type=damage-done&source=11",
+      "skeletonDamageRows": 0,
+      "limits": "The owner's damage table contains totem damage and no skeleton row. It does not establish whether the Grimoire was activated, whether WCL attributed the guardian to its owner, or the magnitude of hidden equip effect 1305405."
+    }
+  ]
+}

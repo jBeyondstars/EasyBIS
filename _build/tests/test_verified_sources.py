@@ -20,8 +20,8 @@ class VerifiedSourcesTest(unittest.TestCase):
 
     def test_all_reviewed_acquisitions_are_pre_raid(self):
         reviewed = self.db.verified_sources
-        self.assertEqual(len(reviewed), 98)
-        self.assertTrue({268873, 226778, 226936, 226969, 227003} <= set(reviewed))
+        self.assertEqual(len(reviewed), 101)
+        self.assertTrue({13409, 22315, 268873, 226778, 226936, 226969, 227003} <= set(reviewed))
         alliance = {270112, 270275, 270276, 272704, 272706, 272708, 272710, *range(272726, 272730),
                     277236, 279931}
         horde = {260196, 270126, 270225, *range(272548, 272554), 272630, 272643, 279932,
@@ -71,6 +71,30 @@ class VerifiedSourcesTest(unittest.TestCase):
                 with self.subTest(spec=spec, mode=mode):
                     weapons = ladders.full_ladder(self.db, "HUNTER", spec, mode, "main")
                     self.assertNotIn(ladders.STAFF_OF_JORDAN, {entry.item_id for entry in weapons})
+
+    @unittest.skipIf(lupa is None, "lupa is not installed")
+    def test_lei_tooltip_and_reputation_directions_use_the_players_outdoor_vendor(self):
+        sides = (("Alliance", "Thanthaldis Snowgleam", 13217, 730, 39.5, 81.7),
+                 ("Horde", "Jekyll Flandring", 13219, 729, 62.8, 59.4))
+        for side, name, npc, faction, x, y in sides:
+            with self.subTest(side=side):
+                game = Game(faction=side)
+                source = game.ns.Sources.Describe(19312)
+                self.assertEqual((source.category, source.detail, source.zone), ("vendor", name, "Map 1416"))
+                requirement = game.ns.Reputation.Requirement(19312)
+                self.assertEqual((requirement.vendor, requirement.factionID, requirement.standing, requirement.price),
+                                 (npc, faction, 7, 500000))
+                steps = game.lua.table()
+                steps[7] = game.lua.table_from([game.lua.table(id=19312, requirement=requirement)])
+                seller = game.ns.Reputation.Sellers(game.lua.table(steps=steps))[1]
+                self.assertEqual(seller.map, 1416)
+                self.assertAlmostEqual(seller.x, x, delta=.2)
+                self.assertAlmostEqual(seller.y, y, delta=.2)
+                self.assertIn(name, seller.text)
+                game.ns.Browser.Open()
+                game.ns.Browser.ItemTooltip(game.lua.globals().UIParent, game.lua.table(id=19312, source=source))
+                tooltip = game.lua.globals().GameTooltip
+                self.assertTrue(any(name in line[1] for line in tooltip.lines.values()))
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_addon_has_all_reviewed_routes_and_keeps_its_rankings(self):

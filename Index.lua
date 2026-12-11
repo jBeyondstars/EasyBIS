@@ -62,22 +62,39 @@ local function ReadClass(class, filter)
             for _, slot in ipairs(ns.SLOTS) do
                 local picks = slots[slot]
                 local displayed = ns.Ladders.DisplayPicks(picks, true)
-                local lastAltPosition = filter.alternatives + (picks.best[1] and 1 or 0)
+                local goals = ns.Ladders.BestPicks(picks)
+                local lastAltPosition = filter.alternatives + (picks.healingBest and #goals or (picks.best[1] and 1 or 0))
+                local extraPeers = 0
+                for _, peer in ipairs(picks.raidPeers or {}) do
+                    local withinLimit = false
+                    for _, alt in ipairs(picks.alts) do
+                        if peer.id == alt.id and peer.suffix == alt.suffix then withinLimit = true; break end
+                    end
+                    if not withinLimit then extraPeers = extraPeers + 1 end
+                end
+                lastAltPosition = lastAltPosition + extraPeers
                 for position, pick in ipairs(displayed) do
-                    local best = pick == picks.best[1] or pick == picks.best[2]
+                    local best = pick == goals[1] or pick == goals[2]
                     Add(byItem, pick.id, { class = class, spec = spec, list = list, slot = slot, position = position,
-                        beyondAltLimit = position > lastAltPosition or nil,
+                        beyondAltLimit = position > lastAltPosition and not pick.accessiblePartner or nil,
+                        accessibleOnly = position > lastAltPosition and pick.accessiblePartner ~= nil or nil,
                         bis = best or ns.Ladders.IsTie(picks, pick), option = pick.option,
-                        bisContext = pick.bisContext,
+                        bisContext = pick.bisContext, raidEstimate = pick.raidEstimate, raidMeasured = pick.raidMeasured, raidTie = pick.raidTie,
+                        healingChoice = pick.healingChoice, healingEnchant = pick.healingEnchant,
                         recommended = best and list ~= "weave" and ns.Ladders.HasFlag(pick.entry, "c") or nil,
                         suffix = pick.suffix })
                 end
                 -- the weapons of the other style (a one-hander when a two-hander is best) are alternatives too
-                for index, pick in ipairs(picks.other) do
+                for index, pick in ipairs(ns.Ladders.OtherPicks(picks)) do
                     local position = #displayed + index
                     Add(byItem, pick.id, { class = class, spec = spec, list = list, slot = slot,
-                        bis = false, position = position, beyondAltLimit = position > lastAltPosition or nil,
-                        suffix = pick.suffix })
+                        bis = false, position = position, beyondAltLimit = position > lastAltPosition and not pick.accessiblePartner or nil,
+                        accessibleOnly = position > lastAltPosition and pick.accessiblePartner ~= nil or nil,
+                        suffix = pick.suffix, raidEstimate = pick.raidEstimate, raidMeasured = pick.raidMeasured })
+                end
+                if picks.accessiblePair then
+                    Add(byItem, picks.accessiblePair.id, { class = class, spec = spec, list = list,
+                        slot = slot, bis = false, accessibleOnly = true })
                 end
             end
         end

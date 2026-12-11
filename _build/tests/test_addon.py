@@ -20,10 +20,10 @@ BUILD = TESTS.parent
 ADDON = BUILD.parent
 sys.path.insert(0, str(BUILD))
 
+import caster_gear  # noqa: E402
 import consumable_lists  # noqa: E402
 import fdb  # noqa: E402
 import ladders  # noqa: E402
-import tank_options  # noqa: E402
 import luaout  # noqa: E402
 import phases  # noqa: E402
 import reputations  # noqa: E402
@@ -44,9 +44,9 @@ HIGH_WARLORDS_DESTROYER = 272682    # Shaman, PvP rewards counted; the Horde wea
 #                                     names, which no vendor sells, count only with the items of no known source
 ATIESH = 22589               # a Naxxramas quest reward: ForeverDB left it out on 2026-11-30, the game still shows it,
 #                              and it counts with the items of no known source (UNKNOWN_TOO)
-MAGEBLADE = 23451            # Grand Marshal's Mageblade (Alliance), a rank 14 one-hander: the best main hand of a
-#                              Fire Mage before the raids. A PvP-rank reward is ranked in the PvE list on its stats.
+MAGEBLADE = 23451            # Grand Marshal's Mageblade (Alliance), a rank 14 one-hander
 VAULTED_SECRETS = 21413      # a one-hander of Ahn'Qiraj: an alternative for a Fire Mage once every raid counts
+EVENTIDE_BLADE = 278221      # a Phase 1 one-hander from Hyjal Summit
 MARK_OF_FORDRING = 15411     # a neck several classes want in PvE, the Shaman among them
 # The saved option of a player who counts the PvP rewards in the PvE lists, which leave them out until
 # then: the examples above that are PvP rewards (the leggings, the Mageblade) need it.
@@ -80,6 +80,39 @@ def combat_stealth_choice(token, spec, mode, slot, entries):
         helms = [e for e in entries if e.item_id in (226829, 252485)]
         if [e.item_id for e in helms] == [252485, 226829]:
             return helms[1]
+
+
+def healing_choices(slots, flt):
+    """Goals exposed on top of a single numerical outfit for healer PvE ladders."""
+    if flt[3] not in (0, 1):
+        return {}
+    def eligible(slot, role):
+        rows = getattr(slots[slot], "healing_roles", {}).get(role, ())
+        return [e for e in rows if e.passes(flt)]
+    staff = next(iter(eligible("main", "throughput")), None)
+    weapon = next(iter(eligible("main", "regen")), None)
+    partner = next((e for e in eligible("off", "regen") if weapon and e.shown(flt[0]) != weapon.shown(flt[0])
+                    and not (weapon.limit and weapon.limit == e.limit)), None)
+    if not (staff or partner):
+        return {}
+    goals = {"main": [], "off": []}
+    if staff:
+        goals["main"].append((staff.shown(flt[0]), "throughput"))
+    if partner:
+        goals["main"].append((weapon.shown(flt[0]), "regen"))
+        goals["off"].append((partner.shown(flt[0]), "regen"))
+    if flt[3] == 1:
+        goals["raid-alternatives"] = [e.shown(flt[0]) for e in eligible("main", "raid-alternatives")]
+    return goals
+
+
+def displayed_weapons(best_ids, alt_ids, other_ids, choices, count=ladders.ALTERNATIVES, priorities=()):
+    if choices is None:
+        return best_ids, alt_ids, other_ids
+    goals = [item for item, _ in choices]
+    alternatives = list(dict.fromkeys(i for i in [*priorities, *best_ids, *alt_ids] if i not in goals))[:count]
+    other = [i for i in other_ids if i not in goals and i not in alternatives]
+    return goals, alternatives, other
 
 
 def toc_files() -> list[Path]:
@@ -154,20 +187,31 @@ class AddonTest(unittest.TestCase):
         side = flt[0]
         ladder = (lambda slot: ladders.full_ladder(self.db, token, spec, mode, slot)) if full \
             else self.kept[token][spec][mode].__getitem__
-        visible = ladders.visible_slots({slot: ladder(slot) for slot, _ in ladders.SLOTS}, flt)
+        standalone = {}
+        slots = {slot: ladder(slot) for slot, _ in ladders.SLOTS}
+        visible = ladders.visible_slots(slots, flt, standalone=standalone)
         two_hand = bool(visible["main"]) and not ladders.weapon_lists(visible["main"], visible["off"])[1] \
             and ladders.weapon_lists(visible["main"], visible["off"])[0][0].two_hand
         other_main, other_off = ladders.other_weapons(visible["main"], visible["off"])
         visible["main"], visible["off"] = ladders.weapon_lists(visible["main"], visible["off"])
-        out = {"twoHand": two_hand, "ties": {}, "options": {}}
+        out = {"twoHand": two_hand, "ties": {}, "raidPeers": {}, "options": {}, "healing": healing_choices(slots, flt)}
         for slot, entries in visible.items():
             best, alternatives = ladders.picks(slot, entries, count)
             out[slot] = ([e.shown(side) for e in best], [e.shown(side) for e in alternatives])
             out["options"][slot] = [e.shown(side) for e in visible_duel(token, spec, mode, slot, entries, flt)]
+            if slot in standalone:
+                out["options"][slot].append(standalone[slot].shown(side))
+            artisan = next((e for e in entries if e.artisan_blocked), None)
+            if artisan:
+                out["options"][slot].append(artisan.shown(side))
             out["ties"][slot] = {e.shown(side) for e in alternatives
-                                 if not e.unscored and not e.estimated and any(
+                                 if not e.unscored and not e.estimated and not e.artisan_blocked and any(
                                      not b.unscored and not b.estimated and e.stored == b.stored
                                      and e.paired_with == b.paired_with for b in best)}
+            peers = [item for choices in getattr(entries, "equivalences", {}).values() for item, _ in choices]
+            out["raidPeers"][slot] = peers
+            out["ties"][slot].update(peers)
+            out["options"][slot].extend(peers)
             stealth = combat_stealth_choice(token, spec, mode, slot, entries)
             if stealth and out[slot][0] == [252485]:
                 out["ties"][slot].add(stealth.item_id)
@@ -175,6 +219,16 @@ class AddonTest(unittest.TestCase):
         shown = 1 + count
         out["other"] = {slot: [e.shown(side) for e in ladders.first_with_options(entries, shown)]
                         for slot, entries in (("main", other_main), ("off", other_off))}
+        pair = caster_gear.EDWARD_PAIRS.get((token, spec))
+        if pair and mode == "pve" and flt[3] in (0, 1):
+            eligible = all(i in self.db.gear and self.db.items[i]["sources"] and not self.db.items[i]["side"]
+                           and phases.item_phase(self.db.items[i]) == 0
+                           and (not flt[2] or "s" in self.db.items[i]["flags"]) for i in pair)
+            if eligible:
+                for slot, item in zip(("main", "off"), pair):
+                    best, alts = out[slot]
+                    if item not in best + alts + out["other"][slot]:
+                        out["options"][slot].append(item)
         return out
 
     def expected_hits(self, flt) -> dict:
@@ -186,13 +240,16 @@ class AddonTest(unittest.TestCase):
                 for mode in ladders.MODES:
                     picks = self.expected_picks(token, spec, mode, flt)
                     for slot, _ in ladders.SLOTS:
-                        best, alternatives = picks[slot]
+                        choices = picks["healing"].get(slot)
+                        preferred = picks["healing"].get("raid-alternatives", ()) if slot == "main" else ()
+                        best, alternatives, other = displayed_weapons(*picks[slot], picks["other"].get(slot, []), choices,
+                                                                      priorities=preferred)
                         for item_id in best:
                             hits.setdefault(item_id, set()).add((token, spec, mode, slot, True))
                         for item_id in (set(alternatives) | set(picks["options"][slot])) - set(best):
                             hits.setdefault(item_id, set()).add(
-                                (token, spec, mode, slot, item_id in picks["ties"][slot]))
-                        for item_id in picks["other"].get(slot, []):
+                                (token, spec, mode, slot, choices is None and item_id in picks["ties"][slot]))
+                        for item_id in other:
                             hits.setdefault(item_id, set()).add((token, spec, mode, slot, False))
         return hits
 
@@ -243,6 +300,62 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(game.tooltip(EYE_OF_REND), [], "tooltips were switched off in the saved options")
 
     # -- the lists ----------------------------------------------------------------------------
+
+    def test_holy_priest_pre_raid_enchanted_weapons(self):
+        for locale in ("enUS", "frFR"):
+            game = Game(cls="PRIEST", locale=locale)
+            ns = game.ns
+            ns.SetPhase(ns, phases.PRE_RAID)
+            state = game.lua.table_from({"class": "PRIEST", "spec": 2, "list": "pve", "slot": "main"})
+            for side in ("a", "h"):
+                ns.SetSide(ns, side)
+                slots = ns.Ladders.For("PRIEST", 2, "pve")
+                self.assertEqual((slots.main.best[1].id, slots.main.best[1].score), (812, 271))
+                self.assertEqual(slots.main.alts[1].id, 22406)
+                self.assertIsNone(slots.off.best[1])
+                self.assertEqual((slots.main.other[1].id, slots.off.other[1].id), (13360, 19312))
+                rows, _ = ns.Rows.Items(state, True)
+                notes = {r.id: r.why for r in rows.values() if r.kind == "item"}
+                self.assertIn("+100", notes[812])
+                self.assertEqual(notes[22406], ns.L.TWO_HAND_HEALING_ENCHANT)
+                self.assertIsNone(notes[13360])
+                # The throughput and mana-regeneration goals have different units.
+                self.assertIsNone(next(r.gap for r in rows.values() if r.id == 13360))
+                focus = {r.id: r.healingChoice for r in rows.values() if r.bis}
+                self.assertEqual(focus, {812: "throughput", 22315: "regen"})
+            raid = ns.Ladders.Compute(ns.Ladders.Decode("PRIEST"), 2, "pve",
+                                      game.lua.table(side="a", phase=1, pvpRewards=True))
+            self.assertTrue(raid.main.healingEnchant)
+            self.assertTrue(raid.twoHand)
+            self.assertIsNone(raid.off.best[1])
+            ns.SetPhase(ns, phases.LATER)
+            rows, _ = ns.Rows.Items(state, True)
+            self.assertIn("+100", next(r.enchantNote for r in rows.values() if r.bis))
+
+    def test_pre_raid_weapon_enchants_for_healers_and_casters(self):
+        expected = {
+            ("DRUID", 3): (812, 100), ("PRIEST", 1): (812, 100),
+            ("SHAMAN", 3): (812, 100), ("PALADIN", 1): (18717, 100),
+            ("MAGE", 1): (13937, 65), ("MAGE", 2): (944, 65),
+            ("PRIEST", 3): (13937, 65), ("SHAMAN", 1): (13937, 65),
+            ("WARLOCK", 1): (13937, 65), ("WARLOCK", 2): (944, 65), ("WARLOCK", 3): (13937, 65),
+        }
+        for locale in ("enUS", "frFR"):
+            game = Game(locale=locale)
+            ns = game.ns
+            ns.SetPhase(ns, phases.PRE_RAID)
+            for (token, spec), (weapon, bonus) in expected.items():
+                for side in ("a", "h"):
+                    with self.subTest(locale=locale, token=token, spec=spec, side=side):
+                        ns.SetSide(ns, side)
+                        state = game.lua.table_from({"class": token, "spec": spec, "slot": "main", "list": "pve"})
+                        rows, _ = ns.Rows.Items(state, True)
+                        best = next(row for row in rows.values() if row.bis)
+                        self.assertEqual(best.id, weapon)
+                        self.assertIn(f"+{bonus}", best.enchantNote)
+                        self.assertIn(best.enchantNote, best.why)
+                        self.assertTrue(all(not row.enchantNote for row in rows.values() if row.other))
+                        self.assertIsNone(ns.Ladders.For(token, spec, "pve").off.best[1])
 
     def test_balance_weapon_set_uses_pre_raid_enchant(self):
         """Use the authenticated head-to-head only for its exact three items in pre-raid."""
@@ -312,9 +425,12 @@ class AddonTest(unittest.TestCase):
         game = Game()
         self.assertEqual(game.ns.data.meta.seasonStart, ranks.SEASON_START)
         self.assertEqual(list(game.ns.data.meta.rankCaps.values()), list(ranks.WEEKLY_CAPS))
+        self.assertEqual(list(game.ns.data.meta.rankCapsEU.values()), list(ranks.WEEKLY_CAPS_EU))
         week = 7 * 24 * 60 * 60
         launch = ranks.SEASON_START
-        for first_reset in (1794322800, 1794369600):  # 2026-11-10 15:00 UTC, 2026-11-11 04:00 UTC
+        # 2026-11-10 15:00 UTC in NA, 2026-11-11 04:00 UTC in EU.
+        for region, first_reset, caps in ((1, 1794322800, ranks.WEEKLY_CAPS), (3, 1794369600, ranks.WEEKLY_CAPS_EU)):
+            game.lua.globals().GetCurrentRegion = lambda: region
             for now, next_reset, expected_week in (
                     (launch + 60, first_reset, 1),
                     (first_reset - 1, first_reset, 1),
@@ -328,12 +444,46 @@ class AddonTest(unittest.TestCase):
                     (first_reset + 30 * week, first_reset + 31 * week, 32)):
                 game.stub.serverTime, game.stub.untilReset = now, next_reset - now
                 self.assertEqual(game.ns.SeasonWeek(), expected_week, f"{now}")
-                self.assertEqual(game.ns.RankCap(), ranks.WEEKLY_CAPS[min(expected_week, 10) - 1], f"{now}")
+                self.assertEqual(game.ns.RankCap(), caps[min(expected_week, len(caps)) - 1], f"{now}")
         # a client that does not say when the reset is: the weeks count from the launch
         game.stub.untilReset = None
         for now, expected_week in ((launch, 1), (launch + week - 1, 1), (launch + week, 2)):
             game.stub.serverTime = now
             self.assertEqual(game.ns.SeasonWeek(), expected_week)
+
+    def test_available_now_at_the_december_regional_resets(self):
+        game = Game(cls="PRIEST", saved="EasyBISDB = { availableNow = true }")
+        week = 7 * 24 * 60 * 60
+        # Weeks four through six span Nov 24/25 to Dec 8/9.
+        for region, first_reset, expected in ((1, 1794322800, (7, 8, 9)), (3, 1794369600, (8, 9, 11))):
+            game.lua.globals().GetCurrentRegion = lambda: region
+            for index in (1, 2):
+                reset = first_reset + (2 + index) * week
+                for elapsed, cap in ((-1, expected[index - 1]), (0, expected[index])):
+                    with self.subTest(region=region, reset=reset, elapsed=elapsed):
+                        game.stub.serverTime = reset + elapsed
+                        game.stub.untilReset = 1 if elapsed < 0 else week
+                        self.assertEqual(game.ns.Filter().rankCap, cap)
+                        gear = game.ns.Ladders.For("PRIEST", 3, "pvp")
+                        self.assertEqual(gear.feet.best[1].id == 272823, cap >= 9)
+                        self.assertEqual(gear.hands.best[1].id == 272824, cap >= 10)
+
+    def test_rank_cap_without_region_or_with_a_client_report(self):
+        game = Game(locale="frFR")
+        # Dec 10, with the next reset on Dec 16. Client language does not identify a realm.
+        game.stub.serverTime, game.stub.untilReset = 1796875200, 6 * 86400
+        api = game.lua.globals()
+        self.assertEqual(game.ns.RankCap(), 9)
+        api.GetCurrentRegion = lambda: 99
+        self.assertEqual(game.ns.RankCap(), 9)
+        api.GetCurrentRegionName = lambda: "EU"
+        self.assertEqual(game.ns.RankCap(), 11)
+        game.lua.execute("""
+            C_MajorFactions = { GetMajorFactionProgressionInfo = function()
+                return {currentWeekProgressiveMaxLevel = 9}
+            end }
+        """)
+        self.assertEqual(game.ns.RankCap(), 9)
 
     def test_available_now_follows_the_clients_weekly_pvp_cap(self):
         game = Game(cls="PRIEST", saved="EasyBISDB = { availableNow = true }")
@@ -374,21 +524,26 @@ class AddonTest(unittest.TestCase):
                 self.assertEqual([pick.id for pick in picks], expected[slot][0] + expected[slot][1], slot)
                 self.assertTrue(all(pick.entry.rank <= 6 for pick in picks), slot)
         head = game.ns.Ladders.For("PRIEST", 3, "pvp").head.best[1]
-        self.assertEqual(self.db.items[head.id]["name"], "Virtuous Cowl", "a second dungeon set's, read in the game on 2026-11-30")
-        game.ns.SetAlternatives(game.ns, 3)  # The Premier helm ties the second alternative on its own stats.
-        alternatives = [pick.id for pick in game.ns.Ladders.For("PRIEST", 3, "pvp").head.alts.values()]
-        self.assertIn(272814, alternatives, "Premier Voidcloth Diadem, the Alliance honor helm, with no rank")
-        self.assertEqual(game.ns.Sources.Describe(272814).detail, "Captain Dirgehammer")
+        self.assertEqual(self.db.items[head.id]["name"], "Shawl of the Seventh Vision")
+        game.ns.SetAlternatives(game.ns, 6)
+        gloves = game.ns.Ladders.For("PRIEST", 3, "pvp").hands
+        self.assertIn((272812, 0), [(pick.id, pick.entry.rank) for pick in [*gloves.best.values(), *gloves.alts.values()]],
+                      "The Alliance rank-free honor gloves should remain available under the current cap")
+        self.assertEqual(game.ns.Sources.Describe(272812).detail, "Captain Dirgehammer")
         self.assertEqual(game.slash("now"), ["Easy BIS: Available now: off."])
         self.assertEqual(game.ns.Ladders.For("PRIEST", 3, "pvp").head.best[1].id, before)
 
     def test_shadow_pvp_lists_only_the_players_premier_helm(self):
         for faction, own, opposing in (("Alliance", 272814, 272562), ("Horde", 272562, 272814)):
             with self.subTest(faction=faction):
-                game = Game(cls="PRIEST", faction=faction, saved="EasyBISDB = { availableNow = true, altCount = 3 }")
-                head = game.ns.Ladders.For("PRIEST", 3, "pvp").head
-                # Virtuous Cowl, of the second dungeon set, is ahead of it since the game was read on 2026-11-30
-                self.assertEqual([pick.id for pick in head.best.values()], [226957])
+                game = Game(cls="PRIEST", faction=faction, saved="EasyBISDB = { availableNow = true, altCount = 6 }")
+                current = game.ns.Ladders.For("PRIEST", 3, "pvp").head
+                self.assertEqual([pick.id for pick in current.best.values()], [279484])  # Shawl of the Seventh Vision
+                self.assertIn(22302, [pick.id for pick in current.alts.values()])  # Ironweave Cowl, both factions
+                # The rank-free Premier helms enter the first six alternatives in the pre-raid pool.
+                flt = game.ns.Filter()
+                flt.phase = phases.PRE_RAID
+                head = game.ns.Ladders.Compute(game.ns.Ladders.Decode("PRIEST"), 3, "pvp", flt).head
                 alternatives = [pick.id for pick in head.alts.values()]
                 self.assertIn(own, alternatives)
                 self.assertNotIn(opposing, alternatives)
@@ -524,6 +679,7 @@ class AddonTest(unittest.TestCase):
         """Arena Grand Master in a Protection Paladin's trinkets: flag x, no score, no measured tie."""
         horn, stabilizer, arena, mark, compass = 14557, 272440, 19024, 13966, 4130
         game = Game(cls="PALADIN", saved="EasyBISDB = { altCount = 6 }")
+        game.ns.SetPhase(game.ns, phases.PRE_RAID)
         ladders_ = game.ns.Ladders
         trinkets = ladders_.For("PALADIN", 2, "pve").trinket
         self.assertEqual([pick.id for pick in trinkets.best.values()], [horn, stabilizer])
@@ -541,7 +697,7 @@ class AddonTest(unittest.TestCase):
         self.assertFalse(rows[0].tie)
         self.assertIsNone(rows[0].gap)
         self.assertIsNone(rows[0].ratio)
-        self.assertNotIn(("<classicon-paladin> Paladin Protection", "BIS PvE"), game.lines(arena))
+        self.assertNotIn(("<classicon-paladin> Paladin Protection", "BiS PvE"), game.lines(arena))
 
     def test_a_tooltip_names_the_specs_in_the_order_they_are_listed(self):
         game = Game(cls="DRUID")
@@ -555,8 +711,10 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(lefts, ["<classicon-druid> Druid Feral (Cat), Feral (Bear)"])
 
     def test_a_faction_sees_its_own_items(self):
-        alliance = Game(faction="Alliance", saved=WITH_PVP).ns.Ladders.For("SHAMAN", 2, "pve")
-        horde = Game(faction="Horde", saved=WITH_PVP).ns.Ladders.For("SHAMAN", 2, "pve")
+        # The paired rank weapons lead these lists in the pre-raid phase.
+        saved = WITH_PVP + " EasyBISCharDB = { phase = 0 }"
+        alliance = Game(faction="Alliance", saved=saved).ns.Ladders.For("SHAMAN", 2, "pve")
+        horde = Game(faction="Horde", saved=saved).ns.Ladders.For("SHAMAN", 2, "pve")
         self.assertEqual(alliance.main.best[1].id, GRAND_MARSHALS_DEMOLISHER)
         self.assertEqual(horde.main.best[1].id, HIGH_WARLORDS_DESTROYER)
         self.assertEqual(alliance.head.best[1].id, DRAGONSCALE_HELM)
@@ -569,6 +727,7 @@ class AddonTest(unittest.TestCase):
         reputations follow; the choice is the character's, and picking its own faction goes back to following it."""
         game = Game(faction="Alliance", saved=WITH_PVP)
         ns = game.ns
+        ns.SetPhase(ns, phases.PRE_RAID)
         weapon = lambda: ns.Ladders.For("SHAMAN", 2, "pve").main.best[1].id
         self.assertEqual((ns.CharacterSide(), ns.PlayerSide(), weapon()), ("a", "a", GRAND_MARSHALS_DEMOLISHER))
         self.assertTrue(game.lines(GRAND_MARSHALS_DEMOLISHER))
@@ -599,10 +758,11 @@ class AddonTest(unittest.TestCase):
         self.assertEqual((ns.char.side, len(seen)), (None, 2))
 
         # kept per character
-        saved = Game(faction="Alliance", saved=WITH_PVP + " EasyBISCharDB = { side = 'h' }")
+        saved = Game(faction="Alliance", saved=WITH_PVP + " EasyBISCharDB = { phase = 0, side = 'h' }")
         self.assertEqual(saved.ns.PlayerSide(), "h")
         self.assertEqual(saved.ns.Ladders.For("SHAMAN", 2, "pve").main.best[1].id, HIGH_WARLORDS_DESTROYER)
         horde = Game(faction="Horde", saved=WITH_PVP)
+        horde.ns.SetPhase(horde.ns, phases.PRE_RAID)
         horde.ns.SetSide(horde.ns, "a")
         self.assertEqual((horde.ns.CharacterSide(), horde.ns.PlayerSide()), ("h", "a"))
         self.assertEqual(horde.ns.Ladders.For("SHAMAN", 2, "pve").main.best[1].id, GRAND_MARSHALS_DEMOLISHER)
@@ -652,8 +812,8 @@ class AddonTest(unittest.TestCase):
 
     def test_each_list_counts_the_pvp_rewards_or_not(self):
         # The PvP list counts them and the PvE list leaves them out, until the player says otherwise for
-        # that list. The example: the best head of an Alliance Protection Warrior is a rank 13 reward in
-        # both lists.
+        # that list. Alliance Protection's rank 13 helm ranks first in PvP and remains a PvE alternative
+        # when the player includes honor rewards alongside raid equipment.
         game = Game(cls="WARRIOR")
         self.assertEqual(dict(game.ns.db.pvpRewards), ladders.PVP_REWARDS)
         self.assertEqual(dict(game.ns.Filter().pvpRewards), {"pve": False, "pvp": True})
@@ -680,9 +840,9 @@ class AddonTest(unittest.TestCase):
         self.assertTrue(ladders.pvp_reward(self.db.items[rank_13]), "this case needs a PvP reward as its best head")
         self.assertEqual(wanted(rank_13) & {("WARRIOR", 3, "pve"), ("WARRIOR", 3, "pvp")}, {("WARRIOR", 3, "pvp")})
 
-        # the PvE list counts them: its best head is that helm too; the PvP list has not moved
+        # The PvE list now includes the honor helm alongside raid helms; the PvP list has not moved.
         game.ns.SetPvPRewards(game.ns, "pve", True)
-        self.assertEqual(check("pve", with_them)["head"][0], rank_13)
+        self.assertIn(rank_13, check("pve", with_them)["head"])
         self.assertEqual(picks("pvp"), in_pvp)
         self.assertLessEqual({("WARRIOR", 3, "pve"), ("WARRIOR", 3, "pvp")}, wanted(rank_13))
         # the PvP list leaves them out: what is best for PvP without the honor system; the PvE list has not moved
@@ -721,26 +881,28 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(game.ns.Phase(), EVERYTHING)
 
         self.assertEqual(Game(saved="EasyBISCharDB = { phase = 1 }").ns.Phase(), 1)
+        self.assertEqual(Game(saved="EasyBISCharDB = { phase = 0 }").ns.Phase(), phases.PRE_RAID)
         self.assertEqual(Game(saved="EasyBISCharDB = { phase = 4 }").ns.Phase(), phases.CURRENT,
                          "a saved phase the data no longer has should fall back to the game's")
 
     def test_phase_changes_the_lists_and_the_tooltips(self):
-        # The example: a Fire Mage wears a one-hander before the raids, and Atiesh once every raid counts.
+        # A Fire Mage wears the enchanted Elemental Mage Staff before the raids and Atiesh in the full list.
         # The generator says whether the data still tells that story; the ids only name it.
         example = "the lists changed: this test needs another example"
-        early = self.expected_picks("MAGE", 2, "pve", default_filter(unsourced=True, pvp=True))
+        early = self.expected_picks("MAGE", 2, "pve", default_filter(unsourced=True, phase=phases.PRE_RAID, pvp=True))
         late = self.expected_picks("MAGE", 2, "pve", default_filter(unsourced=True, phase=EVERYTHING, pvp=True))
-        self.assertEqual((early["twoHand"], early["main"][0]), (False, [MAGEBLADE]), example)
+        self.assertEqual((early["twoHand"], early["main"][0]), (True, [944]), example)
         self.assertEqual((late["twoHand"], late["main"][0]), (True, [ATIESH]), example)
-        self.assertEqual(set(late["other"]["main"][:2]), {MAGEBLADE, VAULTED_SECRETS}, example)
+        self.assertEqual(set(late["other"]["main"][:2]), {EVENTIDE_BLADE, VAULTED_SECRETS}, example)
 
         game = Game(cls="MAGE", saved=UNKNOWN_TOO)
+        game.ns.SetPhase(game.ns, phases.PRE_RAID)
         before = game.ns.Ladders.For("MAGE", 2, "pve")
-        self.assertFalse(before.twoHand)
-        self.assertEqual(before.main.best[1].id, MAGEBLADE)
+        self.assertTrue(before.twoHand)
+        self.assertEqual(before.main.best[1].id, 944)
         self.assertEqual(game.lines(ATIESH), [], "a Naxxramas reward is wanted before the raids")
-        mage = [right for left, right in game.lines(MAGEBLADE) if "Mage" in left]
-        self.assertTrue(mage and "BIS" in mage[0])
+        mage = [right for left, right in game.lines(944) if "Mage Fire" in left]
+        self.assertTrue(mage and "BiS" in mage[0])
 
         game.ns.SetPhase(game.ns, EVERYTHING)
         after = game.ns.Ladders.For("MAGE", 2, "pve")
@@ -751,18 +913,18 @@ class AddonTest(unittest.TestCase):
         self.assertTrue(after.off.other[1], "and so is an off hand to go with them")
         self.assertEqual(len(after.off.best), 0)
         mage = [right for left, right in game.lines(ATIESH) if "Mage" in left]
-        self.assertTrue(mage and "BIS" in mage[0])
-        for one_hander in (VAULTED_SECRETS, MAGEBLADE):
+        self.assertTrue(mage and "BiS" in mage[0])
+        for one_hander in (VAULTED_SECRETS, EVENTIDE_BLADE):
             mage = [right for left, right in game.lines(one_hander) if "Mage" in left]
             self.assertEqual(mage, [], "these alternate weapons rank outside the tooltip limit")
 
         game.ns.SetPhase(game.ns, phases.PRE_RAID)
-        self.assertEqual(game.ns.Ladders.For("MAGE", 2, "pve").main.best[1].id, MAGEBLADE)
+        self.assertEqual(game.ns.Ladders.For("MAGE", 2, "pve").main.best[1].id, 944)
         self.assertEqual(game.lines(ATIESH), [])
 
     def test_phase_command(self):
         game = Game()
-        self.assertEqual(game.slash("phase"), ["Easy BIS: Lists up to: Pre-raid."])
+        self.assertEqual(game.slash("phase"), ["Easy BIS: Lists up to: Phase 1."])
         self.assertEqual(game.slash("phase 1"), ["Easy BIS: Lists up to: Phase 1."])
         self.assertEqual(game.ns.Phase(), 1)
         self.assertEqual(game.slash("phase all"), ["Easy BIS: Lists up to: Everything."])
@@ -794,13 +956,16 @@ class AddonTest(unittest.TestCase):
         while game.stub.runTimers():
             ran += 1
         self.assertEqual(ran, len(CLASSES) + 1, "the warm-up should read one class per frame, then stop")
-        self.assertIsNotNone(game.ns.Index.ForItem(EYE_OF_REND))
+        best = game.ns.Ladders.For("SHAMAN", 2, "pve").head.best[1].id
+        hits = game.ns.Index.ForItem(best)
+        self.assertIsNotNone(hits)
+        self.assertTrue(any(hit["class"] == "SHAMAN" and hit.spec == 2 and hit.list == "pve" for hit in hits.values()))
 
     def test_tooltip_lines(self):
         game = Game()
         lines = game.lines(DRAGONSCALE_HELM)
         shaman = [line for line in lines if "Shaman" in line[0]]
-        self.assertEqual(shaman, [("<classicon-shaman> Shaman Enhancement", "BIS PvE")])
+        self.assertEqual(shaman, [("<classicon-shaman> Shaman Enhancement", "BiS PvE")])
         # the same answer as the generator, class by class
         wanted = {hit[0] for hit in self.expected_hits(default_filter())[DRAGONSCALE_HELM]}
         # a class that wants it in its AoE and dungeon list alone has a line too (the Shockadin did, until its
@@ -815,7 +980,7 @@ class AddonTest(unittest.TestCase):
         tooltip = game.tooltip(DRAGONSCALE_HELM)
         self.assertEqual(tooltip[0], (" ",))
         self.assertEqual(tooltip[1], ("Easy BIS",))
-        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BIS PvE"), tooltip[2:])
+        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BiS PvE"), tooltip[2:])
         self.assertEqual(game.tooltip(1), [], "an item nobody wants got lines")
 
         game.ns.SetOption(game.ns, "tooltip", False)
@@ -837,7 +1002,7 @@ class AddonTest(unittest.TestCase):
             ("<classicon-mage> Mage Fire", "Alt 3 PvE · Alt 2 PvP"),
             ("<classicon-mage> Mage Frost", "Alt 2 PvE · Alt 3 PvP"),
         ])
-        self.assertEqual(game.lines(910101), [("<classicon-mage> Mage", "BIS")])
+        self.assertEqual(game.lines(910101), [("<classicon-mage> Mage", "BiS")])
         self.assertEqual(game.lines(910104), [])
         ns.SetOption(ns, "altTooltipRanks", False)
         self.assertEqual(game.lines(910103), [("<classicon-mage> Mage", "Alt")])
@@ -908,7 +1073,7 @@ class AddonTest(unittest.TestCase):
         # tooltips name the spec; an item the data also picks keeps the data's word
         self.assertEqual(game.lines(crown), [("<classicon-shaman> Shaman Enhancement", "Added PvE")])
         self.assertIn(("<classicon-mage> Mage Arcane", "Added PvE"), game.lines(DRAGONSCALE_HELM))
-        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BIS PvE"), game.lines(DRAGONSCALE_HELM))
+        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BiS PvE"), game.lines(DRAGONSCALE_HELM))
         game.ns.SetOption(game.ns, "alternatives", False)
         self.assertEqual(len(game.lines(crown)), 1, "an added item is not an alternative to hide")
 
@@ -1018,7 +1183,7 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(game.ns.SpecName("Enhancement"), "Amélioration")
         self.assertEqual(game.ns.L.LIST_PVE, "JcE")
         self.assertEqual(game.ns.SlotName("head"), "Tête")
-        self.assertIn(("<classicon-shaman> Shaman Amélioration", "BIS JcE"), game.lines(DRAGONSCALE_HELM))
+        self.assertIn(("<classicon-shaman> Shaman Amélioration", "BiS JcE"), game.lines(DRAGONSCALE_HELM))
 
     def test_unknown_language_falls_back_to_english(self):
         game = Game(locale="deDE")
@@ -1077,7 +1242,7 @@ class AddonTest(unittest.TestCase):
         game.stub.itemNames[DRAGONSCALE_HELM] = "Black Dragonscale Helm"
         chat = game.slash(f"item |cffa335ee|Hitem:{DRAGONSCALE_HELM}::::::::60|h[Black Dragonscale Helm]|h|r")
         self.assertIn("is wanted by", chat[0])
-        self.assertTrue(any("Shaman Enhancement" in line and "BIS PvE" in line for line in chat[1:]))
+        self.assertTrue(any("Shaman Enhancement" in line and "BiS PvE" in line for line in chat[1:]))
         self.assertIn("nobody", game.slash("item 1")[0])
         self.assertIn("/easybis item", game.slash("item")[0])
 
@@ -1087,10 +1252,11 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(chat[0], "Easy BIS: Shaman Enhancement, Level 60 PvE:")
         self.assertEqual(len(chat), 1 + 15)
         self.assertIn("[Face of The Five Thunders]", chat[1])       # the English name, the game has not loaded the item
-        self.assertTrue(chat[1].startswith("Easy BIS:   Head: BIS "))
+        self.assertTrue(chat[1].startswith("Easy BIS:   Head: BiS "))
         self.assertIn("two-hander", next(line for line in chat if "Off hand" in line))
         # A Fire Mage lists both weapon styles and keeps the situational staff among the alternatives.
         mage = Game(cls="MAGE")
+        mage.ns.SetPhase(mage.ns, phases.PRE_RAID)
         main = next(line for line in mage.slash("list 2") if "Main hand" in line)
         self.assertIn("[Sageblade]", main)
         self.assertIn("[Elemental Mage Staff]", main)
@@ -1181,7 +1347,7 @@ class AddonTest(unittest.TestCase):
     def test_reputation_counts_follow_the_generators_picks(self):
         """The addon's count of the best pieces asking for the wearer's reputation, against the generator's picks
         and the reading kept in corrections/reputations.json."""
-        records = fdb.verified_sources.add_reputations(self.db, reputations.load())["items"]
+        records = fdb.raid_reputations.add_requirements(fdb.verified_sources.add_reputations(self.db, reputations.load()))["items"]
 
         def asks_the_wearer(item_id, side):
             found = records.get(item_id, ())
@@ -1194,7 +1360,8 @@ class AddonTest(unittest.TestCase):
             for token in CLASSES:
                 for spec in game.ns.Index.SpecOrder(token).values():
                     picks = self.expected_picks(token, spec, mode, default_filter(side=side, phase=phase))
-                    per_spec.append(sum(asks_the_wearer(item_id, side) for slot, _ in ladders.SLOTS for item_id in picks[slot][0]))
+                    per_spec.append(sum(asks_the_wearer(item_id, side) for slot, _ in ladders.SLOTS for item_id in
+                                        displayed_weapons(*picks[slot], [], picks["healing"].get(slot))[0]))
             self.assertGreater(sum(per_spec), 0)
             self.assertEqual(self.wearers_pieces(game, phase, side, mode),
                              (sum(per_spec), sum(1 for count in per_spec if count), max(per_spec), len(per_spec)),
@@ -1202,7 +1369,7 @@ class AddonTest(unittest.TestCase):
 
     def test_reputation_requirements_follow_the_data(self):
         game = Game()
-        records = fdb.verified_sources.add_reputations(self.db, reputations.load())["items"]
+        records = fdb.raid_reputations.add_requirements(fdb.verified_sources.add_reputations(self.db, reputations.load()))["items"]
         rep = game.ns.Reputation
         for line in game.ns.data["items"].splitlines():
             item_id = int(line.split("|", 1)[0])
@@ -1404,7 +1571,9 @@ class AddonTest(unittest.TestCase):
         self.assertEqual((rep.Emblem(2799), rep.Emblem(2798)), (132486, 132485), "Alliance and Horde battle standards")
         stub.itemIcons[19505], stub.itemIcons[19506] = 132482, 132483
         self.assertEqual((rep.Emblem(889), rep.Emblem(890)), (132482, 132483), "Warsong and Silverwing battle tabards")
-        for none in (2819, 2827, 21, 999999):
+        stub.itemIcons[275985], stub.itemIcons[274025] = 132378, 132482
+        self.assertEqual((rep.Emblem(2819), rep.Emblem(2765)), (132378, 132482))
+        for none in (2827, 21, 999999):
             self.assertIsNone(rep.Emblem(none), none)
 
     def test_reputation_battlegrounds(self):
@@ -1440,7 +1609,8 @@ class AddonTest(unittest.TestCase):
         self.assertEqual((found.factionID, found.standing), (729, 5))
 
     def test_reputation_crafters_come_first(self):
-        game = Game(cls="PRIEST")
+        # Timbermaw and Cenarion tailoring patterns rank in the priest's pre-raid gear.
+        game = Game(cls="PRIEST", saved="EasyBISCharDB = { phase = 0 }")
         rep, stub, lua = game.ns.Reputation, game.stub, game.lua
         before = [group.factionID for group in rep.Needs("PRIEST", 1, "pve").artisan.values()]
         self.assertTrue({576, 609} < set(before))
@@ -1455,14 +1625,18 @@ class AddonTest(unittest.TestCase):
         """A faction no source says how to earn, nor who sells its pieces: its pieces wear a grey "?"."""
         game = Game()
         rep = game.ns.Reputation
-        self.assertTrue(rep.Unknown(2819), "The Watchers: read only in the game's files")
-        for known in (21, 529, 576, 749, 2827):
+        for known in (21, 529, 576, 749, 2765, 2819, 2827):
             self.assertFalse(rep.Unknown(known), known)
         self.assertFalse(rep.Unknown(999999), "a faction the data does not have is not said unknown")
         need = lambda faction: game.lua.table_from({"factionID": faction, "standing": 6, "kind": "w"})
-        self.assertEqual(rep.UnknownMark(need(2819)), " |cff808080?|r")
+        self.assertEqual(rep.UnknownMark(need(2819)), "")
         self.assertEqual(rep.UnknownMark(need(576)), "")
         self.assertEqual(rep.UnknownMark(None), "")
+        self.assertIsNone(rep.UnknownRemark(need(2819)))
+        # A catalogue entry with no known means of earning it still wears the old marker.
+        unknown = rep.Faction(2819)
+        unknown.quests, unknown.methods, unknown.vendor, unknown.rewards = 0, game.lua.table(), None, False
+        self.assertEqual(rep.UnknownMark(need(2819)), " |cff808080?|r")
         self.assertEqual(rep.UnknownRemark(need(2819)),
                          "? No source says how to earn this reputation, nor who sells its pieces.")
         self.assertIsNone(rep.UnknownRemark(need(576)))
@@ -1524,7 +1698,7 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(seen.count, 1)
 
     def test_item_tooltip_omits_reputation_with_old_setting(self):
-        game = Game(cls="PRIEST", saved="EasyBISDB = { repTooltip = true }")
+        game = Game(cls="PRIEST", saved="EasyBISDB = { repTooltip = true } EasyBISCharDB = { phase = 0 }")
         item_id = 19047  # Wisdom of the Timbermaw
         self.assertEqual(game.ns.Reputation.Requirement(item_id).kind, "r")
         rankings = game.lines(item_id)
@@ -1536,10 +1710,15 @@ class AddonTest(unittest.TestCase):
         rep = game.ns.Reputation
         values = lambda table: list(table.values())
         watchers = rep.Ways(2819)
-        self.assertEqual(watchers.listed, 0)
-        self.assertFalse(values(watchers.quests))
-        self.assertEqual(values(watchers.unknowns), ["No quest, vendor or creature is known for this faction."],
-                         "The Watchers: nothing is known")
+        self.assertEqual((watchers.listed, watchers.once, watchers.repeatable), (1, 1500, 0))
+        self.assertEqual(watchers.quests[1].quest, "Unsullied Owl Statuette")
+        self.assertEqual(values(watchers.unknowns), ["The whole way to Exalted.",
+                         "Reputation per boss and the standing required to forge the Brooch of the Wardens."])
+        guardians = rep.Ways(2765)
+        self.assertEqual((guardians.listed, guardians.once), (8, 1050))
+        king = next(q for q in values(guardians.quests) if q.quest == "The Wild King Must Die")
+        self.assertEqual((king.amount, king.pending), (0, 200))
+        self.assertFalse(any(q.quest == "A Ring of Gems" for q in values(watchers.quests)))
         powderfuse = rep.Ways(2827)
         self.assertTrue(values(powderfuse.checks), "what a person wrote down is to be checked")
         self.assertEqual(values(powderfuse.unknowns), ["The whole way to Exalted.", "Reputation from creatures."])
@@ -1578,8 +1757,8 @@ class AddonTest(unittest.TestCase):
         game = Game()
         rep = game.ns.Reputation
         values = lambda table: list(table.values())
-        reading = reputations.load()
-        for faction in (21, 59, 270, 529, 609, 730, 910, 2799):
+        reading = fdb.raid_reputations.add_requirements(reputations.load())
+        for faction in (21, 59, 270, 529, 609, 730, 910, 2765, 2799, 2819):
             for cls, number in (("WARRIOR", 1), ("MAGE", 8), ("DRUID", 11)):
                 mine = [{"title": m[0], "amount": m[1], "repeats": bool(m[2]), "side": m[3], "classes": m[4],
                          "from": m[5] or None, "until": m[6] or None, "choice": m[7]}
@@ -1892,7 +2071,13 @@ class CostTest(unittest.TestCase):
     def test_both_factions_are_offered_the_vendors_items(self):
         for faction in ("Alliance", "Horde"):
             game = Game(faction=faction, cls="DRUID")
-            self.assertEqual(game.ns.Ladders.For("DRUID", 1, "pve").back.best[1].id, self.CLOAK, faction)
+            for phase in (phases.PRE_RAID, phases.RAID_PHASE["hyjal"]):
+                with self.subTest(faction=faction, phase=phase):
+                    game.ns.SetPhase(game.ns, phase)
+                    back = game.ns.Ladders.For("DRUID", 1, "pve").back
+                    self.assertIn(self.CLOAK, [pick.id for pick in game.ns.Ladders.DisplayPicks(back, True).values()])
+                    source = game.ns.Sources.Describe(self.CLOAK)
+                    self.assertEqual((source.detail, source.cost.item, source.cost.amount), ("Pix Xizzix", self.REAL, 75))
 
 
 @unittest.skipIf(lupa is None, "lupa is not installed")
@@ -1980,6 +2165,7 @@ class DungeonsTest(unittest.TestCase):
         for faction, quest in (("Alliance", "Maxwell's Mission"), ("Horde", "Warlord's Command")):
             with self.subTest(faction=faction):
                 game = Game(cls="PRIEST", faction=faction)
+                game.ns.SetPhase(game.ns, phases.PRE_RAID)
                 game.ns.SetAlternatives(game.ns, 3)  # The two verified Virtuous cuffs precede the shackles.
                 model = self.model(game, "PRIEST", 1)
                 entries = [entry for run in model.runs.values() if run.key == "229:l"
@@ -2043,9 +2229,10 @@ class DungeonsTest(unittest.TestCase):
                     where = (token, spec, mode)
                     # the set: the best pick of every slot, in the order of the character sheet
                     sheet = [(cell.slot, cell.rank, cell.id) for cell in model.sheet.values()]
-                    self.assertEqual(len(sheet), 17, where)
+                    extra_main = max(0, len(picks["healing"].get("main", ())) - 1)
+                    self.assertEqual(len(sheet), 17 + extra_main, where)
                     for slot, rank, item_id in sheet:
-                        best = picks[slot][0]
+                        best = displayed_weapons(*picks[slot], [], picks["healing"].get(slot))[0]
                         self.assertEqual(item_id, best[rank - 1] if len(best) >= rank else None, (where, slot))
                     # each piece in the runs the generator's data gives it
                     need, per_run, elsewhere = 0, {}, 0
@@ -2059,16 +2246,21 @@ class DungeonsTest(unittest.TestCase):
                         for key in expected or ():
                             per_run[key] = per_run.get(key, 0) + 1
                     self.assertEqual((model.need, model.got), (need, 0), where)
-                    self.assertEqual({run.key: run.need for run in model.runs.values()}, per_run, where)
+                    extra_peers = {item for group in picks["raidPeers"].values() for item in group}
+                    peer_runs = {key for item in extra_peers for key in self.expected_runs(item) or ()}
+                    self.assertEqual({run.key: run.need for run in model.runs.values()},
+                                     {**dict.fromkeys(peer_runs, 0), **per_run}, where)
                     self.assertEqual(model.dungeons, len(per_run), where)
                     self.assertEqual(sum(entry.count for entry in model.elsewhere.values()), elsewhere, where)
                     # the run with the most to get first
                     counts = [run.need for run in model.runs.values()]
                     self.assertEqual(counts, sorted(counts, reverse=True), where)
-                    self.assertEqual(len(model.rows), sum(1 for cell in model.sheet.values() if cell.id), where)
+                    self.assertEqual({p.id for p in model.rows.values() if not p.best}, extra_peers, where)
+                    self.assertEqual(len(model.rows), sum(1 for cell in model.sheet.values() if cell.id) + len(extra_peers), where)
 
     def test_a_run_knows_its_pieces(self):
         game = Game()
+        game.ns.SetPhase(game.ns, phases.PRE_RAID)
         game.ns.SetOption(game.ns, "listAlts", False)
         model = self.model(game, *self.DESTRUCTION)
         turban = self.item("Spellweaver's Turban")
@@ -2127,7 +2319,8 @@ class DungeonsTest(unittest.TestCase):
         expected = []
         for slot, _ in ladders.SLOTS:
             best, alternatives = picks[slot]
-            expected += [(slot, item_id, True) for item_id in best] + [(slot, item_id, False) for item_id in alternatives]
+            additional = dict.fromkeys([*picks["raidPeers"][slot], *alternatives])
+            expected += [(slot, item_id, True) for item_id in best] + [(slot, item_id, False) for item_id in additional]
         order = [slot for slot in ("head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet",
                                    "finger", "trinket", "main", "off", "ranged")]
         self.assertEqual(rows, sorted(expected, key=lambda row: order.index(row[0])))
@@ -2144,11 +2337,11 @@ class DungeonsTest(unittest.TestCase):
             self.assertEqual(ranks, sorted(ranks, reverse=True), run.key)
             self.assertEqual((run.need + run.got, run.alts), (ranks.count(True), ranks.count(False)), run.key)
         # once the slot's best pick is the player's, its alternatives have had their day
-        turban = self.item("Spellweaver's Turban")
+        (best_head,) = picks["head"][0]
         heads = lambda found: [piece for piece in found.rows.values() if piece.slot == "head" and not piece.best]
         self.assertTrue(heads(model))
         self.assertFalse(any(piece.moot for piece in heads(model)))
-        game.stub.itemCounts[turban] = 1
+        game.stub.itemCounts[best_head] = 1
         self.assertTrue(all(piece.moot for piece in heads(self.model(game, *self.DESTRUCTION))))
 
     def test_what_the_player_has_better_than_can_be_left_out(self):
@@ -2157,6 +2350,7 @@ class DungeonsTest(unittest.TestCase):
         picks = AddonTest.expected_picks(self, *state, "pve", default_filter())
         (best,), (second, third) = picks["head"]
         rings, spares = picks["finger"]
+        spares = list(dict.fromkeys([*picks["raidPeers"]["finger"], *spares]))
         self.assertEqual(len(rings), 2)
         self.assertTrue(spares)
 
@@ -2221,9 +2415,9 @@ class DungeonsTest(unittest.TestCase):
         game.stub.itemCounts[away.id] = 1
         model, before = left_out({second, third, *rings, *spares, away.id, *picks[away.slot][1]})   # and its alternatives
         self.assertEqual(sum(entry.count for entry in model.elsewhere.values()), counted - 1)
-        # without the alternatives, what the player has is all there is to leave out
+        # With alternatives off, the completed ring goal also hides its equivalent choices.
         game.ns.SetOption(game.ns, "listAlts", False)
-        self.assertEqual(self.model(game, *state).hidden, 3)
+        self.assertEqual(self.model(game, *state).hidden, 3 + len(picks["raidPeers"]["finger"]))
 
     def test_an_alternative_of_two_lists_stays_while_one_has_a_use_for_it(self):
         flt = default_filter()

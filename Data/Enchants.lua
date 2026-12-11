@@ -44,7 +44,7 @@ E	2	wrist	s1248665 s13931 i273597:9 s13648 s7428 s7418
 U	2	feet	s1328948 s13890
 U	2	w1h	s1248805 s1248757 s1248760
 U	2	w2h	s1248805 s1248757 s1248760
-E	3	chest	i252487 i252462 s20028 i273593:9 i252452 s13917 s13663 i252436 s13607 s7776 s7443
+E	3	chest	s20028 s20025 s13941 i273593:9 s13917 s13663 s13607 s7776 s7443
 E	3	feet	i252487 i252462 i252452 s20024 i252436 s13687 s13836
 E	3	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	3	head	i18330
@@ -59,7 +59,7 @@ U	3	feet	s1328948 s13890
 U	3	w1h	s1248805 s1248757
 U	3	w2h	s1248805 s1248757
 E	4	back	s1219587 s13419
-E	4	chest	s20025:1 s13941 s13700 i252488 i252463 i252453 s13626 i252437
+E	4	chest	s20025 s13941 s13700 i252488 i252463 i252453 s13626 i252437
 E	4	feet	s20023 s13935 s13637 i252488 i252463 i252453 i252437
 E	4	hands	s25080:9 s1248640 s20012 s20013 s13815 s13887 s13948 i252488 i252463 i252453 i252437
 E	4	head	i11647 i11645
@@ -75,7 +75,7 @@ U	4	w2h	s1248805 s1248757 s1248760
 ]==],
 HUNTER = [==[
 E	1	back	s1219587 s13419
-E	1	chest	i252488 i273593:9 s20025:1 i252463 s13941 i252453 s13700 i252437 s13626 s7776
+E	1	chest	i252488 i273593:9 s20025 i252463 s13941 i252453 s13700 i252437 s13626 s7776
 E	1	feet	s20023 i252488 s13935 i252463 s13637 i252453 i252437
 E	1	hands	s25080:9 s20012 s13948 s13815 i252488 i252463 i252453 i252437
 E	1	head	i19785:9 i11647
@@ -90,7 +90,7 @@ U	1	feet	s1328948 s13890
 U	1	w1h	s1248805 s1248757
 U	1	w2h	s1248805 s1248757
 E	2	back	s1219587 s13419
-E	2	chest	i273593:9 s20025:1 s13941 i252488 s13700 i252463 s13663 i252453 s13607 i252437 s7776 s7443
+E	2	chest	i273593:9 s20025 s13941 i252488 s13700 i252463 s13663 i252453 s13607 i252437 s7776 s7443
 E	2	feet	s20023 s13935 s13637 i252488 i252463 i252453 i252437
 E	2	hands	s25080:9 s20012 s13948 s13815 i252488 i252463 i252453 i252437
 E	2	head	i19785:9 i11647
@@ -105,7 +105,7 @@ U	2	feet	s1328948 s13890
 U	2	w1h	s1248805 s1248757
 U	2	w2h	s1248805 s1248757
 E	3	back	s1219587 s13419
-E	3	chest	i273593:9 s20025:1 i252488 s13941 i252463 s13700 i252453 s13663 i252437 s13626 s7776 s7443
+E	3	chest	i273593:9 s20025 i252488 s13941 i252463 s13700 i252453 s13663 i252437 s13626 s7776 s7443
 E	3	feet	s20023 i252488 s13935 i252463 s13637 i252453 i252437
 E	3	hands	s25080:9 s20012 s13948 s13815 i252488 i252463 i252453 i252437
 E	3	head	i19785:9 i11647
@@ -118,7 +118,7 @@ E	3	wrist	s1248599 i273597:9 s1248500 s1248497 s1248460 s7779
 U	3	feet	s1328948 s13890
 U	3	w2h	s1248805 s1248757 s1248760
 E	4	back	s1219587 s13419
-E	4	chest	s20025:1 s20028 s13917 s13941 s13663 i252488 s13700 i252463 s13607 i252453 s7776 s13626 i252437 s7443
+E	4	chest	s20025 s20028 s13917 s13941 s13663 i252488 s13700 i252463 s13607 i252453 s7776 s13626 i252437 s7443
 E	4	feet	s20023 s13935 s13637 i252488 i252463 i252453 i252437
 E	4	hands	s25080:9 s20012 s13948 s13815 i252488 i252463 i252453 i252437
 E	4	head	i19785:9 i11647
@@ -178,7 +178,7 @@ U	3	w1h	s1248805 s1248757
 U	3	w2h	s1248805 s1248757
 ]==],
 PALADIN = [==[
-E	1	chest	i252487 s20028 i252462 s13917 i252452 s13663 i273593:9 s13607 i252436 s7776 s7443
+E	1	chest	s20028 s20025 s13941 s13917 s13663 i273593:9 s13607 s7776 s7443
 E	1	feet	i252487 i252462 i252452 i252436 s20024 s13687 s13836
 E	1	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	1	head	i18330
@@ -207,7 +207,7 @@ E	2	wrist	s1248665 s13931 s13648 s7428 s7418
 U	2	feet	s1328948 s13890
 U	2	w1h	s1248805 s1248757 s1248760
 E	3	back	s1219587 s13419
-E	3	chest	i273593:9 s20025:1 s13941 i252488 i252463 s13700 i252453 i252437 s13626 s7776
+E	3	chest	i273593:9 s20025 s13941 i252488 i252463 s13700 i252453 i252437 s13626 s7776
 E	3	feet	i252488 i252463 s20023 i252453 s13935 s13637 i252437
 E	3	hands	s1248640 s20013 s13887 i252488 i252463 s13815 i252453 i252437
 E	3	head	i11645
@@ -219,7 +219,7 @@ E	3	wrist	s20010 s13939 s13661 i273597:9 s13536 s7782 s7779
 U	3	feet	s1328948 s13890
 U	3	w2h	s1248805 s1248757 s1248760
 E	4	back	s1219587 s13419
-E	4	chest	s20028 s20025:1 s13917 i252487 s13941 i252462 s13663 i252452 s13700 s13607 s7776 i252436 s13626 i252488 s7443 i252463 i252453 i279258 s20026 s13858 i252437 s13640 i15564 i8173 s7857 i4265 s7748 i2313
+E	4	chest	s20028 s20025 s13917 i252487 s13941 i252462 s13663 i252452 s13700 s13607 s7776 i252436 s13626 i252488 s7443 i252463 i252453 i279258 s20026 s13858 i252437 s13640 i15564 i8173 s7857 i4265 s7748 i2313
 E	4	feet	i252487 i252462 i252452 s20023 s13935 s13637 i252436 i252488 i252463 i252453 i279258 s20020 i252437 i15564 s13836 i8173 s13644 i4265 i2313
 E	4	hands	s1213622 s25079:9 s13948 s1248640 i252487 i252462 s20013 i252452 s13815 s13887 i252436 i252488 i252463 i252453 i279258 i252437 i15564 i8173 i4265 i2313
 E	4	head	i18330 i11645
@@ -232,7 +232,7 @@ U	4	feet	s1328948 s13890
 U	4	w2h	s1248805 s1248757 s1248760
 ]==],
 PRIEST = [==[
-E	1	chest	i252487 s20028 i252462 s13917 i273593:9 i252452 s13663 s13607 i252436 s7776 s7443
+E	1	chest	s20028 s20025 s13941 s13917 i273593:9 s13663 s13607 s7776 s7443
 E	1	feet	i252487 i252462 i252452 s20024 i252436 s13687 s13836
 E	1	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	1	head	i19789:9 i18330
@@ -246,7 +246,7 @@ E	1	wrist	s23802 s1248498 s1248459 s1248458 s13622
 U	1	feet	s1328948 s13890
 U	1	w1h	s1248805 s1248757
 U	1	w2h	s1248805 s1248757
-E	2	chest	i252487 i252462 s20028 i273593:9 i252452 s13917 s13663 i252436 s13607 s7776 s7443
+E	2	chest	s20028 s20025 s13941 i273593:9 s13917 s13663 s13607 s7776 s7443
 E	2	feet	i252487 i252462 i252452 s20024 s13687 i252436 s13836
 E	2	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	2	head	i19789:9 i18330
@@ -279,7 +279,7 @@ U	3	legs	i19789:9
 ]==],
 ROGUE = [==[
 E	1	back	s1219587 s13419
-E	1	chest	i273593:9 s20025:1 s13941 i252488 i252463 s13700 i252453 i252437 s13626
+E	1	chest	i273593:9 s20025 s13941 i252488 i252463 s13700 i252453 i252437 s13626
 E	1	feet	s20023 s13935 i252488 s13637 i252463 i252453 i252437
 E	1	hands	s25080:9 s20012 s13948 s13815 i252488 i252463 i252453 i252437
 E	1	head	i11647
@@ -293,7 +293,7 @@ U	1	w1h	s1248760
 U	1	head	i19784:9
 U	1	legs	i19784:9
 E	2	back	s1219587 s13419
-E	2	chest	i273593:9 s20025:1 s13941 i252488 i252463 s13700 i252453 i252437 s13626
+E	2	chest	i273593:9 s20025 s13941 i252488 i252463 s13700 i252453 i252437 s13626
 E	2	feet	s20023 s13935 i252488 s13637 i252463 i252453 i252437
 E	2	hands	s25080:9 s20012 s13948 s13815 i252488 i252463 i252453 i252437
 E	2	head	i18329
@@ -307,7 +307,7 @@ U	2	w1h	s1248760
 U	2	head	i19784:9
 U	2	legs	i19784:9
 E	3	back	s1219587 s13419
-E	3	chest	i273593:9 s20025:1 i252488 s13941 i252463 s13700 i252453 i252437 s13626 s7857 s7748 i2313
+E	3	chest	i273593:9 s20025 i252488 s13941 i252463 s13700 i252453 i252437 s13626 s7857 s7748 i2313
 E	3	feet	s20023 i252488 s13935 i252463 s13637 i252453 i252437 i2313
 E	3	hands	s25080:9 s20012 s13815 i252488 i252463 i252453 i252437 i2313
 E	3	head	i19784:9 i11647
@@ -336,7 +336,7 @@ U	1	feet	s1328948 s13890
 U	1	w1h	s1248805 s1248757
 U	1	w2h	s1248805 s1248757
 E	2	back	s1219587 s13419
-E	2	chest	i273593:9 s20025:1 s13941 i252488 s13700 i252463 i252453 i252437 s13626 s7776 s7443
+E	2	chest	i273593:9 s20025 s13941 i252488 s13700 i252463 i252453 i252437 s13626 s7776 s7443
 E	2	feet	i252488 s20023 i252463 s13935 i252453 s13637 i252437
 E	2	hands	s1248640 s20013 s13948 s13887 i252488 s13815 i252463 i252453 i252437
 E	2	head	i18329
@@ -347,7 +347,7 @@ E	2	w2h	i6043 s1248668 s20034 s20030 s13937 s1248511 s23799 s13695 s13529 s20031
 E	2	wrist	s20010 s13939 i273597:9 s13661 s13536 s7782 s7779
 U	2	feet	s1328948 s13890
 U	2	w2h	s1248805 s1248757 s1248760
-E	3	chest	i252487 s20028 i252462 s13917 i252452 i273593:9 s13663 s13607 i252436 s7776 s7443
+E	3	chest	s20028 s20025 s13941 s13917 i273593:9 s13663 s13607 s7776 s7443
 E	3	feet	i252487 i252462 i252452 i252436 s20024 s13687 s13836
 E	3	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	3	head	i18330
@@ -415,7 +415,7 @@ U	3	legs	i19788:9
 ]==],
 WARRIOR = [==[
 E	1	back	s1219587 s13419
-E	1	chest	i273593:9 s20025:1 s13941 i252488 i252463 s13700 i252453 i252437 s13626
+E	1	chest	i273593:9 s20025 s13941 i252488 i252463 s13700 i252453 i252437 s13626
 E	1	feet	i252488 s20023 i252463 s13935 i252453 s13637 i252437
 E	1	hands	s1248640 s20013 s13948 s13887 i252488 s13815 i252463 i252453 i252437
 E	1	head	i11645
@@ -429,7 +429,7 @@ U	1	w2h	s1248760
 U	1	head	i19782:9
 U	1	legs	i19782:9
 E	2	back	s1219587 s13419
-E	2	chest	i273593:9 s20025:1 s13941 i252488 i252463 s13700 i252453 i252437 s13626
+E	2	chest	i273593:9 s20025 s13941 i252488 i252463 s13700 i252453 i252437 s13626
 E	2	feet	i252488 s20023 i252463 s13935 i252453 s13637 i252437
 E	2	hands	s1248640 s20013 s13948 s13887 i252488 s13815 i252463 i252453 i252437
 E	2	head	i18329
@@ -526,7 +526,7 @@ s1248640|Enchant Gloves - Superior Strength|Strength +15|Enchanting 300: recipe 
 s1248645|Enchant Gloves - Natural Power|Nature Damage +20|Enchanting 300: recipe Formula: Enchant Gloves - Natural Power, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Gloves - Natural Power|s
 s1248665|Enchant Bracer - Superior Deflection|Defense +9|Enchanting 300: recipe Formula: Enchant Bracer - Superior Deflection, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Bracer - Superior Deflection|s
 s1248668|Enchant 2H Weapon - Strength|Strength +25|Enchanting 290: recipe Formula: Enchant 2H Weapon - Strength|k
-s1248757|Enchant Weapon - Insight|Chance to temporarily increase Spirit when casting a spell|Enchanting 140: recipe Formula: Enchant Weapon - Insight, sold by Alynsia (Redridge Mountains, Alliance) or Beneris (The Barrens, Horde); 45 Merchant's Favor|s
+s1248757|Enchant Weapon - Insight|Casting a spell can increase Spirit by 100% for 10 seconds|Enchanting 140: recipe Formula: Enchant Weapon - Insight, sold by Alynsia (Redridge Mountains, Alliance) or Beneris (The Barrens, Horde); 45 Merchant's Favor|s
 s1248760|Enchant Weapon - Recovery|Heals for 5% of maximum health when your attack is dodged or parried. 10 sec cooldown|Enchanting 140: recipe Formula: Enchant Weapon - Recovery, sold by Alynsia (Redridge Mountains, Alliance) or Beneris (The Barrens, Horde); 45 Merchant's Favor|s
 s1248805|Enchant Weapon - Revelation|A non-critical direct spell can grant critical chance to your next direct spell|Enchanting 140: recipe Formula: Enchant Weapon - Revelation, sold by Alynsia (Redridge Mountains, Alliance) or Beneris (The Barrens, Horde); 45 Merchant's Favor|s
 s1249019|Enchant Necklace - Strength|Strength +5|Enchanting 210: recipe Formula: Enchant Necklace - Strength, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Necklace - Strength|s
@@ -585,9 +585,9 @@ s20017|Enchant Shield - Greater Stamina|Stamina +9|Enchanting 265: recipe Formul
 s20020|Enchant Boots - Greater Stamina|Stamina +7|Enchanting 260: recipe Formula: Enchant Boots - Greater Stamina, drops in Maraudon; or Forever's scroll Enchant Boots - Greater Stamina|s
 s20023|Enchant Boots - Greater Agility|Agility +7|Enchanting 295: recipe Formula: Enchant Boots - Greater Agility; or Forever's scroll Enchant Boots - Greater Agility|s
 s20024|Enchant Boots - Spirit|Spirit +5|Enchanting 275: recipe Formula: Enchant Boots - Spirit; or Forever's scroll Enchant Boots - Spirit|s
-s20025|Enchant Chest - Greater Stats|All Stats +4|Enchanting 300: recipe Formula: Enchant Chest - Greater Stats, drops in Onyxia's Lair; or Forever's scroll Enchant Chest - Greater Stats|k
+s20025|Enchant Chest - Greater Stats|All Stats +4|Enchanting 300: recipe Formula: Enchant Chest - Greater Stats, drops in Stratholme (Crimson Guardsman); or Forever's scroll Enchant Chest - Greater Stats|s
 s20026|Enchant Chest - Major Stamina|+10 Stamina|Enchanting 275: recipe Formula: Enchant Chest - Major Stamina, sold by Qia (Winterspring); or Forever's scroll Enchant Chest - Major Stamina|k
-s20028|Enchant Chest - Major Intellect|Intellect +10|Enchanting 290: recipe Formula: Enchant Chest - Major Intellect; or Forever's scroll Enchant Chest - Major Intellect|k
+s20028|Enchant Chest - Major Intellect|Intellect +10|Enchanting 290: recipe Formula: Enchant Chest - Major Intellect, drops in Eastern Plaguelands (Scarlet Enchanter); or Forever's scroll Enchant Chest - Major Intellect|k
 s20030|Enchant 2H Weapon - Superior Impact|Weapon Damage +9|Enchanting 295: recipe Formula: Enchant 2H Weapon - Superior Impact, drops in Blackrock Spire; or Forever's scroll Enchant 2H Weapon - Superior Impact|k
 s20031|Enchant Weapon - Superior Striking|Weapon Damage +5|Enchanting 300: recipe Formula: Enchant Weapon - Superior Striking; or Forever's scroll Enchant Weapon - Superior Striking|s
 s20034|Enchant Weapon - Crusader|Crusader|Enchanting 300: recipe Formula: Enchant Weapon - Crusader; or Forever's scroll Enchant Weapon - Crusader|k

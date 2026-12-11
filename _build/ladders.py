@@ -29,21 +29,25 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 import json
 from pathlib import Path
-from itertools import product
+from itertools import islice, product
 
 import caster_gear
+import enchantments
 import feral_gear
 import hunter_bm
 import phases
 import audited_gear
 import pvp_insignia
 import random_suffix
+import raid_estimates
+import raid_measured
 import ranks
 import reputations
 import relics
 import simulated
 import tank_options
 import situational_gear
+import raid_dps_outfits
 import specs
 
 # Easy BIS slot -> the ForeverDB pools it reads. Rings and trinkets fill two slots from one pool.
@@ -61,6 +65,8 @@ STAFF_OF_JORDAN = 873
 HAND_OF_JUSTICE = 11815
 HEART_OF_WYRMTHALAK = 22321
 KING_MOSHS_TOOTH = 286613
+LEI_OF_THE_LIFEGIVER = 19312
+MILLIS_LEXICON = 18536
 SOURCE_GROUPS = frozenset("qQvcdrwRpex")  # ForeverDB's source groups, minus "u" (no known source)
 PVP_RANK_GROUP = ranks.RANK_GROUP
 # What else is a PvP reward, besides the PvP-rank rewards: what the honor quartermasters and the
@@ -149,16 +155,20 @@ class Entry:
     model: str | None = None  # model or exclusion recorded for this faction and companion
     preraid_option: bool = False  # scored normally in later phases, situational in pre-raid
     situational_only: bool = False  # pre-raid rank relies on a condition or an explicit recommendation
+    artisan_blocked: bool = False  # the selected outfit has filled its Artisan's Tier slots
 
     suffix: int | None = None  # the bonus id of the random suffix the piece was scored with (random_suffix.py)
 
     # Complete pre-raid sets beaten with this two-hander's recommended enchant.
     pre_raid_weapon_sets: tuple[tuple[str, int, int], ...] = ()
+    mighty_healing: bool = False  # this score includes the two-handed +100 healing enchant
     weapon_set_side: str | None = None  # set only in the pre-raid view
     fourth_option: bool = False  # display this situational option fourth, including at the default list length
     recommended: bool = False  # ordered by its documented effect, without a numeric score
     set_id: int = 0
     set_bonuses: tuple = ()  # (threshold, weighted bonus in tenths), for stat-ranked armor only
+    raid_estimate: bool = False  # eligible Phase 1 stat projection; omit numeric performance comparisons
+    raid_measured: bool = False  # ordinal comparison on the same recorded Phase 1 outfit
 
     @property
     def stored(self) -> int:
@@ -168,7 +178,7 @@ class Entry:
     @property
     def unscored(self) -> bool:
         """Whether to omit the comparison score for this recommendation."""
-        return self.pvp_utility or not self._comparable_score
+        return self.raid_estimate or self.raid_measured or self.pvp_utility or not self._comparable_score
 
     @property
     def _comparable_score(self) -> bool:
@@ -176,7 +186,8 @@ class Entry:
 
     @property
     def can_be_best(self) -> bool:
-        return self._comparable_score and (not self.pvp_utility or (not self.situational_only and self.stored > 0))
+        return (not self.artisan_blocked and self._comparable_score
+                and (not self.pvp_utility or (not self.situational_only and self.stored > 0)))
 
     def shown(self, side: str) -> int | None:
         """The item a character of that faction wears for this entry."""
@@ -281,9 +292,11 @@ def slot_ranking(db, cls: str, spec: int, mode: str, slot: str) -> simulated.Slo
 
 
 @lru_cache(maxsize=1)
-def _balance_weapon_sets():
-    source = Path(__file__).parent / "corrections" / "balance_weapon_sets.json"
-    return json.loads(source.read_text(encoding="utf-8"))
+def _enchanted_weapon_sets():
+    folder = Path(__file__).parent / "corrections"
+    balance = json.loads((folder / "balance_weapon_sets.json").read_text(encoding="utf-8"))
+    casters = json.loads((folder / "caster_weapon_sets.json").read_text(encoding="utf-8"))
+    return {"DRUID-1": balance["by_side"], **casters["specs"]}
 
 
 class ProtectionPaladinWeapons(list):
@@ -313,13 +326,137 @@ class ArmsHelms(list):
                 self.pre_raid = [entry for entry in self.pre_raid if entry != stalwart]
 
 
+def _healing_role_key(stats, bonus, weights, role):
+    healing = stats.get(HEALING, 0) + stats.get(specs.SPELL_POWER, 0)
+    if healing <= 0:
+        return None
+    intellect = stats.get(specs.INTELLECT, 0) + bonus.get(specs.INTELLECT, 0)
+    if role == "throughput":
+        crit = stats.get(specs.CRIT, 0) + stats.get(caster_gear.SPELL_CRIT_RATING, 0)
+        secondary = weights.get(specs.CRIT, 0) * crit + weights.get(specs.HASTE, 0) * stats.get(specs.HASTE, 0)
+        return healing + bonus.get(HEALING, 0), secondary, intellect
+    spirit = stats.get(specs.SPIRIT, 0) + bonus.get(specs.SPIRIT, 0)
+    regen = (weights.get(specs.MANA_PER_5, 0) * stats.get(specs.MANA_PER_5, 0)
+             + weights.get(specs.SPIRIT, 0) * spirit)
+    return round(regen, 6), healing, intellect
+
+
+def _healing_role_choices(db, weights, slot, entries, preferred_regen=None):
+    """Best enchanted setups on permanent stats. The Insight proc has no assumed uptime.
+
+    Both roles require healing or spell power on the item. Regen compares the profile's
+    weighted MP5 and Spirit, then healing and Intellect. The held-item Wisdom formula
+    has observed vendors. The +12 Spirit formula has no confirmed source.
+    """
+    ranked = {"regen": []}
+    if slot == "main":
+        ranked["throughput"] = []
+    for entry in entries:
+        if entry.phase > 1:
+            continue
+        gear = db.gear[entry.item_id]
+        role = "throughput" if entry.two_hand else "regen"
+        if slot == "off" and gear["inv"] not in (INV_HELD, INV_SHIELD):
+            continue
+        if slot == "main":
+            spell = "s1248636" if entry.two_hand else "s1248757"
+        else:
+            spell = "s20016" if gear["inv"] == INV_SHIELD else "s1219579"
+        if spell != "s1248757" and spell not in db.enchant_info:
+            continue
+        phase = max(entry.phase, phases.enchant_phase(db, spell))
+        if phase > 1:
+            continue
+        bonus = specs.enchant_stats(db.enchant_info[spell][1]) if spell in db.enchant_info else {}
+        # Inspect actual documented suffixes independently of the ordinary healer ranking.
+        rolls = getattr(db, "suffixes", None)
+        bonuses = rolls.adds.get(entry.item_id, {}) if rolls else {}
+        variants = sorted(bonuses) if bonuses else (None,)
+        if entry.random and not bonuses:
+            continue
+        for suffix in variants:
+            worn = random_suffix.dressed(db, entry.item_id, gear, None, suffix)[0] if suffix else gear
+            key = _healing_role_key(worn["stats"], bonus or {}, weights, role)
+            if key is None:
+                continue
+            # The context order conveys the recommendation. An item score would mix units.
+            pick = replace(entry, score=0, suffix=suffix, phase=phase, mighty_healing=role == "throughput",
+                           raid_estimate=False, raid_measured=False)
+            # Priest healing recommendations use the preferred piece in each hand with Insight.
+            ranked[role].append(((role == "regen" and pick.item_id == preferred_regen, *key), pick))
+    result = {}
+    for role, choices in ranked.items():
+        ordered = [pick for _, pick in sorted(choices, key=lambda pair: pair[0], reverse=True)]
+        # Only the winner of each supported filter is used. Retain its exact suffix.
+        needed = {next((e for e in ordered if e.passes(flt)), None) for flt in FILTERS if flt[3] in (0, 1)}
+        result[role] = [e for e in ordered if e in needed]
+    return result
+
+
+def _healer_weapon_ladder(db, cls, spec, slot, entries):
+    weights = db.classes[cls]["specs"][spec]["weights"]["raid"]
+    enchants = db.enchants.get(cls, {}).get((spec, "raid"), {})
+    priest = cls == "PRIEST" and spec in (1, 2)
+    preferred_regen = None
+    progression = entries
+    if priest and slot == "main":
+        preferred_regen = 278551  # Matron's Call
+    elif priest and slot == "off":
+        preferred_regen = LEI_OF_THE_LIFEGIVER
+        entries = [e for e in entries if e.item_id != MILLIS_LEXICON]
+        # Include the Alterac reputation reward in the default pre-raid and raid PvE lists.
+        # Its vendor and faction requirements remain in the item catalogue.
+        progression = [replace(e, pvp=False) if e.item_id == LEI_OF_THE_LIFEGIVER else e for e in entries]
+
+    def for_phase(phase, candidates):
+        bonuses = {}
+        for key in ("w2h", "w1h", "held", "shield"):
+            for enchant, required in enchants.get(key, ()):
+                if (required <= db.meta["cap"] and enchant in db.enchant_info
+                        and enchant not in enchantments.UNAVAILABLE and phases.enchant_phase(db, enchant) <= phase):
+                    stats = specs.enchant_stats(db.enchant_info[enchant][1])
+                    if stats is None:
+                        continue
+                    bonuses[key] = enchant, sum(weights.get(stat, 0) * amount for stat, amount in stats.items())
+                    break
+        enchanted = []
+        for entry in candidates:
+            if entry.phase > phase:
+                continue
+            if slot == "off":
+                key = "shield" if db.gear[entry.item_id]["inv"] == INV_SHIELD else "held"
+            else:
+                key = "w2h" if entry.two_hand else "w1h"
+            enchant, bonus = bonuses.get(key, (None, 0))
+            enchanted.append(replace(entry, score=entry.score + bonus, mighty_healing=enchant == "s1248636"))
+        return sorted(enchanted, key=lambda e: -e.score)
+
+    result = OptionLadder(for_phase(phases.LATER, entries))
+    result.pre_raid = for_phase(phases.PRE_RAID, progression)
+    result.raid = for_phase(1, progression)
+    result.healing_roles = _healing_role_choices(db, weights, slot, progression, preferred_regen)
+    if priest and slot == "main":
+        # These progression goals deliberately span weapon styles. Keep their order
+        # outside the numeric two-hand vs. one-hand comparison and the two BiS goals.
+        by_item = {entry.item_id: entry for entry in result.raid}
+        result.healing_roles["raid-alternatives"] = [
+            replace(by_item[item], score=0, raid_estimate=False, raid_measured=False)
+            for item in (812, 13360, 22406) if item in by_item]
+    return result
+
+
 def full_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None = None,
                 rank_rewards: bool = True) -> list[Entry]:
-    entries = _ranked_ladder(db, cls, spec, mode, slot, level, rank_rewards)
+    weighed = {}
+    entries = _ranked_ladder(db, cls, spec, mode, slot, level, rank_rewards, weighed)
     if not rank_rewards or (level is not None and level != db.meta["cap"]):
         return entries
+    if mode == "pve" and not (slot == "ranged" and cls in relics.CLASSES):
+        raid_estimates.apply(db, cls, spec, slot, entries, weighed, slot_ranking(db, cls, spec, mode, slot))
+    if mode == "pve" and slot in ("main", "off") and db.classes[cls]["specs"][spec]["role"] == "Healer":
+        entries = _healer_weapon_ladder(db, cls, spec, slot, entries)
     if slot == "ranged" and cls in relics.CLASSES:
-        return relics.ranking(db, cls, spec, mode, entries)
+        return _retain_outfit_items(cls, spec, mode, slot, relics.ranking(db, cls, spec, mode, entries))
     if slot in HEAVIER_ARMOR:
         variants = HEAVIER_ARMOR[slot]
         entries[:] = _prefer_heavier_armor(entries, variants)
@@ -353,6 +490,25 @@ def full_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None
         if slot == "shoulder":
             entries.raid_trials = trials
         entries.trial_items = {trial["pieces"][slot] for trial in trials if slot in trial["pieces"]}
+    if mode == "pve":
+        entries = raid_measured.apply(db, cls, spec, slot, entries)
+    return _retain_outfit_items(cls, spec, mode, slot, entries)
+
+
+def _retain_outfit_items(cls, spec, mode, slot, entries):
+    trials = raid_dps_outfits.catalog().get((cls, spec), ()) if mode == "pve" else ()
+    ties = raid_dps_outfits.equivalences().get((cls, spec), ()) if mode == "pve" else ()
+    if trials or ties:
+        entries = _annotatable(entries)
+        if slot == "head":
+            entries.dps_outfits = trials
+            entries.dps_equivalences = ties
+        ids = {w[i][0] for t in trials for i in raid_dps_outfits.POSITIONS[slot] for w in (t.reference, t.winner)}
+        ids.update(item for t in ties if t.position in raid_dps_outfits.POSITIONS[slot] for item, _ in t.alternatives)
+        retained = set(ids)
+        for rows in (entries, *getattr(entries, "contexts", {}).values(), *getattr(entries, "raid_contexts", {}).values()):
+            retained.update(e.item_id for e in rows if e.twin in ids)
+        entries.trial_items = getattr(entries, "trial_items", set()) | retained
     return entries
 
 
@@ -376,7 +532,7 @@ def _prefer_heavier_armor(entries: list[Entry], variants: dict[int, int]) -> lis
     return [entry for entry in entries if entry.item_id not in variants or not replaced(entry)]
 
 
-def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None, rank_rewards: bool):
+def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None, rank_rewards: bool, weighed):
     """Every pick for the slot, best first, with no faction or source filter applied.
 
     rank_rewards=False is foreverdb.net/bis's rule: the PvP-rank rewards are left out of the PvE list, and a
@@ -434,7 +590,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
         if anchor is not None:
             two_hand_scores = feral_gear.calibrated_two_hand_scores(anchor, weights[specs.ATTACK_POWER])
 
-    entries, seen_ids, weighed = [], set(), {}
+    entries, seen_ids = [], set()
     for pool in dict(SLOTS)[slot]:
         # A spec that is not ForeverDB's may have candidates of its own next to the class's (shockadin.borrowed).
         for item_id, item_level in (*data["pools"].get(pool, ()), *spec_def.get("pools", {}).get(pool, ())):
@@ -450,9 +606,13 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             if daggers and gear["kind"] != DAGGER:
                 continue
             suffix = None
+            measured_bonus = ranked.suffixes.get(item_id) if ranked else None
             if ours:
                 gear, suffix = random_suffix.dressed(db, item_id, gear,
-                                                     lambda worn: score(db, item_id, weights, cls, melee, worn))
+                                                     lambda worn: score(db, item_id, weights, cls, melee, worn),
+                                                     measured_bonus)
+                if measured_bonus and suffix != measured_bonus:
+                    continue  # never assign a measured roll's score to the base item
             stats = gear["stats"]
             if not _fits_style(pool, gear["inv"], spec_def["style"], dual_wields):
                 continue
@@ -488,9 +648,11 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             if twin in disqualified or cls not in class_only.get(twin, (cls,)):
                 twin = None
             weighed[item_id] = value
+            estimated_roll = suffix is not None and suffix != measured_bonus
+            if ranked:
+                value = random_suffix.estimate(ranked, item_id, value) if estimated_roll else ranked.value(item_id, value)
             entries.append(Entry(
-                item_id=item_id, suffix=suffix,
-                score=(random_suffix.estimate if suffix else type(ranked).value)(ranked, item_id, value) if ranked else value,
+                item_id=item_id, suffix=suffix, score=value,
                 set_id=set_id, set_bonuses=audited_gear.thresholds(set_id, weights),
                 side=item["side"], twin=twin,
                 seen="s" in flags, new="n" in flags, unique="U" in flags,
@@ -501,7 +663,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
                 situational_only=(item_id in manual_options or item_id in pre_raid_options and bool(
                     stats.get(specs.HUMANOID_ATTACK_POWER) and weights.get(specs.HUMANOID_ATTACK_POWER))),
                 rank=ranks.required(item, gear), honor=ranks.sold_for_honor(item),
-                estimated=ranked is not None and (suffix is not None or not ranked.measured(item_id))))
+                estimated=ranked is not None and (estimated_roll or not ranked.measured(item_id))))
 
     # A few twin pairs have both ids in the pool: keep the Alliance one, which names the other as its twin.
     ids = {entry.item_id for entry in entries}
@@ -518,12 +680,12 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
         entries.append(Entry(item_id=pvp_insignia.ALLIANCE, side="a", twin=pvp_insignia.HORDE, score=0,
                              seen=True, new=True, unique=True, two_hand=False, random=False, unsourced=False,
                              limit=None, pvp=True, rank=pvp_insignia.RANK, honor=True, pvp_utility=True))
-    if ranked and (cls, spec, mode, slot) == ("DRUID", 1, "pve", "main"):
-        rules = _balance_weapon_sets()
+    if ranked and mode == "pve" and slot == "main":
+        rules = _enchanted_weapon_sets().get(f"{cls}-{spec}", {})
         enchants = db.enchants.get(cls, {}).get((spec, "raid"), {}).get("w2h", [])
-        spell = rules["spellblasting"]
-        if any(key == spell and required <= level for key, required in enchants) and phases.enchant_phase(db, spell) == phases.PRE_RAID:
-            wins = [(side, staff, one, off) for side, tests in rules["by_side"].items()
+        spell = "s1219580"  # Spellblasting
+        if rules and any(key == spell and required <= level for key, required in enchants) and phases.enchant_phase(db, spell) == phases.PRE_RAID:
+            wins = [(side, staff, one, off) for side, tests in rules.items()
                     for staff, one, off, gain, error in tests if gain > 2 * error]
             entries = [replace(e, pre_raid_weapon_sets=tuple(
                 (side, one, off) for side, staff, one, off in wins if e.shown(side) == staff
@@ -542,7 +704,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
         calibrated = db.simulated.by_faction.get((cls, spec), {})
         pre_contexts = hunter_bm.rank_contexts(entries, slot, weighed, trinkets).contexts if trinkets else None
         if slot in calibrated:
-            result = hunter_bm.rank_contexts(entries, slot, weighed, calibrated)
+            result = hunter_bm.rank_contexts(entries, slot, weighed, calibrated, ranked.suffixes)
             if placed and any(entry.placed for entry in entries):
                 result.contexts = {key: after_their_anchor(rows, placed) for key, rows in result.contexts.items()}
             entries = result
@@ -583,7 +745,7 @@ def lead(entries: list[Entry]) -> Entry | None:
     first = next((entry for entry in entries if entry.can_be_best), None)
     if first:
         return first
-    first = next((entry for entry in entries if not entry.pvp_utility), None)
+    first = next((entry for entry in entries if not entry.pvp_utility and not entry.artisan_blocked), None)
     if first and not (first.estimated or first.alternative_only):
         return first
 
@@ -634,7 +796,9 @@ def _weapon_styles(main: list[Entry], off: list[Entry]):
     side = two_best.weapon_set_side if two_best else None
     measured = bool(side and one_best and off_best and
                     (side, one_best.shown(side), off_best.shown(side)) in two_best.pre_raid_weapon_sets)
-    if two_best and (not one_best or measured or two_best.stored >= one_best.stored + (off_best.stored if off_best else 0)):
+    forced = getattr(main, "outfit_two_hand", None)
+    if two_best and (forced if forced is not None else
+                     not one_best or measured or two_best.stored >= one_best.stored + (off_best.stored if off_best else 0)):
         return (two, []), (one, others)
     if not one_best:
         return (main, off), ([], [])
@@ -673,10 +837,17 @@ def _needed(slot: str, visible: list[Entry]) -> list[Entry]:
         # A main-hand pick can remove either a displayed alternative or the first measured off-hand.
         needed = first_with_options(visible, 2 + MAX_ALTERNATIVES)
         needed.extend([entry for entry in visible if entry.can_be_best][:2])
+    elif slot in ARTISAN_SLOTS and best and best[0].limit == "ArtisansTier":
+        # A second crafted BiS in another slot can force this substitution at any alternative count.
+        substitute = lead([entry for entry in visible if entry.limit != "ArtisansTier"])
+        if substitute:
+            needed.append(substitute)
     return needed
 
 
 def _contexts(entries, phase):
+    if phase == 1 and hasattr(entries, "raid_contexts"):
+        return {**getattr(entries, "contexts", {}), **entries.raid_contexts}
     if phase == phases.PRE_RAID and hasattr(entries, "pre_contexts"):
         return entries.pre_contexts
     return getattr(entries, "contexts", {})
@@ -692,6 +863,8 @@ def visible(entries: list[Entry], flt, companion: int | None = None) -> list[Ent
         entries = contexts.get((flt[0], companion), ())
     elif pre_raid and hasattr(entries, "pre_raid"):
         entries = entries.pre_raid
+    elif flt[3] == 1 and hasattr(entries, "raid"):
+        entries = entries.raid
     eligible = [replace(e, weapon_set_side=flt[0]) if e.pre_raid_weapon_sets and pre_raid else e
                 for e in entries if e.passes(flt)]
     if not pre_raid:
@@ -701,10 +874,14 @@ def visible(entries: list[Entry], flt, companion: int | None = None) -> list[Ent
             for e in eligible] + [e for e in extra if e.shown(flt[0]) not in ranked]
 
 
-def visible_slots(slots: dict, flt) -> dict:
+ARTISAN_SLOTS = ("shoulder", "hands", "legs", "feet")
+
+
+def visible_slots(slots: dict, flt, artisan_limit=1, standalone=None) -> dict:
     """Visible entries before the comparison of one-handed and two-handed sets."""
     result = {slot: visible(entries, flt) for slot, entries in slots.items()}
-    audited_gear.rank_sets(result)
+    comparisons = {} if standalone is not None else None
+    audited_gear.rank_sets(result, comparisons)
     for slot in PAIRED:
         ladder = slots.get(slot)
         contexts = _contexts(ladder, flt[3])
@@ -712,19 +889,43 @@ def visible_slots(slots: dict, flt) -> dict:
             continue
         first = lead(result[slot])
         if first and (flt[0], first.shown(flt[0])) in contexts:
-            result[slot] = [first, *visible(ladder, flt, first.shown(flt[0]))]
-    if isinstance(slots.get("off"), hunter_bm.ContextLadder):
+            held = first.shown(flt[0])
+            companions = visible(ladder, flt, held)
+            result[slot] = [first, *(e if e.paired_with == held else replace(e, paired_with=held)
+                                     for e in companions)]
+    off_contexts = _contexts(slots.get("off"), flt[3])
+    if off_contexts:
         main = lead([entry for entry in result.get("main", ()) if not entry.two_hand])
         main_id = main.shown(flt[0]) if main else None
-        if main_id and (flt[0], main_id) in slots["off"].contexts:
+        if main_id and (flt[0], main_id) in off_contexts:
             result["off"] = visible(slots["off"], flt, main_id)
     trials = getattr(slots.get("shoulder"), "raid_trials", ())
     if trials and all(slot in result for slot, _ in SLOTS):
-        _measured_armor(result, flt[0], trials)
-    return result
+        _measured_armor(result, flt[0], trials, artisan_limit, comparisons)
+    if flt[3] >= 1:
+        choices = []
+        for slot in ARTISAN_SLOTS:
+            rows = result.get(slot, [])
+            best = lead(rows)
+            if best and best.limit == "ArtisansTier":
+                substitute = lead([e for e in rows if e.limit != "ArtisansTier"])
+                loss = best.stored - substitute.stored if substitute else float("inf")
+                choices.append((-loss, slot, substitute))
+        for _, slot, substitute in sorted(choices)[artisan_limit:]:
+            result[slot] = ([substitute] if substitute else []) + [
+                replace(e, artisan_blocked=True) if e.limit == "ArtisansTier" else e
+                for e in result[slot] if e is not substitute]
+    if comparisons:
+        for slot, (winner, single) in comparisons.items():
+            best = lead(result[slot])
+            if best and best.item_id == winner:
+                item = next((e for e in result[slot] if e.item_id == single and e.can_be_best), None)
+                if item:
+                    standalone[slot] = item
+    return raid_dps_outfits.project(slots, result, flt, artisan_limit, standalone)
 
 
-def _measured_armor(result, side, trials):
+def _measured_armor(result, side, trials, artisan_limit, comparisons=None):
     # Ring partners and the winning weapon style are part of the simulator's reference.
     worn = dict(result)
     worn["main"], worn["off"] = weapon_lists(worn["main"], worn["off"])
@@ -740,13 +941,21 @@ def _measured_armor(result, side, trials):
         for slot, item in trial["pieces"].items():
             rows = result[slot]
             candidate = next((e for e in rows if e.shown(side) == item and e.can_be_best and not e.unscored), None)
-            if candidate is None:
+            if candidate is None or lead(rows).unscored:
                 break
             gain = round(trial["swaps"][slot][0] * 10)
             swaps[slot] = [replace(candidate, score=(lead(rows).stored + gain) / 10),
                            *(entry for entry in rows if entry is not candidate)]
         else:
-            result.update(swaps)
+            projected = [lead(swaps.get(slot, result[slot])) for slot in ARTISAN_SLOTS]
+            if sum(bool(e and e.limit == "ArtisansTier") for e in projected) <= artisan_limit:
+                if comparisons is not None:
+                    for slot, rows in swaps.items():
+                        single = lead(result[slot])
+                        winner = rows[0]
+                        if winner.item_id != single.item_id and trial["swaps"][slot][0] > 0:
+                            comparisons[slot] = (winner.item_id, single.item_id)
+                result.update(swaps)
             return
 
 
@@ -761,7 +970,20 @@ def _annotatable(entries):
 def kept_ladder(slot: str, ladder: list[Entry], retained=()) -> list[Entry]:
     """The part of the ladder the addon needs, whatever it filters on."""
     retained = set(retained) | getattr(ladder, "trial_items", set())
+    raid_contexts = {}
+    if hasattr(ladder, "raid_contexts"):
+        raid_contexts = _keep_contexts(slot, ladder.raid_contexts, retained=retained, only_phase=1)
+        retained.update(e.item_id for rows in raid_contexts.values() for e in rows)
     kept = _kept_ladder(slot, ladder, retained)
+    if hasattr(ladder, "dps_outfits"):
+        kept = _annotatable(kept)
+        kept.dps_outfits = ladder.dps_outfits
+        kept.dps_equivalences = getattr(ladder, "dps_equivalences", ())
+    if hasattr(ladder, "healing_roles"):
+        kept.healing_roles = ladder.healing_roles
+    if raid_contexts:
+        kept = _annotatable(kept)
+        kept.raid_contexts = raid_contexts
     if hasattr(ladder, "raid_trials"):
         kept = _annotatable(kept)
         kept.raid_trials = ladder.raid_trials
@@ -775,16 +997,27 @@ def kept_ladder(slot: str, ladder: list[Entry], retained=()) -> list[Entry]:
     return kept
 
 
-def _keep_contexts(slot, source, pre_raid=False, options=(), retained=()):
+def _keep_contexts(slot, source, pre_raid=False, options=(), retained=(), only_phase=None):
     contexts = {}
     for key, candidates in source.items():
-        keep = {entry for entry in candidates if entry.preraid_option or entry.item_id in retained}
+        keep = {entry for entry in candidates if entry.preraid_option or entry.item_id in retained
+                or (only_phase == 1 and entry.phase <= 1 and entry.set_bonuses)}
         for flt in FILTERS:
+            if only_phase is not None and flt[3] != only_phase:
+                continue
             if flt[0] != key[0] or (pre_raid and flt[3] != phases.PRE_RAID):
                 continue
             conditional = _ranked_options(options, flt)
             eligible = [entry for entry in candidates if entry.passes(flt) and not (
                 flt[3] == phases.PRE_RAID and (entry.preraid_option or entry.shown(flt[0]) in conditional))]
+            if only_phase == 1:
+                # The Artisan's Tier cap can require the best non-set substitute.
+                keep.update(_needed(slot, eligible))
+                if slot in audited_gear.ARMOR:
+                    # A set can displace an ordinary item below several ordinal-only rows.
+                    # Keep its scored alternatives for the same outfit search after export.
+                    scored = (e for e in eligible if e.can_be_best and not e.unscored)
+                    keep.update(islice(scored, 1 + MAX_ALTERNATIVES))
             keep.update(entry for entry in candidates if entry.passes(flt) and entry.shown(flt[0]) in conditional)
             groups = ([e for e in eligible if e.two_hand], [e for e in eligible if not e.two_hand]) \
                 if slot == "main" else (eligible,)
@@ -812,7 +1045,12 @@ def _kept_ladder(slot, ladder, retained):
             for side in ("a", "h"):
                 # The pre-raid editor displays ten weapons per faction.
                 ids.update(e.item_id for e in visible(ladder, (side, False, False, phases.PRE_RAID, False))[:10])
-        return type(ladder)([e for e in ladder if e.item_id in ids])
+        kept = type(ladder)([e for e in ladder if e.item_id in ids])
+        if not hasattr(kept, "pre_raid"):
+            kept.pre_raid = [e for e in ladder.pre_raid if e.item_id in ids]
+        if hasattr(ladder, "raid"):
+            kept.raid = [e for e in ladder.raid if e.item_id in ids]
+        return kept
     keep = {entry for entry in ladder if entry.preraid_option}
     for flt in FILTERS:
         conditional = _ranked_options(getattr(ladder, "options", ()), flt)

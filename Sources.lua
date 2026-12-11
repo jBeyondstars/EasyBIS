@@ -37,7 +37,7 @@ Where an item comes from, in words (its first source in Data\Items.lua).
   Sources.ToPay(cells)                what is left to pay for cells ({ id, source }, ...), per currency:
                                       { { item, amount, held }, ... }. What the player owns is paid for
   Sources.ToPayLine(owed)             the character sheet's line for one of those
-  Sources.Owned(id)                   whether the player has the item, worn, in the bags or in the bank
+  Sources.Owned(id, copy, suffix)     whether the player has enough copies, with the selected roll when specified
   Sources.Runs(id)                    the dungeon runs an item is farmed in, or nil for an item of elsewhere:
                                       { { run, instance, wing, boss, percent, origin, quest }, ... }
       An item is a dungeon's when the source the addon says for it (the first, see Describe) is a boss of a
@@ -105,7 +105,7 @@ local function MapName(id)
     return info and info.name or nil
 end
 
--- The dungeon's name in the game's language, or the data's English one.
+-- Prefer the game's zone name, then a translated raid name, then the catalogue.
 local function InstanceName(id)
     id = tonumber(id)
     if not id then return nil, nil end
@@ -113,7 +113,10 @@ local function InstanceName(id)
     local english, kind = nil, nil
     if raw then english, kind = raw:match("^([^%^]*)%^([^%^]*)") end
     local name = GetRealZoneText and GetRealZoneText(id)
-    if not name or name == "" then name = english end
+    if not name or name == "" then
+        local key = "RAID_" .. id
+        name = kind == "raid" and L[key] ~= key and L[key] or english
+    end
     return name, kind
 end
 
@@ -131,7 +134,18 @@ end
 
 -- kind -> function(fields) returning category, detail, zone, percent, origin
 local READERS = {
-    q = function(f) return "quest", f[3], nil, "", f[6] end,
+    q = function(f)
+        local quest = tonumber(f[2])
+        local token = ns.data.raidTierQuestTokens and ns.data.raidTierQuestTokens[quest]
+        if token then
+            local questName = C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(quest)
+            local drop = Sources.Describe(token)
+            local name = ns.Items.Name(token)
+            if drop.category == "raid" then name = name .. " (" .. drop.detail .. ")" end
+            return "quest", L.SRC_TIER_QUEST:format(questName or f[3], name), nil, "", f[6]
+        end
+        return "quest", f[3], nil, "", f[6]
+    end,
     v = function(f)
         -- a vendor whose name the data does not have is written "NPC 12345": the zone alone says more
         local name = f[3] or ""
@@ -140,7 +154,9 @@ local READERS = {
     end,
     d = function(f)
         local zone, kind = InstanceName(f[2])
-        return (f[5] == "1" or kind == "raid") and "raid" or "dungeon", f[3], zone, Percent(f[4]), f[6]
+        local raid = f[5] == "1" or kind == "raid"
+        local detail = raid and ns.RaidEncounterName(f[3]) or f[3]
+        return raid and "raid" or "dungeon", detail, zone, Percent(f[4]), f[6]
     end,
     a = function(f)
         local zone = InstanceName(f[2])
@@ -164,7 +180,12 @@ local READERS = {
         local rank = tonumber(f[2]) or 0
         return "pvp", rank > 0 and L.SRC_RANK:format(rank) or L.SRC_HONOR, nil, "", f[4]
     end,
-    r = function(f) return "reputation", L.SRC_REPUTATION:format(f[4] or "", Standing(f[3])), nil, "", f[5] end,
+    r = function(f)
+        local detail = L.SRC_REPUTATION:format(f[4] or "", Standing(f[3]))
+        local material = f[6] and tonumber(f[5])
+        if material then detail = detail .. " · " .. L.REP_RING_UPGRADE:format(ns.Items.Name(material)) end
+        return "reputation", detail, nil, "", f[#f]
+    end,
 }
 
 local HONOR = 1792
@@ -181,8 +202,10 @@ end
 
 -- A vendor's price field: copper, or "<the currency's item id>:<amount>", then ":b" while the price is the beta's.
 local function Cost(source)
-    if source.kind ~= "v" then return nil end
-    local item, amount, flag = (source[7] or ""):match("^(%d+):(%d+):?(%a?)$")
+    local price
+    if source.kind == "v" then price = source[7]
+    elseif source.kind == "q" and ns.data.questTurnIns then price = ns.data.questTurnIns[tonumber(source[2])] end
+    local item, amount, flag = (price or ""):match("^(%d+):(%d+):?(%a?)$")
     if not item then return nil end
     return { item = tonumber(item), amount = tonumber(amount), beta = flag == "b" }
 end
@@ -198,6 +221,15 @@ end
 
 local function OwnSource(item)
     local side = ns.PlayerSide and ns.PlayerSide()
+    -- When both quartermasters are listed, the reputation requirement identifies the player's seller.
+    if item.sources[2] and item.sources[1].kind == "v" then
+        local requirement = ns.Reputation.Requirement(item.id, side)
+        if requirement and requirement.kind == "w" and requirement.side == side then
+            for _, source in ipairs(item.sources) do
+                if source.kind == "v" and tonumber(source[2]) == requirement.vendor then return source end
+            end
+        end
+    end
     for _, source in ipairs(item.sources) do
         local wanted
         if source.kind == "q" then
@@ -233,7 +265,20 @@ function Sources.Describe(id)
                 local kind, name, place, chance, evidence = READERS.v(other)
                 result.vendor = { category = kind, detail = name, zone = place, percent = chance,
                     origin = evidence, cost = Cost(other) }
+                result.alternatives = { result.vendor }
                 break
+            end
+        end
+    end
+    for _, other in ipairs(item.sources) do
+        if other ~= source and other.kind == "d" and other[5] == "1" then
+            local phase = (ns.data.raidPhases or {})[tonumber(other[2])]
+            if phase and phase <= ns.Phase() then
+                local kind, name, place, chance, evidence = READERS.d(other)
+                result.alternatives = result.alternatives or {}
+                result.alternatives[#result.alternatives + 1] = {
+                    category = kind, detail = name, zone = place, percent = chance, origin = evidence,
+                }
             end
         end
     end
@@ -502,9 +547,56 @@ function Sources.CostLines(cost)
     return lines
 end
 
--- Whether the player has the item, worn, in the bags or in the bank.
-local function Owned(id, copy)
+-- The item count by ID includes every roll. Inspect actual links for a suffixed goal.
+local function OwnsRoll(id, suffix, required)
+    local function Match(link)
+        if type(link) == "string" and not (issecretvalue and issecretvalue(link))
+            and tonumber(link:match("item:(%d+)")) == id and ns.Items.SuffixOf(link) == suffix then
+            required = required - 1
+            return required == 0
+        end
+    end
+    if GetInventoryItemLink then
+        for slot = 1, (INVSLOT_LAST_EQUIPPED or 19) do
+            if Match(GetInventoryItemLink("player", slot)) then return true end
+        end
+    end
+    if not (C_Container and C_Container.GetContainerNumSlots and C_Container.GetContainerItemLink) then return false end
+    local function InBag(bag)
+        for slot = 1, (Count(C_Container.GetContainerNumSlots(bag)) or 0) do
+            if Match(C_Container.GetContainerItemLink(bag, slot)) then return true end
+        end
+    end
+    local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
+    for bag = 0, lastBag do
+        if InBag(bag) then return true end
+    end
+    -- Read only character-bank bags. Outside the bank the client may withhold the
+    -- contents; a cached count by base ID cannot prove which roll is in there.
+    local function InBank(bag)
+        local ok, found = pcall(InBag, bag)
+        return ok and found
+    end
+    local bags = Enum and Enum.BagIndex or {}
+    if bags.CharacterBankTab_1 then
+        local tab = 1
+        while bags["CharacterBankTab_" .. tab] do
+            if InBank(bags["CharacterBankTab_" .. tab]) then return true end
+            tab = tab + 1
+        end
+    else
+        local bank = BANK_CONTAINER or bags.Bank
+        if bank and InBank(bank) then return true end
+        for bag = lastBag + 1, lastBag + (NUM_BANKBAGSLOTS or 0) do
+            if InBank(bag) then return true end
+        end
+    end
+    return false
+end
+
+local function Owned(id, copy, suffix)
     local required = copy or 1
+    if suffix then return OwnsRoll(id, suffix, required) end
     local IsWorn = (C_Item and C_Item.IsEquippedItem) or IsEquippedItem
     if required == 1 and IsWorn then
         local ok, worn = pcall(IsWorn, id)
@@ -532,7 +624,7 @@ function Sources.ToPay(cells)
     end
     for _, cell in ipairs(cells) do
         local cost = cell.id and cell.source and cell.source.cost
-        if cost and not Owned(cell.id) then
+        if cost and not Owned(cell.id, nil, cell.suffix) then
             Add(cost)
             for _, part in ipairs(cost.extra or {}) do Add(part) end
         end

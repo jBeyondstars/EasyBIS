@@ -43,6 +43,7 @@ class SlotRanking:
     floor: float = 0.0          # the lowest score measured, the most an item left unmeasured can get
     estimated: frozenset = frozenset()   # scores of the file that are not a full measure: an item the simulator
     #                                      cannot wear (a random bonus) or whose effect it does not implement
+    suffixes: dict = field(default_factory=dict)  # item -> exact bonus used for its measured score
 
     def measured(self, item_id: int) -> bool:
         """Whether the item's score is a full measure: neither one the file marks as estimated nor a stand-in."""
@@ -143,6 +144,22 @@ def load(path=FILE, placed_path=PLACED) -> Reading:
             calibration = json.loads(chest.read_text(encoding="utf-8"))
             by_faction.setdefault(("MAGE", spec), {})["chest"] = calibration["chest"]
             revisions.add(calibration["engine"])
+    wrist_file = path.with_name("tearfall_raid.json")
+    if wrist_file.is_file():
+        wrists = json.loads(wrist_file.read_text(encoding="utf-8"))
+        item, bonus = wrists["item"], wrists["suffix"]
+        for key, sides in wrists["profiles"].items():
+            token, number = key.split()
+            profile = (token, int(number))
+            slot = specs[profile].slots["wrist"]
+            # The canonical rows use the Alliance trial when both factions can equip an item.
+            # In game the faction-specific rows take precedence, including for neutral items.
+            scores = {int(item_id): rounded(row[0]) for side in ("h", "a") for item_id, row in sides[side].items()
+                      if row[3] == "measured"}
+            specs[profile].slots["wrist"] = replace(
+                slot, scores={**slot.scores, **scores}, estimated=slot.estimated.difference(scores), suffixes={item: bonus})
+            by_faction.setdefault(profile, {})["wrist"] = sides
+        revisions.add(wrists["engine"])
     return Reading(commit=data.get("wowsims", ""), date=data.get("date", ""), specs=specs, placed=placed,
                    by_faction=by_faction, faction_revisions=frozenset(revisions))
 

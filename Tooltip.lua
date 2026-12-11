@@ -5,8 +5,8 @@ local L = ns.L
 Item tooltips say which classes and specs want the item:
 
     Easy BIS
-    (icon) Shaman Enhancement            BIS
-    (icon) Warrior Arms, Fury            BIS PvE · Alt 3 PvP
+    (icon) Shaman Enhancement            BiS
+    (icon) Warrior Arms, Fury            BiS PvE · Alt 3 PvP
     (icon) Hunter                        Alt 2 PvE
 
 A line per class and status. The spec names are left out when every spec of
@@ -15,7 +15,7 @@ names each applicable list explicitly. Otherwise PvE and PvP are named when
 the two lists disagree. "Alt" is a pick within the "alternatives per slot"
 limit. The second ring or trinket counts within that limit, as do weapons
 of the other style. An alternative that scores as much as the best pick
-reads "BIS". "Added" is an
+reads "BiS". "Added" is an
 item the player put in that spec's list by hand (Custom.lua), when the data
 does not pick it. The lists are the ones of the character's content phase
 (ns.Phase).
@@ -46,26 +46,35 @@ local ADDED, ALT, RECOMMENDED, BIS = 1, 2, 3, 4
 local THREAT, MITIGATION = 5, 6
 local STANDALONE, SET = 7, 8
 
-local function RankText(status)
+local function RankLabel(status)
     local rank = status.rank
+    if status.healingChoice then return BIS_COLOR .. ns.Ladders.HealingLabel(status.healingChoice) .. "|r" end
     if rank == SET then return BIS_COLOR .. L.RANK_BIS_SET .. "|r" end
     if rank == STANDALONE then return BIS_COLOR .. L.RANK_BIS_STANDALONE .. "|r" end
     if rank == THREAT then return BIS_COLOR .. L.RANK_THREAT .. "|r" end
     if rank == MITIGATION then return BIS_COLOR .. L.RANK_MITIGATION .. "|r" end
-    if rank == BIS then return BIS_COLOR .. L.RANK_BIS .. "|r" end
+    if rank == BIS then return BIS_COLOR .. (ns.Ladders.RaidRank(status, true) or L.RANK_BIS) .. "|r" end
     if rank == RECOMMENDED then return BIS_COLOR .. L.RANK_RECOMMENDED .. "|r" end
     if rank == ALT then
+        if status.accessibleOnly then return ALT_COLOR .. L.PRE_RAID_PAIR .. "|r" end
         local position = status.position and " " .. status.position or ""
-        return ALT_COLOR .. L.RANK_ALT .. position .. "|r"
+        local enchant = status.healingEnchant == "regen" and " · " .. L.HEAL_INSIGHT_NAME or ""
+        return ALT_COLOR .. (ns.Ladders.RaidRank(status, false) or L.RANK_ALT) .. position .. enchant .. "|r"
     end
     return ns.COLOR .. L.RANK_CUSTOM .. "|r"
+end
+
+local function RankText(status)
+    local label = RankLabel(status)
+    return status.rollName and (label .. " (" .. status.rollName .. ")") or label
 end
 
 local function StatusText(status, lists)
     local first, second = status[lists[1]], status[lists[2]]
     if not (status.aoe or status.weave) and not (first and first.position or second and second.position) then
-        if not lists[2] or (first and second and first.rank == second.rank) then
-            return first and RankText(first) or nil
+        local label = first and RankText(first)
+        if not lists[2] or (label and second and label == RankText(second)) then
+            return label
         end
     end
     local parts = {}
@@ -81,16 +90,18 @@ local function StatusText(status, lists)
 end
 
 -- For each spec and list, keep the best status and then the highest-ranked alternative.
-local function TrackStatus(perSpec, hit, rank, showPositions)
+local function TrackStatus(perSpec, hit, rank, showPositions, rollName)
     local list = hit.list or "aoe"
-    local position = rank == ALT and showPositions and hit.position or nil
+    local position = rank == ALT and showPositions and not hit.accessibleOnly and hit.position or nil
     perSpec[hit.class] = perSpec[hit.class] or {}
     local status = perSpec[hit.class][hit.spec] or {}
     perSpec[hit.class][hit.spec] = status
     local previous = status[list]
     if not previous or rank > previous.rank
         or (rank == previous.rank and position and (not previous.position or position < previous.position)) then
-        status[list] = { rank = rank, position = position }
+        status[list] = { rank = rank, position = position, rollName = rollName, accessibleOnly = hit.accessibleOnly,
+            raidEstimate = hit.raidEstimate, raidMeasured = hit.raidMeasured, raidTie = hit.raidTie, healingChoice = hit.healingChoice,
+            healingEnchant = hit.healingEnchant }
     end
 end
 
@@ -125,7 +136,8 @@ function Tooltip.BuildLines(id, link)
                 right = hit.listName, r = r, g = g, b = b,
             }
         elseif shown and (rank ~= ALT or (withAlternatives and not hit.beyondAltLimit)) then
-            TrackStatus(perSpec, hit, rank, showPositions)
+            local rollName = not suffix and hit.suffix and ns.Items.Name(id, hit.suffix) or nil
+            TrackStatus(perSpec, hit, rank, showPositions, rollName)
         end
     end
 
@@ -175,6 +187,11 @@ local function Decorate(tooltip, id, link)
     if tooltip.IsForbidden and tooltip:IsForbidden() then return end
 
     if issecretvalue and issecretvalue(link) then link = nil end
+    if not link and tooltip.GetItem then
+        local ok, _, displayed = pcall(tooltip.GetItem, tooltip)
+        if ok and type(displayed) == "string" and not (issecretvalue and issecretvalue(displayed))
+            and tonumber(displayed:match("item:(%d+)")) == id then link = displayed end
+    end
     local lines = Tooltip.BuildLines(id, link)
     local cost = not Tooltip.skipPvPCost and ns.Sources.PvPCost(id)
     if not lines[1] and not cost then return end

@@ -72,6 +72,7 @@ end
 -- the data holds (whole numbers, to tell a tie for sure).
 local function OtherScores(slots, slot, pick)
     local main, off = slots.main, slots.off
+    if pick.raidEstimate or pick.raidMeasured or main.best[1].raidEstimate or main.best[1].raidMeasured then return end
     if slots.twoHand then
         local partner
         if pick.partialSet ~= nil then
@@ -79,10 +80,12 @@ local function OtherScores(slots, slot, pick)
         else
             partner = ns.Ladders.Lead(slot == "main" and off.other or main.other)
         end
+        if partner and (partner.raidEstimate or partner.raidMeasured) then return end
         return pick.score + (partner and partner.score or 0), main.best[1].score,
             pick.entry.score10 + (partner and partner.entry.score10 or 0), main.best[1].entry.score10
     end
     local offBest = off.best[1]
+    if offBest and (offBest.raidEstimate or offBest.raidMeasured) then return end
     return pick.score, main.best[1].score + (offBest and offBest.score or 0),
         pick.entry.score10, main.best[1].entry.score10 + (offBest and offBest.entry.score10 or 0)
 end
@@ -102,9 +105,9 @@ local function AddItem(all, facets, slot, id, row)
     local source = ns.Sources.Describe(id)
     if row.custom and not source.cost and not ns.Items.Get(id) then source = ns.Sources.Manual() end
     facets.sources[source.category] = true
-    if source.vendor then
-        facets.sources.vendor = true
-        if source.vendor.zone then facets.zones[source.vendor.zone] = true end
+    for _, other in ipairs(source.alternatives or {}) do
+        facets.sources[other.category] = true
+        if other.zone then facets.zones[other.zone] = true end
     end
     if source.zone then facets.zones[source.zone] = true end
     row.kind, row.id, row.slot, row.source = "item", id, slot, source
@@ -115,16 +118,21 @@ end
 local function FilterItems(all, facets, state)
     if not state.source and not state.zone and not state.reputation then return all, facets end
     local rows = {}
+    local function Matches(source)
+        return (not state.source or source.category == state.source)
+            and (not state.zone or source.zone == state.zone)
+    end
     for _, row in ipairs(all) do
-        local vendor = row.source and row.source.vendor
-        if vendor and (state.source == "vendor" or (not state.source and state.zone and state.zone == vendor.zone)) then
-            row.source = vendor
-        end
-        if row.kind == "item"
-            and (not state.source or row.source.category == state.source)
-            and (not state.zone or row.source.zone == state.zone)
-            and PassesReputation(row, state.reputation) then
-            rows[#rows + 1] = row
+        if row.kind == "item" and PassesReputation(row, state.reputation) then
+            if not Matches(row.source) then
+                for _, other in ipairs(row.source.alternatives or {}) do
+                    if Matches(other) then
+                        row.primarySource, row.source = row.source, other
+                        break
+                    end
+                end
+            end
+            if Matches(row.source) then rows[#rows + 1] = row end
         end
     end
     return rows, facets
@@ -206,15 +214,55 @@ function Rows.Items(state, withAlts, list)
     if not slots then return all, facets end
     if withAlts == nil then withAlts = ns:GetOption("listAlts") end
 
-    local suffixes
+    local byID
     local function Add(slot, id, row)
-        row.suffix = suffixes[id]
+        local pick = byID[id]
+        row.suffix = pick and pick.suffix
+        row.raidEstimate = pick and pick.raidEstimate
+        row.raidMeasured = pick and pick.raidMeasured
+        row.raidTie = pick and pick.raidTie
+        row.healingChoice = pick and pick.healingChoice
+        row.healingPartner = pick and pick.healingPartner
         local picks = slots[slot]
         if picks.standalone then
             if id == picks.standalone.id then row.bisContext = "standalone"
             elseif id == picks.best[1].id then row.bisContext = "set" end
         end
         if not weave then row.why = ns.Notes.For(id, state.class, state.spec, list, slot) end
+        if row.healingChoice then
+            local note = ns.Ladders.HealingNote(row.healingChoice)
+            row.enchantNote = note
+            if row.healingPartner then
+                note = note .. "\n" .. L.HEAL_PARTNER:format(ns.Items.Name(row.healingPartner))
+            end
+            row.why = row.why and (note .. "\n" .. row.why) or note
+        elseif pick and pick.healingEnchant == "regen" then
+            row.enchantNote = L.HEAL_ONE_HAND_INSIGHT
+            row.why = row.why and (row.enchantNote .. "\n" .. row.why) or row.enchantNote
+        end
+        if pick and pick.accessiblePartner then
+            local note = L.PRE_RAID_PAIR_NOTE:format(ns.Items.Name(pick.accessiblePartner))
+            row.why = row.why and (row.why .. "\n" .. note) or note
+            if pick.accessibleOnly then row.choiceLabel = L.PRE_RAID_PAIR end
+        end
+        if pick and pick.artisanLimit then
+            local note = L.REP_ARTISAN_TWO
+            if pick.artisanLimit == 1 then
+                local reached = ns.Reputation.Status({ factionID = 2765, standing = 6 }) == "met"
+                note = reached and L.REP_ARTISAN_BUY_SEED or L.REP_ARTISAN_NEED_SEED
+            end
+            row.why = row.why and (note .. "\n" .. row.why) or note
+        end
+        if slot == "main" and pick and not row.healingChoice and ns.Ladders.HasFlag(pick.entry, "t") then
+            if ns.Ladders.HasFlag(pick.entry, "H") then
+                row.enchantNote = L.TWO_HAND_HEALING_ENCHANT
+            elseif slots.measuredWeaponSet and pick == picks.best[1] then
+                row.enchantNote = L.TWO_HAND_SPELL_POWER_ENCHANT
+            end
+            if row.enchantNote then
+                row.why = row.why and (row.enchantNote .. "\n" .. row.why) or row.enchantNote
+            end
+        end
         AddItem(all, facets, slot, id, row)
     end
 
@@ -223,19 +271,25 @@ function Rows.Items(state, withAlts, list)
             local picks = slots[slot]
             local top = picks.best[1]
             local listed = {}
-            suffixes = {}
+            byID = {}
             for _, pick in ipairs(ns.Ladders.DisplayPicks(picks, withAlts)) do
                 listed[pick.id] = true
-                suffixes[pick.id] = pick.suffix
+                byID[pick.id] = pick
                 local bis = pick == top or pick == picks.best[2]
-                if pick.option then
+                if picks.healingBest then
+                    Add(slot, pick.id, { bis = pick.healingChoice ~= nil })
+                elseif pick.option then
                     Add(slot, pick.id, { bis = bis, option = pick.option })
+                elseif pick.raidEstimate or pick.raidMeasured then
+                    Add(slot, pick.id, { bis = bis or pick.raidTie, tie = pick.raidTie })
                 elseif bis then
                     if ns.Ladders.HasFlag(pick.entry, "c") then
                         Add(slot, pick.id, { bis = true, recommended = not weave or nil })
                     else
                         Add(slot, pick.id, { bis = true, gap = 0, ratio = 1 })
                     end
+                elseif pick.artisanLimit then
+                    Add(slot, pick.id, { bis = false })
                 elseif pick.stealthPeer then
                     Add(slot, pick.id, { bis = false, tie = pick == picks.coBest, stealth = true })
                 elseif ns.Ladders.HasFlag(pick.entry, "x") then
@@ -250,16 +304,20 @@ function Rows.Items(state, withAlts, list)
                     local reference = pick.pairedWith and picks.best[2] or top
                     Add(slot, pick.id, {
                         bis = false, tie = ns.Ladders.IsTie(picks, pick) or nil,
-                        gap = Gap(pick.score, reference.score), ratio = Ratio(pick.score, reference.score),
+                        gap = not (reference.raidEstimate or reference.raidMeasured) and Gap(pick.score, reference.score) or nil,
+                        ratio = not (reference.raidEstimate or reference.raidMeasured) and Ratio(pick.score, reference.score) or nil,
                     })
                 end
             end
-            if withAlts and picks.other[1] then
-                all[#all + 1] = { kind = "note", slot = slot, text = OtherNote(slots, slot) }
-                for _, pick in ipairs(picks.other) do
+            local other = ns.Ladders.OtherPicks(picks)
+            if withAlts and other[1] then
+                if not picks.healingBest then all[#all + 1] = { kind = "note", slot = slot, text = OtherNote(slots, slot) } end
+                for _, pick in ipairs(other) do
                     listed[pick.id] = true
-                    suffixes[pick.id] = pick.suffix
-                    if ns.Ladders.HasFlag(pick.entry, "x") then
+                    byID[pick.id] = pick
+                    if picks.healingBest then
+                        Add(slot, pick.id, { bis = false, other = true })
+                    elseif ns.Ladders.HasFlag(pick.entry, "x") then
                         Add(slot, pick.id, { bis = false, other = true, level = true })
                     elseif ns.Ladders.HasFlag(pick.entry, "e") then
                         Add(slot, pick.id, { bis = false, other = true, placed = true })
@@ -271,13 +329,18 @@ function Rows.Items(state, withAlts, list)
                     else
                         local score, reference, score10, reference10 = OtherScores(slots, slot, pick)
                         Add(slot, pick.id, {
-                            bis = false, other = true, tie = score10 == reference10 or nil,
-                            gap = Gap(score, reference), ratio = Ratio(score, reference),
+                            bis = false, other = true, tie = score and score10 == reference10 or nil,
+                            gap = score and Gap(score, reference), ratio = score and Ratio(score, reference),
                         })
                     end
                 end
-            elseif not weave and slot == "off" and slots.twoHand then
+            elseif not weave and slot == "off" and slots.twoHand and not (picks.healingBest and picks.healingBest[1]) then
                 all[#all + 1] = { kind = "note", slot = slot, text = L.LIST_TWO_HAND }
+            end
+            if withAlts and picks.accessiblePair then
+                local pick = picks.accessiblePair
+                byID[pick.id], listed[pick.id] = pick, true
+                Add(slot, pick.id, { bis = false, other = slots.twoHand or nil })
             end
             for _, id in ipairs(ns.Custom.List(state.class, state.spec, list, slot)) do
                 if not listed[id] then   -- the data may list it by now, under another phase or option
@@ -374,7 +437,7 @@ local function Ties(picks, rank)
     local pick, ties = picks.best[rank], {}
     local second = picks.best[2]
     if rank == 1 and second and ns.Ladders.IsTie({ best = { pick } }, second) then return ties end
-    for _, alt in ipairs(picks.coBest and ns.Ladders.DisplayAlts(picks, true) or picks.alts) do
+    for _, alt in ipairs((picks.coBest or picks.raidPeers) and ns.Ladders.DisplayAlts(picks, true) or picks.alts) do
         if ns.Ladders.IsTie({ best = { pick } }, alt) then ties[#ties + 1] = alt.id end
     end
     return ties
@@ -395,6 +458,9 @@ function Rows.Character(state)
         local cell = { kind = "cell", place = place[1], slot = slot, rank = rank, ties = {} }
         if pick then
             cell.id, cell.suffix = pick.id, pick.suffix
+            cell.raidEstimate = pick.raidEstimate
+            cell.raidMeasured = pick.raidMeasured
+            cell.raidTie = pick.raidTie
             cell.option = pick.option
             cell.bisContext = pick.bisContext
             if pick.option or (rank == 1 and not (picks.best[2] and picks.best[2].option)) then
@@ -500,10 +566,11 @@ function Rows.Enchants(state)
     local function Allowed(id)
         return PassesReputation({ reputation = ns.Reputation.EnchantRequirement(id) }, state.reputation)
     end
-    local function Add(id, key, best, unranked)
+    local function Add(id, key, best, unranked, healingChoice)
         local enchant = ns.Enchants.Info(id)
         if enchant then
             rows[#rows + 1] = { kind = "enchant", key = key, bis = best, unranked = unranked, enchant = enchant,
+                healingChoice = healingChoice or nil,
                 reputation = ns.Reputation.EnchantRequirement(id) }
         end
     end
@@ -511,7 +578,7 @@ function Rows.Enchants(state)
         if not state.slot or ns.Enchants.SlotOf(group.key) == state.slot then
             for index, id in ipairs(group.ids) do
                 if index > 1 and not withAlts then break end
-                Add(id, group.key, index == 1)
+                Add(id, group.key, index == 1, false, index == 1 and group.healingChoice)
             end
             for _, id in ipairs(group.unranked) do Add(id, group.key, false, true) end
         end

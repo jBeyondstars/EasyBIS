@@ -20,10 +20,8 @@ The Easy BIS window: the best gear of a spec, slot by slot.
   bottom   Items / Enchants / Character / Consumables / Reputations, "Add an item" (UI\AddItem.lua),
            the alternatives switch and the options menu. The data credit sits below this row. The grip
            in the corner changes the window's height.
-  side     two tabs down the right edge, as the game's professions have them: the lists (all of the above),
-           and the dungeons, which dungeons hold the spec's best picks (UI\Dungeons.lua). The dungeons take
-           the whole middle and follow the spec, the list, the phase and the alternatives switch; the tabs
-           of the bottom are the lists' and go while the dungeons show.
+  side     gear lists, dungeons and raids. The instance pages share the view in UI\Dungeons.lua, using
+           the selected specialization, tracked lists, phase and alternatives. Raids group drops by encounter.
 
 The class and spec start from the player's talents and last for the session.
 The list mode and phase are remembered per character. Tooltips follow the
@@ -39,6 +37,7 @@ Shift-click links the item in chat.
   Browser.ShowSlot(slot)          the Items tab, on that slot alone
   Browser.ShowSource(category)    the Items tab, on what comes from that kind of source
   Browser.ShowDungeons()          the dungeons
+  Browser.ShowRaids()             the raids
   Browser.Font(name, base, size)  a font object: one of the game's, at another size
   Browser.ShowReputation(factionID, artisan)   the Reputations tab, on that faction
   Browser.EnchantTooltip(owner, enchant, requirement)   an enchant's tooltip beside the window; the caller shows it
@@ -135,10 +134,13 @@ local function QualityHex(quality)
     return hex
 end
 
--- "BIS", "Tied", "-12%", "Added", "Estimated" (placed, no score of its own); an enchant has no score, so its alternatives read "Alt". A consumable is
--- the best of its category and nothing more, so it never reads "BIS".
+-- "BiS", "Tied", "-12%", "Added", "Estimated" (placed, no score of its own); an enchant has no score, so its alternatives read "Alt". A consumable is
+-- the best of its category and nothing more, so it never reads "BiS".
 local function RankText(row)
+    if row.healingChoice then return GOLD_TEXT .. ns.Ladders.HealingLabel(row.healingChoice) .. "|r" end
     if row.choiceLabel then return row.choiceLabel end
+    local raidRank = ns.Ladders.RaidRank(row, row.bis)
+    if raidRank then return (row.bis and GOLD_TEXT or GREY_TEXT) .. raidRank .. "|r" end
     if row.kind == "consumable" and row.key == "set" then return "" end
     if row.bisContext then
         return GOLD_TEXT .. ns.Ladders.BisLabel(row.bisContext) .. "|r"
@@ -619,10 +621,27 @@ local function ItemTooltip(owner, data, side)
     local where = ns.Sources.CategoryName(source.category) .. (line ~= "" and (" - " .. line) or "")
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L.TIP_SOURCE:format(where), 1, 0.82, 0, true)
-    if source.vendor then
-        GameTooltip:AddLine(ns.Sources.CategoryName("vendor") .. " - " .. ns.Sources.Line(source.vendor), 1, 0.82, 0, true)
-        local remark = ns.Sources.OriginRemark(source.vendor.origin)
+    if data.raidEstimate then GameTooltip:AddLine(L.RAID_ESTIMATE_NOTE, 1, 0.82, 0, true) end
+    if data.raidMeasured then GameTooltip:AddLine(data.raidTie and L.RAID_TIE_NOTE or L.RAID_MEASURED_NOTE, 1, 0.82, 0, true) end
+    if data.healingChoice then
+        GameTooltip:AddLine(ns.Ladders.HealingNote(data.healingChoice), 1, 0.82, 0, true)
+        if data.healingPartner then
+            GameTooltip:AddLine(L.HEAL_PARTNER:format(ns.Items.Name(data.healingPartner)), 1, 0.82, 0, true)
+        end
+    elseif data.enchantNote then
+        GameTooltip:AddLine(data.enchantNote, 1, 0.82, 0, true)
+    end
+    if data.suffix and source.percent and source.percent ~= "" then
+        GameTooltip:AddLine(L.TIP_SUFFIX_DROP, MUTED[1], MUTED[2], MUTED[3], true)
+    end
+    local function OtherSource(other)
+        GameTooltip:AddLine(ns.Sources.CategoryName(other.category) .. " - " .. ns.Sources.Line(other), 1, 0.82, 0, true)
+        local remark = ns.Sources.OriginRemark(other.origin)
         if remark then GameTooltip:AddLine(remark, MUTED[1], MUTED[2], MUTED[3], true) end
+    end
+    if data.primarySource then OtherSource(data.primarySource) end
+    for _, other in ipairs((data.primarySource or source).alternatives or {}) do
+        if other ~= source then OtherSource(other) end
     end
     if data.bisContext then
         GameTooltip:AddLine(data.bisContext == "set" and L.TIP_BIS_SET or L.TIP_BIS_STANDALONE, 1, 0.82, 0, true)
@@ -700,14 +719,21 @@ function Browser.ScoreInfo(class, spec, list)
         if route.manaBetweenPacks == "full" then group = group .. " " .. L.AOE_ROUTE_MANA end
         return { L.AOE_SCORE, L.AOE_FIGHT:format(aoe.targets, aoe.level, aoe.seconds), L.AOE_ROUTE_FIGHT, group }
     end
+    local lines
     if ns.Ladders.Measured(class, spec, list) then
-        return { L.SCORE_INFO_SIM, L.SCORE_INFO_FIGHT, L.SCORE_INFO_GAP_SIM }
-    end
-    if class == "HUNTER" and ns.Index.SpecName(class, spec) == "Survival (Ranged)" then
+        lines = { L.SCORE_INFO_SIM, L.SCORE_INFO_FIGHT, L.SCORE_INFO_GAP_SIM }
+    elseif class == "HUNTER" and ns.Index.SpecName(class, spec) == "Survival (Ranged)" then
         local description = list == "pvp" and L.SCORE_INFO_SURVIVAL_RANGED_PVP or L.SCORE_INFO_SURVIVAL_RANGED
-        return { description, L.SCORE_INFO_GAP }
+        lines = { description, L.SCORE_INFO_GAP }
+    else
+        lines = { L.SCORE_INFO_WEIGHTS, L.SCORE_INFO_GAP }
     end
-    return { L.SCORE_INFO_WEIGHTS, L.SCORE_INFO_GAP }
+    if list == "pve" and ns:Phase() == 1 then
+        local data = ns.Ladders.Decode(class)
+        local profile = data and data.specs[spec]
+        if profile and profile.role:find("DPS", 1, true) then lines[#lines + 1] = L.SCORE_INFO_RAID_DPS end
+    end
+    return lines
 end
 
 local function ScoreTooltip(owner)
@@ -792,9 +818,18 @@ end
 local function RowClick(row)
     local data = row.data
     if not data then return end
-    local id = ((data.kind == "item" or data.kind == "consumable") and data.id)
-        or (data.kind == "enchant" and data.enchant.kind == "item" and data.enchant.number)
-    if ModifiedClick(id, data.suffix) then return end
+    if data.kind == "enchant" then
+        local enchant = data.enchant
+        if enchant.kind == "item" then
+            ModifiedClick(enchant.number)
+        elseif IsModifiedClick("CHATLINK") then
+            local getLink = (C_Spell and C_Spell.GetSpellLink) or GetSpellLink
+            local link = getLink and getLink(enchant.number)
+            if link then HandleModifiedItemClick(link) end
+        end
+        return
+    end
+    if ModifiedClick(data.id, data.suffix) then return end
     if data.versionKey then
         expandedVersions[data.versionKey] = not expandedVersions[data.versionKey] or nil
         Refresh()
@@ -819,9 +854,16 @@ local function CreateRow(parent)
     row.zoneBack:SetAllPoints()
     row.zoneBack:SetColorTexture(0.20, 0.55, 0.85, 0.14)
     row.zoneBack:Hide()
+    row.statusBack = row:CreateTexture(nil, "BACKGROUND")
+    row.statusBack:SetAllPoints()
+    row.statusBack:SetColorTexture(0.13, 0.65, 0.28, 0.26)
 
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetPoint("LEFT", 4, 0)
+    row.statusMark = row:CreateTexture(nil, "OVERLAY")
+    row.statusMark:SetSize(17, 17)
+    row.statusMark:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -3, 3)
+    row.statusMark:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
     row.zoneMark = row:CreateTexture(nil, "OVERLAY")
     row.zoneMark:SetSize(14, 14)
     row.zoneMark:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 3, -3)
@@ -1014,7 +1056,7 @@ end
 -- The bar and the words after it. An enchant has no score: its best one gets a full bar, the others none.
 local function ShowRank(row, data)
     local ratio = data.ratio
-    if data.kind == "enchant" then ratio = data.bis and 1 or nil end
+    if data.kind == "enchant" then ratio = data.bis and not data.healingChoice and 1 or nil end
     local hasBar = ratio ~= nil and not data.bisContext
     row.barBack:SetShown(hasBar)
     row.bar:SetShown(hasBar)
@@ -1062,6 +1104,44 @@ local function OnOneLine(data)
     return (data.kind == "item" or data.kind == "consumable") and ns:GetOption("compact")
 end
 
+local ENCHANT_SLOTS = {
+    [1] = "head", [2] = "neck", [3] = "shoulder", [5] = "chest", [7] = "legs", [8] = "feet",
+    [9] = "wrist", [10] = "hands", [15] = "back", [16] = "main", [17] = "off", [18] = "ranged",
+}
+
+local function MarkEquipped(rows)
+    if not GetInventoryItemLink then return end
+    local items, enchants = {}, {}
+    local getInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    for slot = 1, (INVSLOT_LAST_EQUIPPED or 19) do
+        local link = GetInventoryItemLink("player", slot)
+        if type(link) == "string" and not (issecretvalue and issecretvalue(link)) then
+            local id = tonumber(link:match("item:(%d+)"))
+            if id then
+                items[id] = items[id] or {}
+                items[id][ns.Items.SuffixOf(link) or 0] = true
+                local effect = tonumber(link:match("item:%d+:(%d+)"))
+                if effect and effect > 0 and ENCHANT_SLOTS[slot] then
+                    local loc = getInstant and select(4, getInstant(id))
+                    local key = ns.Enchants.KeyOf(ENCHANT_SLOTS[slot], id, loc == "INVTYPE_2HWEAPON")
+                    if key then
+                        enchants[key] = enchants[key] or {}
+                        enchants[key][effect] = true
+                    end
+                end
+            end
+        end
+    end
+    for _, row in ipairs(rows) do
+        if row.kind == "item" then
+            local rolls = items[row.id]
+            row.equipped = rolls and (not row.suffix or rolls[row.suffix])
+        elseif row.kind == "enchant" then
+            row.equipped = enchants[row.key] and enchants[row.key][row.enchant.effectId]
+        end
+    end
+end
+
 local function FillRow(row, data)
     row.data = data
     local header, note = data.kind == "header", data.kind == "note"
@@ -1085,8 +1165,14 @@ local function FillRow(row, data)
     row.detail:SetShown(not plain)
     row.remove:SetShown(data.custom == true)
     local zoned = data.kind == "consumable" and data.consumable.zone ~= nil
-    row.zoneBack:SetShown(zoned)
     row.zoneMark:SetShown(zoned)
+    local getCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+    local inBags = data.kind == "consumable" and state.consumableView == "set"
+        and ns:GetOption("inMyBags") and getCount and (getCount(data.id, false) or 0) > 0
+    local highlighted = inBags or data.equipped
+    row.statusMark:SetShown(highlighted)
+    row.statusBack:SetShown(highlighted)
+    row.zoneBack:SetShown(zoned and not inBags)
     row.line:SetShown(not note)
     row:EnableMouse(not plain)   -- a header or a note neither lights up nor has a tooltip
     if plain then
@@ -1500,12 +1586,19 @@ local function Build()
         function(value) ns:SetOption("availableNow", value) end,
         function() return L.TIP_AVAILABLE_NOW:format(ns.RankCap()) end)
     window.available:SetPoint("TOPRIGHT", window, "TOPRIGHT", -34, -1)
+    window.highlightEquipped = Widgets.Check(window, L.HIGHLIGHT_EQUIPPED,
+        function() return ns:GetOption("highlightEquipped") end,
+        function(value) ns:SetOption("highlightEquipped", value) end)
+    window.highlightEquipped:SetPoint("TOPLEFT", window, "TOPLEFT", 64, -1)
     -- The window's border is drawn at frame level 500 and its title at 510, over the window's own children:
     -- below them, the border's title bar hides the box.
     local over = window.TitleContainer or window.NineSlice
-    if over then window.available:SetFrameLevel(over:GetFrameLevel() + 1) end
+    if over then
+        window.available:SetFrameLevel(over:GetFrameLevel() + 1)
+        window.highlightEquipped:SetFrameLevel(over:GetFrameLevel() + 1)
+    end
 
-    -- On every tab and on the dungeons, where the list used to start
+    -- On every page, where the list used to start
     if NOTICE then
         window.notice = CreateNotice(window, L[NOTICE])
         window.notice:SetPoint("TOPLEFT", 8, -FILTERS)
@@ -1526,6 +1619,9 @@ local function Build()
         { value = "set", text = L.CONS_set }, { value = "categories", text = L.CONS_BY_CATEGORY },
     }, function() return state.consumableView end, Choose("consumableView"))
     window.consumableView:SetPoint("TOPLEFT", inset, "TOPLEFT", 8, -5)
+    window.inMyBags = Widgets.Check(inset, L.CONS_IN_MY_BAGS, function() return ns:GetOption("inMyBags") end,
+        function(value) ns:SetOption("inMyBags", value) end)
+    window.inMyBags:SetPoint("LEFT", window.consumableView, "RIGHT", 12, 0)
     window.scenario = Widgets.Segmented(inset, SCENARIOS,
         function() return ItemList(state.list) end,
         function(value)
@@ -1612,18 +1708,19 @@ local function Build()
     window.tabs:Layout(nil, 10)
     window.tabs:SetPoint("BOTTOMLEFT", 10, FOOTER_BUTTON_BOTTOM)
 
-    -- Down the right edge: the lists, and the dungeons
+    -- Pages down the right edge
     window.pages = Widgets.SideTabs(window,
         {
             { value = "lists", text = L.PAGE_LISTS, icon = ns.ICON },
             { value = "dungeons", text = L.TAB_DUNGEONS, icon = DUNGEON_ICON },
+            { value = "raids", text = L.TAB_RAIDS, icon = ns.Sources.Icon("raid") },
         },
         function() return state.page end,
         function(value)
             state.page = value
             Refresh()
         end)
-    Widgets.MarkNew(window.pages.buttons[2], L.TAB_NEW)
+    Widgets.MarkNew(window.pages.buttons[3], L.TAB_NEW)
     if window.SetClampRectInsets then window:SetClampRectInsets(0, Widgets.SIDE_ROOM, 0, 0) end   -- they stay on the screen
 
     window.options = Widgets.MenuButton(window, L.OPTIONS, 88)
@@ -1658,10 +1755,14 @@ local function Build()
     window:SetScript("OnShow", function(self) self:RegisterEvent("GET_ITEM_INFO_RECEIVED") end)
     window:SetScript("OnHide", function(self)
         self:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+        self:UnregisterEvent("BAG_UPDATE_DELAYED")
+        self:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
+        self:UnregisterEvent("UNIT_INVENTORY_CHANGED")
         ns.AddItem.Close()
         ns.GearDialog.Close()
     end)
-    window:SetScript("OnEvent", function(self)
+    window:SetScript("OnEvent", function(self, event, unit)
+        if event == "UNIT_INVENTORY_CHANGED" and unit ~= "player" then return end
         if self.refreshQueued then return end
         self.refreshQueued = true
         C_Timer.After(0.3, function()
@@ -1674,9 +1775,8 @@ end
 Refresh = function()
     if not window or not window:IsShown() then return end
     ShowTitle(window)
-    -- the dungeons take the place of the lists: none of the lists' tabs is open then
-    local dungeons = state.page == "dungeons"
-    local tab = not dungeons and state.tab or nil
+    local instances = state.page == "dungeons" or state.page == "raids"
+    local tab = not instances and state.tab or nil
     local items, character, consumables = tab == "items", tab == "character", tab == "consumables"
     local sets = consumables and ns.data.consumableSets
     local hasSets = sets and sets[state.class] ~= nil
@@ -1717,6 +1817,16 @@ Refresh = function()
         rows = ns.Rows.Enchants(state)
     end
     window.facets = facets
+    window.highlightEquipped:SetShown(items or enchants)
+    if items or enchants then window.highlightEquipped:Refresh() end
+    if (items or enchants) and ns:GetOption("highlightEquipped") then
+        MarkEquipped(rows)
+        window:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+        window:RegisterEvent("UNIT_INVENTORY_CHANGED")
+    else
+        window:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
+        window:UnregisterEvent("UNIT_INVENTORY_CHANGED")
+    end
 
     window.spec:Refresh()
     window.phase:Set(ns.PhaseName(ns.Phase()), false)
@@ -1733,17 +1843,24 @@ Refresh = function()
         state.reputation ~= nil)
     -- The two lists do not apply to enchants. Where an item comes from and adding one by hand belong to
     -- the list of items. The character sheet and the reputations have every slot and no alternative: only
-    -- the spec, the list and the phase apply to them. The dungeons have every slot too, and the alternatives
+    -- the spec, the list and the phase apply to them. The instance pages have every slot too, and the alternatives
     -- when asked for.
     local listed = items or enchants or consumables
-    window.listLabel:SetShown(not enchants and not dungeons)
-    window.list:SetShown(not enchants and not dungeons)
+    window.listLabel:SetShown(not enchants and not instances)
+    window.list:SetShown(not enchants and not instances)
     local showScenario = items and state.list == "pve"
     window.newList:SetShown(showScenario)
     window.import:SetShown(gear ~= nil)
     window.scenario:SetShown(showScenario)
     if showScenario then LayoutScenarios(state.itemList) end
     window.consumableView:SetShown(hasSets)
+    window.inMyBags:SetShown(showSet)
+    if showSet then window.inMyBags:Refresh() end
+    if showSet and ns:GetOption("inMyBags") then
+        window:RegisterEvent("BAG_UPDATE_DELAYED")
+    else
+        window:UnregisterEvent("BAG_UPDATE_DELAYED")
+    end
     if hasSets then window.consumableView:Refresh() end
     local views = showScenario and window.scenario or hasSets and window.consumableView
     if window.scroll.views ~= views then
@@ -1768,10 +1885,10 @@ Refresh = function()
         end
     end
     window.add:SetShown(items and not aoe)
-    window.alts:SetShown((listed or dungeons) and not gear and not showSet)
+    window.alts:SetShown((listed or instances) and not gear and not showSet)
     local unmeasuredSlot = aoe and state.slot and not ns.Rows.AoeList(state.class, state.spec)[state.slot]
     window.empty:SetText(gear and not next(gear.slots) and L.GEAR_EMPTY or unmeasuredSlot and L.AOE_NO_SLOT or L.NO_ROWS)
-    window.tabs:SetShown(not dungeons)
+    window.tabs:SetShown(not instances)
 
     window.list:Refresh()
     window.tabs:Refresh()
@@ -1793,7 +1910,7 @@ Refresh = function()
     else
         ns.ReputationView.Hide()
     end
-    if dungeons then
+    if instances then
         if not window.dungeons then window.dungeons = ns.DungeonView.Create(window.inset) end
         ns.DungeonView.Update(state)
     else
@@ -1804,7 +1921,7 @@ end
 
 local function ShowRankedItems(slot, source, list)
     ns.char.gearList = ns.Custom.GearList(state.class, state.spec, list) and list or nil
-    -- A link from the character sheet or dungeon rankings opens its matching list.
+    -- A link from the character sheet, dungeons or raids opens its matching list.
     if list then state.list = list == "pvp" and "pvp" or "pve" end
     if state.list == "pve" then ns.char.aoe, ns.char.weave = list == "aoe", list == "weave" end
     state.page, state.tab, state.slot, state.source, state.zone, state.reputation = "lists", "items", slot, source, nil, nil
@@ -1827,6 +1944,11 @@ end
 
 function Browser.ShowDungeons()
     state.page = "dungeons"
+    Refresh()
+end
+
+function Browser.ShowRaids()
+    state.page = "raids"
     Refresh()
 end
 

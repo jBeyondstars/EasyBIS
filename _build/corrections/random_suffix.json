@@ -1,0 +1,6 @@
+{
+ "about": "Tearfall Bracers of Shadow Wrath, verified from the 2026-12-08 Forever client tooltip: 35 armor, 11 Shadow Resistance and up to 22 Shadow spell damage. Only the spell damage is supplied by this roll.",
+ "items": {
+  "13409": {"name": "Tearfall Bracers", "date": "2026-12-08", "quality": 3, "req": 52, "slot": "INVTYPE_WRIST", "class": 4, "subclass": 1, "binding": 1, "unique": false, "stats": {"armor": 35, "54": 11}, "dps": 0, "suffixes": {"13062": {"88": 22}}}
+ }
+}

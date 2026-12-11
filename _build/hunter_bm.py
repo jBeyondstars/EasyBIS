@@ -33,11 +33,12 @@ def contextual_ladder(entries, slot, weights):
     return rank_contexts(entries, slot, weights, read().get("slots", {}))
 
 
-def rank_contexts(entries, slot, weights, slots):
+def rank_contexts(entries, slot, weights, slots, measured_suffixes=None):
     """Score each concrete faction item on its reference gear, with a companion when supplied."""
     tables = slots.get(slot)
     if not tables:
         return entries
+    measured_suffixes = measured_suffixes or {}
     contexts = {}
     for key, records in sorted(tables.items()):
         side, _, companion = key.partition(":")
@@ -58,7 +59,8 @@ def rank_contexts(entries, slot, weights, slots):
             # A known but unmeasurable candidate is an unscored alternative.
             # Its archived score can belong to a different hit or weapon context.
             gain, _, _, model = result
-            partial = model != "measured" or entry.random
+            exact_roll = entry.suffix is not None and measured_suffixes.get(actual) == entry.suffix
+            partial = model != "measured" or (entry.random and not exact_roll)
             if model in {"assumed_proc", "unverified_proc_rate"}:
                 gain = None
             score = simulated.rounded(gain) if gain is not None else 0.0

@@ -103,7 +103,9 @@ local function Links(picks, rank)
     local links = {}
     for _, pick in ipairs(picks) do
         local link = ns.Items.Link(pick.id, pick.suffix)
-        local label = ns.Ladders.BisLabel(pick.bisContext) or pick.option and pick.option.label or rank
+        if pick.raidEstimate then link = link .. " (" .. L.RANK_PLACED .. ")" end
+        local label = (pick.raidTie and L.RANK_BIS_RAID_TIE) or ns.Ladders.HealingLabel(pick.healingChoice) or ns.Ladders.BisLabel(pick.bisContext)
+            or pick.option and pick.option.label or rank
         links[#links + 1] = label and (label .. " " .. link) or link
     end
     return table.concat(links, " ")
@@ -136,7 +138,12 @@ local function ListCommand(rest)
     for _, slot in ipairs(ns.SLOTS) do
         local picks = slots[slot]
         local text
-        if picks.standalone then
+        if picks.healingBest then
+            text = picks.healingBest[1] and Links(picks.healingBest) or slot == "off" and slots.twoHand and L.LIST_TWO_HAND
+                or L.LIST_EMPTY
+        elseif picks.raidPeers then
+            text = Links(picks.best) .. "  " .. Links(picks.raidPeers)
+        elseif picks.standalone then
             text = Links({ picks.best[1], picks.standalone })
         elseif picks.coBest then
             text = Links(picks.best, L.RANK_BIS) .. "  " .. Links({ picks.coBest }, L.RANK_TIE)
@@ -152,14 +159,15 @@ local function ListCommand(rest)
         -- the alternatives, then the weapons of the other style
         local alts = ns.Ladders.DisplayAlts(picks, true)
         local shown = picks.standalone or picks.coBest
-        if shown then
+        if shown or picks.raidPeers then
             local others = {}
-            for _, pick in ipairs(alts) do if pick ~= shown then others[#others + 1] = pick end end
+            for _, pick in ipairs(alts) do if pick ~= shown and not pick.equivalentTo then others[#others + 1] = pick end end
             alts = others
         end
         local alternatives = Links(alts, picks.options and L.RANK_ALT)
-        if picks.other[1] then
-            alternatives = (alternatives ~= "" and alternatives .. " " or "") .. Links(picks.other)
+        local other = ns.Ladders.OtherPicks(picks)
+        if other[1] then
+            alternatives = (alternatives ~= "" and alternatives .. " " or "") .. Links(other)
         end
         if alternatives ~= "" then
             text = text .. "  " .. (picks.options and "" or ("|cffc0c0c0" .. L.RANK_ALT .. "|r ")) .. alternatives

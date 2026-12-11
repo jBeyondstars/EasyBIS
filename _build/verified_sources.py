@@ -56,6 +56,18 @@ def add_reputations(db, reading: dict) -> dict:
     """Fill the standing requirement for the verified quartermaster purchases."""
     items, vendors = dict(reading.get("items", {})), dict(reading.get("vendors", {}))
     for item_id, record in getattr(db, "verified_sources", {}).items():
+        # Keep each faction's standing, and use its observed vendor and gold price.
+        offers = {s[3]: (int(s[1]), int(s[2])) for s in record["sources"]
+                  if s[0] == "V" and s[3] in ("a", "h") and s[2].isdigit()}
+        if offers and item_id in items:
+            updated = []
+            for row in items[item_id]:
+                if row["kind"] == "w" and row["side"] in offers:
+                    vendor, price = offers[row["side"]]
+                    vendors.setdefault(vendor, db.vendors[vendor])
+                    row = {**row, "vendor": vendor, "price": price}
+                updated.append(row)
+            items[item_id] = updated
         if "reputation" not in record or any(row["kind"] == "w" for row in items.get(item_id, ())):
             continue
         faction, standing = record["reputation"]

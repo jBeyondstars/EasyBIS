@@ -22,9 +22,9 @@ class AoeTooltipTest(unittest.TestCase):
         }""")
         ns.Index.Reset()
         self.assertEqual(len(game.lines(910001)), 2)
-        self.assertTrue(all(right == "BIS AoE/Dung" for _, right in game.lines(910001)))
-        self.assertIn(("<classicon-mage> Mage Frost", "BIS AoE/Dung"), game.tooltip(910001))
-        self.assertEqual(game.lines(910002)[0][1], "BIS AoE/Dung")  # best of both slots
+        self.assertTrue(all(right == "BiS AoE/Dung" for _, right in game.lines(910001)))
+        self.assertIn(("<classicon-mage> Mage Frost", "BiS AoE/Dung"), game.tooltip(910001))
+        self.assertEqual(game.lines(910002)[0][1], "BiS AoE/Dung")  # best of both slots
         self.assertEqual(game.lines(910003)[0][1], "Alt 3 AoE/Dung")
         self.assertEqual(game.lines(910004), [])
         ns.SetAlternatives(ns, 3)
@@ -32,7 +32,7 @@ class AoeTooltipTest(unittest.TestCase):
         ns.SetOption(ns, "altTooltipRanks", False)
         self.assertEqual(game.lines(910004)[0][1], "Alt AoE/Dung")
         ns.SetOption(ns, "onlyMyClass", True)
-        self.assertEqual(game.lines(910001), [("<classicon-mage> Mage Frost", "BIS AoE/Dung")])
+        self.assertEqual(game.lines(910001), [("<classicon-mage> Mage Frost", "BiS AoE/Dung")])
         ns.SetOption(ns, "alternatives", False)
         self.assertEqual(game.lines(910004), [])
         self.assertTrue(game.lines(910001))
@@ -48,13 +48,14 @@ class AoeTooltipTest(unittest.TestCase):
     def test_raid_and_dungeon_labels_when_both_apply(self):
         game = Game(cls="SHAMAN")
         ns = game.ns
+        ns.SetPhase(ns, 1)
         helm = 252605
         ns.data.aoe.lists["SHAMAN:2:a"] = game.lua.eval("{head = {{252605}}}")
         ns.Index.Reset()
-        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BIS Raid · BIS AoE/Dung"),
+        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BiS Raid · BiS AoE/Dung"),
                       game.lines(helm))
         ns.SetListShown(ns, "aoe", False)
-        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BIS PvE"), game.lines(helm))
+        self.assertIn(("<classicon-shaman> Shaman Enhancement", "BiS PvE"), game.lines(helm))
 
 
 if __name__ == "__main__":

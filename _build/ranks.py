@@ -1,12 +1,13 @@
 """What a PvP rank buys in Forever, and the highest rank each week of a season allows.
 
-The ranks of a season are capped, and the cap rises every week (WEEKLY_CAPS). Blizzard says there is a
-weekly cap and does not publish it: the curve was read in the game's client before launch, and players
-saw its first values on their rank bar once the game was out (2,700 points the first week, 5,250 from the
-reset of 2026-11-10). The fifth week opened rank 9 (12,150 points, read on the PvP panel on 2026-12-03), a
-week before that curve did: from there the calendar counts one rank a week, which is a guess until each
-week is seen. It is only the fallback: the addon reads the week's cap on the game's PvP panel when the
-client gives it. The season began with the game; its second week starts at the first weekly reset.
+WEEKLY_CAPS follows the season calendar from the client data, as documented at
+https://wowhonor.com/guides/pvp-ranks/. North America reached rank 9 (12,150) in week six.
+An EU player reported about 5,250 during launch week:
+https://eu.forums.blizzard.com/en/wow/t/battleground-no-info-about-how-much-rank-points/640021.
+Europe reached rank 8 on November 25, rank 9 on December 2 and rank 11 (16,600) on December 9:
+https://us.forums.blizzard.com/en/wow/t/eu-max-pvp-rank-11-na-only-rank-9/2444683.
+The EU calendar projects the remaining steps one reset earlier. The client's PvP panel takes precedence.
+The season began with the game and its second week starts at the first weekly reset.
 
 What a rank buys is Blizzard's list (https://worldofwarcraft.blizzard.com/en-us/news/24303316). Forever's
 PvP gear is the Premier sets, sold for honor:
@@ -17,14 +18,15 @@ PvP gear is the Premier sets, sold for honor:
 The rank rewards of Classic ("Field Marshal's Headdress") are still in the game's files, and no vendor of
 Forever has been seen selling one, when the vendors of the same rank 14 weapons list the Premier ones.
 
-To maintain: when a new season opens, change SEASON_START, and WEEKLY_CAPS if its curve is another.
+To maintain: update SEASON_START and both fallback calendars when a new season opens.
 """
 from __future__ import annotations
 
 import pvp_insignia
 
 SEASON_START = 1793833200  # 2026-11-04 23:00 UTC: the game's launch
-WEEKLY_CAPS = (3, 5, 6, 7, 9, 10, 11, 12, 13, 14)  # the highest rank of each week; the last one stays
+WEEKLY_CAPS = (3, 5, 6, 7, 8, 9, 11, 12, 13, 14)  # the highest rank of each week; the last one stays
+WEEKLY_CAPS_EU = WEEKLY_CAPS[1:]
 
 NO_RANK = 0
 NOT_SOLD = 99  # above every rank: a list that follows the cap never shows it

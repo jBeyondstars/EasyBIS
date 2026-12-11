@@ -94,6 +94,7 @@ class ComparisonTest(unittest.TestCase):
         for locale in ("frFR", "enUS"):
             with self.subTest(locale=locale):
                 game = Game(locale=locale, cls="WARLOCK", saved="EasyBISDB = { altCount = 6 }")
+                game.ns.SetPhase(game.ns, 0)
                 state = game.lua.table_from({"class": "WARLOCK", "spec": 3, "list": "pve", "slot": "shoulder"})
                 rows, _ = game.ns.Rows.Items(state)
                 shoulders = {row.id: (row.gap, row.why) for row in rows.values() if row.id in (19059, 18681)}

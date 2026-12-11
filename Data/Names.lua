@@ -4602,6 +4602,11 @@ ns.data.names = [==[
 17047||Luminescent Amice
 17050|47|Chan's Imperial Robes
 17055|47|Changuk Smasher
+17064|60|Shard of the Scale
+17067|60|Ancient Cornerstone Grimoire
+17068|60|Deathbringer
+17075|60|Vis'kag the Bloodletter
+17078|60|Sapphiron Drape
 17111|60|Blazefury Medallion
 17183|1|Dented Buckler
 17184|1|Small Shield
@@ -4751,6 +4756,10 @@ ns.data.names = [==[
 18103|58|Band of Rumination
 18104|58|Feralsurge Girdle
 18168|60|Force Reactive Disk
+18202|60|Eskhandar's Left Claw
+18203|60|Eskhandar's Right Claw
+18204|60|Eskhandar's Pelt
+18205|60|Eskhandar's Collar
 18238|35|Shadowskin Gloves
 18263|60|Flarecore Wraps
 18282|60|Core Marksman Rifle
@@ -5013,6 +5022,7 @@ ns.data.names = [==[
 18760|57|Necromantic Band
 18761|57|Oblivion's Touch
 18762||Shard of the Green Flame
+18813|60|Ring of Binding
 18825|60|Grand Marshal's Aegis
 18826|60|High Warlord's Shield Wall
 18827|60|Grand Marshal's Handaxe
@@ -6231,6 +6241,9 @@ ns.data.names = [==[
 227187|60|Blood Guard's Dragonhide Gloves
 227198|60|Knight-Lieutenant's Dragonhide Gauntlets
 227935||Hammer of the Fallen Thane
+228162|60|Deceit
+228165|60|Dragonslayer's Javelin
+228166|60|Key to the Kingdom
 228175|55|Libram of Holy Alacrity
 228176|60|Totem of Thunder
 231569|60|General's Chain Grips
@@ -8352,9 +8365,213 @@ ns.data.names = [==[
 278019|1|Apology Ring
 278157|60|Premier Grand Marshal's Tome of Restoration
 278158|60|Premier Grand Marshal's Tome of Power
+278202|60|Dreampiercer
+278203|60|Moonwoven Leggings
+278204|60|Wildkeeper's Cord
+278205|60|Longwatch Handguards
+278206|60|Dreamcaller's Visage
+278207|60|Ironoak Breastplate
+278208|60|Seed of Eternity
+278209|60|Bandalar's Grasp
+278210|60|Moonwake Bands
+278211|60|Grovewalker Treads
+278212|60|Mantle of the Greatstag
+278213|60|Stormroot Bindings
+278214|60|Rootbreaker Boots
+278215|60|Drape of the Black Thorn
+278216|60|Bulwark of Lost Seasons
+278217|60|Wyr'raendor, the Rotcleaver
+278218|60|Rumination
+278219|60|Featherstorm Longbow
+278220|60|Stormwraith's Talon
+278221|60|Eventide Blade
+278224|60|Yjn'raathma, Sword of the Still Wind
+278226|60|Wand of Forgotten Wails
+278227|60|Dreadmire Hatchet
+278228|60|Halberd of Regret
+278229|60|Soulrip Staff
+278236|60|Robe of Withered Boughs
+278237|60|Mask of Festering Madness
+278238|60|Thornrot Treads
+278239|60|Grips of Fading Life
+278240|60|Rootbound Girdle
+278247|60|Hood of Twisted Renewal
+278248|60|Leggings of Forgotten Duty
+278250|60|Sporebloom Bracers
+278251|60|Blightbark Hauberk
+278253|60|Fallen Grove Sabatons
+278254|60|Footwraps of the Fallen Watch
+278255|60|Echoesworn Brigandine
+278256|60|Belt of Endless Marches
+278257|60|Spiritbound Wristguards
+278258|60|Greathelm of the Colossus
+278259|60|Phantom Commander Cloak
+278260|60|Wraithfang Knives
+278263|60|Spritewing Mantle
+278264|60|Vaelorian's Clutches
+278266|60|Legionstriders
+278267|60|Legguards of the Last Stand
+278268|60|Girdle of Living Granite
+278269|60|Basaltus' Seal
+278270|60|Decayer's Drape
+278271|60|Seed of Unreason
+278272|60|Belt of Restorative Gales
+278273|60|Roostkeeper's Visage
+278274|60|Summitrider Footpads
+278275|60|Cuirass of the Broken Oath
+278277|60|Huntmaster's Gauntlets
+278278|60|Libram of the Wild Sky
+278280|60|Tempestwing Circlet
+278294|60|Dusksong Dungarees
+278295|60|Girdle of Soothing Winds
+278296|60|Aerieguard Breastplate
+278297|60|Thundercrest Pauldrons
+278299|60|Robe of Veiled Stars
+278300|60|Astral Bindings
+278301|60|Phasewalkers
+278302|60|Crown of the Crescent Hunt
+278303|60|Shattering Star Girdle
+278304|60|Prism of Duality
+278305|60|Wand of Pale Light
+278306|60|Moonstep Slippers
+278307|60|Starshaper Vestments
+278308|60|Moonsplitter Cord
+278309|60|Starfall Leggings
+278310|60|Gauntlets of Lunar Resolve
+278311|60|Ring of Last Light
+278312|60|Frozen Shoulderpads
+278313|60|Cowl of Winter's Grace
+278314|60|Chain of the Dark Elder
+278315|60|Helm of the Unbreakable
+278316|60|Froststride Sabatons
+278317|60|Shroud of Vitality
+278318|60|Headdress of Enduring Faith
+278319|60|Leggings of the White Summit
+278320|60|Waistband of Ala'ro
+278389|60|Wildweave Pants
+278390|60|Godhunter Grips
+278394|60|Drake Root Pauldrons
+278395|60|Band of the Bound Wyrm
+278405|60|Despair's End
+278410|60|Spaulders of the King's Hunt
+278412|60|Cloak of the Unerring
+278413|60|Mirewoven Mitts
+278414|60|Miststalker Leggings
+278416|60|Belt of Faded Steps
+278417|60|Helm of the Murkwatch
+278418|60|Suffocating Gauntlets
+278419|60|Old Gloomlurker Eye
+278420|55|Robe of Unseen Whispers
+278421|60|Spaulders of Lost Paths
+278422|60|Gloomhide Chestguard
+278424|60|Girdle of the Drowned
+278425|60|Patient Terror Pauldrons
+278426|60|Gloomrunner's Ring
+278428|60|Cincture of Possession
+278429|60|Dreambound Husk
+278430|60|Rothide Handguards
+278431|60|Pauldrons of the Hollow God
+278432|60|Helm of the Empty Vessel
+278433|60|Loop of Lingering Echoes
+278434|60|Specterskin Bracers
+278435|60|Bands of the Abyss
+278436|60|Leggings of Borrowed Flesh
+278438|60|Soulwake Gauntlets
+278439|60|Monolith Sabatons
+278440|60|Totem of The Undergrove
+278441|60|Dreamless Sky Epaulets
+278442|60|Sunken Spaulders
+278443|60|Leggings of Ancient Council
+278445|60|Vambraces of Bound Spirit
+278449|60|Tunic of the Restless
+278450|60|Phantomspeaker Mask
+278451|60|Crown of Vigilance
+278453|60|Whisperchain Amulet
+278455|60|Footwraps of Serenity
+278456|60|Rootbinder's Boots
+278461|60|Secare'alas, Edge of Shattering Skies
+278463|60|Shriekstep Slippers
+278464|60|Gloves of Bitter Service
 278468|60|Premier Grand Marshal's Barricade
 278469|60|Premier High Warlord's Barricade
+278473|60|Sky-Shorn Bracers
+278474|60|Legplates of Mourning
+278475|60|Gorget of Remorse
+278477|60|Sorlandris, Branch of a Thousand Shapes
+278480|60|Foreststalker Treads
+278496|60|Starbreaker Gauntlets
+278500|60|Convergence Plate
+278503|60|Boots of Hidden Tracks
+278504|60|Gharalis' Nightmare
+278508|60|Last Seer's Handwraps
+278509|60|Vest of the Lightless Sky
+278510|60|Thunderwake Handguards
+278511|60|Kaldorei Resistance Leggings
+278513|60|Belt of Fallen Kingdoms
+278514|60|Shroud of Bygone Thrones
+278519|60|Votive Ring
+278520|60|Moonscribe Trousers
+278524|60|Moon Guard Warhelm
+278526|60|Pauldrons of Zin-Azshari
+278538|60|Oath of Elune
+278539|60|Astral Veil
+278541|60|Vest of Unshackled Beasts
+278542|60|Dreamsap Wristguards
+278545|60|Dawnbloom Bracers
+278546|60|Shockseed Amulet
+278547|60|Nighthunt Signet
+278548|60|Sash of the Broodmother
+278549|60|Bracers of Royal Authority
+278550|60|Regent's Veil
+278551|60|Matron's Call
+278552|60|Grips of Influence
+278553|60|Prestor's Stride
+278555|60|Deepscar Knucklebreaker
 278567||Stromgarde Hood
+278607|60|Auroral Epaulets
+278611|60|Legguards of Bitter Cold
+278614|60|Strataspike
+278615|60|Crown of the Hollow Queen
+278616|60|Winterhide Cinch
+278656|60|Snowrunners
+278657|60|Deepwell Armguards
+278658|60|Crystalline Rampart
+278659|60|Webwoven Sash
+278660|60|Twin Fang Mantle
+278661|60|Hexcalibur
+278662|60|Garb of Endless Gleam
+278663|60|Cabochon-Stitched Leggings
+278664|60|Gallowsbough
+278666|60|Crystalstring Hornbow
+278668|60|The Tangleclaw
+278669|60|Blackmaw Chopper
+278914|60|Crystalheart Skullcap
+278918|60|Gemcutter's Grips
+278919|60|Pulsewalker Boots
+278920|60|Talusguard Legplates
+278921|60|Ring of Violet Diamonds
+278927|60|Purified Loop
+278928|60|Manaflow Bracers
+278929|60|Moonmist Mask
+278930|60|Stillwater Striders
+278931|60|Breastplate of the Drowned Moon
+278932|60|Undertow Legplates
+278933|60|Riptide Pendant
+278934|60|Dreadspun Legwraps
+278935|60|Scarletfang Vest
+278936|60|Mask of the Dreadmother
+278938|60|Venomclasp Gauntlets
+278939|60|The Hanging Thread
+278942|60|Gravesilk Mantle
+278947|60|Hands of the Ancestors
+278958|60|Greatbear Legguards
+278959|60|Skyhowl Spaulder
+278960|60|Crown of the Blackmaw
+278961|60|Earthshaker Sabatons
+278962|60|Omenfur Pelt
+278963|60|Totem of Elders
+278992|60|Barrow Bastion
+279047|60|Black Court Bindings
 279246|60|Torch of Light
 279247|60|Steadfast Libram
 279248|60|Libram of Infusion
@@ -8388,6 +8605,24 @@ ns.data.names = [==[
 279473|1|Makeshift Belt
 279474|1|Dustwallow Dirk
 279480|1|Bigger Rock on Bigger Stick
+279484|60|Shawl of the Seventh Vision
+279485|60|Gloves of Unbound Thought
+279486|60|Dynastic Breastplate
+279489|60|Starcaller Cord
+279491|60|Stagspeaker Sash
+279492|60|Boots of Gentle Rain
+279493|60|Chillhowl's Dominion
+279494|60|Vambraces of Echoing Stone
+279496|60|Broodweaver's Sabatons
+279497|60|Warbelt of the Wildlord
+279511|60|Rootsilk Cuffs
+279512|60|Ring of Feral Hunger
+279513|57|Dream's Divide
+279514|60|Springtide Sash
+279515|60|Howling Peak Helm
+279516|60|Overgrowth Leggings
+279517|60|Frost Giant Belt
+279518|60|Nordrassil's Ward
 279824|1|Kor'kron Battle Gauntlets
 279825|1|Theramore Defender's Gauntlets
 279826|1|Marshdweller's Pants
@@ -8518,12 +8753,86 @@ ns.data.names = [==[
 280086|52|Octofinger Gauntlets
 280095||Cryptwalker Bracers
 280096||Tomb Robber's Gloves
+280206|60|Abysswalker Greathammer
+280213|60|Darkened Apotheosis Signet
 280304|1|Invisible Dagger
+280450|60|Manaflare Robes
+280452|60|Manaflare Boots
+280454|60|Manaflare Mantle
+280455|60|Manaflare Crown
 280604|1|Rage of the Storm
 280605|1|Tidebringer's Claw
 280607|1|Lightning's Grasp
 280696|1|Elementalist's Guard
 280805|1|Serrated Raptor Claw
+280876|60|Grimstitch Spaulders
+280877|60|Grimstitch Mask
+280878|60|Grimstitch Boots
+280879|60|Grimstitch Chestpiece
+280882|60|Demonheart Spaulders
+280883|60|Demonheart Robes
+280887|60|Demonheart Skullcap
+280889|60|Demonheart Boots
+280894|60|Wildstalker's Greaves
+280896|60|Wildstalker's Breastplate
+280897|60|Wildstalker's Spaulders
+280898|60|Wildstalker's Helm
+280900|60|Greaves of Glory
+280902|60|Breastplate of Glory
+280903|60|Shoulders of Glory
+280904|60|Helm of Glory
+280906|60|Sabatons of Glory
+280908|60|Chestguard of Glory
+280909|60|Pauldrons of Glory
+280910|60|Greathelm of Glory
+280912|60|Robes of Conviction
+280914|60|Boots of Conviction
+280917|60|Pauldrons of Conviction
+280918|60|Halo of Conviction
+280919|60|Garb of Conviction
+280921|60|Treads of Conviction
+280923|60|Mantle of Conviction
+280924|60|Crown of Conviction
+280926|60|Justice Greaves
+280928|60|Justice Breastplate
+280929|60|Justice Spaulders
+280930|60|Justice Crown
+280932|60|Justice Treads
+280934|60|Justice Tunic
+280935|60|Justice Epaulets
+280936|60|Justice Headpiece
+280937|60|Justice Greathelm
+280939|60|Justice Sabatons
+280941|60|Justice Chestguard
+280942|60|Justice Pauldrons
+280944|60|Spiritcaller Epaulets
+280945|60|Spiritcaller Greaves
+280950|60|Spiritcaller Breastplate
+280951|60|Spiritcaller Helmet
+280953|60|Spiritcaller Treads
+280955|60|Spiritcaller Armor
+280956|60|Spiritcaller Spaulders
+280957|60|Spiritcaller Crown
+280959|60|Spiritcaller Boots
+280961|60|Spiritcaller Embrace
+280962|60|Spiritcaller Mantle
+280963|60|Spiritcaller Headdress
+280967|60|Grovekeeper Boots
+280974|60|Grovekeeper Chestguard
+280976|60|Grovekeeper Pauldrons
+280977|60|Grovekeeper Cover
+280986|60|Grovekeeper Headdress
+280987|60|Grovekeeper Spaulders
+280988|60|Grovekeeper Armor
+280990|60|Grovekeeper Treads
+280992|60|Grovekeeper Antlers
+280993|60|Grovekeeper Mantle
+280994|60|Grovekeeper Leathers
+280996|60|Grovekeeper Sandals
+280998|60|Grovekeeper Cowl
+280999|60|Grovekeeper Shoulderpads
+281000|60|Grovekeeper Vest
+281002|60|Grovekeeper Stompers
 281250||Forest Oracle's Cloak
 281251||Courier's Wristguards
 281252||Harpy Claw Ring
@@ -9001,3 +9310,238 @@ ns.data.names = [==[
 287076|1|Noggle's Razorblade
 290333||Berdun's Trusty Rifle
 ]==]
+
+-- Random suffixes by the bonus id of the item's link: English name
+ns.data.suffixes = {
+[12718]="of the Eagle",
+[12719]="of the Whale",
+[12720]="of the Owl",
+[12721]="of the Monkey",
+[12722]="of the Bear",
+[12723]="of the Gorilla",
+[12724]="of the Falcon",
+[12725]="of the Boar",
+[12726]="of the Wolf",
+[12727]="of the Tiger",
+[12728]="of Agility",
+[12729]="of Intellect",
+[12730]="of Spirit",
+[12731]="of Stamina",
+[12732]="of Strength",
+[12733]="of Power",
+[12734]="of Magic",
+[12735]="of Healing",
+[12736]="of Defense",
+[12737]="of Regeneration",
+[12738]="of Concentration",
+[12739]="of Eluding",
+[12740]="of Arcane Protection",
+[12741]="of Fire Protection",
+[12742]="of Frost Protection",
+[12743]="of Nature Protection",
+[12744]="of Shadow Protection",
+[12745]="of the Sorcerer",
+[12746]="of the Elder",
+[12747]="of the Channeler",
+[12748]="of the Physician",
+[12749]="of the Prophet",
+[12750]="of the Hierophant",
+[12751]="of the Bandit",
+[12752]="of the Beast",
+[12753]="of the Champion",
+[12754]="of the Defender",
+[12755]="of the Knight",
+[12756]="of Arcane Wrath",
+[12757]="of Fiery Wrath",
+[12758]="of Frozen Wrath",
+[12759]="of Holy Wrath",
+[12760]="of Nature's Wrath",
+[12761]="of Shadow Wrath",
+[12905]="of the Sorcerer",
+[12906]="of the Sorcerer",
+[12907]="of the Elder",
+[12908]="of the Elder",
+[12909]="of the Channeler",
+[12910]="of the Channeler",
+[12911]="of the Physician",
+[12912]="of the Physician",
+[12913]="of the Prophet",
+[12914]="of the Prophet",
+[12915]="of the Hierophant",
+[12916]="of the Hierophant",
+[12917]="of Magic",
+[12918]="of Magic",
+[12919]="of Healing",
+[12920]="of Healing",
+[12945]="of the Eagle",
+[12946]="of the Whale",
+[12947]="of the Owl",
+[12948]="of the Monkey",
+[12949]="of the Bear",
+[12950]="of the Gorilla",
+[12951]="of the Falcon",
+[12952]="of the Boar",
+[12953]="of the Wolf",
+[12954]="of the Tiger",
+[12955]="of Intellect",
+[12956]="of Agility",
+[12957]="of Spirit",
+[12958]="of Stamina",
+[12959]="of Strength",
+[12960]="of Power",
+[12961]="of Magic",
+[12962]="of Healing",
+[12963]="of Arcane Resistance",
+[12964]="of Fire Protection",
+[12965]="of Frost Protection",
+[12966]="of Nature Protection",
+[12967]="of Shadow Protection",
+[12968]="of Holy Wrath",
+[12969]="of the Physician",
+[12970]="of the Prophet",
+[12971]="of the Hierophant",
+[12972]="of the Beast",
+[12973]="of the Knight",
+[12974]="of Defense",
+[12975]="of the Champion",
+[12976]="of the Defender",
+[12977]="of Arcane Wrath",
+[12978]="of Fiery Wrath",
+[12979]="of Frozen Wrath",
+[12980]="of Shadow Wrath",
+[12981]="of the Sorcerer",
+[12982]="of the Elder",
+[12983]="of the Channeler",
+[12984]="of Nature's Wrath",
+[12985]="of the Bandit",
+[12986]="of Frost Resistance",
+[12987]="of Nature Resistance",
+[12988]="of Shadow Resistance",
+[12989]="of Fire Resistance",
+[12992]="of Arcane Resistance",
+[12993]="of Frost Resistance",
+[12994]="of Nature Resistance",
+[12995]="of Shadow Resistance",
+[12996]="of Fire Resistance",
+[12997]="of Arcane Resistance",
+[12998]="of Frost Resistance",
+[12999]="of Nature Resistance",
+[13000]="of Shadow Resistance",
+[13001]="of Fire Resistance",
+[13002]="of Arcane Resistance",
+[13003]="of Frost Resistance",
+[13004]="of Nature Resistance",
+[13005]="of Shadow Resistance",
+[13006]="of Fire Resistance",
+[13007]="of Arcane Resistance",
+[13008]="of Frost Resistance",
+[13009]="of Shadow Resistance",
+[13010]="of Nature Resistance",
+[13011]="of Fire Resistance",
+[13012]="of the Eagle",
+[13013]="of the Whale",
+[13014]="of the Monkey",
+[13015]="of the Bear",
+[13016]="of the Boar",
+[13017]="of the Wolf",
+[13018]="of the Tiger",
+[13019]="of Agility",
+[13020]="of Stamina",
+[13021]="of Strength",
+[13022]="of Power",
+[13023]="of the Beast",
+[13024]="of the Bandit",
+[13025]="of Holy Wrath",
+[13026]="of the Champion",
+[13027]="of the Defender",
+[13028]="of the Eagle",
+[13029]="of the Whale",
+[13030]="of the Monkey",
+[13031]="of the Bear",
+[13032]="of the Boar",
+[13033]="of the Wolf",
+[13034]="of the Tiger",
+[13035]="of Agility",
+[13036]="of Stamina",
+[13037]="of Strength",
+[13038]="of Power",
+[13039]="of the Beast",
+[13040]="of the Bandit",
+[13041]="of Holy Wrath",
+[13044]="of the Owl",
+[13045]="of Intellect",
+[13046]="of Spirit",
+[13047]="of the Physician",
+[13048]="of the Prophet",
+[13049]="of the Hierophant",
+[13050]="of the Sorcerer",
+[13051]="of the Elder",
+[13052]="of the Channeler",
+[13053]="of Magic",
+[13054]="of Healing",
+[13055]="of Magic",
+[13056]="of Healing",
+[13057]="of Arcane Wrath",
+[13058]="of Fiery Wrath",
+[13059]="of Frozen Wrath",
+[13060]="of Holy Wrath",
+[13061]="of Nature's Wrath",
+[13062]="of Shadow Wrath",
+[13084]="of Arcane Wrath",
+[13085]="of Fiery Wrath",
+[13086]="of Frozen Wrath",
+[13087]="of Nature's Wrath",
+[13088]="of Shadow Wrath",
+[13089]="of the Owl",
+[13090]="of Spirit",
+[13091]="of Intellect",
+[13092]="of the Sorcerer",
+[13093]="of the Elder",
+[13094]="of the Channeler",
+[13095]="of the Prophet",
+[13096]="of the Physician",
+[13097]="of the Hierophant",
+[13098]="of Arcane Resistance",
+[13099]="of the Gorilla",
+[13100]="of the Falcon",
+[13101]="of Magic",
+[13102]="of Healing",
+[13103]="of Defense",
+[13104]="of the Sorcerer",
+[13105]="of the Elder",
+[13106]="of the Channeler",
+[13107]="of the Physician",
+[13108]="of the Prophet",
+[13109]="of the Hierophant",
+[13177]="of Arcane Protection",
+[13178]="of Fire Protection",
+[13179]="of Frost Protection",
+[13180]="of Nature Protection",
+[13181]="of Shadow Protection",
+[13182]="of the Knight",
+[13188]="of the Eagle",
+[13189]="of the Whale",
+[13190]="of the Monkey",
+[13191]="of the Bear",
+[13192]="of the Gorilla",
+[13193]="of the Boar",
+[13194]="of the Tiger",
+[13195]="of the Beast",
+[13196]="of the Knight",
+[13197]="of Defense",
+[13198]="of the Champion",
+[13199]="of the Defender",
+[13200]="of the Eagle",
+[13201]="of the Whale",
+[13202]="of the Owl",
+[13203]="of Intellect",
+[13204]="of Spirit",
+[13777]="of the Gorilla",
+[13778]="of the Falcon",
+[13779]="of Fire Protection",
+[13780]="of Frost Protection",
+[13781]="of Nature Protection",
+[13782]="of Shadow Protection",
+[13783]="of Nature's Wrath",
+[13784]="of the Knight",
+}

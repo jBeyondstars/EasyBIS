@@ -84,8 +84,9 @@ local function lists()
             local kind, spec, list, slot, entries = line:match("^(%a)\t(%d+)\t([^\t]*)\t([^\t]*)\t?(.*)$")
             if kind == "L" then
                 for entry in entries:gmatch("%S+") do
-                    local id, score, flags, twin, limit, rank = entry:match("^(%d+):(%d+):?([%a%d]*):?(%d*):?([%a%d]*):?(%d*)$")
-                    out[#out + 1] = table.concat({ cls, spec, list, slot, id, score, flags, twin, limit, rank }, ",")
+                    local id, score, flags, twin, limit, rank, suffix =
+                        entry:match("^(%d+):(%d+):?([%a%d]*):?(%d*):?([%a%d]*):?(%d*):?(%d*)$")
+                    out[#out + 1] = table.concat({ cls, spec, list, slot, id, score, flags, twin, limit, rank, suffix }, ",")
                 end
             end
         end
@@ -217,7 +218,7 @@ class GeneratorTest(unittest.TestCase):
         # Since the hotfixes of 2026-12-01 Stamina counts more too (specs.pvp_stamina): Brigam Girdle's 18 put it
         # ahead of Vindicator's Belt and the cloth Belt of the Archmage.
         self.assertEqual(pvp["armor"], 0.05)
-        flt = ("a", False, False, phases.CURRENT, True, None)
+        flt = ("a", False, False, phases.PRE_RAID, True, None)
         waists = [e.item_id for e in self.full[*self.SHOCKADIN, "pvp", "waist"] if e.passes(flt) and not e.rank]
         redeemer, soulforge, brigam, vindicator, archmage = 272405, 226986, 13142, 272404, 18405
         self.assertEqual(waists[:6], [redeemer, 226971, soulforge, brigam, vindicator, archmage])
@@ -329,7 +330,7 @@ class GeneratorTest(unittest.TestCase):
                     stats = self.db.gear[entry.item_id]["stats"]
                     self.assertFalse(ladders.HEALING in stats and not any(s in stats for s in ladders.SPELL_DAMAGE),
                                      f"{entry.item_id} only heals")
-        flt = (*("a", False, False, phases.CURRENT), True, None)
+        flt = ("a", False, False, phases.PRE_RAID, True, None)
         head = [entry for entry in self.full[cls, spec, "pvp", "head"] if entry.passes(flt) and not entry.pvp]
         # Since the hotfixes of 2026-12-01 a point of Stamina weighs 1.5 (specs.pvp_stamina): Soulforge Faceguard's 33
         # put it ahead of Stalwart Helm, which has none, in PvP only.
@@ -494,7 +495,8 @@ class GeneratorTest(unittest.TestCase):
 
     def test_ladders_are_sorted_and_free_of_duplicates(self):
         for key, ladder in self.full.items():
-            scores = [entry.score for entry in ladder]
+            # A measured row precedes a raid estimate tied at the precision stored by the addon.
+            scores = [entry.stored for entry in ladder]
             self.assertEqual(scores, sorted(scores, reverse=True), key)
             ids = [entry.item_id for entry in ladder]
             self.assertEqual(len(ids), len(set(ids)), key)
@@ -662,7 +664,7 @@ class GeneratorTest(unittest.TestCase):
             two_hand=False, random=False, limit=None, honor=True)
         self.assertFalse(blue.passes(everything), "with no source, it stays out of a list that ignores the cap")
         self.assertTrue(blue.passes(week_3), "the honor quartermasters sell it")
-        self.assertEqual(ranks.filter_caps(), (3, 5, 9, 10, 12, 13, 14))
+        self.assertEqual(ranks.filter_caps(), (3, 5, 8, 9, 11, 12, 13, 14))
 
     def test_entry_encoding_with_a_rank(self):
         entry = ladders.Entry(item_id=272787, score=50.0, side="a", twin=272788, seen=False, new=True,
@@ -786,8 +788,10 @@ class GeneratorTest(unittest.TestCase):
         # the generator's per-entry weapon-set flags and the W rows it emits for Lua.
         source = BUILD / "corrections" / "balance_weapon_sets.json"
         controls = json.loads(source.read_text(encoding="utf-8"))
-        observed = {(side, staff, main, off): (gain, error)
-                    for side, rows in controls["by_side"].items() for staff, main, off, gain, error in rows}
+        casters = json.loads((BUILD / "corrections" / "caster_weapon_sets.json").read_text(encoding="utf-8"))
+        matchups = {"DRUID-1": controls["by_side"], **casters["specs"]}
+        observed = {(profile, side, staff, main, off): (gain, error) for profile, sides in matchups.items()
+                    for side, rows in sides.items() for staff, main, off, gain, error in rows}
         self.assertTrue(observed)
         self.assertTrue(all(gain > 2 * error for gain, error in observed.values()))
         enchants = luaout.best_enchants(self.enchant_ladder("DRUID", 1), phases.PRE_RAID)
@@ -808,9 +812,9 @@ class GeneratorTest(unittest.TestCase):
                         if two and one:
                             partner = ladders.lead([e for e in off if e.item_id != one.item_id])
                             expect_two = two.stored >= one.stored + (partner.stored if partner else 0)
-                            if partner and (token, spec, mode, flt[3]) == ("DRUID", 1, "pve", phases.PRE_RAID):
+                            if partner and mode == "pve" and flt[3] == phases.PRE_RAID:
                                 side = flt[0]
-                                key = (side, two.shown(side), one.shown(side), partner.shown(side))
+                                key = (f"{token}-{spec}", side, two.shown(side), one.shown(side), partner.shown(side))
                                 if key in observed:
                                     gain, error = observed[key]
                                     self.assertGreater(gain, 2 * error, key)
@@ -830,7 +834,8 @@ class GeneratorTest(unittest.TestCase):
                             self.assertTrue(all(e.two_hand for e in other_main))
                             self.assertEqual(other_off, [])
                             seen["two"] += 1
-        self.assertTrue({("a", 13937, 2243, 18316), ("h", 13937, 2243, 18316)} <= compared)
+        self.assertTrue({("DRUID-1", side, 13937, 2243, 18316) for side in "ah"} <= compared)
+        self.assertTrue({key for key in observed if key[0] in casters["specs"]} <= compared)
         self.assertTrue(all(seen.values()), f"a case never came up: {seen}")
 
     def test_files_keep_the_credit_line(self):
@@ -847,6 +852,18 @@ class GeneratorTest(unittest.TestCase):
 
     def enchant_ladder(self, token: str, spec: int) -> dict:
         return luaout.enchant_ladders(self.db, token, spec, self.kept[token][spec])
+
+    def test_healer_chest_recommendations(self):
+        for token, spec in (("PRIEST", 2), ("PRIEST", 1), ("DRUID", 3), ("SHAMAN", 3), ("PALADIN", 1)):
+            ladder = self.enchant_ladder(token, spec)
+            for phase in phases.PHASES:
+                self.assertEqual(luaout.best_enchants(ladder, phase)["chest"],
+                                 ["s20028", "s20025", "s13941"], (token, spec, phase))
+            ids = [enchant for enchant, _ in ladder["chest"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertFalse({"i252436", "i252452", "i252462", "i252487"}.intersection(ids))
+        shadow = luaout.best_enchants(self.enchant_ladder("PRIEST", 3), phases.PRE_RAID)
+        self.assertEqual(shadow["chest"], ["i252487", "i252462", "i252452"])
 
     def test_enchants_cover_every_spec(self):
         for token, data in self.db.classes.items():
@@ -873,10 +890,10 @@ class GeneratorTest(unittest.TestCase):
             "s23804": "Enchant Weapon - Mighty Intellect, sold by the Thorium Brotherhood",
             "i18329": "Arcanum of Rapidity, a Dire Maul libram",
             "s20023": "a formula that drops in Stratholme",
+            "s20025": "Greater Stats also drops from Crimson Guardsman in Stratholme",
         }
         for enchant, what in before_the_raids.items():
             self.assertEqual(phase(enchant), phases.PRE_RAID, what)
-        self.assertEqual(phase("s20025"), 1, "a formula the data says drops in Onyxia's Lair")
         classic_raids = {
             "i23548": "Might of the Scourge, from Sapphiron", "i19785": "Falcon's Call, from Zul'Gurub's idols",
             "i20077": "a Zandalar signet", "s22749": "Enchant Weapon - Spell Power, a Molten Core formula",
@@ -946,7 +963,7 @@ class GeneratorTest(unittest.TestCase):
                 for mode, slots in modes.items():
                     for slot, entries in slots.items():
                         for entry in entries:
-                            fields = (luaout.encode_entry(entry).split(":") + [""] * 6)[:6]
+                            fields = (luaout.encode_entry(entry).split(":") + [""] * 7)[:7]
                             expected.append(",".join([token, str(spec), mode, slot] + fields))
         self.assertEqual(sorted(lists().split("\n")), sorted(expected))
 
@@ -1009,9 +1026,19 @@ class GeneratorTest(unittest.TestCase):
         for (token, spec, mode, slot), ladder in self.full.items():
             slot_ranking = ladders.slot_ranking(self.db, token, spec, mode, slot)
             profile = catalog["profiles"].get(f"{token} {spec}", {}) if slot == "ranged" else {}
+            raid_options = relics.RAID_OPTIONS.get((token, spec, mode), ()) if slot == "ranged" else ()
             for entry in ladder:
                 key = str(entry.item_id)
-                if profile and entry.item_id in profile[mode]:
+                if entry.item_id in raid_options:
+                    self.assertTrue(entry.situational_only and entry.alternative_only and entry.unscored)
+                    self.assertEqual(entry.score, 0)
+                    expected = False
+                elif entry.raid_estimate:
+                    self.assertIn(entry.item_id, self.db.raid_launch_items | self.db.raid_tier_rewards)
+                    self.assertIn("z", luaout.encode_entry(entry).split(":")[2])
+                    self.assertEqual((mode, entry.phase), ("pve", 1))
+                    expected = False
+                elif profile and entry.item_id in profile[mode]:
                     # The relic trials measure A/H separately. Spell-specific alternatives have no numerical score.
                     trials = profile.get("dps", {}).get(key) if mode == "pve" else None
                     self.assertEqual(entry.unscored, trials is None)
@@ -1074,7 +1101,8 @@ class GeneratorTest(unittest.TestCase):
         for item_id in settled:
             item = self.db.items[item_id]
             self.assertTrue(any(source[0] == "d" and source[-1] == corrections.DROP_LABEL for source in item["sources"]))
-            self.assertTrue(item["groups"] <= frozenset("dr") and item["phase"] != phases.LATER or "r" in item["groups"], item["name"])
+            self.assertTrue(item["groups"] <= frozenset("dr") and phases.item_phase(item) != phases.LATER
+                            or "r" in item["groups"], item["name"])
         for item_id in game.added:
             self.assertNotIn(item_id, self.published.items)
             self.assertIn(item_id, pooled)
@@ -1108,20 +1136,24 @@ class GeneratorTest(unittest.TestCase):
         with mock.patch.object(corrections, "load_game", return_value={}):
             before = fdb.load(CACHE)
         self.assertFalse(before.aligned.added or before.aligned.dropped)
-        # placed.json was calibrated on the corrected lists.
+        # Hand placements, raid drops and token reward estimates depend on the post-capture pool.
+        # A change in eligible controls can move an otherwise unchanged item across the alternatives cutoff.
         unplaced = dataclasses.replace(self.db.simulated, placed={})
         before.simulated = unplaced
-        was = ladders.build_all(before)
         after = copy.copy(self.db)
         after.simulated = unplaced
+        before.raid_launch_items = after.raid_launch_items = frozenset()
+        before.raid_tier_rewards = after.raid_tier_rewards = frozenset()
         gone = set(game.dropped)
-        for token, specs in ladders.build_all(after).items():
-            for spec, modes in specs.items():
-                for mode, slots in modes.items():
+        for token, data in after.classes.items():
+            for spec in data["specs"]:
+                for mode in ladders.MODES:
+                    prior = {slot: ladders.full_ladder(before, token, spec, mode, slot) for slot, _ in ladders.SLOTS}
+                    slots = {slot: ladders.full_ladder(after, token, spec, mode, slot) for slot, _ in ladders.SLOTS}
                     for flt in ladders.FILTERS:
                         if flt[1]:
                             continue   # with the items of no known source: the added pieces show there
-                        now, then = audit.shown_rows(slots, flt), audit.shown_rows(was[token][spec][mode], flt)
+                        now, then = audit.shown_rows(slots, flt), audit.shown_rows(prior, flt)
                         # an item level with the best picks carries the ladder's first score, whatever is first
                         own = lambda shown: [[dataclasses.replace(entry, score=0.0) if entry.level else entry
                                               for entry in rows] for rows in shown]
@@ -1147,7 +1179,7 @@ class GeneratorTest(unittest.TestCase):
                                                for rows in pair for e in rows)
                                 trials = ladders.audited_gear.raid_trials(token, spec) if mode == "pve" else ()
                                 if slot in armor and (affected or any(slot in t["pieces"] for t in trials)):
-                                    baseline = was[token][spec][mode][slot]
+                                    baseline = prior[slot]
                                     raw_then = ladders.picks(slot, ladders.visible(baseline, flt))
                                     raw_now = ladders.picks(slot, ladders.visible(slots[slot], flt))
                                     if own(raw_now) == own(raw_then):
@@ -1194,7 +1226,11 @@ class GeneratorTest(unittest.TestCase):
             relics = (fdb.relics.read()["profiles"].get(f"{token} {spec}", {}).get("dps", {})
                       if (mode, slot) == ("pve", "ranged") else {})
             for entry in ladder:
-                if (ladders.score(self.db, entry.item_id, weights, token, melee)
+                gear = self.db.gear.get(entry.item_id)
+                if entry.suffix:
+                    gear, bonus = fdb.random_suffix.dressed(self.db, entry.item_id, gear, None, entry.suffix)
+                    self.assertEqual(bonus, entry.suffix)
+                if (ladders.score(self.db, entry.item_id, weights, token, melee, gear)
                         or entry.level or entry.pvp_utility or entry.recommended):
                     continue   # entry.level: what the weights cannot value, listed by hand (specs.unvalued)
                 label = f"{token} {spec} {mode} {slot}: {entry.item_id}"
@@ -1298,15 +1334,17 @@ class GeneratorTest(unittest.TestCase):
         self.assertIn('enUS = "Its proc, 200 Strength', destiny)
         self.assertIn('frFR = "Son proc, 200 de Force', destiny)
 
-    def test_watcher_standings_are_preserved_with_unconfirmed_sources(self):
+    def test_watcher_rings_have_acquisition_routes_and_require_raid_phase(self):
         watchers = {item_id: item for item_id, item in self.db.items.items() if item["limit"] == "WatchersRing"}
         self.assertEqual(len(watchers), 16)
-        levels = [item["sources"][0][2] for item in watchers.values()]
+        levels = [next(source[2] for source in item["sources"] if source[0] == "r") for item in watchers.values()]
         self.assertEqual([levels.count(str(level)) for level in range(4, 8)], [4, 4, 4, 4])
-        for item in watchers.values():
-            self.assertTrue(reputations.unconfirmed_watcher_ring(item))
-            self.assertFalse(reputations.unconfirmed_watcher_ring(dict(item, flags=item["flags"] + "s")))
-            self.assertFalse(reputations.unconfirmed_watcher_ring(dict(item, groups={"e", "v"})))
+        for number, item in watchers.items():
+            self.assertFalse(reputations.unconfirmed_watcher_ring(item))
+            if number <= 275971:
+                self.assertEqual(item["sources"][0][:3], ["q", "97235", "A Ring of Gems"])
+            else:
+                self.assertEqual(item["sources"][0][-2:], ["277519", "f"])
         rings = [entry for entry in self.full["PRIEST", 1, "pve", "finger"] if entry.item_id in watchers]
         self.assertTrue(rings)
         # The Watchers count from the first raids' phase (phases.RAID_FACTIONS, 2026-12-02): none before it.
@@ -1314,7 +1352,7 @@ class GeneratorTest(unittest.TestCase):
         for ring in rings:
             for side in ("a", "h"):
                 self.assertFalse(ring.passes((side, True, False, phases.PRE_RAID)))
-                self.assertFalse(ring.passes((side, False, False, raid)))
+                self.assertTrue(ring.passes((side, False, False, raid)))
                 self.assertTrue(ring.passes((side, True, False, raid)))
 
     def test_reputation_file_matches_the_reading(self):
@@ -1326,11 +1364,12 @@ class GeneratorTest(unittest.TestCase):
         block = lambda name: re.search(name + r" = \[==\[\n(.*?)\]==\]", text, re.S).group(1).splitlines()
         factions = {int(line.split("|")[0]): line.split("|") for line in block("factions")}
         self.assertEqual(set(factions), set(reputations.FACTIONS) & set(factions))
-        self.assertEqual(factions[2819][3:5], ["0", "0"], "nothing is known of how to earn The Watchers")
+        self.assertEqual(factions[2819][3:8], ["1", "0", "1500", "1500", "266861"])
+        self.assertEqual(factions[2765][3:8], ["8", "0", "1050", "1050", "255151"])
         self.assertEqual({number: fields[9] for number, fields in factions.items() if fields[9]},
                          {number: str(area) for number, area in reputations.BATTLEGROUNDS.items()},
                          "the battlegrounds' factions name their battleground")
-        shown = luaout.shown_ids(self.kept)
+        shown = luaout.shown_ids(self.kept).union(luaout.raid_reputations.CATALOG_ITEMS)
         for line in block("items"):
             fields = line.split("|")
             self.assertIn(int(fields[0]), shown)
@@ -1358,6 +1397,9 @@ class GeneratorTest(unittest.TestCase):
     def test_sources_read_in_questiedb_fill_the_data(self):
         """corrections.fill on the real data: an item of ForeverDB's lists gets a source and its phase, a piece
         added from the game the source alone."""
+        # Dungeon set turn-ins from the live client supersede the Questie import afterwards.
+        with mock.patch.object(ladders.audited_gear, "include"):
+            db = fdb.load(CACHE)
         filled = self.db.filled
         if not filled.known:
             self.skipTest("QuestieDB was not read yet (corrections/sources.json)")
@@ -1367,7 +1409,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertLessEqual(set(filled.raids), set(self.db.aligned.added))
         self.assertFalse(set(filled.raids) & set(filled.added))
         for item_id in filled.items:
-            item, was = self.db.items[item_id], self.published.items.get(item_id)
+            item, was = db.items[item_id], self.published.items.get(item_id)
             if item_id in self.db.verified_sources:
                 continue   # a source verified by hand took QuestieDB's place
             self.assertTrue(item["sources"] and all(source[-1] in ("t", corrections.DROP_LABEL)
@@ -1544,7 +1586,7 @@ class SpecsTest(unittest.TestCase):
 
     SAGEBLADE, MASTERSMITHS_HAMMER = 22383, 18048
     TANKS = (("PALADIN", 2), ("WARRIOR", 3), ("DRUID", 2))
-    DEFAULT = ("a", False, False, phases.CURRENT, False, None)   # what a new player sees of a PvE list
+    PRE_RAID = ("a", False, False, phases.PRE_RAID, False, None)
 
     def test_shield_block_includes_the_base_once(self):
         gear = {279262: {"inv": 14, "stats": {}}, 18499: {"inv": 14, "stats": {48: 23}},
@@ -1694,7 +1736,7 @@ class SpecsTest(unittest.TestCase):
             self.assertEqual(ladders.score(self.db, 13255, weights, "HUNTER"), expected)
 
     def shown(self, token, spec, slot="main", count=7):
-        return [entry.item_id for entry in self.ladder(token, spec, slot=slot) if entry.passes(self.DEFAULT)][:count]
+        return [entry.item_id for entry in self.ladder(token, spec, slot=slot) if entry.passes(self.PRE_RAID)][:count]
 
     # -- the weights ------------------------------------------------------------------------------
 
@@ -1791,7 +1833,7 @@ class SpecsTest(unittest.TestCase):
         published.classes = copy.deepcopy(self.db.classes)
         published.classes["WARRIOR"]["specs"][3]["weights"] = copy.deepcopy(
             self.published.classes["WARRIOR"]["specs"][3]["weights"])
-        before = [entry.item_id for entry in self.ladder("WARRIOR", 3, db=published) if entry.passes(self.DEFAULT)][:7]
+        before = [entry.item_id for entry in self.ladder("WARRIOR", 3, db=published) if entry.passes(self.PRE_RAID)][:7]
         self.assertIn(self.SAGEBLADE, before, "what the user saw, on ForeverDB's weights alone")
         self.assertIn(self.MASTERSMITHS_HAMMER, before)
 
@@ -1864,7 +1906,7 @@ class SpecsTest(unittest.TestCase):
                 ladder = self.ladder(token, number, "pve", slot)
                 self.assertEqual([entry.item_id for entry in ladder if entry.level], [item_id], f"{token} {slot}")
                 self.assertIs(ladder[0].level, True)
-        visible = [entry for entry in self.ladder("PALADIN", 2, slot="trinket") if entry.passes(self.DEFAULT)]
+        visible = [entry for entry in self.ladder("PALADIN", 2, slot="trinket") if entry.passes(self.PRE_RAID)]
         best, alternatives = ladders.picks("trinket", visible)
         self.assertEqual([entry.item_id for entry in best], [self.LION_HORN, self.STABILIZER])
         self.assertNotIn(self.INSIGNIA, [entry.item_id for entry in visible], "Alterac Valley rewards are hidden")

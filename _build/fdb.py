@@ -27,6 +27,10 @@ import caster_trinkets
 import corrections
 import random_suffix
 import raid_sources
+import raid_launch
+import raid_secondary_drops
+import raid_tier_quests
+import raid_reputations
 import verified_sources
 import relics
 import audited_gear
@@ -166,6 +170,9 @@ def load(data_dir, corrected: bool = True) -> Database:
         corrections.pair_faction_items(db)
         corrections.assign_reward_sides(db)
         raid_sources.apply(db)
+        db.raid_launch_items = raid_launch.apply(db)
+        db.raid_tier_rewards = raid_tier_quests.apply(db)
+        raid_reputations.apply_sources(db)
         verified_gear.apply(db)
         random_suffix.apply(db)
         db.quest_places = {**runs.quest_places(db, runs.load_quests()), **db.quest_places}
@@ -181,6 +188,7 @@ def load(data_dir, corrected: bool = True) -> Database:
         db.simulated = simulated.load() if simulated.IN_USE else simulated.Reading()
         if simulated.IN_USE:
             db.pre_raid_trinkets = caster_trinkets.tables()
+        db.secondary_raid_drops = raid_secondary_drops.apply(db)
     return db
 
 
@@ -191,11 +199,12 @@ def _recipes(data_dir) -> dict:
 
 
 def load_for_capture(data_dir):
-    """Start with the published catalogue and also request the caster items verified in Forever."""
+    """Include the raid discoveries and verified caster items in the client's tooltip capture."""
     db = load(data_dir, corrected=False)
     audited_gear.include_catalogue(db)
     caster_gear.include_items(db)
     caster_gear.include(db)
+    raid_launch.apply(db)
     return db
 
 

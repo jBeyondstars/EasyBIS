@@ -59,6 +59,8 @@ local DEFAULTS = {
     seenOnly = false,      -- count only the items ForeverDB players have seen in Forever
     availableNow = false,  -- the window's checkbox: count only what a player can get today
     raidBuffs = true,      -- assume raid buffs when choosing compatible consumables
+    inMyBags = false,      -- mark compatible consumables carried by the player
+    highlightEquipped = false,
     pvpRewards = { pve = false, pvp = true }, -- per list: count the PvP rewards (ranks, honor, battlegrounds)
     altCount = 2,          -- picks listed after the best one of a slot, second ring or trinket included
     minimap = true,        -- the button on the minimap
@@ -69,6 +71,8 @@ local DEFAULTS = {
     listAlts = true,       -- the window: the alternatives too, not only the best picks
     dungeonGrid = false,   -- the Dungeons tab: a line per piece and a column per dungeon, instead of a band per dungeon
     dungeonUpgrades = false, -- the Dungeons tab: leave out what the player has, and the alternatives it has better than
+    raidGrid = false,      -- the Raids tab: show one row per piece
+    raidUpgrades = false,  -- the Raids tab: show only upgrades
     window = {},           -- where the window was left: point, relativePoint, x, y
     windowHeight = 0,      -- its height once resized (0: not resized)
     gearLists = {},        -- named equipment lists, in tab order
@@ -302,7 +306,10 @@ function ns.RankCap()
     local cap = progression and progression.currentWeekProgressiveMaxLevel
     if cap and cap > 0 and cap <= TOP_RANK then return cap end
 
-    local caps = ns.data and ns.data.meta and ns.data.meta.rankCaps
+    local meta = ns.data and ns.data.meta
+    local europe = (GetCurrentRegion and GetCurrentRegion() == 3)
+        or (GetCurrentRegionName and GetCurrentRegionName() == "EU")
+    local caps = meta and (europe and meta.rankCapsEU or meta.rankCaps)
     if not caps then return TOP_RANK end
     return caps[math.min(ns.SeasonWeek(), #caps)]
 end
@@ -324,7 +331,7 @@ function ns.Filter()
 end
 
 -- The options (and the phase) that change what the lists hold: OPTION_CHANGED keys.
-ns.FILTER_OPTIONS = { unsourced = true, seenOnly = true, availableNow = true, pvpRewards = true, phase = true,
+ns.FILTER_OPTIONS = { unsourced = true, seenOnly = true, availableNow = true, pvpRewards = true, phase = true, artisanLimit = true,
     side = true,
     altCount = true }
 

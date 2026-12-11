@@ -1,0 +1,56 @@
+diff --git a/sim/common/forever/items_weapons.go b/sim/common/forever/items_weapons.go
+index 80e7362..4175df9 100644
+--- a/sim/common/forever/items_weapons.go
++++ b/sim/common/forever/items_weapons.go
+@@ -14,6 +14,16 @@ import (
+ )
+ 
+ func init() {
++	// Light in the Dark dealt ordinary damage to Undead and Demons in the logs (EV-0286).
++	for _, id := range []int32{901280206, 902280206, 903280206} {
++		shared.DamageProcExtras[id] = func(_ *core.Character, config *core.SpellConfig) {
++			config.VersusBonus = nil
++		}
++		shared.NewSpellDataDamageProc(shared.SpellDataProc{
++			Name: "Abysswalker Greathammer", ItemID: id, TriggerSpellID: 1307940, BuffSpellID: 1307940, IsWeaponProc: true,
++		}, nil)
++	}
++
+ 	// Ravager
+ 	// https://www.wowhead.com/forever/item=7717/ravager
+ 	//
+diff --git a/sim/core/database_load.go b/sim/core/database_load.go
+index 6acf9f0..e6b1e84 100644
+--- a/sim/core/database_load.go
++++ b/sim/core/database_load.go
+@@ -7,6 +7,7 @@ package core
+ import (
+ 	"github.com/wowsims/forever/assets/database"
+ 	"github.com/wowsims/forever/sim/core/proto"
++	googleproto "google.golang.org/protobuf/proto"
+ )
+ 
+ func init() {
+@@ -84,5 +85,22 @@ func init() {
+ 		simDB.SpellEffects[i] = effect
+ 	}
+ 
++	// Three isolated copies of Light in the Dark share the real weapon budget. Its
++	// observed 95% interval brackets the central estimate on paladins (EV-0286).
++	for _, item := range simDB.Items {
++		if item.Id != 280206 {
++			continue
++		}
++		if len(item.ItemEffects) != 1 || item.ItemEffects[0].BuffId != 1307940 || item.ItemEffects[0].GetProc().GetPpm() != 1.7 {
++			panic("Abysswalker Greathammer's source proc differs from EV-0286")
++		}
++		for i, ppm := range []float64{1.48, 1.70, 1.98} {
++			variant := googleproto.CloneOf(item)
++			variant.Id = 901280206 + int32(i)*1000000
++			variant.ItemEffects[0].GetProc().ProcRate = &proto.ProcEffect_Ppm{Ppm: ppm}
++			simDB.Items = append(simDB.Items, variant)
++		}
++		break
++	}
+ 	addToDatabase(simDB)
+ }

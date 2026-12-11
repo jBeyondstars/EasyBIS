@@ -359,6 +359,10 @@ end
 
 C_Spell = {}
 function C_Spell.GetSpellName(id) return stub.spellNames[id] end
+function C_Spell.GetSpellLink(id)
+    local name = stub.spellNames[id]
+    return name and ("|Hspell:" .. id .. "|h[" .. name .. "]|h")
+end
 function C_Spell.GetSpellTexture() return 136243 end
 
 -- A faction the test did not set reads as the game reads one never met: Neutral 0.
@@ -405,6 +409,7 @@ SOUNDKIT = setmetatable({}, { __index = function() return 1 end })
 function PlaySound() end
 function IsModifierKeyDown() return stub.modifier end
 function IsShiftKeyDown() return stub.shift == true end
+function IsModifiedClick(action) return action == "CHATLINK" and IsShiftKeyDown() end
 function HandleModifiedItemClick(link) stub.linked = link end
 function GetCursorPosition() return stub.cursorX or 0, 0 end
 function IsMouseButtonDown() return stub.mouseDown ~= false end

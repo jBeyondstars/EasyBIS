@@ -82,10 +82,14 @@ end
 
 function Items.Name(id, suffix)
     if suffix then
-        local plain, name = Items.Name(id), GetName and GetName(Items.Ref(id, suffix))
+        local ref, plain = Items.Ref(id, suffix), Items.Name(id)
+        local name = GetName and GetName(ref)
+        if (not name or name == plain) and GetInfo and GetInfo ~= GetName then name = GetInfo(ref) end
         if name and name ~= plain then return name end
         local english = ns.data and ns.data.suffixes and ns.data.suffixes[suffix]
-        return english and (plain .. " " .. english) or plain
+        if not english then return plain end
+        local item = Items.Get(id)
+        return (item and item.name or Items.EnglishName(id) or plain) .. " " .. english
     end
     local name = GetInfo and GetInfo(id)
     if name then return name end

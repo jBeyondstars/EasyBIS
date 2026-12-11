@@ -3,6 +3,11 @@ Easy BIS - where its data comes from, and under which terms
 
 Data from ForeverDB.net (https://foreverdb.net)
 
+The December 10 raid inventory uses ForeverDB item data and public encounter
+reports from Wowhead Forever, Forever Loot Planner 1.5.13, F1 Forever and
+Zockify. Per-item sources and links are in _build/corrections/raid_launch.json
+and docs/audit-forever/raids-2026-12-10.md.
+
 Easy BIS, Copyright (C) 2026 jBeyondstars, is free software under the GNU
 General Public License, version 3 (LICENSE.txt). Source code:
 https://github.com/jBeyondstars/EasyBIS

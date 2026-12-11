@@ -1,0 +1,78 @@
+{
+  "item": 2243,
+  "clientTooltip": "https://www.wowhead.com/forever/item=2243/hand-of-edward-the-odd",
+  "worldDrop": "https://foreverdb.net/item/2243-hand-of-edward-the-odd",
+  "procImplementation": "https://github.com/wowsims/forever/blob/362ce26ac4fd1389f65feac5bfdb630131fbfbd9/sim/common/forever/items_weapons.go#L73",
+  "engine": "362ce26ac4fd1389f65feac5bfdb630131fbfbd9",
+  "engineSha256": "2a657b9d14a8be5df215310549d42d96aec29302aa380064056a6d4dc5016e59",
+  "planSignature": "e8d94e266f3cb090caab9843d052792611cef47de01fd4dbcd30272c8405ed3e",
+  "scenario": "The PALADIN-4-a/h single-target raid plan profiles, level 60, 180 seconds, 2000 paired iterations at seed 19841210. Only the two weapon slots and their enchants change.",
+  "enchantEffectIds": {
+    "twoHand": 7662,
+    "oneHand": 2568,
+    "held": 7659
+  },
+  "referenceItem": 2801,
+  "comparisons": {
+    "a": {
+      "referenceRequestSha256": "2ea3d0b6d47a8ffe2367cc4e8e6f2a6a5e47320c23e7651dc8837e444cbce835",
+      "referenceDps": 880.302922,
+      "pairs": [
+        {
+          "off": 18316,
+          "requestSha256": "8f7a280b8d0a6f22026c0bbe5443242290dfdd8e9afab0fe4003fb3d12ac8266",
+          "dps": 797.349059,
+          "deltaDps": -82.953862,
+          "pairedSE": 0.804752,
+          "focusProcsPerFight": 8.336
+        },
+        {
+          "off": 11904,
+          "requestSha256": "8f3f4f74ccc41e369a8c83e2e04ad98e2ebea001b170bf5bb2d0b10aa397c6fa",
+          "dps": 794.45498,
+          "deltaDps": -85.847942,
+          "pairedSE": 0.801834,
+          "focusProcsPerFight": 8.336
+        },
+        {
+          "off": 22329,
+          "requestSha256": "4a0b7e737cb29928506fe302bd636802ccf61ec195cdc14309fd805e6867a058",
+          "dps": 794.300488,
+          "deltaDps": -86.002434,
+          "pairedSE": 0.782535,
+          "focusProcsPerFight": 8.2705
+        }
+      ]
+    },
+    "h": {
+      "referenceRequestSha256": "48c6cf17ebdca631c0fbeac68b339032854eacc244228471437c763dff43eeda",
+      "referenceDps": 882.262955,
+      "pairs": [
+        {
+          "off": 18316,
+          "requestSha256": "8a63f98a4d35e0c8d46d58e8809d749feba0ea580b95c4301ffd04995a51b3b3",
+          "dps": 801.468925,
+          "deltaDps": -80.794029,
+          "pairedSE": 0.803429,
+          "focusProcsPerFight": 8.269
+        },
+        {
+          "off": 11904,
+          "requestSha256": "51e384c1462d220d5bed370a94d925ef5a81dfd315927623a8db32adee0c754b",
+          "dps": 798.591959,
+          "deltaDps": -83.670996,
+          "pairedSE": 0.801912,
+          "focusProcsPerFight": 8.269
+        },
+        {
+          "off": 22329,
+          "requestSha256": "8f3f91dc7430921802f577632039646cfc72b0b123912c058d4b07221b50eb87",
+          "dps": 797.673659,
+          "deltaDps": -84.589295,
+          "pairedSE": 0.790466,
+          "focusProcsPerFight": 8.353
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,18 @@
 <p style="text-align:center"><img src="https://raw.githubusercontent.com/jBeyondstars/EasyBIS/main/docs/banner.png" alt="Easy BIS" width="400"></p>
 
-## (New!) Custom list and import WoWSims Forever
+## Phase 1 raids
+
+Open **Raids**, the dragon-head tab on the right, to plan your runs in Barrow Deeps (10 players), Hyjal Summit (20) and Onyxia’s Lair (40). **By raid** groups the gear on your tracked lists by encounter. **By piece** shows every raid where a piece can drop. Click a piece to open its slot in the corresponding gear list.
+
+Raids and Dungeons share your **Tracked lists** selection for each specialization. The Raids tab remembers its own view and **Upgrades only** setting. The Phase 1 catalogue covers 296 distinct items, including 238 pieces of equipment. A question mark beside an encounter identifies a provisional drop source.
+
+To see how a drop ranks for your specialization, choose **Items → PvE → Raid** and **Phase 1**. A top pick confirmed by single-boss comparisons for your specialization and faction shows **BiS**. A simulated alternative shows **Sim. alt.**. For DPS, the reference is a stationary level 63 boss on dry ground, with no creature or zone bonus. **Tied BiS** marks items confirmed to be within 1 DPS on the same outfit. All tied choices are visible with Alternatives turned off. Gear notes cover encounters where another item wins. **Est. BiS** and **Est. alt.** mark provisional ranks, including cases where a proc is still unmeasured or two items are too close to call. Enable **Alternatives** to see additional gear and weapon combinations.
+
+Pre-raid and Phase 1 healer lists show two BiS setups even when **Alternatives** is off. For **healing throughput**, equip the recommended two-hander with **Mighty Healing Power** (+100 healing). For **mana regeneration**, pair the recommended one-hander and off-hand and put **Insight** on the weapon. Casting a spell can trigger Insight and double your Spirit for 10 seconds.
+
+The **Reputations** tab shows The Watchers’ four ring choices at Friendly, their upgrades through Exalted and Nelanna Keeneye’s rewards. For the Guardians of Hyjal, it tracks raid quests, Aisarra Nightmeadow’s crafting patterns for leg armor and the Rousing Seed Pod. At level 60 and Revered, use the pod to raise your Artisan’s Tier limit from one equipped piece to two.
+
+## Custom lists and gear imports
 
 ![A Warrior Fury custom list imported from WoWSims Forever](https://raw.githubusercontent.com/jBeyondstars/EasyBIS/main/docs/screenshots/custom-list.png)
 
@@ -38,14 +50,14 @@ Under **Items → PvE**, 21 damage profiles have a dedicated **AoE / Dungeons** 
 
 Type `/easybis` (or `/ebis`), or click the minimap button.
 
-The window has two tabs on its right side: the lists, with their own tabs at the bottom, and the dungeons.
+Use the three tabs on the right to switch between your lists, Dungeons and Raids. The tabs along the bottom of the lists page let you browse items, enchants, your character, consumables and reputations.
 
 ![The Items tab](https://raw.githubusercontent.com/jBeyondstars/EasyBIS/main/docs/screenshots/items.png)
 
 **Items** lists the best items slot by slot, with the alternatives under each one.
 
-- The bar shows how close each alternative comes to the BIS.
-- The PvE lists of the damage specs are ranked by simulation, which counts the items with an effect (Hand of Justice...).
+- The bar shows how close an alternative comes to the BIS when both picks have comparable scores.
+- The PvE damage lists use available simulation results, including the contribution of effects such as Hand of Justice.
 - The source is shown for every item: dungeon boss and drop chance, quest, crafting profession and skill, vendor, reputation or world drop.
 - You can filter by spec, PvE or PvP list, content phase, slot, source, zone and reputation.
 - Hover an item to see its tooltip and its full source. Shift-click an item to link it in chat.
@@ -100,7 +112,7 @@ Every item tooltip says which classes and specs want that item, and whether it i
 
 ## Content phases
 
-The lists follow the game's progress. **Pre-raid** (the default) only counts gear you can get today. **Phase 1** adds Forever's first raids, and **Everything** shows the lists without any limit. Choose the phase in the window or with `/easybis phase`.
+**Phase 1** is the default for characters without a saved choice. It includes pre-raid gear and the three opening raids. Choose **Pre-raid** to plan a set you can obtain before raiding, or **Everything** to include every phase in the catalogue. Change the selection in the window or with `/easybis phase`.
 
 ## Commands
 

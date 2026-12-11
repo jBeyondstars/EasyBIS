@@ -10,6 +10,7 @@ from pathlib import Path
 
 import aoe_eligibility as aoe_rules
 import aoe_combined
+import caster_gear
 import simulate_aoe
 import consumable_lists
 import consumable_sets
@@ -22,12 +23,15 @@ import math
 import hunter_bm
 import hunter_weave
 import ladders
+import raid_dps_outfits
 import notes
 import phases
 import pvp_factions
 import audited_gear
 import random_suffix
 import reputations
+import raid_reputations
+import raid_tier_quests
 import ranks
 import runs
 import shockadin
@@ -73,6 +77,7 @@ def encode_entry(entry: ladders.Entry) -> str:
     flags += "u" if entry.unsourced else ""
     flags += "U" if entry.unique else ""
     flags += "t" if entry.two_hand else ""
+    flags += "H" if entry.mighty_healing else ""
     flags += "r" if entry.random else ""
     flags += "p" if entry.pvp else ""
     flags += "v" if entry.honor else ""
@@ -85,6 +90,8 @@ def encode_entry(entry: ladders.Entry) -> str:
     flags += "g" if entry.estimated else ""
     flags += "b" if entry.alternative_only else ""
     flags += "c" if entry.recommended else ""
+    flags += "z" if entry.raid_estimate else ""
+    flags += "y" if entry.raid_measured else ""
     flags += str(entry.phase) if entry.phase else ""
     limit = entry.limit or ""
     if not limit.isalnum() and limit:
@@ -275,9 +282,13 @@ def lists_file(db, all_ladders, weave=None) -> str:
         "  T <spec> pve <slot> <duel>          threat and mitigation IDs, then DPS, threat/s, damage taken/s deltas",
         "                                      for Alliance and Horde when equipping the threat item in pre-raid",
         "  F <spec> <list> <slot> pre <entries>   pre-raid recommendations for both factions",
+        "  F <spec> <list> <slot> raid <entries>  Phase 1 healer weapons with the enchants available in that phase",
         "  F <spec> <list> <slot> pre:<faction[:companionID]> <entries>   paired pre-raid measurements",
         "      See corrections/caster_trinkets.json and corrections/relics.json for the 2,000-fight trials and revisions.",
+        "  F <spec> <list> <slot> raid:<faction[:companionID]> <entries>  Phase 1 order on tested raid outfits",
         "  F <spec> <list> <slot> situational <entries>   additional pre-raid options",
+        "  F <spec> pve main accessiblePair <main off>   available pre-raid alternative; no separate weapon scores",
+        "  F <spec> pve <main|off> healing:<regen|throughput> <entries>   first eligible piece of the enchanted setup in phases 0 and 1",
         *(("  F <spec> <list> <slot> <faction[:companionID]> <entries>    scores by faction and equipped companion",
            "                                      (main-hand weapon, first ring or first trinket)") if contextual else ()),
         "  M <spec> <list> <date>              that list is ranked by simulation, measured on that day; the others are",
@@ -292,6 +303,9 @@ def lists_file(db, all_ladders, weave=None) -> str:
         "           its own; the addon shows none and never makes it a best pick,",
         "         x most of its worth is an effect the stat weights cannot count (_build/corrections/effects.json): it has",
         "           no score of its own, the addon shows it level with the best picks, never as one, and prints no figure,",
+        "         z Phase 1 stat estimate eligible for a best pick; its internal ordering score is not a measured gain,",
+        "         y relative order from Phase 1 gear comparisons, with numeric gaps and ties suppressed,",
+        "         H score includes Mighty Healing Power on a two-hander,",
         "         g ranked by simulation on a score that is no full measure (a random bonus, an effect or a proc rate the",
         "           simulator lacks): it keeps its rank, and the addon shows no score for it,",
         "         k a situational pick in pre-raid unless its ordinary score earns BiS,",
@@ -299,11 +313,12 @@ def lists_file(db, all_ladders, weave=None) -> str:
         *(("         b a partial faction-specific measure retained as an alternative only,",) if contextual else ()),
         "         a digit: the content phase the item needs (none: before the raids, 1: Forever's first raids,",
         "         9: a raid known from Classic data only); see _build/phases.py",
-        "  limit: only one item of that category can be worn (rings and trinkets)",
+        "  limit: equip category shared by items; Artisan's Tier allows a second piece after using the Rousing Seed Pod",
         f"  rank: the PvP rank it needs, {ranks.NOT_SOLD} for a Classic rank reward no vendor sells; see _build/ranks.py",
         *(("  suffix: the bonus id of the random suffix the piece is scored with (the best one for the list)",)
           if db.suffixes else ()),
         "  J <spec> pve <faction> <equipped ids> <slot:id:conditional DPS*10,...>   measured raid outfit",
+        "  O <spec> pve <faction> <reference> <winner> <positions>   17 native slots, id~suffix, zero-based verified positions",
         "  G <spec> <list> <set> <threshold:bonus*10,...> <item ids>   scored armor set thresholds",
         "A PvP-rank reward is in both lists, ranked on its stats; foreverdb.net/bis leaves those out of its PvE pages.",
     ))
@@ -314,6 +329,18 @@ def lists_file(db, all_ladders, weave=None) -> str:
             modes = all_ladders[cls][spec]
             spec_def = db.classes[cls]["specs"][spec]
             block.append("\t".join(("S", str(spec), spec_def["name"], spec_def["role"], spec_def["style"])))
+            pair = caster_gear.EDWARD_PAIRS.get((cls, spec))
+            if pair and all(item in db.items and item in db.gear for item in pair):
+                entries = []
+                for item in pair:
+                    info = db.items[item]
+                    # The verified pair consists of faction-neutral, pre-raid PvE drops.
+                    if info["side"] or not info["sources"] or phases.item_phase(info) != phases.PRE_RAID:
+                        break
+                    flags = "s" if "s" in info["flags"] else ""
+                    entries.append(f"{item}:0:{flags}")
+                if len(entries) == 2:
+                    block.append("\t".join(("F", str(spec), "pve", "main", "accessiblePair", " ".join(entries))))
             for mode in ladders.MODES:
                 groups = {}
                 for slot in audited_gear.ARMOR:
@@ -329,6 +356,16 @@ def lists_file(db, all_ladders, weave=None) -> str:
                 changes = ",".join(f"{slot}:{item}:{round(trial['swaps'][slot][0] * 10)}"
                                    for slot, item in trial["pieces"].items())
                 block.append(f"J\t{spec}\tpve\t{trial['side']}\t{signature} {changes}")
+            for trial in getattr(modes["pve"].get("head"), "dps_outfits", ()):
+                source = raid_dps_outfits.encode(trial.reference)
+                winner = raid_dps_outfits.encode(trial.winner)
+                positions = ",".join(map(str, trial.positions)) or "-"
+                provisional = " " + ",".join(map(str, trial.provisional)) if trial.provisional else ""
+                block.append(f"O\t{spec}\tpve\t{trial.side}\t{source} {winner} {positions}{provisional}")
+            for tie in getattr(modes["pve"].get("head"), "dps_equivalences", ()):
+                source = raid_dps_outfits.encode(tie.reference)
+                alternatives = raid_dps_outfits.encode(tie.alternatives)
+                block.append(f"Q\t{spec}\tpve\t{tie.side}\t{source} {tie.position + 1} {alternatives}")
             for slot, duel in tank_options.DUELS.get((cls, spec), {}).items():
                 eligible = {entry.item_id for entry in modes["pve"].get(slot, ())}
                 if eligible.issuperset(duel[:2]):
@@ -343,6 +380,12 @@ def lists_file(db, all_ladders, weave=None) -> str:
                         block.append("\t".join(("L", str(spec), mode, slot, " ".join(map(encode_entry, entries)))))
                     if getattr(entries, "pre_raid", None):
                         block.append("\t".join(("F", str(spec), mode, slot, "pre", " ".join(map(encode_entry, entries.pre_raid)))))
+                    if getattr(entries, "raid", None):
+                        block.append("\t".join(("F", str(spec), mode, slot, "raid", " ".join(map(encode_entry, entries.raid)))))
+                    for role, choices in getattr(entries, "healing_roles", {}).items():
+                        if choices:
+                            block.append("\t".join(("F", str(spec), mode, slot, f"healing:{role}",
+                                                   " ".join(map(encode_entry, choices)))))
                     if getattr(entries, "options", None):
                         block.append("\t".join(("F", str(spec), mode, slot, "situational", " ".join(map(encode_entry, entries.options)))))
                     if slot == "main":
@@ -356,6 +399,9 @@ def lists_file(db, all_ladders, weave=None) -> str:
                         block.append("\t".join(("F", str(spec), mode, slot, context, " ".join(map(encode_entry, rows)))))
                     for (side, companion), rows in getattr(entries, "pre_contexts", {}).items():
                         context = f"pre:{side}:{companion}" if companion else f"pre:{side}"
+                        block.append("\t".join(("F", str(spec), mode, slot, context, " ".join(map(encode_entry, rows)))))
+                    for (side, companion), rows in getattr(entries, "raid_contexts", {}).items():
+                        context = f"raid:{side}:{companion}" if companion else f"raid:{side}"
                         block.append("\t".join(("F", str(spec), mode, slot, context, " ".join(map(encode_entry, rows)))))
             if weave and cls == "HUNTER" and spec == weave[0]:
                 _, slots, pairs = weave
@@ -385,7 +431,9 @@ def shown_ids(all_ladders) -> set[int]:
                 for entries in slots.values():
                     extra = getattr(entries, "options", ())
                     measured = getattr(entries, "pre_contexts", {})
-                    for entry in (*entries, *extra, *(e for rows in measured.values() for e in rows)):
+                    healing = getattr(entries, "healing_roles", {})
+                    for entry in (*entries, *extra, *(e for rows in measured.values() for e in rows),
+                                  *(e for rows in healing.values() for e in rows)):
                         ids.add(entry.item_id)
                         if entry.twin:
                             ids.add(entry.twin)
@@ -439,20 +487,27 @@ def pvp_cost_rows(db) -> list[str]:
 def items_file(db, all_ladders, extra_ids=()) -> str:
     rows, instances, bosses, quests = [], set(), {}, {}
     places = getattr(db, "quest_places", None) or {}
-    for item_id in sorted(shown_ids(all_ladders).union(extra_ids, getattr(db, "verified_sources", {}),
-                                      audited_gear.DUNGEON_ITEMS, audited_gear.TRINKETS, audited_gear.CATALOG_ADDITIONS)):
+    raid_phases = {}
+    for item_id in sorted(shown_ids(all_ladders).union(extra_ids, getattr(db, "verified_sources", {}), raid_reputations.CATALOG_ITEMS,
+                                      getattr(db, "raid_launch_items", ()), getattr(db, "raid_tier_rewards", ()),
+                                      getattr(db, "secondary_raid_drops", ()), audited_gear.DUNGEON_ITEMS,
+                                      audited_gear.TRINKETS, audited_gear.CATALOG_ADDITIONS)):
         item = db.items.get(item_id)
         if item is None:
             continue  # a twin ForeverDB has no line for: the addon falls back to the game's own item data
         # Keep both factions' turn-ins and both repurchase vendors for the dungeon upgrades.
         limit = 4 if audited_gear.SET_OF.get(item_id) in audited_gear.DUNGEON_OWNERS else SOURCES_PER_ITEM
-        sources = phases.shown_sources(item)[:limit]
+        ordered = phases.shown_sources(item)
+        sources = ordered[:limit]
+        sources.extend(s for s in ordered[limit:] if s[0] == "d" and phases.source_raid(s))
         if not sources and ranks.sold_for_honor(item):
             sources = [["p", str(ranks.required(item, db.gear.get(item_id))), item["side"], "f"]]
         for source in sources:
             if source[0] == "d" and source[1].isdigit():
                 instances.add(int(source[1]))
                 bosses.setdefault(int(source[1]), set()).add(source[2])
+                if phases.source_raid(source):
+                    raid_phases[int(source[1])] = phases.source_phase(source)
             elif source[0] == "a":
                 instances.add(int(source[1]))
             elif source[0] == "q" and source[1].isdigit() and int(source[1]) in places:
@@ -476,13 +531,14 @@ def items_file(db, all_ladders, extra_ids=()) -> str:
         "  R^npc^name^percent^label (a rare)                        c^profession^skill^spell^label",
         "  w^level from^level to^label (world drop)                 o^chest^percent^label",
         "  x^item^container^label                                   p^rank^side^label",
-        "  r^faction^standing^name^label",
+        "  r^faction^standing^name[^item used to upgrade the previous ring]^label",
         "  a^instance^first component item^second component item^label (assembly)",
         "  label: s Seen in Forever, c Clue (unconfirmed), f Forever client, k Classic data, t QuestieDB,",
         "         w counted in Forever (Wowhead Forever's loot counts)",
         "  price: in copper, or <the currency's item id>:<amount> (ns.data.currencies), then :b while it is the beta's",
     ))
     lines.append(f"ns.data.items = {_block(rows)}")
+    lines.append("ns.data.raidPhases = { " + ", ".join(f"[{i}]={p}" for i, p in sorted(raid_phases.items())) + " }")
     lines.append("-- Instances: name^kind^uiMap of the entrance^zone")
     lines.append("ns.data.instances = {")
     for instance in sorted(instances):
@@ -505,6 +561,11 @@ def items_file(db, all_ladders, extra_ids=()) -> str:
         lines.append(f'[{quest}]="{instance}{":" + wing if wing else ""}",')
     lines.append("}")
     lines.append("-- Currencies, by their item id: the game's currency id^English name")
+    costs = (f'[{quest}]="{item}:{amount}"' for quest, (item, amount) in raid_reputations.QUEST_TURN_INS.items())
+    lines.append("ns.data.questTurnIns = {" + ", ".join(costs) + "}")
+    if getattr(db, "raid_tier_rewards", None):
+        tokens = (f"[{quest['id']}]={token}" for token, quest in raid_tier_quests.read()["quests"].items())
+        lines.append("ns.data.raidTierQuestTokens = {" + ", ".join(tokens) + "}")
     lines.append("ns.data.currencies = {")
     priced = getattr(db, "priced", None)
     for item_id, record in sorted(priced.currencies.items() if priced else ()):
@@ -568,6 +629,8 @@ def enchant_ladders(db, cls: str, spec: int, spec_ladders: dict) -> dict[str, li
     for key, entries in per_slot.items():
         if not enchant_fits(db, key, spec_ladders):
             continue
+        if key == "chest" and db.classes[cls]["specs"][spec]["role"] == "Healer":
+            entries = enchantments.healer_chest(entries)
         usable = [(enchant, phases.enchant_phase(db, enchant)) for enchant, level in entries
                   if level <= cap and enchant in db.enchant_info and enchant not in enchantments.UNAVAILABLE]
         if usable:
@@ -632,8 +695,8 @@ def enchants_file(db, all_ladders) -> str:
 
 def reputation_file(db, all_ladders, reading: dict, extra_ids=()) -> str:
     """The reputations the listed items and enchants ask for, and what is known of how to earn them."""
-    reading = verified_sources.add_reputations(db, reading)
-    shown = shown_ids(all_ladders).union(extra_ids)
+    reading = raid_reputations.add_requirements(verified_sources.add_reputations(db, reading))
+    shown = shown_ids(all_ladders).union(extra_ids, raid_reputations.CATALOG_ITEMS)
     enchants = {enchant for specs in (db.enchants or {}).values() for lists in specs.values()
                 for entries in lists.values() for enchant, _ in entries}
     enchants.update(specs.CLASS_ENCHANTS.keys() & db.enchant_info.keys())
@@ -654,8 +717,12 @@ def reputation_file(db, all_ladders, reading: dict, extra_ids=()) -> str:
             reputations.BATTLEGROUNDS.get(number, "")))))
         for title, amount, repeats, quest_side, mask, *gates in known["methods"]:
             low, high, choice = (gates + ["", "", ""])[:3]
-            methods.append("|".join(map(str, (number, _field(title), amount, repeats, quest_side, mask or "",
-                                              low, high, choice))))
+            row = "|".join(map(str, (number, _field(title), amount, repeats, quest_side, mask or "", low, high, choice)))
+            if title in raid_reputations.RAID_QUESTS and title in raid_reputations.QUESTS.get(number, {}):
+                row += "|1"
+                if (number, title) in raid_reputations.PENDING_REWARDS:
+                    row += f"|{raid_reputations.PENDING_REWARDS[number, title]}"
+            methods.append(row)
 
     items, used = [], set(vendors.values())
     for item_id in sorted(shown):
@@ -700,12 +767,13 @@ def reputation_file(db, all_ladders, reading: dict, extra_ids=()) -> str:
         f"Read in ForeverDB's Items.lua and Recipes.lua and in QuestieDB {reading.get('questiedb', '?')} "
         f"(https://github.com/Questie/QuestieDB, GPL-3.0) on {reading.get('date', '?')}, without the "
         f"{reading.get('hidden', 0)} quests Questie {reading.get('questie', '?')} (https://github.com/Questie/Questie, "
-        f"GPL-3.0) says the game does not have.{seen} See _build/reputations.py.",
+        f"GPL-3.0) says the game does not have.{seen} Raid rewards and quests from the December 10 launch are "
+        "documented in _build/raid_reputations.py.",
         "  factions  id|name|side|quests|repeatable|reputation from the quests done once, Alliance|the same, Horde|"
         "npc that sells the most|1 when a quest rewards its pieces|the battleground (area id) whose quests earn it",
         "  methods   faction|quest|amount|1 when it repeats|side|the classes that may take it (the game's mask), empty for all|"
         "the standing it is offered from|the standing it is offered up to|<set>:<quest> for a branch of quests that "
-        "exclude one another",
+        "exclude one another|minimum content phase when known|expected reputation while the quest reward is unavailable",
         "  vendors   npc|name|uiMap|x|y",
         "  items     id|side|faction|standing|kind|vendor npc|price in copper|quest or recipe|profession|skill|"
         "the recipe's item",
@@ -716,6 +784,7 @@ def reputation_file(db, all_ladders, reading: dict, extra_ids=()) -> str:
         "  standing: 3 Neutral, 4 Friendly, 5 Honored, 6 Revered, 7 Exalted",
     ))
     lines.append("ns.data.reputation = {")
+    lines.append("raidRewards = {" + ", ".join(map(str, sorted(raid_reputations.REWARDS))) + "},")
     for name, rows in (("factions", factions), ("methods", methods), ("vendors", sellers), ("items", items),
                        ("enchants", formulas)):
         lines.append(f"{name} = {_block(rows)},")
@@ -849,6 +918,7 @@ def meta_file(db) -> str:
     lines.append(f"    alternatives = {ladders.MAX_ALTERNATIVES},  -- picks the lists keep after the best one(s) of a slot")
     lines.append(f"    seasonStart = {ranks.SEASON_START},  -- when the PvP season began (server time)")
     lines.append(f"    rankCaps = {{ {', '.join(map(str, ranks.WEEKLY_CAPS))} }},  -- the highest PvP rank of each week of the season")
+    lines.append(f"    rankCapsEU = {{ {', '.join(map(str, ranks.WEEKLY_CAPS_EU))} }},")
     lines.append("}")
     return "\n".join(lines) + "\n"
 

@@ -154,7 +154,7 @@ def _outfit(base, families):
     return tuple(picked)
 
 
-def rank_sets(slots):
+def rank_sets(slots, comparisons=None):
     """Apply thresholds once per outfit, then compare each slot with the other pieces held fixed."""
     if not any(e.set_bonuses for sl in ARMOR for e in slots.get(sl, ())):
         return
@@ -184,6 +184,7 @@ def rank_sets(slots):
             if bonus:
                 improved.append((index, replace(e, score=(e.stored + bonus) / 10)))
         if improved:
+            singles = {e.item_id: e for e in rows} if comparisons is not None else None
             for index, e in improved:
                 rows[index] = e
             # Reorder comparable armor only. Manual, situational rows retain their positions.
@@ -191,3 +192,8 @@ def rank_sets(slots):
             ranked = sorted((rows[n] for n in eligible), key=lambda e: (-e.stored, e.item_id != picked[pos]))
             for n, e in zip(eligible, ranked):
                 rows[n] = e
+            if singles is not None:
+                winner = ranked[0]
+                single = singles[base[pos][0]]
+                if winner.stored > singles[winner.item_id].stored and singles[winner.item_id].stored < single.stored:
+                    comparisons[slot] = (winner.item_id, single.item_id)

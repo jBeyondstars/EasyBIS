@@ -51,11 +51,10 @@ would fill a slot's six alternatives with one hat, and the addon counts, hides a
 is the choice, by the list's own score; a piece no suffix makes better stays plain. What the suffix adds is the game's
 stats with it less the game's stats without it, laid over the piece as the build ranks it, so that the corrections of
 the plain piece hold.
-A list ranked by simulation has no measure of a suffix: the piece stays an estimate (flag g), the weighted score with the
-suffix at the slot's scale, capped at the slot's floor, shown without a figure and never a best pick (estimate). In the
-lists measured by faction it has no measure at all and stays at the foot, as any unmeasured piece. WoWSims can wear a
-suffix ("randomSuffix" of a piece of gear): measuring them is what would let these lists rank them in full. The AoE
-lists, all measured, leave them out.
+On a simulated list a roll with a native WoWSims measurement ("randomSuffix" on the equipped item) carries its
+measured score for that profile and faction. For the first such trials see corrections/tearfall_raid.json. Other
+rolls stay estimates (flag g): their weighted score is capped at the slot's floor, and they cannot be a best pick.
+The AoE lists have their own measured candidates.
 
 Where it comes from: apply() adds the pieces ForeverDB lacks (Opal Ring, Prismatic Pendant, High Councillor's Scepter)
 with the slot, the kind and the level the game gives, to the pools that hold their kind of piece. A green that binds
@@ -537,12 +536,16 @@ def _wear(gear: dict, adds: dict) -> dict:
     return {**gear, "stats": stats, "armor": gear["armor"] + adds.get("armor", 0)}
 
 
-def dressed(db, item_id: int, gear: dict, value) -> tuple[dict, int | None]:
-    """(the gear a list ranks the piece with, the suffix it takes): the suffix `value`, the list's own score of a gear
-    record, likes best, the lowest id among equals; the piece as it is, and None, when no suffix makes it better."""
+def dressed(db, item_id: int, gear: dict, value, measured_bonus=None) -> tuple[dict, int | None]:
+    """Use the exact measured roll when specified, otherwise the best weighted roll (lowest id among equals).
+    Return the plain gear and None when the required roll is missing or no roll improves the weighted score."""
     done = getattr(db, "suffixes", None)
     adds = done.adds.get(item_id) if done else None
     if not adds:
+        return gear, None
+    if measured_bonus is not None:
+        if measured_bonus in adds:
+            return _wear(gear, adds[measured_bonus]), measured_bonus
         return gear, None
     best, worn, suffix = value(gear) or 0.0, gear, None
     for bonus in sorted(adds):
@@ -565,6 +568,7 @@ def names_lines(db) -> list[str]:
     done = getattr(db, "suffixes", None)
     if not done:
         return []
-    used = sorted({bonus for adds in done.adds.values() for bonus in adds if bonus in done.names})
+    # Other possible rolls must be recognizable too: a tooltip without a recognized
+    # suffix represents the plain item and can show recommendations for any roll.
     return ["", "-- Random suffixes by the bonus id of the item's link: English name",
-            "ns.data.suffixes = {", *(f'[{bonus}]="{done.names[bonus]}",' for bonus in used), "}"]
+            "ns.data.suffixes = {", *(f'[{bonus}]="{name}",' for bonus, name in sorted(done.names.items())), "}"]

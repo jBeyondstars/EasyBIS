@@ -123,6 +123,51 @@ class RelicTests(unittest.TestCase):
                 self.assertEqual(ladders.lead(rows).item_id, 23199)
                 self.assertTrue(ladders.lead(rows).recommended)
 
+    @unittest.skipIf(test_addon.lupa is None, "lupa is not installed")
+    def test_raid_totems_are_phase_and_evidence_filtered_situational_options(self):
+        game = test_addon.Game(cls="SHAMAN")
+        ns = game.ns
+        load = game.lua.eval("function(s,ns) assert(load(s))('EasyBIS',ns) end")
+        load(luaout.lists_file(self.db, self.lists), ns)
+        other_items = ns.data["items"]
+        load(luaout.items_file(self.db, self.lists), ns)
+        ns.data["items"] = other_items + "\n" + ns.data["items"]  # the browser also indexes dungeon gear
+        for spec in (1, 2, 3):
+            for mode in ("pve", "pvp"):
+                wanted = set(relics.RAID_OPTIONS.get(("SHAMAN", spec, mode), ()))
+                state = game.lua.table_from({"class": "SHAMAN", "spec": spec, "slot": "ranged", "list": mode})
+                for phase, seen in ((0, False), (1, False), (1, True)):
+                    ns.SetPhase(ns, phase)
+                    ns.SetOption(ns, "seenOnly", seen)
+                    rows, _ = ns.Rows.Items(state)
+                    shown = {r.id: r for r in rows.values() if r.id in (278440, 278963)}
+                    expected = wanted - ({278440} if seen else set()) if phase else set()
+                    self.assertEqual(set(shown), expected, (spec, mode, phase, seen))
+                    for number, row in shown.items():
+                        self.assertFalse(row.bis)
+                        self.assertIsNone(row.gap)
+                        self.assertIsNone(row.ratio)
+                        self.assertEqual((row.source.category, row.source.origin),
+                                         ("raid", "c" if number == 278440 else "w"))
+        ns.SetOption(ns, "seenOnly", False)
+        ns.SetPhase(ns, 0)
+        browser = ns.Browser
+        browser.Open()
+        browser.state.spec = 2
+        browser.ShowSlot("ranged", "pve")
+        window = browser.window
+
+        def shown_totems():
+            return {r.id: r.source for r in window.rowData.values() if r.id in (278963, 278440)}
+
+        self.assertFalse(shown_totems())
+        game.stub.run(window.available, "OnClick")
+        self.assertEqual({i: s.zone for i, s in shown_totems().items()}, {278963: "Barrow Deeps", 278440: "Hyjal Summit"})
+        ns.SetOption(ns, "seenOnly", True)
+        self.assertEqual(set(shown_totems()), {278963})
+        game.stub.run(window.available, "OnClick")
+        self.assertFalse(shown_totems())
+
     def test_wearing_requirements_are_separate_from_crafting_and_raid_access(self):
         tank = ladders.full_ladder(self.db, "DRUID", 2, "pve", "ranged")
         unknown = next(e for e in tank if e.item_id == 263435)

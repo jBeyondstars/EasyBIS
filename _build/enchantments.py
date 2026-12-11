@@ -1,10 +1,14 @@
-"""Acquisition and utility options verified in the 2026-11-25 enchant audit."""
+"""Corrections to ForeverDB's enchant recommendations, effects and sources."""
 
 COMMERCE_FACTIONS = {"a": (2586, "Azeroth Commerce Authority"), "h": (2587, "Durotar Supply and Logistics")}
 COMMERCE_VENDORS = {"a": (256732, "Alynsia", 1433, 11.2, 71.5), "h": (248199, "Beneris", 1413, 49.7, 29.8)}
 COMMERCE_SOURCE = "Alynsia (Redridge Mountains, Alliance) or Beneris (The Barrens, Horde)"
 
 UNAVAILABLE = frozenset({"i273596"})  # PTR-only application item
+
+MYSTIC_KITS = {"i252436", "i252452", "i252462", "i252487"}
+# Major Intellect, Greater Stats and Stats, with their levels from ForeverDB's chest profiles.
+HEALER_CHEST = (("s20028", 53), ("s20025", 57), ("s13941", 40))
 
 _SOURCE = {
     "i252462": ("Leatherworking 185: recipe Pattern: Mystic Thick Armor Kit, from the quest Leather Technique", "s"),
@@ -17,6 +21,11 @@ _SOURCE = {
     "i273593": ("Enchanting 300: recipe Formula: Enchant Chest - Living Stats; "
                 "requires Ahn'Qiraj reagents. No live recipe source confirmed", "c"),
     "i273597": ("where it comes from isn't known yet", "c"),
+    # ForeverDB records formula 16253 dropping from a Crimson Guardsman in Stratholme.
+    "s20025": ("Enchanting 300: recipe Formula: Enchant Chest - Greater Stats, drops in Stratholme "
+               "(Crimson Guardsman); or Forever's scroll Enchant Chest - Greater Stats", "s"),
+    "s20028": ("Enchanting 290: recipe Formula: Enchant Chest - Major Intellect, drops in Eastern Plaguelands "
+               "(Scarlet Enchanter); or Forever's scroll Enchant Chest - Major Intellect", "k"),
     "s1248498": ("Enchanting 205: recipe Formula: Enchant Bracer - Lesser Healing Power, from the quest Mysterious "
                  "Mysticism; also sold by Gorhak (Desolace)", "s"),
     "s1219580": ("Enchanting 300: recipe Formula: Enchant 2H Weapon - Spellblasting, sold by "
@@ -30,7 +39,7 @@ _OPTIONS = {
     "s1248805": ("Enchant Weapon - Revelation", "A non-critical direct spell can grant critical chance to your next "
                  "direct spell", "Enchanting 140: recipe Formula: Enchant Weapon - Revelation, sold by "
                  + COMMERCE_SOURCE + "; 45 Merchant's Favor", "s"),
-    "s1248757": ("Enchant Weapon - Insight", "Chance to temporarily increase Spirit when casting a spell",
+    "s1248757": ("Enchant Weapon - Insight", "Casting a spell can increase Spirit by 100% for 10 seconds",
                  "Enchanting 140: recipe Formula: Enchant Weapon - Insight, sold by "
                  + COMMERCE_SOURCE + "; 45 Merchant's Favor", "s"),
     "s1248760": ("Enchant Weapon - Recovery", "Heals for 5% of maximum health when your attack is dodged or parried. "
@@ -49,6 +58,13 @@ def info(db, enchant):
         return _OPTIONS[enchant]
     name, effect, where, origin = (db.enchant_info[enchant] + [""] * 4)[:4]
     return name, effect, *_SOURCE.get(enchant, (where, origin))
+
+
+def healer_chest(entries):
+    """Prefer Intellect for the mana pool, followed by the two strongest flat all-stat enchants."""
+    levels = {enchant: level for enchant, level in entries if enchant not in MYSTIC_KITS}
+    ranked = [(enchant, levels.pop(enchant, level)) for enchant, level in HEALER_CHEST]
+    return ranked + list(levels.items())
 
 
 def options(cls, role):

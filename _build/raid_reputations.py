@@ -1,0 +1,127 @@
+"""Raid reputation rewards and quests checked on 2026-12-10 and 2026-12-11."""
+
+# https://www.wowhead.com/forever/guide/reputation/the-watchers-quests-quartermaster-rewards
+# https://legacyofwarcraft.com/db/forever/quest/97235.html (choose one ring at Friendly)
+# https://www.wowhead.com/forever/item=277519 (the jewel upgrades your existing ring)
+# https://www.wowhead.com/forever/item=280579 (Exalted, level 60 and Journeyman Riding)
+WATCHER_RINGS = {
+    4: (275968, 275969, 275970, 275971),
+    5: (275972, 275973, 275974, 275975),
+    6: (275976, 275977, 275979, 275980),
+    7: (275981, 275982, 275983, 275984),
+}
+VENDORS = {
+    266861: ["Nelanna Keeneye", "1452", "52.8", "40.4"],
+    255151: ["Rhylin Stonethorn", "2482", "70.6", "51.2"],
+    264797: ["Aisarra Nightmeadow", "2482", "71.0", "51.2"],
+}
+# General rewards shown on the reputation track, outside the specialization's gear rankings.
+# https://www.method.gg/wow-forever/guardians-of-hyjal-reputation-guide-and-all-item-rewards-in-wow-forever
+REWARDS = {
+    274025: ("Guardians of Hyjal Tabard", 2765, 7, 255151),
+    274379: ("Rousing Seed Pod", 2765, 6, 255151),
+    277153: ("Intricate Filigree", 2819, 5, 266861),
+    277519: ("Nelanna's Enchanted Jewel", 2819, 5, 266861),
+    280579: ("Gray Warden Saber Mount", 2819, 7, 266861),
+}
+# Finished piece -> recipe item. Only the leg recipes have a verified Friendly requirement.
+# https://www.wowhead.com/forever/npc=264797/aisarra-nightmeadow
+LEG_RECIPES = {
+    "Tailoring": [(273940, 274008, "Demonheart Leggings"), (273924, 273992, "Leggings of Conviction"),
+                  (273904, 273972, "Manaflare Pants"), (273920, 273988, "Pants of Conviction")],
+    "Blacksmithing": [(273908, 273976, "Justice Leggings"), (273916, 273984, "Justice Legguards"),
+                      (273912, 273980, "Justice Legplates"), (273948, 274016, "Legguards of Glory"),
+                      (273944, 274012, "Legplates of Glory")],
+    "Leatherworking": [(273928, 273996, "Grimstitch Pants"), (273888, 273956, "Grovekeeper Kilt"),
+                       (273896, 273964, "Grovekeeper Leggings"), (273892, 273960, "Grovekeeper Legguards"),
+                       (273884, 273952, "Grovekeeper Trousers"), (276538, 276542, "Spiritcaller Kilt"),
+                       (273932, 274000, "Spiritcaller Leggings"), (273936, 274004, "Spiritcaller Pants"),
+                       (273900, 273968, "Wildstalker's Legguards")],
+}
+CATALOG_ITEMS = frozenset(REWARDS).union(*WATCHER_RINGS.values(), (piece for rows in LEG_RECIPES.values()
+                                                                  for piece, _, _ in rows))
+# https://www.wowhead.com/forever/quest=97267 (one turn-in)
+# https://foreverdb.wiki/faction/2765-guardians-of-hyjal/ (five outdoor and three raid quests)
+# https://www.wowhead.com/forever/quest=93314 (also rewards the Cenarion Circle)
+QUESTS = {
+    2819: {"Unsullied Owl Statuette": 1500},
+    2765: {"The Gods of the Summit": 200, "The Darkness Below": 200, "The Wild King Must Die": 200,
+           "Paying Back the Pact": 150, "Ve'han's Fall": 150, "Work Well Done": 150, "Return to Jereman": 150,
+           "Challenger of the Gods": 50},
+    609: {"The Gods of the Summit": 200},
+}
+RAID_QUESTS = {"The Gods of the Summit", "The Darkness Below", "The Wild King Must Die", "Unsullied Owl Statuette"}
+# Blizzard's December 10 raid adjustments: this quest offers no rewards until a subsequent hotfix.
+# Keep its DB amount visible as pending and out of the currently earnable total.
+PENDING_REWARDS = {(2765, "The Wild King Must Die"): 200}
+# https://www.wowhead.com/forever/quest=97235/a-ring-of-gems
+QUEST_TURN_INS = {97235: (12655, 8)}
+
+
+def apply_sources(db):
+    """Keep more detailed upstream routes and preserve each ring's independent seen-in-game flag."""
+    for standing, rings in WATCHER_RINGS.items():
+        for number in rings:
+            item = db.items.get(number)
+            gate = ["r", "2819", str(standing), "The Watchers", "f"]
+            if not item or item["sources"] != [gate]:
+                continue
+            if standing == 4:
+                item["sources"] = [["q", "97235", "A Ring of Gems", "60", "", "f", "1452", "52.8", "40.4", "f"], gate]
+                item["groups"] = frozenset("qe")
+            else:
+                item["sources"] = [[*gate[:-1], "277519", gate[-1]]]
+    for number, (name, faction, standing, vendor) in REWARDS.items():
+        item = db.items.setdefault(number, {"name": name, "side": "", "twin": None, "limit": None, "flags": "n",
+                                             "sources": [], "groups": frozenset("u")})
+        if not item["sources"]:
+            item["groups"] = frozenset("ve")
+            item["sources"] = [["V", str(vendor), "", "", "f"],
+                               ["r", str(faction), str(standing),
+                                "The Watchers" if faction == 2819 else "Guardians of Hyjal", "f"]]
+        if faction == 2819:
+            item["phase"] = 1  # buying or using the reward requires reputation earned in Barrow Deeps
+    for number, detail in VENDORS.items():
+        db.vendors.setdefault(number, detail)
+
+
+def add_requirements(reading):
+    """Supplement a saved Questie import. A future import that already has a quest counts it only once."""
+    factions = dict(reading.get("factions", {}))
+    for faction, quests in QUESTS.items():
+        previous = factions.get(faction, {"quests": 0, "repeatable": 0, "once": {}, "methods": []})
+        missing = {title: amount for title, amount in quests.items()
+                   if not any(row[0] == title for row in previous["methods"])}
+        factions[faction] = {**previous, "quests": previous["quests"] + len(missing),
+                             "once": {side: previous["once"].get(side, 0) + sum(missing.values()) for side in "ah"},
+                             "methods": previous["methods"] + [[title, amount, 0, "", 0, "", "", ""]
+                                                               for title, amount in missing.items()]}
+    for (faction, title) in PENDING_REWARDS:
+        info = factions[faction]
+        for index, row in enumerate(info["methods"]):
+            if row[0] == title and row[1]:
+                for side in "ah":
+                    if row[3] in ("", side):
+                        info["once"][side] -= row[1]
+                info["methods"][index] = [row[0], 0, *row[2:]]
+    items = dict(reading.get("items", {}))
+    for number, (_, faction, standing, vendor) in REWARDS.items():
+        existing = items.get(number) or []
+        if any(record["faction"] == faction and record["kind"] == "w" for record in existing):
+            items[number] = [{"vendor": vendor, **record} if record["faction"] == faction
+                             and record["kind"] == "w" else record for record in existing]
+        else:
+            items[number] = [*existing, {"kind": "w", "side": "", "faction": faction,
+                                         "standing": standing, "vendor": vendor}]
+    for standing, rings in WATCHER_RINGS.items():
+        for number in rings:
+            items.setdefault(number, [{"kind": "w", "side": "", "faction": 2819, "standing": standing}])
+    for profession, recipes in LEG_RECIPES.items():
+        prefix = "Plans" if profession == "Blacksmithing" else "Pattern"
+        for piece, pattern, name in recipes:
+            existing = items.get(piece, [])
+            if not any(row["kind"] == "r" and row["faction"] == 2765 for row in existing):
+                items[piece] = [*existing, {"kind": "r", "side": "", "faction": 2765, "standing": 4,
+                                          "vendor": 264797, "recipe": pattern, "via": f"{prefix}: {name}",
+                                          "profession": profession, "skill": 300}]
+    return {**reading, "items": items, "vendors": {**VENDORS, **reading.get("vendors", {})}, "factions": factions}

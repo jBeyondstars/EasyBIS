@@ -1,0 +1,31 @@
+--- a/sim/core/database_load.go
++++ b/sim/core/database_load.go
+@@ -43,6 +43,28 @@
+ 			ClassAllowlist:   item.ClassAllowlist,
+ 			ScalingOptions:   item.ScalingOptions,
+ 			ItemEffects:      item.ItemEffects,
++		}
++	}
++
++	for _, item := range simDB.Items {
++		option := item.ScalingOptions[0]
++		switch item.Id {
++		case 278239:
++			if _, present := option.Stats[int32(proto.Stat_StatStamina)]; present {
++				panic("unexpected Stamina on Grips of Fading Life")
++			}
++			option.Stats[int32(proto.Stat_StatStamina)] = -20
++		case 278614, 278668:
++			if len(option.MobTypeStats) != 0 {
++				panic("unexpected creature stats on Strataspike or The Tangleclaw")
++			}
++			var bonus *proto.MobTypeStats
++			if item.Id == 278614 {
++				bonus = &proto.MobTypeStats{MobTypes: []proto.MobType{proto.MobType_MobTypeGiant}, Stats: map[int32]float64{int32(proto.Stat_StatAttackPower): 21, int32(proto.Stat_StatRangedAttackPower): 21}}
++			} else {
++				bonus = &proto.MobTypeStats{MobTypes: []proto.MobType{proto.MobType_MobTypeBeast}, Stats: map[int32]float64{int32(proto.Stat_StatSpellDamage): 14}}
++			}
++			option.MobTypeStats = []*proto.MobTypeStats{bonus}
+ 		}
+ 	}
+ 

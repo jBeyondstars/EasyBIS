@@ -23,12 +23,16 @@ class MageArcaneChestTest(unittest.TestCase):
         cls.ladder = ladders.full_ladder(cls.db, "MAGE", 1, "pve", "chest")
 
     def check_unmeasured(self, ladder, side, models):
-        """A piece that came to the class's chest pool after the measure (shared from another class, new in the data)
-        is an unscored alternative: it never ranks by its stats among the measured ones."""
+        """Only eligible launch drops can acquire a calibrated estimate outside the original study."""
         rows = {row.shown(side): row for row in ladder.contexts[side, None]}
         self.assertEqual(set(rows), {row.shown(side) for row in ladder} - {None})
         for item, row in rows.items():
             if str(item) in models:
+                continue
+            if row.raid_estimate:
+                self.assertIn(item, self.db.raid_launch_items)
+                self.assertEqual((row.phase, row.model, row.raid_measured), (1, "unmeasured", False))
+                self.assertGreater(row.score, 0)
                 continue
             self.assertEqual((row.model, row.score, row.estimated, row.alternative_only),
                              ("unmeasured", 0, True, True), item)

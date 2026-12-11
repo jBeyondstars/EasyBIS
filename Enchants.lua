@@ -35,6 +35,42 @@ that ForeverDB's data has no source for is read in QuestieDB by the generator
 local Enchants = {}
 ns.Enchants = Enchants
 
+-- Permanent effect IDs in worn item links, from WoWSims Forever 07648faf assets/database/db.json.
+local EFFECT_IDS = {
+    i10546 = 663, i10548 = 664, i11645 = 1506, i11647 = 1508, i15564 = 8490,
+    i18283 = 2523, i18329 = 2543, i18330 = 2544, i18331 = 2545, i19782 = 2583,
+    i19784 = 2585, i19785 = 2586, i19787 = 2588, i19788 = 2589, i19789 = 2590,
+    i20076 = 2605, i20077 = 2606, i20078 = 2604, i2313 = 8481, i23545 = 2721,
+    i23547 = 2715, i23548 = 2717, i23549 = 2716, i252436 = 8482, i252437 = 8483,
+    i252452 = 8485, i252453 = 8486, i252462 = 8489, i252463 = 8488, i252487 = 8492,
+    i252488 = 8491, i273592 = 7603, i273593 = 7645, i273597 = 7656, i279258 = 8719,
+    i279272 = 8720, i4265 = 8484, i4405 = 30, i4406 = 32, i4407 = 33,
+    i6043 = 34, i8173 = 8487, s1213622 = 7646, s1213626 = 7647, s1219577 = 7659,
+    s1219578 = 7660, s1219579 = 7661, s1219580 = 7662, s1219581 = 7663, s1219587 = 7667,
+    s1220623 = 7664, s1220624 = 7665, s1248458 = 246, s1248459 = 8208, s1248460 = 8204,
+    s1248497 = 904, s1248498 = 8209, s1248500 = 1887, s1248510 = 2618, s1248511 = 2563,
+    s1248599 = 7656, s1248636 = 8212, s1248640 = 2563, s1248645 = 8213, s1248665 = 8214,
+    s1248668 = 8215, s1248757 = 8216, s1248760 = 8721, s1248805 = 8217, s1249019 = 856,
+    s1249057 = 8218, s1249058 = 8219, s1249059 = 904, s1249060 = 925, s1328948 = 8737,
+    s13378 = 66, s13380 = 851, s13419 = 247, s13421 = 744, s13485 = 255,
+    s13503 = 241, s13529 = 1897, s13536 = 823, s13607 = 843, s13622 = 8734,
+    s13626 = 847, s13631 = 852, s13635 = 848, s13637 = 8204, s13640 = 850,
+    s13644 = 254, s13648 = 852, s13659 = 851, s13661 = 856, s13663 = 857,
+    s13687 = 8203, s13689 = 863, s13693 = 943, s13695 = 8205, s13700 = 866,
+    s13746 = 884, s13815 = 1887, s13817 = 929, s13836 = 852, s13858 = 908,
+    s13887 = 927, s13890 = 911, s13905 = 907, s13917 = 913, s13931 = 923,
+    s13935 = 904, s13937 = 963, s13939 = 927, s13941 = 928, s13943 = 805,
+    s13948 = 931, s20010 = 1885, s20012 = 8206, s20013 = 8207, s20015 = 1889,
+    s20016 = 1890, s20017 = 1886, s20020 = 929, s20023 = 1887, s20024 = 851,
+    s20025 = 1891, s20026 = 1892, s20028 = 1893, s20030 = 1896, s20031 = 1897,
+    s20034 = 1900, s21931 = 2443, s22749 = 2504, s22750 = 2505, s23799 = 2563,
+    s23800 = 2564, s23802 = 2566, s23803 = 2567, s23804 = 2568, s25073 = 2614,
+    s25074 = 2615, s25078 = 2616, s25079 = 2617, s25080 = 2564, s25086 = 2622,
+    s27837 = 2646, s7418 = 41, s7428 = 924, s7443 = 24, s7457 = 66,
+    s7745 = 805, s7748 = 242, s7766 = 243, s7771 = 783, s7776 = 246,
+    s7779 = 247, s7782 = 248, s7788 = 250, s7793 = 723, s7857 = 254,
+}
+
 -- Display order.
 Enchants.KEYS = {
     "head", "neck", "shoulder", "back", "chest", "wrist", "hands", "legs", "feet",
@@ -125,13 +161,38 @@ end
 function Enchants.For(class, spec, phase, allowed)
     phase = phase or ns.Phase()
     local perKey = Decode(class)[spec] or {}
+    local healer = false
+    if phase <= 1 then
+        for _, profile in ipairs(ns.Ladders.Specs(class)) do
+            if profile.index == spec then
+                healer = profile.role == "Healer"
+                break
+            end
+        end
+    end
     local list = {}
     for _, key in ipairs(Enchants.KEYS) do
         local entries = perKey[key]
         if entries then
             local ids = Available(entries.E, phase, allowed, Enchants.PER_KEY)
             local unranked = Available(entries.U, phase, allowed)
-            if ids[1] or unranked[1] then list[#list + 1] = { key = key, ids = ids, unranked = unranked } end
+            local objective
+            if healer and key == "w2h" and ids[1] == "s1248636" then
+                objective = "throughput"
+            elseif healer and key == "w1h" then
+                for i, id in ipairs(unranked) do
+                    if id == "s1248757" then
+                        table.remove(unranked, i)
+                        table.insert(ids, 1, id)
+                        if #ids > Enchants.PER_KEY then table.remove(ids) end
+                        objective = "regen"
+                        break
+                    end
+                end
+            end
+            if ids[1] or unranked[1] then
+                list[#list + 1] = { key = key, ids = ids, unranked = unranked, healingChoice = objective }
+            end
         end
     end
     return list
@@ -204,6 +265,7 @@ function Enchants.Info(id)
     local kind, number = id:match("^([si])(%d+)$")
     local record = {
         id = id,
+        effectId = EFFECT_IDS[id],
         kind = kind == "s" and "spell" or "item",
         number = tonumber(number),
         name = name or id,

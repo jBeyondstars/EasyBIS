@@ -157,6 +157,7 @@ local function EntryIcon(entry)
 end
 
 local function EntryPlace(entry)
+    if entry.role == "reward" then return "" end
     local requirement = entry.requirement
     local place = entry.enchant and ns.Enchants.KeyName(entry.slot) or ns.SlotName(entry.slot)
     if requirement.kind == Reputation.QUEST then return place .. ", " .. L.REP_KIND_QUEST end
@@ -263,7 +264,7 @@ local function PieceTooltip(owner, entry)
     else
         Browser.ItemTooltip(owner, { id = entry.id, source = ns.Sources.Describe(entry.id),
             reputation = entry.requirement })
-        GameTooltip:AddLine(L.REP_PIECE_TIP, MUTED[1], MUTED[2], MUTED[3], true)
+        if entry.slot then GameTooltip:AddLine(L.REP_PIECE_TIP, MUTED[1], MUTED[2], MUTED[3], true) end
     end
     Browser.ShowTooltip()
 end
@@ -287,7 +288,7 @@ end
 -- Shift-click links the item; a click opens its slot among the items.
 local function PieceClick(entry)
     if not entry or Browser.ModifiedClick(entry.id) then return end
-    if entry.id then
+    if entry.id and entry.slot then
         Widgets.Click()
         Browser.ShowSlot(entry.slot)
     end
@@ -804,21 +805,37 @@ local function DetailLines(group, ways)
     local recipes, others = group.artisan == true, ForOthers(group)
     local first = Entries(group)[1]
     local title = recipes and L.REP_SECTION_RECIPES or L.REP_SECTION_PIECES
+    if not recipes and (group.factionID == 2819 or group.factionID == 2765) then title = L.REP_SECTION_REWARDS end
     if Section("pieces", title, first and (recipes and RecipeIcon(first) or EntryIcon(first))) then
         for _, entry in ipairs(Entries(group)) do
             local standing = entry.requirement.standing
-            local rank = entry.option and (WHITE .. entry.option.label)
+            local rank = entry.role == "reward" and "" or entry.option and (WHITE .. entry.option.label)
                 or (entry.role == "best" and (WHITE .. L.RANK_BIS) or (GREY .. L.RANK_ALT))
             Add({ kind = "entry", text = recipes and RecipeName(entry) or EntryName(entry), entry = entry,
                 recipe = recipes, icon = recipes and RecipeIcon(entry) or nil, place = EntryPlace(entry),
                 standing = (Met(group, standing) and GOLD or WHITE) .. Reputation.StandingName(standing) .. "|r",
-                right = rank .. "|r" })
+                right = rank ~= "" and (rank .. "|r") or nil })
         end
     end
 
     if Section("sources", L.REP_SECTION_SOURCES) then
         for _, seller in ipairs(Reputation.Sellers(group)) do
             Add({ kind = "seller", text = seller.text, map = seller.map, x = seller.x, y = seller.y })
+        end
+        if group.factionID == 2819 then
+            Add({ kind = "note", text = L.REP_WATCHERS_FARM, evidence = "data" })
+        elseif group.factionID == 2765 then
+            if not recipes then Add({ kind = "note", text = L.REP_HYJAL_SEED, evidence = "data" }) end
+            Add({ kind = "note", text = L.REP_HYJAL_RECIPES, evidence = "data" })
+            if ns.Phase() >= 1 then
+                Add({ kind = "note", text = L.REP_HYJAL_FARM, evidence = "check" })
+                for _, quest in ipairs(ways.quests) do
+                    if quest.pending then
+                        Add({ kind = "note", text = L.REP_HYJAL_QUEST_ISSUE, evidence = "check" })
+                        break
+                    end
+                end
+            end
         end
     end
 
@@ -836,7 +853,8 @@ local function DetailLines(group, ways)
             if quest.from then gates[#gates + 1] = L.REP_QUEST_FROM:format(Reputation.StandingName(quest.from)) end
             if quest.upto then gates[#gates + 1] = L.REP_QUEST_UPTO:format(Reputation.StandingName(quest.upto)) end
             local gate = gates[1] and (" " .. GREY .. table.concat(gates, " ") .. "|r") or ""
-            Add({ kind = "quest", text = quest.quest .. gate, evidence = "data", right = "+" .. quest.amount,
+            local gain = quest.pending and L.REP_QUEST_PENDING:format(quest.pending) or ("+" .. quest.amount)
+            Add({ kind = "quest", text = quest.quest .. gate, evidence = "data", right = gain,
                 chip = quest.repeats and L.REP_QUEST_REPEATS or L.REP_QUEST_ONCE })
         end
         if not quests[1] then Add({ kind = "note", text = L.REP_QUESTS_NONE, evidence = "unknown" }) end

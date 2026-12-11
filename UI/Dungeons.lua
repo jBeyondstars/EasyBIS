@@ -5,8 +5,8 @@ local Browser = ns.Browser
 local Dungeons = ns.Dungeons
 
 --[[
-The dungeons, the second of the tabs down the window's side: which dungeons to run for the spec's best picks
-(Dungeons.lua), in the colours of a spreadsheet where each dungeon has its own.
+The Dungeons and Raids side tabs share the same frame and controls. The raid bands group pieces by encounter.
+The raid grid names the encounters in each raid column. Each tab remembers its own display and upgrade filter.
 
   top      the box that leaves out what is no upgrade (the option "dungeonUpgrades"), the lists that are
            tracked, and the switch between the two ways to look at them (the option "dungeonGrid"). On
@@ -39,7 +39,7 @@ Pointing at a run lights its slots in the set; pointing at a piece lights its ru
 item's, with its runs; a click opens its slot in the Items tab, Shift-click links it.
 
   DungeonView.Create(parent)   the view, hidden
-  DungeonView.Update(state)    fills it. state: the window's { class, spec, list }
+  DungeonView.Update(state)    fills it. state: the window's { page, class, spec, list }
   DungeonView.Hide()
   DungeonView.view             (the tests read it: model, notice, upgrades, mode, tiles, lanes, elsewhere, headers,
                                rows, empty)
@@ -64,13 +64,14 @@ local PER_ROW = 3
 local CHIP_GAP = 8
 local CHIP_WIDTH = math.floor((WIDTH - CHIPS_LEFT - (PER_ROW - 1) * CHIP_GAP - 4) / PER_ROW)
 local CHIP_PITCH = 46
+local ENCOUNTER_HEAD = 22
 local ICON, ALT_ICON = 38, 30
 local ELSEWHERE = 30          -- the line of the pieces no dungeon holds
 local GRID_HEAD = 58          -- the columns' names, on two lines where a column is narrow ("Strat" over "Live")
 local GRID_NAME = 250         -- the piece's column
 local GRID_ROW = 28
 local GRID_ICON = 22
-local COLUMN_MAX, COLUMN_GAP = 66, 3
+local COLUMN_MAX, RAID_COLUMN_MAX, COLUMN_GAP = 66, 220, 3
 local ELSE_ROOM = 150         -- what the last column keeps at least
 local CROWDED = 8             -- runs: past that many, the names and the last column give up some room
 local DIM = 0.45              -- a piece the player has, an alternative that has had its day, a line of no dungeon
@@ -160,8 +161,21 @@ local function EntryText(entry)
     return boss .. (percent ~= "" and ("  " .. WHITE .. percent .. "|r") or "") .. Mark(first.origin)
 end
 
--- What a cell of the grid says: the rate, the quest mark, or that the rate is not known.
+-- Raid cells name the encounter. Dungeon cells carry the rate or quest mark.
 local function CellText(entry)
+    if view.raid then
+        if #entry.drops == 1 then
+            local drop = entry.drops[1]
+            local mark = ns.Sources.OriginMark(drop.origin)
+            return (mark ~= "" and (mark .. " ") or "") .. drop.boss
+        end
+        local provisional = 0
+        for _, drop in ipairs(entry.drops) do
+            if drop.origin == "c" then provisional = provisional + 1 end
+        end
+        local text = L.RAID_ENCOUNTERS:format(#entry.drops)
+        return provisional > 0 and ("%s (%d ?)"):format(text, provisional) or text
+    end
     if entry.quest then return QUEST_TEXT end
     local percent = ns.Sources.PercentText(entry.percent)
     return percent ~= "" and percent or "?"
@@ -187,7 +201,9 @@ local function PieceTooltip(owner, piece, side)
             for _, drop in ipairs(entry.drops) do
                 local percent = ns.Sources.PercentText(drop.percent)
                 local boss = drop.boss ~= "" and drop.boss or L.DUN_BOSS_UNKNOWN
-                GameTooltip:AddLine(L.DUN_TIP_RUN:format(name, boss .. (percent ~= "" and (" (" .. percent .. ")") or "")),
+                local detail = boss .. (percent ~= "" and (" (" .. percent .. ")") or "")
+                if view.raid then detail = detail .. Mark(drop.origin) end
+                GameTooltip:AddLine(L.DUN_TIP_RUN:format(name, detail),
                     run.color[1], run.color[2], run.color[3], true)
             end
         end
@@ -334,13 +350,14 @@ end
 local function FillChip(chip, run, entry)
     local piece = entry.piece
     chip.run, chip.entry = run, entry
-    local size = piece.best and ICON or ALT_ICON
+    local size = (piece.best or piece.raidTie) and ICON or ALT_ICON
     local inset = (ICON - size) / 2
     chip.icon.border:SetSize(size, size)
     chip.icon.border:ClearAllPoints()
     chip.icon.border:SetPoint("LEFT", chip, "LEFT", 2 + inset, 0)
     chip.name:SetText(FillIcon(chip.icon, piece, entry.quest ~= nil))
     local label = ns.Ladders.BisLabel(piece.bisContext) or (piece.option and piece.option.label)
+    label = ns.Ladders.HealingLabel(piece.healingChoice) or ns.Ladders.RaidRank(piece, piece.best) or label
     chip.tag:SetText(label or L.RANK_ALT)
     chip.tag:SetShown(label ~= nil or not piece.best)
     chip.name:ClearAllPoints()
@@ -353,7 +370,11 @@ local function FillChip(chip, run, entry)
     chip.sub:ClearAllPoints()
     chip.sub:SetPoint("BOTTOMLEFT", chip, "BOTTOMLEFT", ICON + 10, 4)
     chip.sub:SetPoint("RIGHT", chip, "RIGHT", -4, 0)
-    chip.sub:SetText(EntryText(entry))
+    if run.encounters then
+        chip.sub:SetText(ns.SlotName(piece.slot) .. Mark(entry.drops[1].origin))
+    else
+        chip.sub:SetText(EntryText(entry))
+    end
     -- what the player has, and an alternative of a slot that is done, step back
     local faded = piece.owned or piece.moot
     chip.name:SetAlpha(faded and DIM or 1)
@@ -382,21 +403,35 @@ local function CreateLane(parent)
     lane.rule:SetPoint("BOTTOMLEFT", 0, -1)
     lane.rule:SetPoint("BOTTOMRIGHT", 0, -1)
     lane.count = lane:CreateFontString(nil, "OVERLAY", COUNT_FONT)
-    lane.count:SetPoint("CENTER", lane.block, "CENTER", 0, 0)
     lane.count:SetTextColor(1, 1, 1)
     lane.name = lane:CreateFontString(nil, "OVERLAY", FONTS.name)
     lane.name:SetWidth(WHO - 18)
     lane.name:SetJustifyH("LEFT")
-    lane.name:SetWordWrap(false)
     lane.name:SetTextColor(1, 1, 1)
-    lane.note = lane:CreateFontString(nil, "OVERLAY", FONTS.text)   -- a dungeon with wings, and no wing named
-    lane.note:SetPoint("LEFT", lane, "LEFT", BLOCK + 12, -9)
+    lane.note = lane:CreateFontString(nil, "OVERLAY", FONTS.text)   -- raid size or unnamed dungeon wing
     lane.note:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
-    lane.note:SetText(L.DUN_NO_WING)
     lane.chips = {}
+    lane.encounterLabels = {}
     lane:SetScript("OnEnter", function(self) Light(self.run.key) end)
     lane:SetScript("OnLeave", function() Light(nil) end)
     return lane
+end
+
+local function LayoutChips(lane, run, entries, used, top)
+    for index, entry in ipairs(entries) do
+        used = used + 1
+        local chip = lane.chips[used]
+        if not chip then
+            chip = CreateChip(lane)
+            lane.chips[used] = chip
+        end
+        FillChip(chip, run, entry)
+        local column, line = (index - 1) % PER_ROW, math.floor((index - 1) / PER_ROW)
+        chip:ClearAllPoints()
+        chip:SetPoint("TOPLEFT", lane, "TOPLEFT", CHIPS_LEFT + column * (CHIP_WIDTH + CHIP_GAP), -(top + line * CHIP_PITCH))
+        chip:Show()
+    end
+    return used, top + math.ceil(#entries / PER_ROW) * CHIP_PITCH
 end
 
 local function FillLane(lane, run)
@@ -407,29 +442,47 @@ local function FillLane(lane, run)
     lane.block:SetColorTexture(block[1], block[2], block[3], 1)
     lane.band:SetShown(not finished)
     Widgets.Band(lane.band, "HORIZONTAL", color[1], color[2], color[3], 0.24, 0.03)
-    lane.count:SetText(tostring(run.total))   -- every piece of the line, as the eye counts them
+    lane.count:SetText(tostring(run.total))
     lane.name:SetText(run.name)
-    -- "Stratholme" next to "Stratholme: Undead" would pass for the other wing: it says it is neither, under its name
-    lane.note:SetShown(run.noWing == true)
+    lane.name:SetWordWrap(run.encounters ~= nil)
+    lane.note:SetShown(run.size ~= nil or run.noWing == true)
     lane.name:ClearAllPoints()
-    lane.name:SetPoint("LEFT", lane, "LEFT", BLOCK + 12, run.noWing and 8 or 0)
+    lane.count:ClearAllPoints()
+    lane.note:ClearAllPoints()
 
-    local rows = math.max(1, math.ceil(#run.entries / PER_ROW))
-    local height = math.max(LANE_MIN, 10 + rows * CHIP_PITCH)
-    local top = (height - rows * CHIP_PITCH + 4) / 2
-    for index, entry in ipairs(run.entries) do
-        local chip = lane.chips[index]
-        if not chip then
-            chip = CreateChip(lane)
-            lane.chips[index] = chip
+    local height, used, labels = 0, 0, 0
+    if run.encounters then
+        -- A long raid can fill several screens. Anchor its name at the first encounter.
+        lane.name:SetPoint("TOPLEFT", lane, "TOPLEFT", BLOCK + 12, -10)
+        lane.note:SetPoint("TOPLEFT", lane.name, "BOTTOMLEFT", 0, -4)
+        lane.note:SetText(L.RAID_SIZE:format(run.size))
+        lane.count:SetPoint("TOP", lane.block, "TOP", 0, -8)
+        local top = 6
+        for index, encounter in ipairs(run.encounters) do
+            local label = lane.encounterLabels[index]
+            if not label then
+                label = lane:CreateFontString(nil, "OVERLAY", FONTS.name)
+                lane.encounterLabels[index] = label
+            end
+            label:ClearAllPoints()
+            label:SetPoint("TOPLEFT", lane, "TOPLEFT", CHIPS_LEFT + 2, -top)
+            label:SetText(encounter.name)
+            label:Show()
+            labels = index
+            used, top = LayoutChips(lane, run, encounter.entries, used, top + ENCOUNTER_HEAD)
         end
-        FillChip(chip, run, entry)
-        local column, line = (index - 1) % PER_ROW, math.floor((index - 1) / PER_ROW)
-        chip:ClearAllPoints()
-        chip:SetPoint("TOPLEFT", lane, "TOPLEFT", CHIPS_LEFT + column * (CHIP_WIDTH + CHIP_GAP), -(top + line * CHIP_PITCH))
-        chip:Show()
+        height = top + 2
+    else
+        lane.name:SetPoint("LEFT", lane, "LEFT", BLOCK + 12, run.noWing and 8 or 0)
+        lane.note:SetPoint("LEFT", lane, "LEFT", BLOCK + 12, -9)
+        lane.note:SetText(L.DUN_NO_WING)
+        lane.count:SetPoint("CENTER", lane.block, "CENTER", 0, 0)
+        local rows = math.max(1, math.ceil(#run.entries / PER_ROW))
+        height = math.max(LANE_MIN, 10 + rows * CHIP_PITCH)
+        used = LayoutChips(lane, run, run.entries, 0, (height - rows * CHIP_PITCH + 4) / 2)
     end
-    for index = #run.entries + 1, #lane.chips do lane.chips[index]:Hide() end
+    for index = labels + 1, #lane.encounterLabels do lane.encounterLabels[index]:Hide() end
+    for index = used + 1, #lane.chips do lane.chips[index]:Hide() end
     lane:SetHeight(height)
     lane:SetAlpha(1)
     return height
@@ -495,6 +548,17 @@ local function HiddenText(count)
     return count == 1 and L.DUN_HIDDEN_ONE or L.DUN_HIDDEN:format(count)
 end
 
+local function NoRunsText(model)
+    local hidden = view.raid and model.hiddenRaid or model.hidden
+    if hidden > 0 then
+        local message = view.raid and L.RAID_NONE_LEFT or L.DUN_NONE_LEFT
+        return WHITE .. message .. "|r\n\n" .. HiddenText(hidden)
+    end
+    local message = view.raid and L.RAID_NONE or L.DUN_NONE
+    local hint = view.raid and L.RAID_NONE_HINT or L.DUN_NONE_HINT
+    return WHITE .. message .. "|r" .. (ns:GetOption("listAlts") and "" or ("\n\n" .. hint))
+end
+
 -- The set, the runs, the rest. Returns the height of it all.
 local function LayoutRuns(model)
     local offset = LayoutStrip(model)
@@ -520,13 +584,7 @@ local function LayoutRuns(model)
     if none then
         view.empty:ClearAllPoints()
         view.empty:SetPoint("TOP", view.runsPane, "TOP", 0, -(offset + 34))
-        if model.hidden > 0 then
-            -- nothing to show because of the box: it says so, not that the spec has no dungeon
-            view.empty:SetText(WHITE .. L.DUN_NONE_LEFT .. "|r\n\n" .. HiddenText(model.hidden))
-        else
-            view.empty:SetText(WHITE .. L.DUN_NONE .. "|r"
-                .. (ns:GetOption("listAlts") and "" or ("\n\n" .. L.DUN_NONE_HINT)))
-        end
+        view.empty:SetText(NoRunsText(model))
         offset = offset + 110
     end
     return offset + LayoutElsewhere(model, offset) + 4
@@ -542,7 +600,7 @@ local function Columns(count)
     local name, rest = GRID_NAME, ELSE_ROOM
     if count > CROWDED then name, rest = GRID_NAME - 40, ELSE_ROOM - 30 end
     local width = math.floor((WIDTH - name - rest) / math.max(1, count)) - COLUMN_GAP
-    return math.max(1, math.min(COLUMN_MAX, width)), name
+    return math.max(1, math.min(view.raid and RAID_COLUMN_MAX or COLUMN_MAX, width)), name
 end
 
 local function ColumnLeft(index, width, name)
@@ -571,6 +629,7 @@ local function CreateHeader(parent)
         Browser.PlaceTooltip(self)
         GameTooltip:SetText(self.run.name, self.run.color[1], self.run.color[2], self.run.color[3])
         if self.run.noWing then GameTooltip:AddLine(L.DUN_NO_WING, MUTED[1], MUTED[2], MUTED[3], true) end
+        if self.run.size then GameTooltip:AddLine(L.RAID_SIZE:format(self.run.size), MUTED[1], MUTED[2], MUTED[3], true) end
         Browser.ShowTooltip()
     end)
     header:SetScript("OnLeave", ns.Tooltip.HideOwned)
@@ -623,12 +682,17 @@ end
 
 local function FillRow(row, piece, model, width, name)
     row.piece = piece
-    local indent = piece.best and 0 or 16
+    local indent = (piece.best or piece.raidTie) and 0 or 16
     row.icon.border:ClearAllPoints()
     row.icon.border:SetPoint("LEFT", row, "LEFT", 3 + indent, 0)
     local quest = false
     for _, key in ipairs(piece.order or {}) do quest = quest or piece.runs[key].quest ~= nil end
-    row.name:SetText(FillIcon(row.icon, piece, quest))
+    local itemName = FillIcon(row.icon, piece, quest)
+    local rank = ns.Ladders.HealingLabel(piece.healingChoice) or ns.Ladders.RaidRank(piece, piece.best)
+    if rank then
+        itemName = itemName .. "  " .. GREY .. rank .. "|r"
+    end
+    row.name:SetText(itemName)
     row.name:ClearAllPoints()
     row.name:SetPoint("LEFT", row, "LEFT", 3 + indent + GRID_ICON + 7, 0)
     row.name:SetPoint("RIGHT", row, "LEFT", name - 4, 0)
@@ -636,7 +700,7 @@ local function FillRow(row, piece, model, width, name)
     row.rule:SetColorTexture(1, 1, 1, piece.first and 0.16 or 0.05)
 
     -- a piece no dungeon holds steps back, as does what the player has and an alternative of a slot that is done
-    local alpha = (not piece.runs or piece.owned or piece.moot) and DIM or (piece.best and 1 or 0.85)
+    local alpha = (not piece.runs or piece.owned or piece.moot) and DIM or ((piece.best or piece.raidTie) and 1 or 0.85)
     row.name:SetAlpha(alpha)
     row.icon.art:SetAlpha((not piece.runs or piece.moot) and DIM or 1)
     row.icon.border:SetAlpha(not piece.runs and DIM or 1)
@@ -658,8 +722,8 @@ local function FillRow(row, piece, model, width, name)
             local strong = piece.best and not piece.owned
             cell.back:SetColorTexture(run.color[1], run.color[2], run.color[3], strong and 0.88 or 0.30)
             cell.back:Show()
-            cell.check:SetShown(piece.owned == true)
-            cell.text:SetShown(not piece.owned)
+            cell.check:SetShown(piece.owned == true and not view.raid)
+            cell.text:SetShown(not piece.owned or view.raid)
             cell.text:SetWidth(width)
             cell.text:SetWordWrap(false)
             cell.text:SetText(CellText(entry))
@@ -696,7 +760,7 @@ local function LayoutGrid(model)
         local block = finished and DONE or run.color
         header.block:SetColorTexture(block[1], block[2], block[3], 1)
         header.count:SetText(tostring(run.total))
-        header.short:SetText(run.short)
+        header.short:SetText(view.raid and run.name or run.short)
         header.short:SetWidth(width + 2)
         header:SetWidth(width)
         header:ClearAllPoints()
@@ -769,13 +833,14 @@ function DungeonView.Create(parent)
     view:Hide()
     view.tiles, view.lanes, view.elsewhere, view.headers, view.stripes, view.rows = {}, {}, {}, {}, {}, {}
     view.runsByKey = {}
+    view.gridOption, view.upgradesOption = "dungeonGrid", "dungeonUpgrades"
 
     view.notice = view:CreateFontString(nil, "OVERLAY", FONTS.name)
     view.notice:SetPoint("LEFT", view, "TOPLEFT", 6, -HEAD / 2 + 2)
     view.mode = Widgets.Segmented(view,
         { { value = "runs", text = L.DUN_VIEW_RUNS }, { value = "grid", text = L.DUN_VIEW_GRID } },
-        function() return ns:GetOption("dungeonGrid") and "grid" or "runs" end,
-        function(value) ns:SetOption("dungeonGrid", value == "grid") end)
+        function() return ns:GetOption(view.gridOption) and "grid" or "runs" end,
+        function(value) ns:SetOption(view.gridOption, value == "grid") end)
     view.mode:SetPoint("RIGHT", view, "TOPRIGHT", -2, -HEAD / 2 + 2)
 
     view.tracked = Widgets.Dropdown(view, L.DUN_TRACKED, 160)
@@ -799,8 +864,8 @@ function DungeonView.Create(parent)
     -- what is no upgrade, a piece the player has or has better than: dimmed, or left out (the option
     -- "dungeonUpgrades")
     view.upgrades = Widgets.Check(view, L.DUN_UPGRADES,
-        function() return ns:GetOption("dungeonUpgrades") end,
-        function(value) ns:SetOption("dungeonUpgrades", value) end,
+        function() return ns:GetOption(view.upgradesOption) end,
+        function(value) ns:SetOption(view.upgradesOption, value) end,
         function()
             local hidden = view.model and view.model.hidden or 0
             if hidden == 0 then return L.DUN_UPGRADES_TIP end
@@ -810,6 +875,11 @@ function DungeonView.Create(parent)
     view.notice:SetPoint("RIGHT", view.upgrades, "LEFT", -12, 0)
     view.notice:SetJustifyH("LEFT")
     view.notice:SetWordWrap(false)
+
+    view.status = view:CreateFontString(nil, "OVERLAY", FONTS.name)
+    view.status:SetPoint("TOP", view, "TOP", 0, -(HEAD + 34))
+    view.status:SetWidth(WIDTH - 80)
+    view.status:Hide()
 
     -- the columns' names stay in place while the lines scroll
     view.gridHead = CreateFrame("Frame", nil, view)
@@ -840,7 +910,7 @@ function DungeonView.Create(parent)
         pcall(view.RegisterEvent, view, event)
     end
     view:SetScript("OnEvent", function(self)
-        if self:IsShown() and self.state then DungeonView.Update(self.state) end
+        if self:IsShown() and Browser.window:IsShown() and self.state then DungeonView.Update(self.state) end
     end)
     return view
 end
@@ -853,11 +923,20 @@ function DungeonView.Update(state)
     if not view then return end
     view:Show()
     view.state = state
-    local model = Dungeons.For(state)
+    local raid = state.page == "raids"
+    if view.raid ~= raid then
+        view.raid = raid
+        view.gridOption = raid and "raidGrid" or "dungeonGrid"
+        view.upgradesOption = raid and "raidUpgrades" or "dungeonUpgrades"
+        view.mode.buttons[1].Text:SetText(raid and L.RAID_VIEW_RUNS or L.DUN_VIEW_RUNS)
+        view.mode:Layout()
+        if view.scroll.SetVerticalScroll then view.scroll:SetVerticalScroll(0) end
+    end
+    local model = (raid and ns.Raids or Dungeons).For(state)
     view.model = model
     view.runsByKey = model.runsByKey   -- with the runs of the pieces that are left out: the set shows them
 
-    local grid = ns:GetOption("dungeonGrid")
+    local grid = ns:GetOption(view.gridOption)
     view.grid = grid
     local caption = L.DUN_LIST_COUNT:format(model.tracked)
     if model.tracked == 1 then
@@ -867,12 +946,24 @@ function DungeonView.Update(state)
         end
     end
     view.tracked:Set(caption, model.tracked > 0)
-    view.notice:SetText(Notice(model))
+    local status
+    if raid and model.tracked > 0 then
+        if ns.Phase() < 1 then
+            status = L.RAID_PRERAID
+        elseif grid and #model.rows == 0 then
+            status = model.hidden == 0 and L.NO_ROWS or NoRunsText(model)
+        end
+    end
+    view.status:SetShown(status ~= nil)
+    view.status:SetText(status or "")
+    view.notice:SetText(status and "" or Notice(model))
     view.mode:Refresh()
     view.upgrades:Refresh()
-    view.gridHead:SetShown(grid and model.tracked > 0)
-    view.runsPane:SetShown(not grid and model.tracked > 0)
-    view.gridPane:SetShown(grid and model.tracked > 0)
+    local showContent = not status and model.tracked > 0
+    view.gridHead:SetShown(grid and showContent)
+    view.runsPane:SetShown(not grid and showContent)
+    view.gridPane:SetShown(grid and showContent)
+    view.scroll:SetShown(not status)
     view.scroll:ClearAllPoints()
     view.scroll:SetPoint("TOPLEFT", view, "TOPLEFT", 0, -(HEAD + (grid and GRID_HEAD or 0)))
     view.scroll:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", -BAR_ROOM, 0)

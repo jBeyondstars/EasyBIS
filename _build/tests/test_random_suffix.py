@@ -138,6 +138,11 @@ ROLLS = random_suffix.Rolls({HAT: (TIGER, FROZEN, HEALING_BONUS)}, NAMES)
 
 
 class RollsTest(unittest.TestCase):
+    def test_loot_rolls_without_measured_stats_remain_recognizable(self):
+        db = fdb.Database()
+        db.suffixes = random_suffix.Dressing(adds={HAT: {HEALING_BONUS: {41: 55}}}, names=NAMES)
+        self.assertIn(f'[{TIGER}]="of the Tiger",', random_suffix.names_lines(db))
+
     def test_the_rule_says_which_pieces_are_read(self):
         database = {"items": [
             {"id": 1, "reqLvl": 50, "quality": 2, "randomSuffixOptions": [8, 7]},
@@ -607,9 +612,10 @@ class AddonTest(unittest.TestCase):
             rows = []
             for line in text.splitlines():
                 fields = line.split("\t")
-                if fields[0] == "L" and fields[3] == "head":
-                    fields[4] = f"{HAT}:99990:r::::{HEALING_BONUS} " + " ".join(
-                        token for token in fields[4].split(" ") if not token.startswith(f"{HAT}:"))
+                if (fields[0] in ("L", "F") and fields[3] == "head"
+                        and (fields[0] == "L" or fields[4] in ("raid:a", "raid:h"))):
+                    fields[-1] = f"{HAT}:99990:r::::{HEALING_BONUS} " + " ".join(
+                        token for token in fields[-1].split() if not token.startswith(f"{HAT}:"))
                     line = "\t".join(fields)
                 rows.append(line)
             ns.data.lists["PRIEST"] = "\n".join(rows)
@@ -655,8 +661,11 @@ class AddonTest(unittest.TestCase):
             frames = [window.rows[index] for index in range(1, len(window.rowData) + 1)]
             frame = next(frame for frame in frames if frame.data.id == HAT)
             self.assertIn(name, self.test_addon.strip_colors(frame.name.text))
+            frame.data.source.percent = "20.8%"
             game.stub.run(frame, "OnEnter")
-            self.assertIn(sentence, [self.test_addon.strip_colors(line[1]) for line in tooltip.lines.values()])
+            lines = [self.test_addon.strip_colors(line[1]) for line in tooltip.lines.values()]
+            self.assertIn(sentence, lines)
+            self.assertIn(game.ns.L.TIP_SUFFIX_DROP, lines)
             game.stub.run(window.tabs.buttons[3], "OnClick")
             cell = next(cell for cell in game.ns.Character.view.cells.values() if cell.data.id == HAT)
             self.assertIn(name, self.test_addon.strip_colors(cell.name.text))
@@ -664,6 +673,20 @@ class AddonTest(unittest.TestCase):
 
     def test_the_chat_list_names_it(self):
         self.assertTrue(any("[Master's Hat of Healing]" in line for line in self.game().slash("list 2")))
+
+    def test_localized_roll_name_or_consistent_english_fallback(self):
+        game = self.game(locale="frFR")
+        # A client may know the plain item's name before it knows the name of its particular roll.
+        game.stub.itemNames[HAT] = "Chapeau de maître"
+        self.assertEqual(game.ns["Items"].Name(HAT, HEALING_BONUS), "Master's Hat of Healing")
+        game.lua.execute("""
+            C_Item = { GetItemNameByID = function(ref) return "Chapeau de maître" end,
+                GetItemInfo = function(ref)
+                    return type(ref) == "string" and "Chapeau de maître de soins" or "Chapeau de maître"
+                end }
+        """)
+        game.lua.execute((ADDON / "Items.lua").read_text(encoding="utf-8"), "EasyBIS", game.ns)
+        self.assertEqual(game.ns["Items"].Name(HAT, HEALING_BONUS), "Chapeau de maître de soins")
 
     def test_a_link_says_its_suffix(self):
         items = self.game().ns["Items"]
@@ -679,7 +702,72 @@ class AddonTest(unittest.TestCase):
         self.assertTrue(holy())
         self.assertEqual(holy(items.Ref(HAT, HEALING_BONUS)), holy())
         self.assertEqual(holy(items.Ref(HAT, TIGER)), [])
+        self.assertIn("of Healing", next(line.right for line in lines(HAT).values() if "Priest" in line.left))
         self.assertEqual(holy(f"item:{HAT}::::::::60:1487::1:1:999::::::"), holy(), "a bonus the lists do not know")
+
+    def test_loot_tooltip_uses_the_displayed_link_when_item_data_only_supplies_an_id(self):
+        game = self.game()
+        items = game.ns["Items"]
+        for bonus in (TIGER, HEALING_BONUS):
+            tooltip = game.stub.newTooltip()
+            tooltip.GetItem = lambda _, bonus=bonus: ("Master's Hat", items.Ref(HAT, bonus))
+            for callback in game.stub.itemHooks.values():
+                callback(tooltip, game.lua.table(id=HAT))
+            self.assertEqual(any("Priest" in row[1] for row in tooltip.lines.values()), bonus == HEALING_BONUS)
+
+    def test_dungeon_goal_matches_the_roll_in_equipment_bags_and_bank(self):
+        game = self.game()
+        items = game.ns["Items"]
+        wrong, wanted = items.Ref(HAT, TIGER), items.Ref(HAT, HEALING_BONUS)
+        state = game.lua.table_from({"class": "PRIEST", "spec": 2, "list": "pve"})
+        game.lua.execute("""
+            equippedRoll, carriedRoll, bankedRoll = ...
+            function GetInventoryItemLink(_, slot) if slot == 1 then return equippedRoll end end
+            C_Container = {
+                GetContainerNumSlots = function(bag) return (bag == 0 or bag == 6) and 1 or 0 end,
+                GetContainerItemLink = function(bag) if bag == 0 then return carriedRoll else return bankedRoll end end,
+            }
+            Enum.BagIndex = { CharacterBankTab_1 = 6, AccountBankTab_1 = 11 }
+        """, wrong, wrong, wrong)
+        game.stub.itemCounts[HAT] = 3
+        game.stub.equipped[HAT] = True
+
+        def goal():
+            return next(cell for cell in game.ns.Dungeons.For(state).sheet.values() if cell.id == HAT)
+
+        self.assertEqual((goal().suffix, goal().owned), (HEALING_BONUS, False))
+        for count, place in enumerate(("bankedRoll", "carriedRoll", "equippedRoll"), 1):
+            game.lua.globals()[place] = wanted
+            self.assertTrue(goal().owned)
+            self.assertTrue(game.ns.Sources.Owned(HAT, count, HEALING_BONUS))
+            self.assertFalse(game.ns.Sources.Owned(HAT, count + 1, HEALING_BONUS))
+        game.lua.execute("""
+            Enum.BagIndex, NUM_BANKBAGSLOTS, BANK_CONTAINER = {}, 2, -1
+            C_Container.GetContainerNumSlots = function(bag) if bag == 5 then error("bank closed") end return 1 end
+            C_Container.GetContainerItemLink = function(bag) if bag == -1 then return bankedRoll end end
+        """)
+        self.assertTrue(game.ns.Sources.Owned(HAT, 2, HEALING_BONUS), "classic bank and equipment")
+        game.lua.execute("""
+            issecretvalue = function(value) return value == bankedRoll end
+            C_Container.GetContainerItemLink = function() return bankedRoll end
+        """)
+        self.assertFalse(game.ns.Sources.Owned(HAT, 1, HEALING_BONUS), "inaccessible links cannot confirm a roll")
+
+    def test_dungeon_tracks_two_selected_lists_that_want_different_rolls(self):
+        game = self.game()
+        state = game.lua.table_from({"class": "PRIEST", "spec": 2, "list": "pve"})
+        game.lua.execute("""
+            local ns, other = ...
+            local original = ns.Ladders.For
+            ns.Ladders.For = function(class, spec, list)
+                local slots = original(class, spec, list)
+                if list == "pvp" then slots.head.best[1].suffix = other end
+                return slots
+            end
+        """, game.ns, TIGER)
+        game.ns.Dungeons.ToggleList(state, "pvp")
+        rolls = [cell.suffix for cell in game.ns.Dungeons.For(state).sheet.values() if cell.id == HAT]
+        self.assertCountEqual(rolls, [HEALING_BONUS, TIGER])
 
     def test_the_auction_house_counts_that_suffix_only(self):
         source = (ADDON / "UI" / "AuctionHouse.lua").read_text(encoding="utf-8")

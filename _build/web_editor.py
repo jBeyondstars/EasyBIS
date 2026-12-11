@@ -15,6 +15,8 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "_build/tests"))
 from test_addon import CLASSES, Game, no_pictures, strip_colors
+import capture
+import random_suffix
 
 ARMOR = {0: "Accessory", 1: "Cloth", 2: "Leather", 3: "Mail", 4: "Plate",
          6: "Shield", 7: "Libram", 8: "Idol", 9: "Totem"}
@@ -74,9 +76,12 @@ def item_metadata(item, catalog, tips, cache):
 
 def generate(catalog_path=None, tooltip_cache=None):
     tips, maps = load_audit(ROOT.parent)
+    rolls = random_suffix.load()
+    stat_names = {**capture.STAT_NAMES, "armor": "armor", 41: "healing", 42: "spell damage", 45: "spell power"}
     catalog = {r["id"]: r for r in read_json(catalog_path, "https://foreverdb.net/data/items.json")}
     game = Game(locale="frFR")
     ns = game.ns
+    ns.SetPhase(ns, 0)  # The editor exports pre-raid profiles.
     # Nine alternatives plus the best pick. The in-game slider stops at six.
     ns.Alternatives = game.lua.eval("function() return 9 end")
     game.lua.globals().C_Map.GetMapInfo = lambda i: game.lua.table_from({"name": maps[i]}) if i in maps else None
@@ -97,14 +102,28 @@ def generate(catalog_path=None, tooltip_cache=None):
                             continue
                         picks = slots[row.slot]
                         item = row.id
-                        if len(picks) == 10 or any(pick["id"] == item for pick in picks):
+                        accessible_pair = row.choiceLabel == ns.L.PRE_RAID_PAIR
+                        if (len(picks) >= 10 and not (accessible_pair or row.healingChoice)) or any(pick["id"] == item for pick in picks):
                             continue
                         pick = {"id": item, "score": 100 + row.gap if row.gap is not None else None}
+                        if row.suffix:
+                            stats = rolls[item]["suffixes"][row.suffix]
+                            pick.update(suffix=row.suffix, name=ns.Items.Name(item, row.suffix),
+                                        bonus=[f"{amount:+g} {stat_names[stat]}" for stat, amount in stats.items()])
                         if row.bis:
                             pick["bis"] = True
+                        if row.enchantNote:
+                            pick["enchantNote"] = row.enchantNote
                         if row.option:
                             pick["option"] = row.option.label
                             pick["duel"] = ns.Ladders.OptionNote(row.option)
+                        elif row.healingChoice:
+                            pick["healingChoice"] = row.healingChoice
+                            pick["option"] = ns.Ladders.HealingLabel(row.healingChoice)
+                            pick["note"] = row.why
+                        elif accessible_pair:
+                            pick["option"] = row.choiceLabel
+                            pick["note"] = row.why
                         picks.append(pick)
                         src = row.source
                         source_type = ns.Sources.CategoryName(src.category)

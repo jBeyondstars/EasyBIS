@@ -1,0 +1,59 @@
+--- a/sim/core/database_load.go
++++ b/sim/core/database_load.go
+@@ -124,5 +124,35 @@
+ 		}
+ 		break
+ 	}
++	// Keep weapon budget and proc metadata identical to the real item. EV-0289
++	// supplies Storm Shot's envelope, EV-0136 the cannon's upper confidence bound.
++	type procScenario struct {
++		id int32
++		ppm float64
++	}
++	for _, item := range simDB.Items {
++		var spell int32
++		var native float64
++		var variants []procScenario
++		switch item.Id {
++		case 278219:
++			spell, native = 1306765, 2
++			variants = []procScenario{{901278219, 2.16}, {902278219, 2.385}, {903278219, 2.61}, {904278219, 2}}
++		case 2099:
++			spell, native = 29639, 4
++			variants = []procScenario{{904002099, 4.10}}
++		default:
++			continue
++		}
++		if len(item.ItemEffects) != 1 || item.ItemEffects[0].BuffId != spell || item.ItemEffects[0].GetProc().GetPpm() != native {
++			panic("unexpected source weapon in ranged rate sensitivity study")
++		}
++		for _, scenario := range variants {
++			variant := googleproto.CloneOf(item)
++			variant.Id = scenario.id
++			variant.ItemEffects[0].GetProc().ProcRate = &proto.ProcEffect_Ppm{Ppm: scenario.ppm}
++			simDB.Items = append(simDB.Items, variant)
++		}
++	}
+ 	addToDatabase(simDB)
+ }
+--- a/sim/common/forever/stat_bonus_procs_auto_gen.go
++++ b/sim/common/forever/stat_bonus_procs_auto_gen.go
+@@ -3426,6 +3426,7 @@
+ 	shared.NewSpellDataDamageProc(shared.SpellDataProc{TriggerSpellID: 29639, BuffSpellID: 29639, IsWeaponProc: true},
+ 		[]shared.ItemVariant{
+ 			{ItemID: 2099, ItemName: "Dwarven Hand Cannon"},
++			{ItemID: 904002099, ItemName: "Dwarven Hand Cannon"},
+ 		})
+ 
+ 	// Sends a shadowy bolt at the enemy causing 125 Shadow damage.
+@@ -4618,6 +4619,10 @@
+ 	shared.NewSpellDataDamageProc(shared.SpellDataProc{TriggerSpellID: 1306765, BuffSpellID: 1306765, IsWeaponProc: true},
+ 		[]shared.ItemVariant{
+ 			{ItemID: 278219, ItemName: "Featherstorm Longbow"},
++			{ItemID: 901278219, ItemName: "Featherstorm Longbow"},
++			{ItemID: 902278219, ItemName: "Featherstorm Longbow"},
++			{ItemID: 903278219, ItemName: "Featherstorm Longbow"},
++			{ItemID: 904278219, ItemName: "Featherstorm Longbow"},
+ 		})
+ 
+ 	// Restores 235 Health when you kill a Dragonkin that gives experience. This effect cannot occur more than

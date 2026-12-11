@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 EDITOR = Path(__file__).resolve().parents[1] / "docs" / "bis-editor"
@@ -19,7 +19,9 @@ def save_icon(relative_path, cache):
     elif cache and (cache / path.name).is_file():
         image = (cache / path.name).read_bytes()
     else:
-        with urlopen(f"https://foreverdb.net/{relative_path}", timeout=30) as response:
+        request = Request(f"https://foreverdb.net/{relative_path}",
+                          headers={"User-Agent": "EasyBIS (WoW Forever editor icon sync)"})
+        with urlopen(request, timeout=30) as response:
             image = response.read()
     if image[:4] != b"RIFF" or image[8:12] != b"WEBP":
         raise ValueError(f"Invalid WebP for {relative_path}")

@@ -122,6 +122,9 @@ class SituationalGearClientTest(unittest.TestCase):
         game = Game()
         ladders = game.ns.Ladders
         slots = list(game.ns.SLOTS.values())
+        # Totem of Elders extends Flame Shock. The Undergrove totem needs Stormstrike and an Undead target.
+        raid_options = {("SHAMAN", 1, "pve", "ranged"): (278963,), ("SHAMAN", 1, "pvp", "ranged"): (278963,),
+                        ("SHAMAN", 2, "pve", "ranged"): (278963, 278440), ("SHAMAN", 2, "pvp", "ranged"): (278963,)}
         for cls in CLASSES:
             data = ladders.Decode(cls)
             for spec in data.order.values():
@@ -166,7 +169,7 @@ class SituationalGearClientTest(unittest.TestCase):
                                                                   expected)
                                             self.assertTrue((audited - promoted).isdisjoint(ordinary))
                                         else:
-                                            self.assertEqual(extras, [])
+                                            self.assertCountEqual(extras, raid_options.get((cls, spec, mode, slot), ()))
                                         self.assertTrue(set(expected).isdisjoint(ordinary))
                                         self.assertEqual(len(set(displayed)), len(displayed))
                                         rows = list(ladders.DisplayPicks(shelf, True).values())
@@ -204,6 +207,7 @@ class SituationalGearClientTest(unittest.TestCase):
     def test_combat_rogue_hand_of_justice_is_bis_only_with_a_comparable_score(self):
         for faction in ("Alliance", "Horde"):
             game = Game(cls="ROGUE", faction=faction, spec=("ROGUE", 2))
+            game.ns.SetPhase(game.ns, 0)
             browser = game.ns.Browser
             browser.Open()
             for mode in ("pve", "pvp"):

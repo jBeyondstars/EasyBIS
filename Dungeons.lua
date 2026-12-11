@@ -161,7 +161,7 @@ end
 
 -- Combine goals by slot. Preserve two copies requested by one loadout, and promote
 -- an alternative to a goal when another selected list calls for that item.
-local function TrackedSlots(state, withAlts)
+local function TrackedSlots(state, withAlts, otherWeapons)
     local slots, count = {}, 0
     local goalCopies, seenAlt = {}, {}
     for _, slot in ipairs(ns.SLOTS) do slots[slot] = { best = {}, alts = {} } end
@@ -179,28 +179,33 @@ local function TrackedSlots(state, withAlts)
                 -- ahead: the pieces the player has among those this list ranks before the one being added
                 local room, ahead = ns.PAIRED[slot] and 2 or 1, 0
                 -- The picks of a slot are added best first. unranked: a piece the list gives no place of its own.
-                local function Add(id, best, option, unranked, bisContext)
-                    local pick = { id = id, list = list.key, option = option, bisContext = bisContext }
+                local function Add(id, best, unranked, entry)
+                    local suffix = entry and entry.suffix
+                    local option = entry and entry.option
+                    local key = ns.Items.Ref(id, suffix)
+                    local pick = { id = id, suffix = suffix, list = list.key, option = option, bisContext = entry and entry.bisContext,
+                        raidEstimate = entry and entry.raidEstimate, raidMeasured = entry and entry.raidMeasured, raidTie = entry and entry.raidTie,
+                        healingChoice = entry and entry.healingChoice, healingPartner = entry and entry.healingPartner }
                     if best then
                         slotGoals[id] = true
-                        copies[id] = (copies[id] or 0) + 1
-                        if copies[id] > (goalCopies[id] or 0) then
-                            pick.copy = copies[id]
-                            goalCopies[id] = copies[id]
+                        copies[key] = (copies[key] or 0) + 1
+                        if copies[key] > (goalCopies[key] or 0) then
+                            pick.copy = copies[key]
+                            goalCopies[key] = copies[key]
                             table.insert(merged.best, pick)
                         end
                     else
                         local beaten = not option and ahead >= room
-                        local seen = seenAlt[id]
+                        local seen = seenAlt[key]
                         if not seen then
                             pick.beaten = beaten
-                            seenAlt[id] = pick
+                            seenAlt[key] = pick
                             table.insert(merged.alts, pick)
                         elseif not beaten then
                             seen.beaten = false   -- this list still has a use for it
                         end
                     end
-                    if not unranked and (best or not option) and ns.Sources.Owned(id, best and copies[id] or nil) then
+                    if not unranked and (best or not option) and ns.Sources.Owned(id, best and copies[key] or nil, suffix) then
                         ahead = ahead + 1
                     end
                 end
@@ -210,14 +215,39 @@ local function TrackedSlots(state, withAlts)
                     for rank, sample in ns.Rows.AoePicks(aoe[slot] or {}, withAlts) do Add(sample[1], rank == 1) end
                 elseif ladder then
                     local picks = ladder[slot]
-                    for _, pick in ipairs(picks.best) do Add(pick.id, true, pick.option, false, pick.bisContext) end
+                    local goals = ns.Ladders.BestPicks(picks)
+                    for _, pick in ipairs(goals) do
+                        local goal = pick
+                        if pick.raidTie and not ns.Sources.Owned(pick.id, nil, pick.suffix) then
+                            for _, peer in ipairs(picks.raidPeers) do
+                                if peer.equivalentTo == pick and ns.Sources.Owned(peer.id, nil, peer.suffix) then
+                                    goal = peer
+                                    break
+                                end
+                            end
+                        end
+                        Add(goal.id, true, false, goal)
+                    end
+                    -- Either item fills the same gear goal, including when alternatives are hidden.
+                    if picks.raidPeers then
+                        for _, pick in ipairs(ns.Ladders.DisplayPicks(picks, false)) do
+                            if pick.raidTie and not slotGoals[pick.id] then Add(pick.id, false, true, pick) end
+                        end
+                    end
                     for _, id in ipairs(ns.Custom.List(state.class, state.spec, list.key, slot)) do
-                        if not slotGoals[id] then Add(id, true, nil, true) end
+                        if not slotGoals[id] then Add(id, true, true) end
                     end
                     if withAlts then
                         for _, pick in ipairs(ns.Ladders.DisplayPicks(picks, true)) do
-                            if pick ~= picks.best[1] and pick ~= picks.best[2] then
-                                Add(pick.id, false, pick.option, ns.Ladders.HasFlag(pick.entry, "x"), pick.bisContext)
+                            if pick ~= goals[1] and pick ~= goals[2] and not pick.raidTie then
+                                Add(pick.id, false, ns.Ladders.HasFlag(pick.entry, "x"), pick)
+                            end
+                        end
+                        if otherWeapons then
+                            -- Owning a one-hander says nothing about an alternative two-handed loadout.
+                            ahead = 0
+                            for _, pick in ipairs(ns.Ladders.OtherPicks(picks)) do
+                                Add(pick.id, false, true, pick)
                             end
                         end
                     end
@@ -228,18 +258,27 @@ local function TrackedSlots(state, withAlts)
     return slots, count, goalCopies
 end
 
-function Dungeons.For(state)
-    local model = { runs = {}, runsByKey = {}, sheet = {}, rows = {}, elsewhere = {}, need = 0, got = 0, dungeons = 0,
-        hidden = 0 }
-    local slots, tracked, goalCopies = TrackedSlots(state, ns:GetOption("listAlts"))
-    local upgradesOnly = ns:GetOption("dungeonUpgrades")
+local function DungeonRun(first)
+    local name = ns.Sources.RunName(first.instance, first.wing)
+    local short, color = Look(first.run, first.instance, name)
+    return { name = name, short = short, color = color, wing = first.wing,
+        noWing = first.wing == nil and ns.Sources.HasWings(first.instance) or nil }
+end
+
+-- Dungeons and raids follow the same lists, copies, alternatives and inventory.
+-- Each provides its own routes for one item and the display information for one run.
+-- Returns the model, number of runs with a goal left, and number of hidden pieces with a route.
+function Dungeons.ForRuns(state, dropsFor, newRun, upgradesOnly, otherWeapons)
+    local model = { runs = {}, runsByKey = {}, sheet = {}, rows = {}, elsewhere = {}, need = 0, got = 0, hidden = 0 }
+    local runCount, hiddenInRuns = 0, 0
+    local slots, tracked, goalCopies = TrackedSlots(state, ns:GetOption("listAlts"), otherWeapons)
     model.tracked = tracked
-    if tracked == 0 then return model end
+    if tracked == 0 then return model, 0, 0 end
     local byKey, counts = model.runsByKey, {}
 
     -- aside: a piece the option leaves out. It knows its runs, for the set, and is in none of their lines.
     local function Place(piece, aside)
-        local drops = ns.Sources.Runs(piece.id)
+        local drops = dropsFor(piece.id)
         if not drops then return end
         local perRun, order = {}, {}
         for _, drop in ipairs(drops) do
@@ -254,11 +293,9 @@ function Dungeons.For(state)
             local first = perRun[key][1]
             local run = byKey[key]
             if not run then
-                local name = ns.Sources.RunName(first.instance, first.wing)
-                local short, color = Look(key, first.instance, name)
-                run = { key = key, instance = first.instance, wing = first.wing, name = name, short = short,
-                    color = color, entries = {}, need = 0, got = 0, alts = 0,
-                    noWing = first.wing == nil and ns.Sources.HasWings(first.instance) or nil }
+                run = newRun(first)
+                run.key, run.instance = key, first.instance
+                run.entries, run.need, run.got, run.alts = {}, 0, 0, 0
                 byKey[key] = run
             end
             local entry = { piece = piece, drops = perRun[key], quest = first.quest }
@@ -280,8 +317,15 @@ function Dungeons.For(state)
 
     local function Piece(slot, rank, pick, best)
         return { id = pick.id, suffix = pick.suffix, slot = slot, rank = rank, best = best, option = pick.option, list = pick.list,
-            bisContext = pick.bisContext, owned = ns.Sources.Owned(pick.id, pick.copy),
+            bisContext = pick.bisContext, raidEstimate = pick.raidEstimate, raidMeasured = pick.raidMeasured, raidTie = pick.raidTie,
+            healingChoice = pick.healingChoice, healingPartner = pick.healingPartner,
+            owned = ns.Sources.Owned(pick.id, pick.copy, pick.suffix),
             source = ns.Items.Get(pick.id) and ns.Sources.Describe(pick.id) or ns.Sources.Manual() }
+    end
+
+    local function Hidden(inRun)
+        model.hidden = model.hidden + 1
+        if inRun then hiddenInRuns = hiddenInRuns + 1 end
     end
 
     local function Slot(slot, capacity)
@@ -299,7 +343,7 @@ function Dungeons.For(state)
                 local aside = upgradesOnly and piece.owned
                 Place(piece, aside)
                 model.sheet[#model.sheet + 1] = piece
-                if aside then model.hidden = model.hidden + 1 else Line(piece) end
+                if aside then Hidden(piece.runs) else Line(piece) end
                 if not piece.runs then
                     if not aside then
                         local category = piece.source.category
@@ -319,10 +363,10 @@ function Dungeons.For(state)
         local rank = 0
         for _, alt in ipairs(picks.alts) do
             -- a goal of another list has its line among the best picks
-            if not goalCopies[alt.id] then
+            if not goalCopies[ns.Items.Ref(alt.id, alt.suffix)] then
                 local piece = Piece(slot, rank + 1, alt, false)
                 if upgradesOnly and (alt.beaten or piece.owned) then
-                    model.hidden = model.hidden + 1
+                    Hidden(dropsFor(piece.id))
                 else
                     rank = rank + 1
                     piece.moot = alt.beaten
@@ -336,7 +380,7 @@ function Dungeons.For(state)
     for _, place in ipairs(SHEET) do Slot(place[1], place[2]) end
 
     for _, run in ipairs(model.runs) do
-        if run.need > 0 then model.dungeons = model.dungeons + 1 end
+        if run.need > 0 then runCount = runCount + 1 end
         run.total = #run.entries
         -- the best picks before the alternatives, each in the order of the character sheet
         local ordered = {}
@@ -358,5 +402,11 @@ function Dungeons.For(state)
             model.elsewhere[#model.elsewhere + 1] = counts[category]
         end
     end
+    return model, runCount, hiddenInRuns
+end
+
+function Dungeons.For(state)
+    local model, count = Dungeons.ForRuns(state, ns.Sources.Runs, DungeonRun, ns:GetOption("dungeonUpgrades"))
+    model.dungeons = count
     return model
 end

@@ -141,6 +141,7 @@ local function Catalog()
             faction.methods[#faction.methods + 1] = {
                 quest = f[2], amount = tonumber(f[3]) or 0, repeats = f[4] == "1", side = f[5],
                 classes = tonumber(f[6]) or 0, from = tonumber(f[7]), upto = tonumber(f[8]), choice = Text(f[9]),
+                phase = tonumber(f[10]) or 0, pending = tonumber(f[11]),
             }
         end
     end
@@ -207,8 +208,7 @@ function Reputation.Battleground(factionID)
     return area, name
 end
 
--- A faction no source says how to earn, nor who sells what it opens (The Watchers: read only in the game's
--- files). What it opens stays in the lists, its name followed by a grey "?" that the tooltips explain.
+-- A faction with no known source for reputation or rewards gets a grey question mark in the lists.
 function Reputation.Unknown(factionID)
     local faction = Catalog().factions[factionID]
     return faction ~= nil and faction.quests == 0 and faction.methods[1] == nil and faction.vendor == nil
@@ -227,7 +227,7 @@ end
 
 -- A faction's emblem: the icon of an item that stands for it, its token or its tabard, or its side's battle
 -- standard. The game's reputation pane has none and no source names one: the choice is Easy BIS's. A faction
--- without one (The Watchers, Powderfuse, the Steamwheedle towns) gets nothing rather than a made-up sign.
+-- without one (Powderfuse, the Steamwheedle towns) gets no emblem.
 local EMBLEMS = {
     [59] = 18945,     -- Thorium Brotherhood: Dark Iron Residue
     [270] = 19858,    -- Zandalar Tribe: Zandalar Honor Token
@@ -242,8 +242,10 @@ local EMBLEMS = {
     [889] = 19505,    -- Warsong Outriders: Warsong Battle Tabard
     [890] = 19506,    -- Silverwing Sentinels: Silverwing Battle Tabard
     [910] = 21196,    -- Brood of Nozdormu: Signet Ring of the Bronze Dragonflight
+    [2765] = 274025,  -- Guardians of Hyjal Tabard
     [2798] = 18607,   -- Darkspear Raiders: Horde Battle Standard
     [2799] = 18606,   -- Theramore Expeditionary Force: Alliance Battle Standard
+    [2819] = 275985,  -- The Watchers: Unsullied Owl Statuette
 }
 local NO_ICON = 134400   -- the question mark the game gives for an item it does not have
 
@@ -520,7 +522,7 @@ local function Picks(class, spec, list, phase, side)
 end
 
 local ROLES = { { "best", "best" }, { "alts", "alt" }, { "other", "other" } }
-local COUNTERS = { best = "best", alt = "alts", other = "other" }
+local COUNTERS = { best = "best", alt = "alts", other = "other", reward = "other" }
 
 function Reputation.Needs(class, spec, list, phase, side)
     local groups, own, artisan = {}, {}, {}
@@ -546,7 +548,8 @@ function Reputation.Needs(class, spec, list, phase, side)
     for _, slot in ipairs(slots and ns.SLOTS or {}) do
         for _, role in ipairs(ROLES) do
             local picks = slots[slot]
-            local group = role[1] == "alts" and ns.Ladders.DisplayAlts(picks, true) or picks[role[1]]
+            local group = role[1] == "alts" and ns.Ladders.DisplayAlts(picks, true)
+                or role[1] == "best" and ns.Ladders.BestPicks(picks) or ns.Ladders.OtherPicks(picks)
             for _, pick in ipairs(group) do
                 local requirement = Reputation.Requirement(pick.id, side)
                 if requirement then Add(requirement, { id = pick.id, slot = slot, role = role[2], option = pick.option }) end
@@ -566,6 +569,12 @@ function Reputation.Needs(class, spec, list, phase, side)
             AddEnchant(id, group.key, index == 1 and "best" or "alt")
         end
         for _, id in ipairs(group.unranked) do AddEnchant(id, group.key, "alt") end
+    end
+    if (phase or ns.Filter().phase) >= 1 then
+        for _, item in ipairs(ns.data.reputation.raidRewards or {}) do
+            local requirement = Reputation.Requirement(item, side)
+            if requirement then Add(requirement, { id = item, role = "reward" }) end
+        end
     end
 
     local function Order(a, b)
@@ -709,7 +718,12 @@ function Reputation.Sellers(group)
     for _, standing in ipairs(Reputation.STANDINGS) do
         for _, entry in ipairs(group.steps[standing] or {}) do
             local requirement = entry.requirement
-            if requirement.kind == QUEST then
+            if requirement.factionID == 2819 and entry.slot == "finger" then
+                local vendor = Catalog().vendors[266861]
+                local route = standing == 4 and L.REP_WATCHERS_QUEST
+                    or L.REP_RING_UPGRADE:format(ns.Items.Name(277519))
+                Add(route, vendor)
+            elseif requirement.kind == QUEST then
                 Add(L.REP_SELLER_QUEST:format(requirement.via or L.REP_UNKNOWN))
             elseif requirement.kind == RECIPE then
                 local name, line = Reputation.RecipeName(requirement) or L.REP_UNKNOWN, VendorLine(requirement.vendor)
@@ -755,18 +769,21 @@ local function Usable(method)
     return (method.from or NEUTRAL) < EXALTED and (method.upto == nil or method.upto > NEUTRAL)
 end
 
--- What is known of how to earn a faction. The quests are QuestieDB's; what no source says stays unknown.
-function Reputation.Ways(factionID, class)
+-- Quest rewards from the catalog, including the raid quests checked at launch.
+function Reputation.Ways(factionID, class, phase)
     local faction = Catalog().factions[factionID]
     local side = ns.PlayerSide()
+    phase = phase or ns.Phase()
     local ways = { total = 0, listed = 0, repeatable = 0, once = 0, quests = {}, checks = {}, unknowns = {} }
     local whole, branches = false, {}
     if faction then
         ways.total = faction.quests
         for _, method in ipairs(faction.methods) do
-            if (method.side == "" or method.side == side) and TakesClass(method.classes, class) then
+            if method.phase > phase then
+                ways.total = ways.total - 1
+            elseif (method.side == "" or method.side == side) and TakesClass(method.classes, class) then
                 ways.quests[#ways.quests + 1] = { quest = method.quest, amount = method.amount, repeats = method.repeats,
-                    from = method.from, upto = method.upto }
+                    from = method.from, upto = method.upto, pending = method.pending }
                 if not Usable(method) then
                     -- listed, counted nowhere
                 elseif method.repeats then
@@ -795,7 +812,9 @@ function Reputation.Ways(factionID, class)
         ways.unknowns[1] = L.REP_WAY_NONE
     else
         if not whole then ways.unknowns[#ways.unknowns + 1] = L.REP_WAY_ROUTE end
-        ways.unknowns[#ways.unknowns + 1] = L.REP_WAY_CREATURES
+        local creatures = factionID == 2819 and L.REP_WATCHERS_BOSSES
+            or (factionID == 2765 and phase >= 1 and L.REP_HYJAL_UNKNOWN) or L.REP_WAY_CREATURES
+        ways.unknowns[#ways.unknowns + 1] = creatures
     end
     return ways
 end

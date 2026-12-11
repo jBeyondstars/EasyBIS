@@ -4,9 +4,17 @@ Permanent stats and drops use the Forever tooltips (dataEnv=16, items 22315,
 22319, 12930 and 13968). The Eye shares both faction quests with Mark of Tyranny.
 """
 
+import phases
+
 EYE = 13968
 REED = 12930
 SPELL_CRIT_RATING = 21
+
+# Complete pre-raid spellcasting alternatives. The ranged profiles use the off hands in
+# balance_weapon_sets.json and caster_weapon_sets.json; Shockadin uses the observed
+# 362ce26a comparison in edward_shockadin.json. These pairs do not set a slot score.
+EDWARD_PAIRS = {("DRUID", 1): (2243, 18316), ("PRIEST", 3): (2243, 13353),
+                ("SHAMAN", 1): (2243, 18316), ("PALADIN", 4): (2243, 18316)}
 
 ITEMS = {
     22315: ("Hammer of Revitalization", "mh", 21, "2.4", 56, {7: 5, 41: 131, 42: 43, 43: 5}, 26.67,
@@ -31,6 +39,12 @@ def include_items(db):
 
 def include(db):
     """Add each item to the spellcasting profiles that can equip it."""
+    # Both forms of the priest quest weapon need the Eye of Divinity from Molten Core.
+    # The base catalogue has the forms with no source. Respect a future observed route.
+    for item_id in (18608, 18609):
+        item = db.items.get(item_id)
+        if item and not item["sources"]:
+            item["phase"] = phases.raid_phase("mc")
     for item_id, (_, pool, _, _, req, _, _, _) in ITEMS.items():
         for cls, data in db.classes.items():
             if pool == "mh" and cls not in {"DRUID", "PALADIN", "PRIEST", "SHAMAN"}:

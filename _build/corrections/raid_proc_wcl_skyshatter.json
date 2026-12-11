@@ -1,0 +1,207 @@
+{
+  "item": 278461,
+  "spell": 1307696,
+  "reviewed": "2026-12-11",
+  "snapshot": "Ranked public boss kills; no ranking entries can establish absence from unranked pulls.",
+  "itemSource": "https://foreverdb.net/item/278461-secarealas-edge-of-shattering-skies",
+  "search": "https://forever.warcraftlogs.com/zone/rankings/{zone}/?search=items.278461&boss={boss}",
+  "rankedBossFilters": {
+    "3001": [
+      251084
+    ],
+    "3002": [
+      3337,
+      3338,
+      3345,
+      3346,
+      3341,
+      3342,
+      3343,
+      3344,
+      3340,
+      3347,
+      3348,
+      3339,
+      3349
+    ],
+    "3003": [
+      3489,
+      3486,
+      3491,
+      3483,
+      3485,
+      3487,
+      3484,
+      3490
+    ]
+  },
+  "positiveRankedBoss": 3349,
+  "report": "r6KTLdhcAPHMYGaw",
+  "fight": 73,
+  "source": 10,
+  "player": "Shady Lol",
+  "boss": "The Wild King",
+  "target": "Valdrus Blackthorne",
+  "fightSeconds": 496.3,
+  "gear": {
+    "mainHand": 22384,
+    "offHand": 278461,
+    "offHandSpeed": 1.6
+  },
+  "sources": {
+    "gear": "https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?fight=73&type=summary&source=10",
+    "procs": "https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?fight=73&type=damage-done&source=10&ability=1307696&view=events",
+    "swings": "https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?fight=73&type=damage-done&source=10&ability=1&view=events"
+  },
+  "procHits": [
+    [
+      37693,
+      117
+    ],
+    [
+      41006,
+      68
+    ],
+    [
+      48934,
+      60
+    ],
+    [
+      80550,
+      70
+    ],
+    [
+      91493,
+      78
+    ],
+    [
+      94731,
+      65
+    ],
+    [
+      114894,
+      74
+    ],
+    [
+      118866,
+      116
+    ],
+    [
+      125261,
+      68
+    ],
+    [
+      148497,
+      72
+    ],
+    [
+      202900,
+      202
+    ],
+    [
+      204456,
+      172
+    ],
+    [
+      225256,
+      75
+    ],
+    [
+      230060,
+      87
+    ],
+    [
+      236487,
+      67
+    ],
+    [
+      274424,
+      66
+    ],
+    [
+      302964,
+      60
+    ],
+    [
+      347541,
+      66
+    ],
+    [
+      405779,
+      65
+    ],
+    [
+      435069,
+      87
+    ],
+    [
+      453066,
+      65
+    ],
+    [
+      464416,
+      62
+    ],
+    [
+      496063,
+      62
+    ]
+  ],
+  "damage": 1924,
+  "criticalHits": 4,
+  "shortestGapMs": 1556,
+  "whiteAttemptsBothHands": 450,
+  "whiteLandedBothHands": 372,
+  "whiteEventsWereHandLabelled": false,
+  "offHandInferredByWhiteDamage": {
+    "normal": {
+      "lowMax": 138,
+      "highMin": 207,
+      "lowCount": 54,
+      "bothCount": 79
+    },
+    "critical": {
+      "lowMax": 272,
+      "highMin": 414,
+      "lowCount": 79,
+      "bothCount": 131
+    },
+    "glancing": {
+      "lowMax": 103,
+      "highMin": 160,
+      "lowCount": 109,
+      "bothCount": 162
+    }
+  },
+  "offHandWhiteLanded": 242,
+  "shankLanded": 41,
+  "overlappingTimestamp": 1,
+  "procMatch": {
+    "whiteExactMsIncludingOneSimultaneousShank": 18,
+    "shankOnlyExactMs": 3,
+    "whiteDelayMs": [
+      42,
+      109
+    ],
+    "onHighDamageSwingAlone": 0
+  },
+  "estimatedLandChance": {
+    "numerator": 23,
+    "denominator": 283,
+    "rate": 0.0812720848056537,
+    "wilson95": [
+      0.0547642868105829,
+      0.11899531902049132
+    ],
+    "normalizedLegacyPpmAt1_60": 3.047703180212014,
+    "wilson95PpmAt1_60": [
+      2.0536607553968587,
+      4.462324463268424
+    ]
+  },
+  "limitations": [
+    "One ranked Rogue offhand kill. The other hand never held this dagger in the observed kill.",
+    "No identification of fixed probability versus a base-speed-scaled model from one weapon speed. No direct offhand miss, main-hand, or dragonkin/winged target calibration.",
+    "The bounded nearest causal strike and same target support offhand melee attacks; the source does not label hands. No attribution of the two larger damage values to creature type."
+  ]
+}

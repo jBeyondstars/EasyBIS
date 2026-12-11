@@ -19,6 +19,9 @@ import simulated
 CLASSES = frozenset(("DRUID", "PALADIN", "SHAMAN"))
 FILE = Path(__file__).parent / "corrections" / "relics.json"
 ARMOR_SUBCLASS = {"DRUID": "4.8", "PALADIN": "4.7", "SHAMAN": "4.9"}
+# Fire Nova extends Flame Shock. The other totem needs Stormstrike and an Undead enemy.
+RAID_OPTIONS = {("SHAMAN", 1, "pve"): (278963,), ("SHAMAN", 1, "pvp"): (278963,),
+                ("SHAMAN", 2, "pve"): (278963, 278440), ("SHAMAN", 2, "pvp"): (278963,)}
 
 
 @lru_cache(maxsize=1)
@@ -62,6 +65,17 @@ def ranking(db, cls, spec, mode, entries):
     ids = profile[mode]
     recommended = profile.get("recommended", {}).get(mode, [])
     native = [entry for entry in entries if str(entry.item_id) not in catalog["items"]]
+    native_ids = {entry.item_id for entry in native}
+    raid_options = []
+    for item_id in RAID_OPTIONS.get((cls, spec, mode), ()):
+        item = db.items.get(item_id)
+        if item_id in native_ids or not item or not item["sources"]:
+            continue
+        raid_options.append(ladders.Entry(item_id=item_id, score=0, side=item["side"], twin=item["twin"],
+                                    seen="s" in item["flags"], new="n" in item["flags"], unique="U" in item["flags"],
+                                    two_hand=False, random=False, limit=item["limit"], unsourced=False,
+                                    phase=phases.item_phase(item), level=True, alternative_only=True,
+                                    pvp_utility=True, situational_only=True))
     reading = getattr(db, "simulated", None)
     use_dps = mode == "pve" and simulated.IN_USE and reading and reading.specs
     gains = profile.get("dps", {}) if use_dps else {}
@@ -95,7 +109,7 @@ def ranking(db, cls, spec, mode, entries):
             else:
                 situational.append(entry)
         scored.sort(key=lambda entry: -entry.stored)
-        contexts[side, None] = scored + choices + situational
+        contexts[side, None] = scored + choices + raid_options + situational
     if not gains:
         return contexts["a", None]
     return hunter_bm.ContextLadder(contexts["a", None], contexts)

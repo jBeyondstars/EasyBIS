@@ -1,0 +1,2661 @@
+{
+  "date": "2026-12-11",
+  "scope": "Public Forever raid logs and combatant equipment. Counts from different providers are not added as independent exposures. Calibrated rates are conditional on the eligible observation unit specified per item; ranges are not universal server constants.",
+  "items": [
+    {
+      "id": 278217,
+      "name": "Wyr'raendor, the Rotcleaver",
+      "spells": [
+        1306622
+      ],
+      "wearerOpportunities": 1128,
+      "rate": 0.10460992907801418,
+      "interval95": [
+        0.08807159,
+        0.12383217
+      ],
+      "requirement": "Group secondary damage on two targets into one weapon activation; distinguish plant/undead from other targets.",
+      "unit": "connected isolated white weapon hit",
+      "observedEquivalentPPM": 1.846058,
+      "equivalentPPM95": [
+        1.554205,
+        2.185274
+      ]
+    },
+    {
+      "id": 278229,
+      "name": "Soulrip Staff",
+      "spells": [
+        1307315,
+        1307288
+      ],
+      "wearerOpportunities": 149,
+      "rate": 0.053691275167785234,
+      "interval95": [
+        0.02745424269233663,
+        0.10236301352720209
+      ],
+      "requirement": "Identify eligible offensive magic events and the one-second internal cooldown. Count the paired mana-drain and damage outcomes only once per activation.",
+      "observed": "Twelve Hyjal/Barrow fights with five confirmed wearers gave 48 proc events including five misses. A separate Onyxia fight adds nine damage events and confirms the item in the weapon slot; it is not included in the targeted-cast denominator.",
+      "evidence": "_build/corrections/raid_soulrip_casts.json",
+      "unit": "conditional on the screened isolated hostile, targeted casts in the 2.3-second matched window; the overlapping 1.6-second sensitivity has 9/182",
+      "limitations": "Rank-selected encounters from five wearers. Same-target matching, projectile distance, post-cast spell eligibility and cooldown timing are uncertain. Isolating casts selects rotation gaps. Wilson intervals describe this conditional sample. No universal server rate."
+    },
+    {
+      "id": 278461,
+      "name": "Secare'alas, Edge of Shattering Skies",
+      "spells": [
+        1307696
+      ],
+      "wearerOpportunities": 2083,
+      "rate": 0.08209313490158425,
+      "interval95": [
+        0.0710597402,
+        0.094665096
+      ],
+      "requirement": "Examine damage by creature family and distinguish winged targets.",
+      "observed": "All 12 pulls with the off-hand equipped in the same Wild King series. 171 damage attempts including two misses; 171 timing matches.",
+      "conditionalRate": {
+        "description": "Original kill-only calibration, included within the 12-pull interval rather than counted as an independent sample. Off-hand assigned by three damage bands; main hand is uncalibrated.",
+        "activationPerOpportunity": 0.0812720848056537,
+        "interval95": [
+          0.05476,
+          0.119
+        ],
+        "weaponSpeed": 1.6,
+        "equivalentPPM": 3.048,
+        "equivalentPPM95": [
+          2.054,
+          4.462
+        ]
+      },
+      "gear": "https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?fight=73&type=summary&source=10",
+      "damage": "https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?fight=73&type=damage-done&source=10&ability=1307696",
+      "evidence": "warcraftLogs.skyshatterExtended",
+      "unit": "off-hand swings inferred from separated damage bands and landed Shanks; single wearer",
+      "observedEquivalentPPM": 3.07849256,
+      "equivalentPPM95": [
+        2.66474026,
+        3.5499411
+      ],
+      "killOnlyEvidence": "_build/corrections/raid_proc_wcl_skyshatter.json",
+      "damageSpellName": "Skyshatter"
+    },
+    {
+      "id": 278304,
+      "name": "Prism of Duality",
+      "spells": [
+        1308128,
+        1308131,
+        1308132
+      ],
+      "wearerOpportunities": null,
+      "rate": null,
+      "interval95": null,
+      "requirement": "Resolve the qualifying offensive casts, triggered rate, damage school, and the elf multiplier.",
+      "evidence": "_build/corrections/raid_proc_wcl_casters.json",
+      "observed": "A confirmed mage wore the item and logged 10 Arcane results (1308132), 9 Nature results (1308131) against Kathris and adds. These counts do not identify per-cast rates or selection between schools."
+    },
+    {
+      "id": 17067,
+      "name": "Ancient Cornerstone Grimoire",
+      "spells": [
+        1305405,
+        17490
+      ],
+      "wearerOpportunities": null,
+      "rate": null,
+      "interval95": null,
+      "requirement": "Investigate the hidden aura 1305405 separately from the known shared skeletal summon 17490; the comparator Book of the Dead is item 13353.",
+      "evidence": "_build/corrections/raid_proc_wcl_casters.json",
+      "observed": "Item 17067 confirmed equipped by a Shaman on Elder Minderel for 303.2 s. The owner damage table has no skeleton row; that does not constrain the on-use or hidden 1305405."
+    }
+  ],
+  "chronicle": {
+    "reports": [
+      {
+        "slug": "7CHx5Sm8DBT2BN47",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/31468a46-de90-44d2-95a3-5a68e9106aae/events/combatant_info",
+        "sha256": "950e05c6a71bcb9aabc16d33e0efdd234b61cf0ef678bc6a566845af0b2e8bb9",
+        "framesWithGear": 20,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 168,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "E4cvEK1yP2udUJUL",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/90b05175-4b5c-4746-82c3-57d3e2152e43/events/combatant_info",
+        "sha256": "6882b5e4a0ea05778694c9c34682f69e4c23052e60c1b3add2c89f1c1e1cfe9d",
+        "framesWithGear": 5,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 51,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "DH0pY0mqdGe3HI18",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/68fa96b9-6919-43ca-bd74-012622a4cf83/events/combatant_info",
+        "sha256": "06fb94eda6ad6e8bbd9e8728dc965c2915cc7284e491cb8009415ea3a634d0b0",
+        "framesWithGear": 8,
+        "playersWithGear": 38,
+        "counts": {
+          "equipped": 349,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "seADQSvi6zjwdHzc",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/1e75298d-ce56-4773-b819-726a17e19917/events/combatant_info",
+        "sha256": "d1fd2b825fe04c675548050c11def0d248a4cde5a78e6f0ee3096e2dc4bfdac1",
+        "framesWithGear": 4,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 48,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "u2HOsuGleix6lDKh",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/7c80c2b4-2d5c-4c6e-ae76-fe6a4ac0aebf/events/combatant_info",
+        "sha256": "7c32bb503f1aee75585d1a42087bed5e00451f3031fdbb87d768d028b927bf88",
+        "framesWithGear": 31,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 288,
+          "syntheticFlag": 0,
+          "13353": 31
+        }
+      },
+      {
+        "slug": "lIA0MtdCoEVoiCeX",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/a55dedef-aed8-418f-9d2a-99bde4e41936/events/combatant_info",
+        "sha256": "77d6ccf058c21b1dd222b7e15b4a0952a7776b4a78b8df9b1b32f23361e7402c",
+        "framesWithGear": 32,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 324,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "Ha2YnehFTwi0KXBa",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/2c995933-84f6-451c-8760-5cd7b65c05f2/events/combatant_info",
+        "sha256": "dfe95c82d996584a6f702d1e147d5a03f0ce8be5279877142851a4d634d44802",
+        "framesWithGear": 32,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 324,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "lhYwENJvYyciqaNR",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/c7caf014-8300-479c-83e0-fbe8b3ee7e2e/events/combatant_info",
+        "sha256": "5f01b70f5fff10219d2e907445dcd21e9c158173c0ded6911a9fffbdf3ec1e6d",
+        "framesWithGear": 33,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 342,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "OwZJSPem9yhT0HDW",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/1ae621fd-f788-4797-bdc8-37f4cd699e67/events/combatant_info",
+        "sha256": "d441ebe2a36b276c1f1faa8a111d24a7d37c9d07372d37047317981258a99cf3",
+        "framesWithGear": 29,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 281,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "5Barh0igOP8bcRMo",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/4ae5e827-dab7-4189-87cb-ea60c5dd4ff6/events/combatant_info",
+        "sha256": "0185d16096dbf3b9cd1a641c2797e096fb3a5562a1d179edc9b0d50a1075097b",
+        "framesWithGear": 19,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 196,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "430nRCHIpOg2KG4A",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/3561c1d6-1e49-4a28-982e-ac161b8d3dfa/events/combatant_info",
+        "sha256": "c2e39a9758aac3150f8801c20d8452bd7e4d683a077de65213842dcb7632b3ec",
+        "framesWithGear": 13,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 144,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "B7_Fk0tTa7jn0GSk",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/0f6665e9-f90a-4dba-9860-c3672ef53603/events/combatant_info",
+        "sha256": "380fa7fad752e07a59d5a5af7002af4fc0155bd91f2c89f7ae8852652e4760f7",
+        "framesWithGear": 3,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 32,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "7d13R3-l0q81xOIV",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/0c1b4bf7-6d92-4a56-9345-a8ae6efbb367/events/combatant_info",
+        "sha256": "25b4eb6229758b0c24001a0dc60db581838d231f5a832affc11d99e3b55e5ead",
+        "framesWithGear": 2,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 21,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "FkXKAuGuBntHrJs6",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/02643b30-7b84-4da3-803c-cf1394beccb3/events/combatant_info",
+        "sha256": "8d30553fa49dc3dbd9ae99f52d9950228e30c6b0000a036a9089ffa75a972816",
+        "framesWithGear": 13,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 144,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "4FhgsmFH2wh3xlaK",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/f30cbc91-4f29-4d06-8801-871d1304622f/events/combatant_info",
+        "sha256": "1b81f26e15b3784aab70e6346b536338be2c18329d961df271b7f3e32d8416b7",
+        "framesWithGear": 5,
+        "playersWithGear": 39,
+        "counts": {
+          "equipped": 206,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "lPw2l74kQF92yTsl",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/66e4e3c1-23aa-4975-b239-7ec2fd358a4c/events/combatant_info",
+        "sha256": "4c1bf04ce209dcb032f406bd59f4d87b2945c9d8f097d69739d10296cf514404",
+        "framesWithGear": 3,
+        "playersWithGear": 40,
+        "counts": {
+          "equipped": 156,
+          "syntheticFlag": 0,
+          "13353": 5
+        }
+      },
+      {
+        "slug": "Jh53xQDtYD-eNr3A",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/a1f398b8-8ace-48c7-bb82-cc85d909f3ce/events/combatant_info",
+        "sha256": "8eb597f23b08aa882b91698ebbc2e5e712bb111b2b0023212272a934c63c54f7",
+        "framesWithGear": 32,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 304,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "q3i1MdTKOfIQI4Ed",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/75dad1ca-341a-4fa1-ba4d-f0751d3f694d/events/combatant_info",
+        "sha256": "c47277e0af027c7722282491a98d94eb6d164cfdc0998748b1279e0d8ceb26b0",
+        "framesWithGear": 32,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 304,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "7PsEQ63x-waa2JAU",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/4f0147a1-704e-4350-80b0-913c8c992a75/events/combatant_info",
+        "sha256": "39525edd6e594d06570b4839098fbd17df158338da99faa52fa311cdc09db10e",
+        "framesWithGear": 51,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 546,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "3ik82vQvIpLyk_RL",
+        "zone": "Hyjal Summit",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/5f5924dd-c224-43a2-b987-f2d935faa6a9/events/combatant_info",
+        "sha256": "d0a10e87a81156bc2eb4db1caf8d90dbc72511c85cf52d99ed8be67eebbb53a1",
+        "framesWithGear": 20,
+        "playersWithGear": 20,
+        "counts": {
+          "equipped": 402,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "R5OKSJsHNdCaznBZ",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/995655b8-9c6b-46ff-9550-6b03ce4c7180/events/combatant_info",
+        "sha256": "d1eb2b41c9ab93087b49ad38f6924dc3e2dc941cb9958593894bb4f5d7fa4c25",
+        "framesWithGear": 3,
+        "playersWithGear": 1,
+        "counts": {
+          "equipped": 3,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "CVG2_RE2fROwfVxL",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/28e54a36-667d-425c-afb9-974aa85f375d/events/combatant_info",
+        "sha256": "051c12da5630d4468277a48148dadf13cb59946c94f6523857fa1a1b2b502302",
+        "framesWithGear": 13,
+        "playersWithGear": 11,
+        "counts": {
+          "equipped": 162,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "WEJ15Fzt7tExhdF7",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/79c48bf2-8eb4-401c-820e-9c39884c19cd/events/combatant_info",
+        "sha256": "fe8a99242fdebe7a977235196145e8df4349716886cfae6aad2eea8923d9d96b",
+        "framesWithGear": 0,
+        "playersWithGear": 0,
+        "counts": {}
+      },
+      {
+        "slug": "JtGy1O3nFRKAhH0n",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/589041db-c1bc-4915-85d5-fdf91cd530c1/events/combatant_info",
+        "sha256": "86018cedf2770bc33236e4e183315d7ab21f470117a1cfed0e194503f106c36c",
+        "framesWithGear": 3,
+        "playersWithGear": 42,
+        "counts": {
+          "equipped": 142,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "59AlW7ubZVsXmqg9",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/b0392d74-f057-4440-9cea-ba167ef439a9/events/combatant_info",
+        "sha256": "269077351948e8b3f1565365112b142264801af49bd19c56f4467b86d4051100",
+        "framesWithGear": 28,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 164,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "KhuuMoEfJd7wzpXo",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/60739968-4b2c-46a2-b9fc-d0a8136960e2/events/combatant_info",
+        "sha256": "c6d9d4c0f52091462a32f6bda190609637e778af587a5fad44d9c6b8d05a569d",
+        "framesWithGear": 3,
+        "playersWithGear": 41,
+        "counts": {
+          "equipped": 148,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "JaySzQm63e0GB9v3",
+        "zone": "The Barrow Deeps",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/b34cdab6-cd5a-4391-9f43-b90084424130/events/combatant_info",
+        "sha256": "8592be25819a47e01e08707d02681548b4deccc30ac6851ca11e72eabd9d3fa6",
+        "framesWithGear": 41,
+        "playersWithGear": 10,
+        "counts": {
+          "equipped": 388,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "34k7Dk6RF1O-oHEJ",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/e0d4ac8d-4771-4237-aab0-af7677407a6e/events/combatant_info",
+        "sha256": "04f63453febe6778d8108af6a9afe37f8a67f083425e737d448f0d9819ce4db1",
+        "framesWithGear": 2,
+        "playersWithGear": 40,
+        "counts": {
+          "equipped": 113,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "-Y-CmqxAxGXqG6Xg",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/e124a25a-236f-4fc3-b1aa-aa503439b65e/events/combatant_info",
+        "sha256": "2cb84435693d4f81bc37775dbd324cfc05be94c0b7bf871b56f12ca323172a4b",
+        "framesWithGear": 14,
+        "playersWithGear": 40,
+        "counts": {
+          "equipped": 480,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "jNfg5et0zYyaBTke",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/3abfb242-c8da-4dbb-ac68-78400f6ee4ec/events/combatant_info",
+        "sha256": "720b0f8698cac4867c4be7151a325615a71241f290ae132532d8da62b16b0bf6",
+        "framesWithGear": 14,
+        "playersWithGear": 40,
+        "counts": {
+          "equipped": 480,
+          "syntheticFlag": 0
+        }
+      },
+      {
+        "slug": "2jGUpSekvsCeX3na",
+        "zone": "Onyxia's Lair",
+        "url": "https://forever.chronicleclassic.com/api/external/v1/raidlogs/instances/27fa273d-ca6a-4c15-b20e-edcb9c1b9429/events/combatant_info",
+        "sha256": "773928daf271839b1bd592ae17305aeea6860ea6063af2eb259aaab382900ceb",
+        "framesWithGear": 1,
+        "playersWithGear": 40,
+        "counts": {
+          "equipped": 50,
+          "syntheticFlag": 0
+        }
+      }
+    ],
+    "uniqueRealmPlayers": 430,
+    "uniqueRealmPlayerTimeItemSets": 5405,
+    "positiveControlUniqueRealmPlayers": 2,
+    "itemIDs": [
+      17067,
+      278217,
+      278229,
+      278304,
+      278461
+    ],
+    "controlID": 13353
+  },
+  "chronicleScope": {
+    "index": "https://forever.chronicleclassic.com/developers/api",
+    "indexSha256": "a1f08e08ba265665fd71bdb12ce670add355f903540a2c930c0475ac589c257c",
+    "script": "_build/raid_proc_chronicle.py",
+    "protocol": "https://github.com/Emyrk/chronicle/blob/523b1b542/api/chronicleproto/chronicle.proto",
+    "reports": 31,
+    "equippedRows": 6760,
+    "syntheticFlag": 0,
+    "controlOccurrences": 36,
+    "matchedTargetItems": 0,
+    "note": "Distinct realm/player/time/item sets deduplicate exact rows. Frame counts include trash. Public recorder coverage only."
+  },
+  "foreverSixty": {
+    "index": "https://api.foreversixty.gg/v1/reports/recent",
+    "indexSize": 6,
+    "afterOpening": 2,
+    "reports": [
+      {
+        "url": "https://foreversixty.gg/reports/intw7rravd2v",
+        "segments": 60,
+        "encounters": 27,
+        "trash": 33,
+        "playersWithGear": 20,
+        "equippedActorSegments": 524,
+        "damageRows": 6514,
+        "castRows": 7971,
+        "auraRows": 19123
+      },
+      {
+        "url": "https://foreversixty.gg/reports/33kl6ig5k2ug",
+        "segments": 6,
+        "trash": 6,
+        "zone": null,
+        "equippedActorSegments": 0,
+        "damageRows": 95,
+        "castRows": 175,
+        "auraRows": 458
+      }
+    ],
+    "matchedGear": 0,
+    "matchedSpells": 0,
+    "summaries": "https://foreversixty.gg/logs-data/reports/{report}/fights/{index}/summary.json",
+    "matchedSpellsIncludeNature1308131": true
+  },
+  "logsForever": {
+    "index": "https://logsforever.com/api/logs?scope=recent",
+    "reportsInIndex": 3,
+    "publicPostOpeningRaid": "https://logsforever.com/api/logs/13",
+    "encounters": 24,
+    "hyjalEncounters": 18,
+    "otherEncounters": 6,
+    "gearPulls": [
+      79,
+      87,
+      96,
+      102
+    ],
+    "actorEquipmentRequests": 80,
+    "populatedSnapshots": 79,
+    "actorPetBreakdowns": 20,
+    "abilityRows": 279,
+    "recordedHitsAllActorsIncludingTrash": 101545,
+    "matchedSpells": 0,
+    "matchedGear": 0,
+    "spellScope": [
+      1306622,
+      1307288,
+      1307315,
+      1307696,
+      1308128,
+      1308132,
+      1305405,
+      17490
+    ]
+  },
+  "foreverDB": {
+    "evidence": "_build/corrections/raid_proc_foreverdb.json",
+    "publicReports": 32,
+    "postOpening": 5,
+    "reportWithRaidFights": "PYTRDXS9tb",
+    "pulls": 21,
+    "confirmedRaidPulls": 12,
+    "events": 144560,
+    "confirmedRaidEvents": 49003,
+    "matchedSpells": 0,
+    "gearAvailable": false
+  },
+  "local": {
+    "day": "2026-12-06",
+    "bytes": 34025689,
+    "lines": 126740,
+    "sha256": "632b85a4cf1a6c6723d662b219df3d11333b861d7995e3df5ef19878d030b79a",
+    "encounters": 4,
+    "combatantInfo": 0,
+    "targetEvents": 0,
+    "limitation": "Predates launch; numeric matches in damage arguments are not spells."
+  },
+  "upstream": {
+    "revision": "9546fde2d6df096cffea0d916c8b8ee0200f15bc",
+    "repository": "https://github.com/wowsims/forever/tree/9546fde2d6df096cffea0d916c8b8ee0200f15bc",
+    "sharedSkeleton": "https://github.com/wowsims/forever/blob/9546fde2d6df096cffea0d916c8b8ee0200f15bc/docs/evidence/EV-0217-book-of-the-dead-summoned-skeleton.md"
+  },
+  "warcraftLogs": {
+    "zones": {
+      "3001": "Onyxia",
+      "3002": "Hyjal Summit",
+      "3003": "Barrow Deeps"
+    },
+    "itemFilter": "https://forever.warcraftlogs.com/zone/rankings/{zone}/?search=items.{item}&boss={boss}",
+    "zoneOverview": "Onyxia overview yields zero for both 278229 and control 13965 while its detailed boss page identifies players for each. Overview cannot be used to establish absence.",
+    "soulrip": [
+      {
+        "report": "36YcTDpMjQrvbBy4",
+        "fight": 1,
+        "item": 278229,
+        "source": "https://forever.warcraftlogs.com/zone/rankings/3001/?search=items.278229&boss=251084",
+        "url": "https://forever.warcraftlogs.com/reports/36YcTDpMjQrvbBy4?fight=1&type=damage-done",
+        "status": "Confirmed in equipped weapon slot and by spell ID in logged damage.",
+        "sourceId": 11,
+        "gear": "https://forever.warcraftlogs.com/reports/36YcTDpMjQrvbBy4?fight=1&type=summary&source=11",
+        "events": "https://forever.warcraftlogs.com/reports/36YcTDpMjQrvbBy4?fight=1&type=damage-done&source=11&ability=1307288&view=events",
+        "durationSecondsDisplayed": 722,
+        "distinctDamageEvents": 9,
+        "spellId": 1307288,
+        "eventsMillis": [
+          23662,
+          51964,
+          53443,
+          276977,
+          415771,
+          445001,
+          473120,
+          598927,
+          618308
+        ],
+        "amounts": [
+          105,
+          144,
+          115,
+          112,
+          127,
+          113,
+          134,
+          127,
+          131
+        ],
+        "bossHits": 7,
+        "whelpHits": 2,
+        "playerCasts": 275,
+        "playerMeleeHits": 1,
+        "periodicAndProcEventsPresent": true,
+        "uniqueObservedContexts": "At 445001 ms the Goblin Sapper Charge hits multiple whelps at 444937–445001 ms. A Soulrip hit lands on one of those whelps. Cast/damage causation and eligible denominator need cross-target validation.",
+        "confirmedSourceSpells": {
+          "1316697": 65,
+          "11672": 46,
+          "11713": 37,
+          "18881": 25,
+          "11661": 19,
+          "11708": 1,
+          "603": 1,
+          "11700": 1
+        },
+        "directlyEnemyTargetedCasts": 195,
+        "spellProjectileYardsPerSecond": 35,
+        "triggerFlags": "0x10000 harmful direct magic",
+        "triggerICDms": 1000,
+        "castTimingLimitation": "Nine Hellfire casts, one Goblin Sapper and two Dense Dynamites are shown as untargeted casts but may hit multiple enemies. Raw directed casts include misses and channeled Wrack. DoT ticks have a separate DBC trigger flag. The uncertain incidence of triggered spells, misses, area hits and ICD-locked events rules out the use of 9/195 as a calibrated rate."
+      }
+    ],
+    "rotcleaver": {
+      "item": 278217,
+      "spell": 1306622,
+      "speed": 3.4,
+      "equippedSlot": "two-hand axe, Weapon",
+      "reports": 5,
+      "uniqueCharacters": 4,
+      "fights": 27,
+      "allEvents": 8716,
+      "playerDamageRows": 7713,
+      "procDamageEventOutcomes": {
+        "ordinary": 317,
+        "critical": 81,
+        "miss": 21,
+        "immune": 11
+      },
+      "series": "Initial search of each of the 22 detailed WCL boss rankings, per required equipped item. Seven ranked character/fight pairs. Added every other pull in the only paladin report, including both kills and 19 wipes. All 27 individual pull summaries confirm item 278217. One paladin and three shamans; the same shaman appears in two reports. Ranked damage selection and repeated characters limit external validity.",
+      "unit": "Individual connected, isolated autoattack or named damage event from the weapon bearer. Exclude source rows marked miss, dodge, parry, immune, evade. Require no other owner damage row except spell 1306622 within 1 ms. Count any number of results of 1306622 (including spell misses and immunities) within 1 ms as a single successful activation. Use complete damage event pages; pets are excluded. Distinct timestamps can merge or split simultaneous area and extra attacks and are descriptive only.",
+      "checksum": "FNV-1a 64 of UTF-8 compact JSON for ordered owner rows [display time, ability name, Wowhead spell ID string or empty, target anchor text, remaining damage outcome].",
+      "perCaseCounts": "[eligible isolated events, events accompanied by a proc].",
+      "abilities": {
+        "Melee": {
+          "opportunities": 1128,
+          "activations": 118,
+          "rate": 0.10460993,
+          "wilson95": [
+            0.08807159,
+            0.12383217
+          ]
+        },
+        "Stormstrike": {
+          "opportunities": 159,
+          "activations": 17,
+          "rate": 0.10691824,
+          "wilson95": [
+            0.06783271,
+            0.16454951
+          ]
+        },
+        "Windfury Weapon": {
+          "opportunities": 9,
+          "activations": 2,
+          "rate": 0.22222222,
+          "wilson95": [
+            0.06322511,
+            0.54741103
+          ]
+        },
+        "Windfury Totem": {
+          "opportunities": 266,
+          "activations": 31,
+          "rate": 0.11654135,
+          "wilson95": [
+            0.08332819,
+            0.16067234
+          ]
+        },
+        "Holy Strike": {
+          "opportunities": 222,
+          "activations": 22,
+          "rate": 0.0990991,
+          "wilson95": [
+            0.06635707,
+            0.14547941
+          ]
+        },
+        "Judgement of Command": {
+          "opportunities": 201,
+          "activations": 19,
+          "rate": 0.09452736,
+          "wilson95": [
+            0.06135199,
+            0.14291066
+          ]
+        },
+        "Judgement of Righteousness": {
+          "opportunities": 79,
+          "activations": 0,
+          "rate": 0.0,
+          "wilson95": [
+            0,
+            0.04637121
+          ]
+        },
+        "Seal of Command": {
+          "opportunities": 129,
+          "activations": 11,
+          "rate": 0.08527132,
+          "wilson95": [
+            0.04828052,
+            0.14624805
+          ]
+        },
+        "Seal of Righteousness": {
+          "opportunities": 164,
+          "activations": 19,
+          "rate": 0.11585366,
+          "wilson95": [
+            0.07543504,
+            0.17385652
+          ]
+        }
+      },
+      "paladinOnly": {
+        "Melee": {
+          "opportunities": 624,
+          "activations": 67,
+          "rate": 0.10737179,
+          "wilson95": [
+            0.08543917,
+            0.13410902
+          ]
+        },
+        "Windfury Totem": {
+          "opportunities": 168,
+          "activations": 21,
+          "rate": 0.125,
+          "wilson95": [
+            0.08323007,
+            0.18353593
+          ]
+        },
+        "Holy Strike": {
+          "opportunities": 222,
+          "activations": 22,
+          "rate": 0.0990991,
+          "wilson95": [
+            0.06635707,
+            0.14547941
+          ]
+        },
+        "Judgement of Command": {
+          "opportunities": 201,
+          "activations": 19,
+          "rate": 0.09452736,
+          "wilson95": [
+            0.06135199,
+            0.14291066
+          ]
+        },
+        "Judgement of Righteousness": {
+          "opportunities": 79,
+          "activations": 0,
+          "rate": 0.0,
+          "wilson95": [
+            0,
+            0.04637121
+          ]
+        },
+        "Seal of Command": {
+          "opportunities": 129,
+          "activations": 11,
+          "rate": 0.08527132,
+          "wilson95": [
+            0.04828052,
+            0.14624805
+          ]
+        },
+        "Seal of Righteousness": {
+          "opportunities": 164,
+          "activations": 19,
+          "rate": 0.11585366,
+          "wilson95": [
+            0.07543504,
+            0.17385652
+          ]
+        }
+      },
+      "sensitivityWindowMs": {
+        "0": [
+          1128,
+          116
+        ],
+        "1": [
+          1128,
+          118
+        ],
+        "3": [
+          1128,
+          118
+        ],
+        "5": [
+          1128,
+          118
+        ],
+        "10": [
+          1112,
+          117
+        ],
+        "20": [
+          1090,
+          119
+        ]
+      },
+      "visibleExamples": [
+        {
+          "report": "vbL61GNd8AmjZHVC",
+          "fight": 62,
+          "actor": 4,
+          "target": "Mave Whisperwind",
+          "events": [
+            [
+              33257,
+              122
+            ],
+            [
+              33289,
+              127
+            ],
+            [
+              33289,
+              110
+            ]
+          ],
+          "interpretation": "Multiple separate damage results on the same unique named boss within 32 ms; a once-per-second cooldown is inconsistent."
+        },
+        {
+          "target": "Treant",
+          "ordinaryUnannotated": 9,
+          "min": 324,
+          "max": 432
+        },
+        {
+          "target": "Mave Whisperwind",
+          "ordinaryUnannotated": 20,
+          "min": 108,
+          "max": 145
+        }
+      ],
+      "limits": "A single weapon speed cannot discriminate between a static chance and PPM. Individual-action Wilson intervals are conditional, not a population-wide interval over independent characters. These raids do not identify a spell-power coefficient. Independent miss/critical outcomes of spell 1306622 are recorded. Do not equate damage-event count to activations. Comparisons requiring precise behavior for other classes or other weapon attacks require additional data.",
+      "cases": [
+        {
+          "report": "xQAYC8K36RnLN9vZ",
+          "fight": 44,
+          "actor": 23,
+          "boss": 3346,
+          "role": "Enhancement",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/xQAYC8K36RnLN9vZ?fight=44&source=23&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/xQAYC8K36RnLN9vZ?fight=44&source=23&type=damage-done&view=events",
+          "eventRows": 595,
+          "playerRows": 407,
+          "procDamageEvents": 32,
+          "distinctProcTimestamps": 23,
+          "playerRowsFnv1a64": "d3851cd9491069bc",
+          "isolated": {
+            "Melee": [
+              75,
+              13
+            ],
+            "Stormstrike": [
+              25,
+              0
+            ],
+            "Windfury Weapon": [
+              1,
+              0
+            ],
+            "Windfury Totem": [
+              24,
+              2
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            54039,
+            62256,
+            67391,
+            84474,
+            89614,
+            92174,
+            99896,
+            127818,
+            161297,
+            169769,
+            174896,
+            211325,
+            221459
+          ]
+        },
+        {
+          "report": "vbL61GNd8AmjZHVC",
+          "fight": 62,
+          "actor": 4,
+          "boss": 3347,
+          "role": "Enhancement",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/vbL61GNd8AmjZHVC?fight=62&source=4&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/vbL61GNd8AmjZHVC?fight=62&source=4&type=damage-done&view=events",
+          "eventRows": 719,
+          "playerRows": 549,
+          "procDamageEvents": 36,
+          "distinctProcTimestamps": 23,
+          "playerRowsFnv1a64": "4e43733f21de4131",
+          "isolated": {
+            "Melee": [
+              97,
+              12
+            ],
+            "Stormstrike": [
+              30,
+              5
+            ],
+            "Windfury Weapon": [
+              1,
+              1
+            ],
+            "Windfury Totem": [
+              17,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            31294,
+            33257,
+            62301,
+            82380,
+            84935,
+            98480,
+            132818,
+            144984,
+            170901,
+            186920,
+            206184,
+            239887
+          ]
+        },
+        {
+          "report": "vbL61GNd8AmjZHVC",
+          "fight": 73,
+          "actor": 4,
+          "boss": 3348,
+          "role": "Enhancement",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/vbL61GNd8AmjZHVC?fight=73&source=4&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/vbL61GNd8AmjZHVC?fight=73&source=4&type=damage-done&view=events",
+          "eventRows": 673,
+          "playerRows": 490,
+          "procDamageEvents": 30,
+          "distinctProcTimestamps": 24,
+          "playerRowsFnv1a64": "8b24cfda0caf70ec",
+          "isolated": {
+            "Melee": [
+              102,
+              10
+            ],
+            "Stormstrike": [
+              32,
+              3
+            ],
+            "Windfury Weapon": [
+              2,
+              0
+            ],
+            "Windfury Totem": [
+              22,
+              3
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            65148,
+            111091,
+            124564,
+            137285,
+            156631,
+            196400,
+            204027,
+            211652,
+            285639,
+            288199
+          ]
+        },
+        {
+          "report": "WRLqXrc8JdxyQz46",
+          "fight": 38,
+          "actor": 4,
+          "boss": 3486,
+          "role": "Enhancement",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/WRLqXrc8JdxyQz46?fight=38&source=4&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/WRLqXrc8JdxyQz46?fight=38&source=4&type=damage-done&view=events",
+          "eventRows": 688,
+          "playerRows": 447,
+          "procDamageEvents": 39,
+          "distinctProcTimestamps": 26,
+          "playerRowsFnv1a64": "a440b3ab45fb3633",
+          "isolated": {
+            "Melee": [
+              95,
+              7
+            ],
+            "Stormstrike": [
+              33,
+              5
+            ],
+            "Windfury Weapon": [
+              3,
+              1
+            ],
+            "Windfury Totem": [
+              18,
+              2
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            33082,
+            104329,
+            110923,
+            217069,
+            220987,
+            258536,
+            261077
+          ]
+        },
+        {
+          "report": "PTMVLwX6bgkZ9jJK",
+          "fight": 41,
+          "actor": 2,
+          "boss": 3486,
+          "role": "Enhancement",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/PTMVLwX6bgkZ9jJK?fight=41&source=2&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/PTMVLwX6bgkZ9jJK?fight=41&source=2&type=damage-done&view=events",
+          "eventRows": 387,
+          "playerRows": 284,
+          "procDamageEvents": 23,
+          "distinctProcTimestamps": 15,
+          "playerRowsFnv1a64": "30d69a85398bb7d0",
+          "isolated": {
+            "Melee": [
+              56,
+              5
+            ],
+            "Stormstrike": [
+              18,
+              3
+            ],
+            "Windfury Totem": [
+              14,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            11057,
+            43771,
+            60803,
+            101635,
+            114729
+          ]
+        },
+        {
+          "report": "WRLqXrc8JdxyQz46",
+          "fight": 16,
+          "actor": 4,
+          "boss": 3483,
+          "role": "Enhancement",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/WRLqXrc8JdxyQz46?fight=16&source=4&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/WRLqXrc8JdxyQz46?fight=16&source=4&type=damage-done&view=events",
+          "eventRows": 447,
+          "playerRows": 329,
+          "procDamageEvents": 11,
+          "distinctProcTimestamps": 10,
+          "playerRowsFnv1a64": "99f926083af58465",
+          "isolated": {
+            "Melee": [
+              79,
+              4
+            ],
+            "Stormstrike": [
+              21,
+              1
+            ],
+            "Windfury Weapon": [
+              2,
+              0
+            ],
+            "Windfury Totem": [
+              3,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            18040,
+            80937,
+            101608,
+            189574
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 38,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=38&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=38&source=7&type=damage-done&view=events",
+          "eventRows": 371,
+          "playerRows": 371,
+          "procDamageEvents": 13,
+          "distinctProcTimestamps": 12,
+          "playerRowsFnv1a64": "b4d4610278469ca6",
+          "isolated": {
+            "Melee": [
+              40,
+              3
+            ],
+            "Windfury Totem": [
+              13,
+              1
+            ],
+            "Holy Strike": [
+              12,
+              1
+            ],
+            "Judgement of Command": [
+              12,
+              4
+            ],
+            "Judgement of Righteousness": [
+              5,
+              0
+            ],
+            "Seal of Command": [
+              6,
+              0
+            ],
+            "Seal of Righteousness": [
+              10,
+              0
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            111967,
+            138538,
+            159843
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 6,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=6&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=6&source=7&type=damage-done&view=events",
+          "eventRows": 216,
+          "playerRows": 216,
+          "procDamageEvents": 17,
+          "distinctProcTimestamps": 12,
+          "playerRowsFnv1a64": "729a55a14402b9e5",
+          "isolated": {
+            "Melee": [
+              29,
+              7
+            ],
+            "Windfury Totem": [
+              4,
+              0
+            ],
+            "Holy Strike": [
+              10,
+              1
+            ],
+            "Judgement of Command": [
+              10,
+              1
+            ],
+            "Judgement of Righteousness": [
+              4,
+              0
+            ],
+            "Seal of Command": [
+              5,
+              0
+            ],
+            "Seal of Righteousness": [
+              6,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            18419,
+            21723,
+            31633,
+            43067,
+            56532,
+            83710,
+            105487
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 7,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=7&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=7&source=7&type=damage-done&view=events",
+          "eventRows": 284,
+          "playerRows": 284,
+          "procDamageEvents": 20,
+          "distinctProcTimestamps": 18,
+          "playerRowsFnv1a64": "ea1c70f385979232",
+          "isolated": {
+            "Melee": [
+              36,
+              3
+            ],
+            "Windfury Totem": [
+              7,
+              0
+            ],
+            "Holy Strike": [
+              13,
+              1
+            ],
+            "Judgement of Command": [
+              12,
+              2
+            ],
+            "Judgement of Righteousness": [
+              5,
+              0
+            ],
+            "Seal of Command": [
+              6,
+              0
+            ],
+            "Seal of Righteousness": [
+              10,
+              2
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            24900,
+            130361,
+            149267
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 8,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=8&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=8&source=7&type=damage-done&view=events",
+          "eventRows": 435,
+          "playerRows": 435,
+          "procDamageEvents": 11,
+          "distinctProcTimestamps": 10,
+          "playerRowsFnv1a64": "76e75f8913ff641a",
+          "isolated": {
+            "Melee": [
+              39,
+              5
+            ],
+            "Windfury Totem": [
+              15,
+              1
+            ],
+            "Holy Strike": [
+              15,
+              0
+            ],
+            "Judgement of Command": [
+              16,
+              0
+            ],
+            "Judgement of Righteousness": [
+              5,
+              0
+            ],
+            "Seal of Command": [
+              10,
+              0
+            ],
+            "Seal of Righteousness": [
+              12,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            4906,
+            74877,
+            84783,
+            139244,
+            149168
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 9,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=9&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=9&source=7&type=damage-done&view=events",
+          "eventRows": 266,
+          "playerRows": 266,
+          "procDamageEvents": 11,
+          "distinctProcTimestamps": 9,
+          "playerRowsFnv1a64": "309af1f2da477ca4",
+          "isolated": {
+            "Melee": [
+              29,
+              3
+            ],
+            "Windfury Totem": [
+              9,
+              1
+            ],
+            "Holy Strike": [
+              9,
+              0
+            ],
+            "Judgement of Command": [
+              10,
+              0
+            ],
+            "Judgement of Righteousness": [
+              4,
+              0
+            ],
+            "Seal of Command": [
+              5,
+              0
+            ],
+            "Seal of Righteousness": [
+              9,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            1901,
+            53499,
+            77938
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 10,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=10&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=10&source=7&type=damage-done&view=events",
+          "eventRows": 340,
+          "playerRows": 340,
+          "procDamageEvents": 21,
+          "distinctProcTimestamps": 15,
+          "playerRowsFnv1a64": "aa19a25e708398df",
+          "isolated": {
+            "Melee": [
+              38,
+              2
+            ],
+            "Windfury Totem": [
+              16,
+              3
+            ],
+            "Holy Strike": [
+              15,
+              1
+            ],
+            "Judgement of Command": [
+              11,
+              1
+            ],
+            "Judgement of Righteousness": [
+              5,
+              0
+            ],
+            "Seal of Command": [
+              9,
+              1
+            ],
+            "Seal of Righteousness": [
+              11,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            57011,
+            135444
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 11,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=11&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=11&source=7&type=damage-done&view=events",
+          "eventRows": 375,
+          "playerRows": 375,
+          "procDamageEvents": 15,
+          "distinctProcTimestamps": 14,
+          "playerRowsFnv1a64": "12867d4c3ccf662f",
+          "isolated": {
+            "Melee": [
+              42,
+              5
+            ],
+            "Windfury Totem": [
+              10,
+              0
+            ],
+            "Holy Strike": [
+              15,
+              5
+            ],
+            "Judgement of Command": [
+              14,
+              1
+            ],
+            "Judgement of Righteousness": [
+              4,
+              0
+            ],
+            "Seal of Command": [
+              11,
+              1
+            ],
+            "Seal of Righteousness": [
+              11,
+              0
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            5739,
+            48647,
+            80283,
+            150780,
+            157395
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 12,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=12&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=12&source=7&type=damage-done&view=events",
+          "eventRows": 423,
+          "playerRows": 423,
+          "procDamageEvents": 23,
+          "distinctProcTimestamps": 19,
+          "playerRowsFnv1a64": "624d7241772f0508",
+          "isolated": {
+            "Melee": [
+              50,
+              5
+            ],
+            "Windfury Totem": [
+              10,
+              1
+            ],
+            "Holy Strike": [
+              18,
+              3
+            ],
+            "Judgement of Command": [
+              20,
+              2
+            ],
+            "Judgement of Righteousness": [
+              4,
+              0
+            ],
+            "Seal of Command": [
+              15,
+              2
+            ],
+            "Seal of Righteousness": [
+              11,
+              2
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            49408,
+            103224,
+            135704,
+            174825,
+            181446
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 13,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=13&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=13&source=7&type=damage-done&view=events",
+          "eventRows": 385,
+          "playerRows": 385,
+          "procDamageEvents": 23,
+          "distinctProcTimestamps": 19,
+          "playerRowsFnv1a64": "be7750e75e360657",
+          "isolated": {
+            "Melee": [
+              49,
+              8
+            ],
+            "Windfury Totem": [
+              15,
+              1
+            ],
+            "Holy Strike": [
+              17,
+              3
+            ],
+            "Judgement of Command": [
+              15,
+              0
+            ],
+            "Judgement of Righteousness": [
+              6,
+              0
+            ],
+            "Seal of Command": [
+              8,
+              1
+            ],
+            "Seal of Righteousness": [
+              16,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            28877,
+            48136,
+            117362,
+            123975,
+            127297,
+            133893,
+            143815,
+            188419
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 14,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=14&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=14&source=7&type=damage-done&view=events",
+          "eventRows": 267,
+          "playerRows": 267,
+          "procDamageEvents": 9,
+          "distinctProcTimestamps": 6,
+          "playerRowsFnv1a64": "71e117e52cf53220",
+          "isolated": {
+            "Melee": [
+              32,
+              0
+            ],
+            "Windfury Totem": [
+              8,
+              1
+            ],
+            "Holy Strike": [
+              13,
+              0
+            ],
+            "Judgement of Command": [
+              9,
+              1
+            ],
+            "Judgement of Righteousness": [
+              4,
+              0
+            ],
+            "Seal of Command": [
+              6,
+              1
+            ],
+            "Seal of Righteousness": [
+              6,
+              0
+            ]
+          },
+          "whiteSuccessTimesMs": []
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 15,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=15&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=15&source=7&type=damage-done&view=events",
+          "eventRows": 291,
+          "playerRows": 291,
+          "procDamageEvents": 16,
+          "distinctProcTimestamps": 14,
+          "playerRowsFnv1a64": "012370612230050a",
+          "isolated": {
+            "Melee": [
+              35,
+              4
+            ],
+            "Windfury Totem": [
+              10,
+              3
+            ],
+            "Holy Strike": [
+              14,
+              0
+            ],
+            "Judgement of Command": [
+              13,
+              1
+            ],
+            "Judgement of Righteousness": [
+              3,
+              0
+            ],
+            "Seal of Command": [
+              7,
+              0
+            ],
+            "Seal of Righteousness": [
+              12,
+              4
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            64936,
+            74934,
+            78237,
+            99548
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 16,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=16&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=16&source=7&type=damage-done&view=events",
+          "eventRows": 278,
+          "playerRows": 278,
+          "procDamageEvents": 13,
+          "distinctProcTimestamps": 13,
+          "playerRowsFnv1a64": "b9e12f87027d6179",
+          "isolated": {
+            "Melee": [
+              31,
+              2
+            ],
+            "Windfury Totem": [
+              4,
+              1
+            ],
+            "Holy Strike": [
+              10,
+              1
+            ],
+            "Judgement of Command": [
+              9,
+              2
+            ],
+            "Judgement of Righteousness": [
+              5,
+              0
+            ],
+            "Seal of Command": [
+              8,
+              0
+            ],
+            "Seal of Righteousness": [
+              9,
+              2
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            16307,
+            84370
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 17,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=17&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=17&source=7&type=damage-done&view=events",
+          "eventRows": 392,
+          "playerRows": 392,
+          "procDamageEvents": 24,
+          "distinctProcTimestamps": 21,
+          "playerRowsFnv1a64": "88a7d7a821fe04ca",
+          "isolated": {
+            "Melee": [
+              47,
+              9
+            ],
+            "Windfury Totem": [
+              10,
+              3
+            ],
+            "Holy Strike": [
+              18,
+              3
+            ],
+            "Judgement of Command": [
+              15,
+              1
+            ],
+            "Judgement of Righteousness": [
+              6,
+              0
+            ],
+            "Seal of Command": [
+              5,
+              1
+            ],
+            "Seal of Righteousness": [
+              12,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            15349,
+            31869,
+            35171,
+            38480,
+            67141,
+            78689,
+            110189,
+            191891,
+            195195
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 37,
+          "actor": 7,
+          "boss": 3346,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=37&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=37&source=7&type=damage-done&view=events",
+          "eventRows": 372,
+          "playerRows": 372,
+          "procDamageEvents": 19,
+          "distinctProcTimestamps": 15,
+          "playerRowsFnv1a64": "bace1cd33aa1216c",
+          "isolated": {
+            "Melee": [
+              47,
+              6
+            ],
+            "Windfury Totem": [
+              15,
+              1
+            ],
+            "Holy Strike": [
+              16,
+              1
+            ],
+            "Judgement of Command": [
+              12,
+              1
+            ],
+            "Judgement of Righteousness": [
+              9,
+              0
+            ],
+            "Seal of Command": [
+              11,
+              1
+            ],
+            "Seal of Righteousness": [
+              13,
+              0
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            29094,
+            51679,
+            58280,
+            71743,
+            97101,
+            191638
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 30,
+          "actor": 7,
+          "boss": 3341,
+          "role": "Retribution",
+          "outcome": "kill",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=30&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=30&source=7&type=damage-done&view=events",
+          "eventRows": 236,
+          "playerRows": 236,
+          "procDamageEvents": 13,
+          "distinctProcTimestamps": 12,
+          "playerRowsFnv1a64": "7ff916a51a7952d7",
+          "isolated": {
+            "Melee": [
+              38,
+              2
+            ],
+            "Windfury Totem": [
+              13,
+              2
+            ],
+            "Holy Strike": [
+              13,
+              1
+            ],
+            "Judgement of Command": [
+              12,
+              1
+            ],
+            "Judgement of Righteousness": [
+              4,
+              0
+            ],
+            "Seal of Command": [
+              7,
+              2
+            ],
+            "Seal of Righteousness": [
+              7,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            5450,
+            75075
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 23,
+          "actor": 7,
+          "boss": 3341,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=23&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=23&source=7&type=damage-done&view=events",
+          "eventRows": 57,
+          "playerRows": 57,
+          "procDamageEvents": 6,
+          "distinctProcTimestamps": 6,
+          "playerRowsFnv1a64": "f4419d0546b5dc1c",
+          "isolated": {
+            "Melee": [
+              8,
+              3
+            ],
+            "Windfury Totem": [
+              2,
+              1
+            ],
+            "Holy Strike": [
+              3,
+              0
+            ],
+            "Judgement of Command": [
+              2,
+              1
+            ],
+            "Judgement of Righteousness": [
+              1,
+              0
+            ],
+            "Seal of Command": [
+              2,
+              0
+            ],
+            "Seal of Righteousness": [
+              2,
+              0
+            ]
+          },
+          "whiteSuccessTimesMs": [
+            2498,
+            15713,
+            28931
+          ]
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 24,
+          "actor": 7,
+          "boss": 3341,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=24&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=24&source=7&type=damage-done&view=events",
+          "eventRows": 26,
+          "playerRows": 26,
+          "procDamageEvents": 0,
+          "distinctProcTimestamps": 0,
+          "playerRowsFnv1a64": "8d77c3804d767520",
+          "isolated": {
+            "Melee": [
+              5,
+              0
+            ],
+            "Windfury Totem": [
+              2,
+              0
+            ],
+            "Holy Strike": [
+              2,
+              0
+            ],
+            "Judgement of Command": [
+              1,
+              0
+            ],
+            "Judgement of Righteousness": [
+              1,
+              0
+            ],
+            "Seal of Command": [
+              1,
+              0
+            ],
+            "Seal of Righteousness": [
+              2,
+              0
+            ]
+          },
+          "whiteSuccessTimesMs": []
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 25,
+          "actor": 7,
+          "boss": 3341,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=25&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=25&source=7&type=damage-done&view=events",
+          "eventRows": 26,
+          "playerRows": 26,
+          "procDamageEvents": 0,
+          "distinctProcTimestamps": 0,
+          "playerRowsFnv1a64": "7024aee8cec3cecb",
+          "isolated": {
+            "Melee": [
+              6,
+              0
+            ],
+            "Holy Strike": [
+              1,
+              0
+            ],
+            "Judgement of Command": [
+              1,
+              0
+            ],
+            "Judgement of Righteousness": [
+              1,
+              0
+            ],
+            "Seal of Command": [
+              1,
+              0
+            ]
+          },
+          "whiteSuccessTimesMs": []
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 26,
+          "actor": 7,
+          "boss": 3341,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=26&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=26&source=7&type=damage-done&view=events",
+          "eventRows": 63,
+          "playerRows": 63,
+          "procDamageEvents": 1,
+          "distinctProcTimestamps": 1,
+          "playerRowsFnv1a64": "35d9d1b8c867f535",
+          "isolated": {
+            "Melee": [
+              8,
+              0
+            ],
+            "Windfury Totem": [
+              2,
+              0
+            ],
+            "Holy Strike": [
+              2,
+              0
+            ],
+            "Judgement of Command": [
+              2,
+              0
+            ],
+            "Judgement of Righteousness": [
+              2,
+              0
+            ],
+            "Seal of Command": [
+              2,
+              0
+            ],
+            "Seal of Righteousness": [
+              1,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": []
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 27,
+          "actor": 7,
+          "boss": 3341,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=27&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=27&source=7&type=damage-done&view=events",
+          "eventRows": 21,
+          "playerRows": 21,
+          "procDamageEvents": 1,
+          "distinctProcTimestamps": 1,
+          "playerRowsFnv1a64": "73600d81cd933e85",
+          "isolated": {
+            "Melee": [
+              4,
+              0
+            ],
+            "Windfury Totem": [
+              1,
+              0
+            ],
+            "Holy Strike": [
+              1,
+              0
+            ],
+            "Judgement of Command": [
+              1,
+              0
+            ],
+            "Seal of Command": [
+              1,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": []
+        },
+        {
+          "report": "at6GY9mVXj7RMZhH",
+          "fight": 29,
+          "actor": 7,
+          "boss": 3341,
+          "role": "Retribution",
+          "outcome": "wipe",
+          "gear": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=29&source=7&type=summary",
+          "events": "https://forever.warcraftlogs.com/reports/at6GY9mVXj7RMZhH?fight=29&source=7&type=damage-done&view=events",
+          "eventRows": 83,
+          "playerRows": 83,
+          "procDamageEvents": 3,
+          "distinctProcTimestamps": 3,
+          "playerRowsFnv1a64": "5776d80921611c70",
+          "isolated": {
+            "Melee": [
+              11,
+              0
+            ],
+            "Windfury Totem": [
+              2,
+              1
+            ],
+            "Holy Strike": [
+              5,
+              1
+            ],
+            "Judgement of Command": [
+              4,
+              0
+            ],
+            "Judgement of Righteousness": [
+              1,
+              0
+            ],
+            "Seal of Command": [
+              3,
+              0
+            ],
+            "Seal of Righteousness": [
+              4,
+              1
+            ]
+          },
+          "whiteSuccessTimesMs": []
+        }
+      ],
+      "reproduction": "_build/raid_proc_wcl_rows.js",
+      "charactersByReport": {
+        "xQAYC8K36RnLN9vZ": "Gnasherr Forever",
+        "vbL61GNd8AmjZHVC": "Ha Ba",
+        "WRLqXrc8JdxyQz46": "Ha Ba",
+        "PTMVLwX6bgkZ9jJK": "Bigdaddy Mate",
+        "at6GY9mVXj7RMZhH": "Crazy Syco"
+      },
+      "whiteCountsByWearer": {
+        "Gnasherr Forever": [
+          75,
+          13
+        ],
+        "Ha Ba": [
+          373,
+          33
+        ],
+        "Bigdaddy Mate": [
+          56,
+          5
+        ],
+        "Crazy Syco": [
+          624,
+          67
+        ]
+      },
+      "leaveOneWearerOutRates": [
+        0.09971509971509972,
+        0.11258278145695365
+      ],
+      "leaveOneWearerOutScope": "Range of the four pooled white-hit rates after omitting one entire character, with both reports from the same Shaman treated as one cluster. Descriptive only."
+    },
+    "casters": {
+      "evidence": "_build/corrections/raid_proc_wcl_casters.json",
+      "observations": [
+        {
+          "item": 278304,
+          "actorClass": "Mage",
+          "boss": "Kathris the Haunted",
+          "durationSeconds": 246.7,
+          "gear": "https://forever.warcraftlogs.com/reports/P4Qntwcyzk2X9fmg?fight=29&type=summary&source=7",
+          "damage": "https://forever.warcraftlogs.com/reports/P4Qntwcyzk2X9fmg?fight=29&type=damage-done&source=7",
+          "damageTableRows": [
+            {
+              "spell": 1308132,
+              "school": "Arcane",
+              "hits": 10,
+              "meanHitDisplayed": 225.9,
+              "critPct": 40.0,
+              "encounterDpsDisplayed": 9.2
+            },
+            {
+              "spell": 1308131,
+              "school": "Nature",
+              "hits": 9,
+              "meanHitDisplayed": 203.7,
+              "critPct": 22.2,
+              "encounterDpsDisplayed": 7.4
+            }
+          ],
+          "limits": "One mage, all encounter targets. Hits may include multiple targets. The encounter-average DPS and observed school counts do not estimate the trigger chance, school selection rule, or interaction with Hunter attacks and dynamite."
+        },
+        {
+          "item": 17067,
+          "actorClass": "Shaman",
+          "boss": "Elder Minderel",
+          "durationSeconds": 303.2,
+          "gear": "https://forever.warcraftlogs.com/reports/MfQ9dGHjD1hPRnpz?fight=25&type=summary&source=11",
+          "damage": "https://forever.warcraftlogs.com/reports/MfQ9dGHjD1hPRnpz?fight=25&type=damage-done&source=11",
+          "skeletonDamageRows": 0,
+          "limits": "The owner's damage table contains totem damage and no skeleton row. It does not establish whether the Grimoire was activated, whether WCL attributed the guardian to its owner, or the magnitude of hidden equip effect 1305405."
+        }
+      ],
+      "hunterRankingSearch": {
+        "requiredItem": 278304,
+        "class": "Hunter",
+        "example": "https://forever.warcraftlogs.com/zone/rankings/3002?search=items.278304&boss=3346&class=Hunter",
+        "hyjalBossesReturningNoMatchedFight": [
+          "Kathris the Haunted",
+          "Anara Chillwind",
+          "Elder Minderel",
+          "Tracker Stillwind",
+          "Ancient of Decay",
+          "Bandalar, Summit Guardian",
+          "Old Gloomlurker",
+          "Gharalis the Abyssal",
+          "Sylvestris Dusksong",
+          "Council of Thorns",
+          "Nythus the Dreambound"
+        ],
+        "limits": "Public ranked Hunter fights on these eleven specific bosses. This supplies no Hunter exposure or dynamite trigger rate."
+      }
+    },
+    "positiveControl": {
+      "item": 13965,
+      "name": "Blackhand's Breadth",
+      "slot": "Trinket",
+      "directEquipmentByZone": {
+        "3001": "https://forever.warcraftlogs.com/reports/Km1PMBcrb6tWyG8z?fight=3&type=summary&source=22",
+        "3002": "https://forever.warcraftlogs.com/reports/PnzBbcYa2Wpj47NR?fight=1&type=summary&source=10",
+        "3003": "https://forever.warcraftlogs.com/reports/XbHYWm8w71qR6LFV?fight=39&type=summary&source=5"
+      }
+    },
+    "skyshatterExtended": {
+      "report": "r6KTLdhcAPHMYGaw",
+      "actor": 10,
+      "profile": "Rogue, The Persuader 22384 main hand, Secare’alas 278461 off hand",
+      "item": 278461,
+      "spell": 1307696,
+      "boss": "The Wild King",
+      "gear": "https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?fight={fight}&type=summary&source=10",
+      "events": "https://forever.warcraftlogs.com/reports/r6KTLdhcAPHMYGaw?fight={fight}&type=damage-done&source=10&view=events",
+      "control": "Pulls 59 and 61 have 871 in the off-hand slot. All 12 consecutive pulls 62–73 have 278461 equipped. Eleven wipes and the kill are included.",
+      "classification": "For each pull and each outcome (normal/critical/glancing), rank landed melee damage and find the largest ratio gap between consecutive values with 30–85% below the gap. The lower band is assigned to the off hand. The three gaps also separate the pooled values across all 12 pulls (normal 170/207, critical 279/402, glancing 103/136). The kill independently recovers the original 242 classified off-hand swings. All damage rows come from the specified owner; pets excluded. WCL does not explicitly label weapon hand.",
+      "counts": {
+        "offHandLandedSwings": 1769,
+        "landedShank": 314,
+        "observedProcEvents": 171,
+        "distinctProcTimesAcrossFight": 171,
+        "sameTargetWithin1ms": 151,
+        "sameTargetWithin150ms": 171,
+        "missedProcSpells": 2
+      },
+      "relativeTiming": "169 proc events have an off-hand or Shank event on the same target from -150 to +1 ms. The two missed spell events precede a landed off-hand attack on the same target by 26 ms (pull 62) and 62 ms (pull 72).",
+      "perOpportunity": 0.08209313490158425,
+      "conditionalWilson95": [
+        0.0710597402,
+        0.094665096
+      ],
+      "speed": 1.6,
+      "equivalentPPM": 3.07849256,
+      "equivalentPPM95": [
+        2.66474026,
+        3.5499411
+      ],
+      "confidenceLimit": "Conditional binomial interval on inferred hand attribution from a single character, weapon pair and boss. It does not calibrate a main-hand scenario.",
+      "rawColumns": [
+        "fight",
+        "playerDamageRows",
+        "inferredOffHandLanded",
+        "shankLanded",
+        "procEvents",
+        "within1ms",
+        "precedingOrSameWithin150ms",
+        "procMisses",
+        "playerRowsFnv1a64"
+      ],
+      "data": [
+        [
+          62,
+          744,
+          118,
+          22,
+          9,
+          7,
+          8,
+          1,
+          "22763cf27db337c4"
+        ],
+        [
+          63,
+          756,
+          118,
+          23,
+          13,
+          10,
+          13,
+          0,
+          "23fbef4c672014b9"
+        ],
+        [
+          64,
+          302,
+          47,
+          9,
+          4,
+          3,
+          4,
+          0,
+          "da12b59a45eb0620"
+        ],
+        [
+          65,
+          829,
+          124,
+          23,
+          20,
+          19,
+          20,
+          0,
+          "8ec4c8ff90aadd48"
+        ],
+        [
+          66,
+          722,
+          119,
+          21,
+          10,
+          10,
+          10,
+          0,
+          "5fbf94142372bd1d"
+        ],
+        [
+          67,
+          912,
+          146,
+          25,
+          14,
+          13,
+          14,
+          0,
+          "7e7103ff7f922c70"
+        ],
+        [
+          68,
+          805,
+          126,
+          23,
+          13,
+          12,
+          13,
+          0,
+          "2e6cca1d3077e4dd"
+        ],
+        [
+          69,
+          797,
+          127,
+          24,
+          12,
+          11,
+          12,
+          0,
+          "380241645f7dde05"
+        ],
+        [
+          70,
+          1024,
+          168,
+          29,
+          20,
+          17,
+          20,
+          0,
+          "4d0188daa9e60901"
+        ],
+        [
+          71,
+          851,
+          141,
+          26,
+          9,
+          7,
+          9,
+          0,
+          "8e1d70c9f36c68f2"
+        ],
+        [
+          72,
+          1696,
+          293,
+          48,
+          24,
+          21,
+          23,
+          1,
+          "1e25f1e73de740bc"
+        ],
+        [
+          73,
+          1383,
+          242,
+          41,
+          23,
+          21,
+          23,
+          0,
+          "5c199127e0bbdda7"
+        ]
+      ],
+      "gapColumns": [
+        "normalLowMax",
+        "normalHighMin",
+        "criticalLowMax",
+        "criticalHighMin",
+        "glancingLowMax",
+        "glancingHighMin"
+      ],
+      "damageBandGapPerPull": [
+        [
+          131,
+          301,
+          277,
+          583,
+          95,
+          166
+        ],
+        [
+          134,
+          219,
+          277,
+          560,
+          96,
+          200
+        ],
+        [
+          123,
+          250,
+          274,
+          468,
+          93,
+          157
+        ],
+        [
+          138,
+          321,
+          279,
+          558,
+          99,
+          154
+        ],
+        [
+          123,
+          316,
+          254,
+          488,
+          94,
+          148
+        ],
+        [
+          135,
+          348,
+          272,
+          522,
+          94,
+          177
+        ],
+        [
+          135,
+          310,
+          265,
+          639,
+          98,
+          148
+        ],
+        [
+          170,
+          245,
+          270,
+          491,
+          97,
+          145
+        ],
+        [
+          125,
+          233,
+          260,
+          473,
+          95,
+          136
+        ],
+        [
+          128,
+          223,
+          279,
+          428,
+          94,
+          156
+        ],
+        [
+          133,
+          209,
+          270,
+          402,
+          100,
+          169
+        ],
+        [
+          138,
+          207,
+          272,
+          414,
+          103,
+          160
+        ]
+      ],
+      "killOnlyEvidence": "_build/corrections/raid_proc_wcl_skyshatter.json",
+      "reproduction": "_build/raid_proc_wcl_rows.js"
+    },
+    "soulripHyjalBarrow": {
+      "cooldownMs": 1000,
+      "damagingCastDefinitions": [
+        "Bane of Agony",
+        "Bane of Doom",
+        "Corruption",
+        "Death Coil",
+        "Devouring Plague",
+        "Drain Life",
+        "Mind Blast",
+        "Mind Flay",
+        "Shadow Bolt",
+        "Shadow Word: Death",
+        "Shadow Word: Pain",
+        "Siphon Life",
+        "Wrack"
+      ],
+      "displayedCasts": 1416,
+      "excludedPossibleTriggers": [
+        "Analyzing Weaknesses",
+        "Astral Weakness",
+        "Curse of Tongues",
+        "Curse of Weakness",
+        "Curse of the Elements",
+        "Dense Dynamite",
+        "Dispel Magic",
+        "Emerald Weakness",
+        "Goblin Sapper Charge",
+        "Hellfire",
+        "SAF-T Clever Dynamite",
+        "Unstable Dream",
+        "Vampiric Embrace"
+      ],
+      "fights": 12,
+      "inputSHA256": "d133b998babe6fc64f104c714ed4b18a0f19c241aea7125475026784a6e48f19",
+      "item": 278229,
+      "limits": "Rank-selected encounters from five wearers. Same-target matching, projectile distance, post-cast spell eligibility and cooldown timing are uncertain. Isolating casts selects rotation gaps. Wilson intervals describe this conditional sample. No universal server rate.",
+      "procEvents": 48,
+      "spell": 1307288,
+      "wearers": 5,
+      "evidence": "_build/corrections/raid_soulrip_casts.json",
+      "windows": {
+        "1000": {
+          "ambiguous": 4,
+          "broadCasts": 1121,
+          "isolated": {
+            "casts": 886,
+            "lower95": 0.025698285516778652,
+            "procs": 32,
+            "proportion": 0.03611738148984198,
+            "upper95": 0.05054165379848356
+          },
+          "matched": 38
+        },
+        "1600": {
+          "ambiguous": 6,
+          "broadCasts": 1121,
+          "isolated": {
+            "casts": 182,
+            "lower95": 0.02623122405108992,
+            "procs": 9,
+            "proportion": 0.04945054945054945,
+            "upper95": 0.09129615094529057
+          },
+          "matched": 45
+        },
+        "2300": {
+          "ambiguous": 20,
+          "broadCasts": 1121,
+          "isolated": {
+            "casts": 149,
+            "lower95": 0.02745424269233663,
+            "procs": 8,
+            "proportion": 0.053691275167785234,
+            "upper95": 0.10236301352720209
+          },
+          "matched": 47
+        }
+      }
+    }
+  }
+}

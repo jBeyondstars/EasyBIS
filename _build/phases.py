@@ -26,21 +26,23 @@ from __future__ import annotations
 
 import re
 
+import enchantments
+import raid_tier_quests
+
 PRE_RAID = 0
 LATER = 9
 
 # The Forever phase each raid opens in. A raid missing here is a Classic one: LATER.
-RAID_PHASE = {"onyxia": 1}
+RAID_PHASE = {"onyxia": 1, "hyjal": 1, "barrow": 1}
 
 # The phase the game is in: what the addon shows until the player picks another.
-CURRENT = PRE_RAID
+CURRENT = 1
 
 PHASES = (PRE_RAID, *sorted(set(RAID_PHASE.values())), LATER)
 
 # The game's instance id -> raid. A raid instance missing here is taken for the newest Forever phase.
-# ForeverDB's data names Onyxia's Lair only; the Classic raids are named by the sources read in QuestieDB
-# (questie.py): Molten Core, Blackwing Lair, Zul'Gurub, the two Ahn'Qiraj, Naxxramas.
-RAID_INSTANCES = {249: "onyxia", 409: "mc", 469: "bwl", 309: "zg", 509: "aq", 531: "aq", 533: "naxx"}
+RAID_INSTANCES = {249: "onyxia", 2981: "hyjal", 3052: "barrow",
+                  409: "mc", 469: "bwl", 309: "zg", 509: "aq", 531: "aq", 533: "naxx"}
 NEW_RAID = "new"
 
 
@@ -50,6 +52,7 @@ def _by_id(raids: dict) -> dict:
 
 # Quests that need a raid kill or a raid drop.
 RAID_QUESTS = _by_id({
+    "barrow": (97235,),  # A Ring of Gems, offered at Friendly with The Watchers
     # Onyxia's head (For All To See, Celebrating Good Times); Quel'Serrar is forged in her breath
     "onyxia": (7491, 7496, 7509),
     # A Hero's Reward (Hydraxian Waterlords)
@@ -66,7 +69,7 @@ RAID_QUESTS = _by_id({
            9023),
     # Ramaladni's Icy Grasp, the frost resistance pieces, Atiesh
     "naxx": (9230, 9232, *range(9234, 9247), 9257, 9269, 9270, 9271),
-})
+}) | {quest["id"]: quest["raid"] for quest in raid_tier_quests.read()["quests"].values()}
 
 # Creatures of a raid, and the world bosses a raid group kills.
 RAID_CREATURES = _by_id({
@@ -75,14 +78,11 @@ RAID_CREATURES = _by_id({
     "world": (6109, 12397, 14887, 14888, 14889, 14890),  # Azuregos, Lord Kazzak, the four Emerald dragons
 })
 
-# The Watchers (2819): their 15 rings are not reachable before Forever's first raids (the user, 2026-12-02:
-# "accessible a la sortie des raids prévues le 9 décembre"; no player seen with one): the newest raid's phase.
-RAID_FACTIONS = {910: "aq", 2819: NEW_RAID}  # Brood of Nozdormu, The Watchers
+# The Watchers earn reputation in the Barrow Deeps. The Brood of Nozdormu belongs to Ahn'Qiraj.
+RAID_FACTIONS = {910: "aq", 2819: "barrow"}
 RAID_CHESTS = {"Four Horsemen Chest": "naxx"}
-# Equip limits whose pieces nobody can have before a raid opens. "Artisan's Tier": the crafted look-alikes of the
-# class sets ask for Malleable Essence of Nature, which nothing gives yet (the user, 2026-12-02: not obtainable for
-# now, they will be once the raids are out): the newest raid's phase, like The Watchers' rings.
-RAID_LIMITS = {"ArtisansTier": NEW_RAID}
+# The crafted sets use essence from either opening raid. The rings require Watchers reputation.
+RAID_LIMITS = {"ArtisansTier": "hyjal", "WatchersRing": "barrow"}
 
 # Crafted pieces whose materials drop in a raid, by the name the data gives them. The data says which
 # profession makes an item, not from what: this is Classic's recipes, and only the ones that are certain.
@@ -116,7 +116,7 @@ RAID_CRAFTS = _by_id({
              "Glacial Cloak", "Glacial Gloves", "Glacial Vest", "Glacial Wrists"),
     # Malleable Essence of Nature, "obtained by disenchanting gear from the Hyjal Summit and Barrow Deeps raids"
     # (its description, given by the user on 2026-12-03). The Artisan's Tier pieces ask for it too: RAID_LIMITS.
-    NEW_RAID: ("Torch of Light", "Steadfast Libram", "Libram of Infusion", "Totem of Urgency", "Idol of Swiftness",
+    "hyjal": ("Torch of Light", "Steadfast Libram", "Libram of Infusion", "Totem of Urgency", "Idol of Swiftness",
                "Idol of the Ursine Twins", "Elderwild Waistcord", "Outlaw's Collar", "Elderwild Pants",
                "Eternity Pauldrons", "Tranquil Wristguards", "Mourning Handguards", "Ironwood Blade",
                "Forest Defender's Axe", "Greenhammer", "Evergreen Shield", "Depleted Thorium Sabatons",
@@ -132,7 +132,7 @@ RAID_REAGENTS = {
     19726: "zg", 19774: "zg", 19767: "zg", 19768: "zg",     # Bloodvine, Souldarite, Primal Bat and Tiger Leather
     22202: "aq", 22203: "aq",                               # Small and Large Obsidian Shard
     22682: "naxx",                                          # Frozen Rune
-    274030: NEW_RAID,                                       # Malleable Essence of Nature
+    274030: "hyjal",                                        # Malleable Essence of Nature, also from Barrow Deeps
 }
 
 # Enchants that need a raid, by ForeverDB's id (s<spell>, i<item>): what is applied is a raid reward, or the
@@ -257,8 +257,8 @@ def enchant_phase(db, enchant: str) -> int:
     if enchant in UNCONFIRMED_ENCHANTS:
         return LATER
     raid = RAID_ENCHANTS.get(enchant) or getattr(db, "enchant_raids", {}).get(enchant)
-    if raid is None:
-        where = (db.enchant_info.get(enchant) or ["", "", ""])[2]
+    if raid is None and enchant in db.enchant_info:
+        where = enchantments.info(db, enchant)[2]
         dropped = re.search(r"drops in ([^;]+)", where)
         if dropped:
             place = dropped.group(1).strip()
