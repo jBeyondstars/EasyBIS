@@ -189,7 +189,6 @@ ns.data.items = [==[
 10844|Spire of Hakkar|dw|s|m^8440^Shade of Hakkar^0^s~d^109^Avatar of Hakkar^29.9^0^w
 10845|Warrior's Embrace|dw|s|d^109^Avatar of Hakkar^100^0^s~m^8440^Shade of Hakkar^0^s
 10847|Dragon's Call|d|s|d^109^Shade of Eranikus^2^0^w
-11123|Rainstrider Leggings|Q|s|q^1446^Jammal'an the Prophet^48^^s^1425^33.7^75.2^k
 11193|Blazewind Breastplate|q|s|q^717^Tremors of the Earth^45^a^s^1418^61.9^54.3^k~q^793^Broken Alliances^45^h^s^1418^2.9^45.8^k
 11262|Orb of Lorica|Q|s|q^1053^In the Name of the Light^35^a^s^1424^51.4^58.4^k
 11263|Nether Force Wand|q|s|q^1952^Mage's Wand^35^^s^1445^46^57.2^k
@@ -228,7 +227,6 @@ ns.data.items = [==[
 11750|Kindling Stave|d|s|d^230^Pyromancer Loregrain^24.6^0^w
 11755|Verek's Collar|d|s|d^230^^0^0^s
 11782|Boreal Mantle|d|s|d^230^Warder Stilgiss^23.4^0^w
-11783|Chillsteel Girdle|d|s|d^230^Warder Stilgiss^24.5^0^w
 11784|Arbiter's Blade|d|s|d^230^Warder Stilgiss^21.1^0^w
 11787|Shalehusk Boots|d||d^230^Panzor the Invincible^22^0^w
 11807|Sash of the Burning Heart|d|s|d^230^Bael'Gar^22.8^0^w
@@ -545,7 +543,6 @@ ns.data.items = [==[
 14134|Cloak of Fire|c||c^Tailoring^235^18422^f
 14136|Robe of Winter Night|c||c^Tailoring^245^18436^f
 14137|Mooncloth Leggings|c||c^Tailoring^245^18440^f
-14138|Mooncloth Vest|c||c^Tailoring^270^18447^f
 14139|Mooncloth Shoulders|c||c^Tailoring^275^18448^f
 14140|Mooncloth Circlet|c||c^Tailoring^280^18452^f
 14141|Ghostweave Vest|c||c^Tailoring^225^18416^f
@@ -2073,7 +2070,6 @@ ns.data.items = [==[
 252531|Skulker's Leather Shoes|c|sn|c^Leatherworking^200^1255063^f
 252534|Prowler's Leather Shoulders|c|n|c^Leatherworking^210^1255059^f
 252535|Skulker's Leather Shoulder|c|n|c^Leatherworking^210^1255058^f
-252538|Mender's Leather Shoulders|c|n|c^Leatherworking^210^1255055^f
 252539|Prowler's Leather Bracers|c|n|c^Leatherworking^225^1255054^f
 252540|Skulker's Leather Bracers|c|n|c^Leatherworking^225^1255053^f
 252541|Warden's Leather Bracers|c|n|c^Leatherworking^225^1255052^f
@@ -2100,7 +2096,6 @@ ns.data.items = [==[
 252582|Supple Scorpid Bracers|c||c^Leatherworking^250^1254991^f
 252584|Stalker's Mail Gauntlets|c|n|c^Leatherworking^250^1254989^f
 252586|Skirmisher's Mail Gauntlets|c|n|c^Leatherworking^250^1254987^f
-252587|Mender's Mail Gauntlets|c|n|c^Leatherworking^250^1254986^f
 252588|Stalker's Mail Belt|c|n|c^Leatherworking^250^1254985^f
 252589|Skycaller's Mail Belt|c|n|c^Leatherworking^250^1254984^f
 252590|Skirmisher's Mail Belt|c|n|c^Leatherworking^250^1254983^f
@@ -2126,7 +2121,6 @@ ns.data.items = [==[
 254067|Netherpearl Cuffs|c|n|c^Tailoring^205^1257459^f
 254069|Nethershine Cuffs|c|n|c^Tailoring^205^1257460^f
 254073|Ghostweave Cord|c|n|c^Tailoring^215^1257462^f
-254077|Earthenweave Cord|c|n|c^Tailoring^215^1257464^f
 254081|Gilded Waistcord|c|n|c^Tailoring^215^1257466^f
 254083|Frothing Waistcord|c|n|c^Tailoring^215^1257467^f
 254085|Fiery Waistcord|c|n|c^Tailoring^215^1257468^f
@@ -2923,7 +2917,6 @@ ns.data.items = [==[
 275007|Mugg's Jabber|d|sn|d^3039^Overlord Mugg^24.7^0^w
 275009|Emblem of Slamming|d|sn|d^3039^Overlord Mugg^21.1^0^w
 275021|Prisoner Handwraps|q|sn|q^94927^Dunston Checks Out^39^^s
-275023|Bolder'ok Loincloth|q|sn|q^94927^Dunston Checks Out^39^^s
 275040|Head-Harvest Crossbow|q|n|q^93971^Farholde Scouting Report^36^h^t
 275049|Farholde Bastion|q|sn|q^94890^Bring Me His Head^41^^s^2548^30.7^49.1^k
 275051|Twilight Barrier|q|sn|q^94768^Bring Me His Head^41^^s^2548^33.4^38^k
@@ -2957,7 +2950,6 @@ ns.data.items = [==[
 275739|Wild Wristguards|q|sn|q^93848^Quest 93848^55^^s^2482^68.9^50.5^k
 275740|Ring of Nature's Cycles|q|sn|q^93848^Quest 93848^55^^s^2482^68.9^50.5^k
 275741|Ketharas' Linked Belt|q|sn|q^93848^Work Well Done^54^^s^2482^68.9^50.5^k
-275827|Wool-Stitched Waistband|q|sn|q^96674^Quest 96674^51^^s^2482^15.8^52.9^k
 275831|Highfeather Bangle|q|sn|q^96252^Quest 96252^53^^s
 275832|Crowfeather Tunic|q|sn|q^95316^Quest 95316^52^^s^2482^48.3^85.8^k
 275837|Felflick's Fire Flicker|q|sn|q^96322^A Revenge Now Bitter^54^^s^2482^49.3^77.2^k

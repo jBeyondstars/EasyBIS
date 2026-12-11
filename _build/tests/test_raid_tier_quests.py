@@ -51,7 +51,8 @@ class RaidTierQuestsTest(unittest.TestCase):
                 for side in ("a", "h"):
                     get = lambda phase: {e.item_id: e for e in ladders.visible(whole, (side, False, False, phase, False))}
                     self.assertNotIn(item_id, get(0))
-                    self.assertTrue(get(1)[item_id].raid_estimate)
+                    healer = db.classes[cls]["specs"][spec]["role"] == "Healer"
+                    self.assertEqual(get(1)[item_id].raid_estimate, not healer)
         self.assertEqual(db.items[280976]["name"], db.items[273894]["name"])
         self.assertEqual(db.items[273894]["limit"], "ArtisansTier")
         self.assertIsNone(db.items[280976]["limit"])

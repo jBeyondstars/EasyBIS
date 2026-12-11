@@ -288,6 +288,8 @@ def slot_ranking(db, cls: str, spec: int, mode: str, slot: str) -> simulated.Slo
     """The measured scores used in this cap-level EasyBIS slot, including the cat’s calibrated gear."""
     if not simulated.IN_USE or not getattr(db, "simulated", None):
         return None
+    if mode == "pve" and db.classes[cls]["specs"][spec]["role"] == "Healer":
+        return None
     return simulated.ranking(db, cls, spec, mode, slot) or feral_gear.ranking(db, cls, spec, mode, slot)
 
 
@@ -451,9 +453,10 @@ def full_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None
     entries = _ranked_ladder(db, cls, spec, mode, slot, level, rank_rewards, weighed)
     if not rank_rewards or (level is not None and level != db.meta["cap"]):
         return entries
-    if mode == "pve" and not (slot == "ranged" and cls in relics.CLASSES):
+    healing = mode == "pve" and db.classes[cls]["specs"][spec]["role"] == "Healer"
+    if mode == "pve" and not healing and not (slot == "ranged" and cls in relics.CLASSES):
         raid_estimates.apply(db, cls, spec, slot, entries, weighed, slot_ranking(db, cls, spec, mode, slot))
-    if mode == "pve" and slot in ("main", "off") and db.classes[cls]["specs"][spec]["role"] == "Healer":
+    if healing and slot in ("main", "off"):
         entries = _healer_weapon_ladder(db, cls, spec, slot, entries)
     if slot == "ranged" and cls in relics.CLASSES:
         return _retain_outfit_items(cls, spec, mode, slot, relics.ranking(db, cls, spec, mode, entries))
@@ -484,13 +487,13 @@ def full_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None
     if options:
         entries = _annotatable(entries)
         entries.options = options
-    trials = audited_gear.raid_trials(cls, spec) if mode == "pve" else ()
+    trials = audited_gear.raid_trials(cls, spec) if mode == "pve" and not healing else ()
     if trials and (slot == "shoulder" or any(slot in trial["pieces"] for trial in trials)):
         entries = _annotatable(entries)
         if slot == "shoulder":
             entries.raid_trials = trials
         entries.trial_items = {trial["pieces"][slot] for trial in trials if slot in trial["pieces"]}
-    if mode == "pve":
+    if mode == "pve" and not healing:
         entries = raid_measured.apply(db, cls, spec, slot, entries)
     return _retain_outfit_items(cls, spec, mode, slot, entries)
 

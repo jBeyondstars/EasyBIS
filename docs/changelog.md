@@ -1,3 +1,8 @@
+# Easy BIS 1.13.5
+
+- **PvE healer rankings.** Discipline and Holy Priests, Holy Paladins, Restoration Druids and Restoration Shamans once again use their specialization’s stat weights, including healing power, to rank raid gear.
+- **Holy Priest gloves.** Desert Bloom Gloves are BiS for both factions in pre-raid and Phase 1. Their +51 healing counts toward their score. The +26 Shadow damage on Mirewoven Mitts contributes no healing.
+
 # Easy BIS 1.13.4
 
 - **Raid loot.** The Raids tab now covers 296 items and 305 drop sources across Barrow Deeps, Hyjal Summit and Onyxia’s Lair. The December 11 update adds 110 items, including 82 pieces of equipment. In Hyjal, The Wild King drops all three Tier 1 chest tokens, and Tracker Stillwind drops Tome of Tranquilizing Shot. A question mark still flags an unconfirmed boss.

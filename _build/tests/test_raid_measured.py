@@ -77,7 +77,7 @@ class RaidMeasuredTests(unittest.TestCase):
             with self.assertRaisesRegex(FileNotFoundError, "raid_measured_20261211"):
                 raid_measured.edges.__wrapped__()
 
-    def test_december_11_resto_and_tank_trials_rank_only_verified_gear_in_the_phase_one_lists(self):
+    def test_december_11_tank_trials_apply_while_restoration_keeps_stat_weights(self):
         data = json.loads((raid_measured.DIRECTORY / raid_measured.UPDATE_FILENAME).read_bytes())
         self.assertEqual((data["selection"], data["requiredJobs"], data["previouslyCompletedControls"],
                           data["reviewedNativeJobs"], data["restorationJobs"], len(data["targets"])),
@@ -93,13 +93,28 @@ class RaidMeasuredTests(unittest.TestCase):
             self.assertGreater(abs(gap), radius)
             ladder = ladders.full_ladder(self.db, cls, 3, "pve", "head")
             current = {e.shown(side): e for e in ladders.visible(ladder, (side, False, False, 1, False))}
-            self.assertTrue(current[winner].raid_measured and current[winner].unscored)
-            if loser in current:
-                self.assertLess(list(current).index(winner), list(current).index(loser))
+            if metric == "hps":
+                self.assertFalse(any(e.raid_measured for e in current.values()))
+                self.assertFalse(current[winner].unscored)
+            else:
+                self.assertTrue(current[winner].raid_measured and current[winner].unscored)
+                if loser in current:
+                    self.assertLess(list(current).index(winner), list(current).index(loser))
             for item in (278258, 278960):
                 if item in current:
                     self.assertFalse(current[item].raid_measured)
             self.assertNotIn(winner, {e.shown(side) for e in ladders.visible(ladder, (side, False, False, 0, False))})
+
+    @unittest.skipIf(test_addon.lupa is None, "lupa is not installed")
+    def test_holy_priest_gloves_in_pre_raid_and_phase_one(self):
+        game = test_addon.Game()
+        data = game.ns.Ladders.Decode("PRIEST")
+        for side in "ah":
+            for phase in (0, 1):
+                flt = game.lua.table(side=side, phase=phase, alternatives=6)
+                hands = game.ns.Ladders.Compute(data, 2, "pve", flt).hands
+                self.assertEqual(hands.best[1].id, 20717)
+                self.assertNotIn(278413, [row.id for row in hands.alts.values()])
 
     def test_shaman_chopper_and_ret_partial_stay_distinct_through_phase_and_pvp_filters(self):
         for cls, spec in (("SHAMAN", 2), ("PALADIN", 3)):
