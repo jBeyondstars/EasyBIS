@@ -84,6 +84,38 @@ class DPSOutfitProjection(unittest.TestCase):
         for options in ({"side": "h"}, {"phase": 0}, {"phase": 9}, {"mode": "pvp"}):
             self.assertEqual(self.evaluate(trials, **options)[:2], (self.ref, set()))
 
+    def test_pending_estimate_requires_its_exact_replay(self):
+        self.slots["legs"].append(item(208, 40, raid_estimate=True, alternative_only=True))
+        win = change(self.ref, {8: 208})
+        proof = outfits.Outfit("a", self.ref, win, (), (8,))
+        actual, marks, lua, _ = self.evaluate([proof])
+        self.assertEqual((actual, marks), (win, set()))
+        self.assertTrue(lua.legs.best[1].raidEstimate)
+        self.assertNotIn("b", lua.legs.best[1].entry.flags)
+        for options in ({"side": "h"}, {"rewards": True}, {"mode": "pvp"}, {"phase": 0}):
+            self.assertEqual(self.evaluate([proof], **options)[0], self.ref)
+        self.slots["legs"][-1] = item(208, 40, alternative_only=True)
+        self.assertEqual(self.evaluate([proof])[0], self.ref)
+
+    def test_installed_review_winners_are_provisional_on_both_factions(self):
+        game = Game()
+        ns = game.ns
+        ns.SetPhase(ns, 1)
+        review = json.loads((BUILD / "corrections/phase1_review_20261212.json").read_bytes())
+        self.assertEqual(len(review["outfits"]), 33)
+        for trial in review["outfits"]:
+            cls, spec, side = trial["profile"].split("-")
+            with self.subTest(profile=trial["profile"]):
+                ns.SetSide(ns, side)
+                slots = ns.Ladders.For(cls, int(spec), "pve")
+                for i, slot in enumerate(outfits.SLOTS):
+                    pick = slots[slot].best[1 + outfits.POSITIONS[slot].index(i)]
+                    self.assertEqual((pick.id, pick.suffix or 0) if pick else (0, 0),
+                                     (trial["winner"][i], trial["winnerSuffixes"][i]), slot)
+                    if i in trial["provisional"]:
+                        self.assertTrue(pick.raidEstimate, slot)
+                        self.assertFalse(pick.raidMeasured, slot)
+
     def test_atomic_two_hander_and_ring_pair_respect_filters_suffixes_and_unique_limits(self):
         from dataclasses import replace
         self.slots["main"].append(replace(item(214, 10), two_hand=True, seen=False))

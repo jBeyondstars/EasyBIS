@@ -526,7 +526,10 @@ class AddonTest(unittest.TestCase):
         head = game.ns.Ladders.For("PRIEST", 3, "pvp").head.best[1]
         self.assertEqual(self.db.items[head.id]["name"], "Shawl of the Seventh Vision")
         game.ns.SetAlternatives(game.ns, 6)
-        gloves = game.ns.Ladders.For("PRIEST", 3, "pvp").hands
+        # The rank-free gloves are within the first six alternatives before raid drops.
+        capped = game.ns.Filter()
+        capped.phase = phases.PRE_RAID
+        gloves = game.ns.Ladders.Compute(decoded, 3, "pvp", capped).hands
         self.assertIn((272812, 0), [(pick.id, pick.entry.rank) for pick in [*gloves.best.values(), *gloves.alts.values()]],
                       "The Alliance rank-free honor gloves should remain available under the current cap")
         self.assertEqual(game.ns.Sources.Describe(272812).detail, "Captain Dirgehammer")
@@ -893,7 +896,7 @@ class AddonTest(unittest.TestCase):
         late = self.expected_picks("MAGE", 2, "pve", default_filter(unsourced=True, phase=EVERYTHING, pvp=True))
         self.assertEqual((early["twoHand"], early["main"][0]), (True, [944]), example)
         self.assertEqual((late["twoHand"], late["main"][0]), (True, [ATIESH]), example)
-        self.assertEqual(set(late["other"]["main"][:2]), {EVENTIDE_BLADE, VAULTED_SECRETS}, example)
+        self.assertEqual(late["other"]["main"][:2], [VAULTED_SECRETS, MAGEBLADE], example)
 
         game = Game(cls="MAGE", saved=UNKNOWN_TOO)
         game.ns.SetPhase(game.ns, phases.PRE_RAID)
@@ -914,7 +917,7 @@ class AddonTest(unittest.TestCase):
         self.assertEqual(len(after.off.best), 0)
         mage = [right for left, right in game.lines(ATIESH) if "Mage" in left]
         self.assertTrue(mage and "BiS" in mage[0])
-        for one_hander in (VAULTED_SECRETS, EVENTIDE_BLADE):
+        for one_hander in (VAULTED_SECRETS, MAGEBLADE):
             mage = [right for left, right in game.lines(one_hander) if "Mage" in left]
             self.assertEqual(mage, [], "these alternate weapons rank outside the tooltip limit")
 
@@ -1713,7 +1716,7 @@ class AddonTest(unittest.TestCase):
         self.assertEqual((watchers.listed, watchers.once, watchers.repeatable), (1, 1500, 0))
         self.assertEqual(watchers.quests[1].quest, "Unsullied Owl Statuette")
         self.assertEqual(values(watchers.unknowns), ["The whole way to Exalted.",
-                         "Reputation per boss and the standing required to forge the Brooch of the Wardens."])
+                         "Reputation per boss and whether the prison door has been opened in a live raid."])
         guardians = rep.Ways(2765)
         self.assertEqual((guardians.listed, guardians.once), (8, 1050))
         king = next(q for q in values(guardians.quests) if q.quest == "The Wild King Must Die")

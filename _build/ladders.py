@@ -242,7 +242,10 @@ def score(db, item_id: int, weights: dict, cls: str, melee: bool = False, gear: 
         total += gear["dps"] * specs.ATTACK_POWER_PER_DPS * melee_power
     elif gear["wand"] and gear["dps"] and "wand" in weights:
         total += weights["wand"] * gear["dps"]
-    if gear["armor"] and "armor" in weights:
+    # raid_launch separates bonus armor from base armor, including on rings.
+    if "armor" in weights and 50 not in weights:
+        total += weights["armor"] * (gear["armor"] + stats.get(50, 0))
+    elif "armor" in weights:
         total += weights["armor"] * gear["armor"]
     extra = db.extra.get(item_id)
     if extra:

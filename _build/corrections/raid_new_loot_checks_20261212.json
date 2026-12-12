@@ -1,0 +1,684 @@
+{
+  "asOf": "2026-12-12",
+  "scope": "Paired challenge to signed Phase 1 outfits",
+  "engineRevision": "9546fde2d6df096cffea0d916c8b8ee0200f15bc",
+  "engineSha256": "97abb0ba8f8fae1e0143288ff92888a48f4c32b3f9821dbba0ddbadd2f9fab38",
+  "baselinePlan": "e14914a668104bdf3c86b88a28030434730b909c75043d78b915ad3d7f582476",
+  "baselineRevision": "9a96feab5829b3d4a6e62441902de39b2b4b1259",
+  "protocol": {
+    "duration": 180,
+    "durationVariation": 0,
+    "targetId": 31146,
+    "targetLevel": 63,
+    "targets": 1,
+    "terrain": "dry",
+    "mobType": "unspecified",
+    "pvpRewards": false,
+    "interval": "Paired DPS difference, two-sided normal intervals with Bonferroni allocation for 18 pairs and two looks.",
+    "familyAlpha": 0.05,
+    "critical": 3.1969502291312533,
+    "blocks": [
+      {
+        "n": 2048,
+        "seed": 1000270000
+      },
+      {
+        "n": 8192,
+        "seed": 1000300000
+      }
+    ],
+    "gearEncoding": "17 items in native slot order, with actual enchants and suffixes. Each variant specifies replacements in the signed reference."
+  },
+  "evidenceSources": [
+    "raid_dps_equiv_warrior_destiny.json",
+    "raid_shadow_necks.json"
+  ],
+  "capture": "raid_launch.json: observations from 2026-12-12",
+  "limits": [
+    "These comparisons cover four signed outfits with their original rotations, enchants and buffs before the announced raid item update.",
+    "The Warrior tests compare three wrists with Destiny equipped. The Shadow tests compare two leggings and two wands in a 2 by 2 design.",
+    "Other slots, all rivals, proc sensitivities and the dynamically rebuilt outfits have not been revalidated. These comparisons are not for automatic projection."
+  ],
+  "outfits": [],
+  "profiles": {
+    "PRIEST-3-a": {
+      "referenceEquipment": [
+        {
+          "enchant": 2544,
+          "id": 280924
+        },
+        {
+          "enchant": 8218,
+          "id": 18404
+        },
+        {
+          "id": 278441
+        },
+        {
+          "id": 278539
+        },
+        {
+          "enchant": 8492,
+          "id": 280919
+        },
+        {
+          "enchant": 7665,
+          "id": 13409,
+          "randomSuffix": 13062
+        },
+        {
+          "enchant": 931,
+          "id": 14146
+        },
+        {
+          "id": 18405
+        },
+        {
+          "enchant": 2544,
+          "id": 278389
+        },
+        {
+          "enchant": 8492,
+          "id": 278463
+        },
+        {
+          "id": 275982
+        },
+        {
+          "id": 20682
+        },
+        {
+          "id": 13968
+        },
+        {
+          "id": 272438
+        },
+        {
+          "enchant": 2568,
+          "id": 279513
+        },
+        {
+          "enchant": 7661,
+          "id": 13353
+        },
+        {
+          "id": 278226
+        }
+      ],
+      "variants": {
+        "both": {
+          "replacements": {
+            "8": {
+              "enchant": 2544,
+              "id": 279495
+            },
+            "16": {
+              "id": 278667
+            }
+          },
+          "requests": [
+            "e6926ebf38fbe3f20611b5bfb75df0381fc93619187c280a067bc9a7140ac46a",
+            "567bb85d44c650c6eebcd9c123ef47db6f8f84e57919a7db300dfe696b53c690"
+          ]
+        },
+        "legs": {
+          "replacements": {
+            "8": {
+              "enchant": 2544,
+              "id": 279495
+            }
+          },
+          "requests": [
+            "b5eb66244f4f8a1fde16957af09de9f5c99ebfdb8e09bb3e7f0f681722f8c765",
+            "d7fd43f0d8cf4b7603bb1f139dff89f7f9613a075db04e825ca8dea60cc70ae4"
+          ]
+        },
+        "old": {
+          "replacements": {},
+          "requests": [
+            "22be62402ad1671cb08982508a4b6978c7d293a1f260f8e71ad588c1ddefbe7a",
+            "7b123cb4babb7a54b4a147007c28880684cbe8945a28ebec4d459f2978c08cb0"
+          ]
+        },
+        "wand": {
+          "replacements": {
+            "16": {
+              "id": 278667
+            }
+          },
+          "requests": [
+            "f37fb16e57cda5d64bfd78136aba27fd6c1bfa26830e276b95b5c927aa6b99bd",
+            "826c18c998c2b5a66e2d7416627689a217ae9e11119235488603da17c2d8d37a"
+          ]
+        }
+      },
+      "comparisons": {
+        "both-legs": [
+          {
+            "delta": -0.61264,
+            "lower": -0.85048,
+            "upper": -0.3748
+          },
+          {
+            "delta": -0.68535,
+            "lower": -0.80321,
+            "upper": -0.5675
+          }
+        ],
+        "both-old": [
+          {
+            "delta": 9.11607,
+            "lower": 8.03973,
+            "upper": 10.1924
+          },
+          {
+            "delta": 9.04626,
+            "lower": 8.53035,
+            "upper": 9.56217
+          }
+        ],
+        "both-wand": [
+          {
+            "delta": 9.86464,
+            "lower": 8.79712,
+            "upper": 10.93217
+          },
+          {
+            "delta": 9.92104,
+            "lower": 9.41117,
+            "upper": 10.4309
+          }
+        ],
+        "legs-old": [
+          {
+            "delta": 9.72871,
+            "lower": 8.67095,
+            "upper": 10.78647
+          },
+          {
+            "delta": 9.73161,
+            "lower": 9.22266,
+            "upper": 10.24056
+          }
+        ],
+        "wand-legs": [
+          {
+            "delta": -10.47728,
+            "lower": -11.56094,
+            "upper": -9.39362
+          },
+          {
+            "delta": -10.60639,
+            "lower": -11.12576,
+            "upper": -10.08702
+          }
+        ],
+        "wand-old": [
+          {
+            "delta": -0.74858,
+            "lower": -0.98433,
+            "upper": -0.51282
+          },
+          {
+            "delta": -0.87478,
+            "lower": -0.98718,
+            "upper": -0.76237
+          }
+        ]
+      }
+    },
+    "PRIEST-3-h": {
+      "referenceEquipment": [
+        {
+          "enchant": 2544,
+          "id": 280924
+        },
+        {
+          "enchant": 8218,
+          "id": 18404
+        },
+        {
+          "id": 278441
+        },
+        {
+          "id": 278539
+        },
+        {
+          "enchant": 8492,
+          "id": 280919
+        },
+        {
+          "enchant": 7665,
+          "id": 13409,
+          "randomSuffix": 13062
+        },
+        {
+          "enchant": 931,
+          "id": 14146
+        },
+        {
+          "id": 18405
+        },
+        {
+          "enchant": 2544,
+          "id": 278389
+        },
+        {
+          "enchant": 8492,
+          "id": 278463
+        },
+        {
+          "id": 275982
+        },
+        {
+          "id": 278395
+        },
+        {
+          "id": 13968
+        },
+        {
+          "id": 272438
+        },
+        {
+          "enchant": 2568,
+          "id": 279513
+        },
+        {
+          "enchant": 7661,
+          "id": 13353
+        },
+        {
+          "id": 278226
+        }
+      ],
+      "variants": {
+        "both": {
+          "replacements": {
+            "8": {
+              "enchant": 2544,
+              "id": 279495
+            },
+            "16": {
+              "id": 278667
+            }
+          },
+          "requests": [
+            "48026c7b876d18089641edddf12ec8603f91a82045feb70e7791e1b6b95d7e9d",
+            "a0b5b7642e26e4f4ed83630677a4b09a9f5510d508b086ea653409002bf80ce2"
+          ]
+        },
+        "legs": {
+          "replacements": {
+            "8": {
+              "enchant": 2544,
+              "id": 279495
+            }
+          },
+          "requests": [
+            "d0730e72bf79f4d5eb358ef3dbf46089aff7a90b9ef02c6202500ea5c5f0e00e",
+            "cf3a382d7e968c52ba74b7f59d62f8601717a2052f357854fafe520856f4ee24"
+          ]
+        },
+        "old": {
+          "replacements": {},
+          "requests": [
+            "0f6c182d3d38287439e8cde63a614db5d7a9e54cf04f51dcd87e2cf1600df71d",
+            "b647b75024b4aace7843d1e8d61260d841fa0544da066df47706363d063502b7"
+          ]
+        },
+        "wand": {
+          "replacements": {
+            "16": {
+              "id": 278667
+            }
+          },
+          "requests": [
+            "1acbff66422d4b785254c1e616cb6bb9b1a0afe4bf0de867cf67589bb7e25521",
+            "4a41b755261db823a4c17c7411619534614733b03b6beda180b8f7183296b45e"
+          ]
+        }
+      },
+      "comparisons": {
+        "both-legs": [
+          {
+            "delta": -0.57578,
+            "lower": -0.81563,
+            "upper": -0.33592
+          },
+          {
+            "delta": -0.71633,
+            "lower": -0.8317,
+            "upper": -0.60096
+          }
+        ],
+        "both-old": [
+          {
+            "delta": 9.15774,
+            "lower": 8.10618,
+            "upper": 10.20931
+          },
+          {
+            "delta": 8.84037,
+            "lower": 8.31509,
+            "upper": 9.36564
+          }
+        ],
+        "both-wand": [
+          {
+            "delta": 9.91911,
+            "lower": 8.88208,
+            "upper": 10.95614
+          },
+          {
+            "delta": 9.78638,
+            "lower": 9.2652,
+            "upper": 10.30755
+          }
+        ],
+        "legs-old": [
+          {
+            "delta": 9.73352,
+            "lower": 8.68645,
+            "upper": 10.7806
+          },
+          {
+            "delta": 9.5567,
+            "lower": 9.03445,
+            "upper": 10.07894
+          }
+        ],
+        "wand-legs": [
+          {
+            "delta": -10.49489,
+            "lower": -11.56143,
+            "upper": -9.42834
+          },
+          {
+            "delta": -10.50271,
+            "lower": -11.03579,
+            "upper": -9.96963
+          }
+        ],
+        "wand-old": [
+          {
+            "delta": -0.76137,
+            "lower": -0.99659,
+            "upper": -0.52614
+          },
+          {
+            "delta": -0.94601,
+            "lower": -1.05639,
+            "upper": -0.83563
+          }
+        ]
+      }
+    },
+    "WARRIOR-1-a": {
+      "referenceEquipment": [
+        {
+          "enchant": 1506,
+          "id": 12640
+        },
+        {
+          "enchant": 856,
+          "id": 18404
+        },
+        {
+          "id": 280903
+        },
+        {
+          "enchant": 7667,
+          "id": 278412
+        },
+        {
+          "enchant": 1891,
+          "id": 252483
+        },
+        {
+          "enchant": 1885,
+          "id": 278549
+        },
+        {
+          "enchant": 2563,
+          "id": 278239
+        },
+        {
+          "id": 279497
+        },
+        {
+          "enchant": 1506,
+          "id": 22385
+        },
+        {
+          "enchant": 8491,
+          "id": 280900
+        },
+        {
+          "id": 278433
+        },
+        {
+          "id": 278311
+        },
+        {
+          "id": 11815
+        },
+        {
+          "id": 13965
+        },
+        {
+          "enchant": 8215,
+          "id": 647
+        },
+        {},
+        {
+          "id": 278666
+        }
+      ],
+      "variants": {
+        "old": {
+          "replacements": {},
+          "requests": [
+            "f11950462022ee57d3d4e715da8bb263458fddf5ce5d31b62e48b450dd93d2c1",
+            "2a0fb50637a1254d5b27fb4236d1c7771cc9c70b8e1cc06307e46757b9754a10"
+          ]
+        },
+        "peer": {
+          "replacements": {
+            "5": {
+              "enchant": 1885,
+              "id": 13400
+            }
+          },
+          "requests": [
+            "850cdbcef02ea4e65e0197e89d6af69f9b5acd16d11a5831282ec8e81a3537ad",
+            "1605cba7e50ea1d2d16a9593f94c07bce73de8bda9fa76e9550a0a735ddabc9b"
+          ]
+        },
+        "wrists": {
+          "replacements": {
+            "5": {
+              "enchant": 1885,
+              "id": 278322
+            }
+          },
+          "requests": [
+            "310c362b7343049b32203215b3eb4278deddff281871ffe2b1a440224f9e2e76",
+            "0da4fbfbb298f0da92da0b2c8c37ece9086bfbcb343b0e83f7def410d362132d"
+          ]
+        }
+      },
+      "comparisons": {
+        "peer-old": [
+          {
+            "delta": -1.04122,
+            "lower": -2.19654,
+            "upper": 0.11411
+          },
+          {
+            "delta": -0.38797,
+            "lower": -1.01044,
+            "upper": 0.2345
+          }
+        ],
+        "peer-wrists": [
+          {
+            "delta": -3.82901,
+            "lower": -3.84504,
+            "upper": -3.81297
+          },
+          {
+            "delta": -3.83977,
+            "lower": -3.84776,
+            "upper": -3.83178
+          }
+        ],
+        "wrists-old": [
+          {
+            "delta": 2.78779,
+            "lower": 1.63113,
+            "upper": 3.94445
+          },
+          {
+            "delta": 3.4518,
+            "lower": 2.8283,
+            "upper": 4.0753
+          }
+        ]
+      }
+    },
+    "WARRIOR-1-h": {
+      "referenceEquipment": [
+        {
+          "enchant": 1506,
+          "id": 12640
+        },
+        {
+          "enchant": 856,
+          "id": 18404
+        },
+        {
+          "id": 280903
+        },
+        {
+          "enchant": 7667,
+          "id": 278412
+        },
+        {
+          "enchant": 1891,
+          "id": 252484
+        },
+        {
+          "enchant": 1885,
+          "id": 278549
+        },
+        {
+          "enchant": 2563,
+          "id": 278239
+        },
+        {
+          "id": 279497
+        },
+        {
+          "enchant": 1506,
+          "id": 22385
+        },
+        {
+          "enchant": 8491,
+          "id": 280900
+        },
+        {
+          "id": 278433
+        },
+        {
+          "id": 275981
+        },
+        {
+          "id": 11815
+        },
+        {
+          "id": 13965
+        },
+        {
+          "enchant": 8215,
+          "id": 647
+        },
+        {},
+        {
+          "id": 278666
+        }
+      ],
+      "variants": {
+        "old": {
+          "replacements": {},
+          "requests": [
+            "cad2ea1bce383f84ebba596e5c5e1ae110e9140662bd67483ecb92d7a123284b",
+            "7a0046631411760ff287333363a191c0434d57c7d04d3ac1a8562177fa50148e"
+          ]
+        },
+        "peer": {
+          "replacements": {
+            "5": {
+              "enchant": 1885,
+              "id": 13400
+            }
+          },
+          "requests": [
+            "bc42a4e56fe8b07a55d0ead40b3a01c486cc26f871d2a00a30ca81a1f0b9f5c8",
+            "e5c441169eeba4a89e3445dfdc585344622a0812c28b93e1f0ab372a1c090188"
+          ]
+        },
+        "wrists": {
+          "replacements": {
+            "5": {
+              "enchant": 1885,
+              "id": 278322
+            }
+          },
+          "requests": [
+            "084d5460b467cb5d59885b77a0c16627b692464392c57f1f50daa1f6d6080bea",
+            "a78ae4f18d00bf059bf3e9397d1fc78bbe4181845d8bbe79b4d28cbf127f06d4"
+          ]
+        }
+      },
+      "comparisons": {
+        "peer-old": [
+          {
+            "delta": 0.42589,
+            "lower": -0.92688,
+            "upper": 1.77866
+          },
+          {
+            "delta": -0.49879,
+            "lower": -1.17113,
+            "upper": 0.17355
+          }
+        ],
+        "peer-wrists": [
+          {
+            "delta": -3.79312,
+            "lower": -3.80914,
+            "upper": -3.77709
+          },
+          {
+            "delta": -3.79797,
+            "lower": -3.80602,
+            "upper": -3.78992
+          }
+        ],
+        "wrists-old": [
+          {
+            "delta": 4.21901,
+            "lower": 2.86347,
+            "upper": 5.57454
+          },
+          {
+            "delta": 3.29918,
+            "lower": 2.62575,
+            "upper": 3.97261
+          }
+        ]
+      }
+    }
+  },
+  "signature": "831e10dadb410003759e9948a49ffb5084c6ba78aa7c59e0265a7ab801845cf0"
+}

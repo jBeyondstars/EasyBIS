@@ -182,6 +182,42 @@ def ordered(rows, side, proof, legacy_partial=()):
     return adjusted
 
 
+@lru_cache(maxsize=1)
+def warrior_weapons():
+    """Neutral boss, corrected Arms/Fury rotations, same gear except main hand."""
+    def read(name, n, seed):
+        data = json.loads((DIRECTORY / f"warrior_{name}_20261212.json").read_bytes())
+        if (data["engine"] != "97abb0ba8f8fae1e0143288ff92888a48f4c32b3f9821dbba0ddbadd2f9fab38"
+                or data["revision"] != "9546fde2d6df096cffea0d916c8b8ee0200f15bc"
+                or (data["n"], data["seed"]) != (n, seed)):
+            raise ValueError(f"Unverified Warrior comparison: {name}")
+        return data
+
+    screen = read("main", 4000, 121276431)["profiles"]
+    confirm = read("fury_confirm", 16000, 121276432)["profiles"]
+    trials = read("outfits", 6000, 121276433)["outfits"]
+    orders = {}
+    for trial in trials:
+        name = trial["profile"]
+        base = screen[name]
+        gear = [item.get("id", 0) for item in base["gear"]]
+        rows = dict(base["rows"])
+        if name.startswith("WARRIOR-2-"):
+            check = confirm[name]
+            if base["gear"] != check["gear"] or gear[15] != 278220:
+                raise ValueError(f"Inconsistent Fury companion: {name}")
+            rows.update(check["rows"])
+        # Both runs use the same control. Compare paired differences, never
+        # absolute means across seeds. Retain the old order for close results.
+        gear[14] = int(max(rows, key=lambda i: rows[i]["delta"]))
+        if (gear != trial["winner"] or trial["reference"][14] != gear[14]
+                or not trial["delta"] > trial["width"] > 0):
+            raise ValueError(f"Unverified Warrior outfit: {name}")
+        orders[name] = {(int(i), int(j)) for i, a in rows.items() for j, b in rows.items()
+                        if a["delta"] - a["width"] > b["delta"] + b["width"]}
+    return trials, orders
+
+
 def apply(db, cls, spec, slot, entries):
     from ladders import _annotatable, slot_ranking
 
@@ -194,6 +230,8 @@ def apply(db, cls, spec, slot, entries):
     legacy_partial = ranking.estimated if ranking else ()
     for side in ("a", "h"):
         trials = edges().get((f"{cls}-{spec}-{side}", slot), {})
+        if cls == "WARRIOR" and spec in (1, 2) and slot == "main":
+            trials = {None: warrior_weapons()[1][f"WARRIOR-{spec}-{side}"]}
         for companion, proof in trials.items():
             base = original.get((side, companion))
             if base is None:

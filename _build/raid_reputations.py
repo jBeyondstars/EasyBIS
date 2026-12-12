@@ -1,4 +1,4 @@
-"""Raid reputation rewards and quests checked on 2026-12-10 and 2026-12-11."""
+"""Raid reputation rewards and quests checked from 2026-12-10 through 2026-12-12."""
 
 # https://www.wowhead.com/forever/guide/reputation/the-watchers-quests-quartermaster-rewards
 # https://legacyofwarcraft.com/db/forever/quest/97235.html (choose one ring at Friendly)
@@ -24,6 +24,31 @@ REWARDS = {
     277519: ("Nelanna's Enchanted Jewel", 2819, 5, 266861),
     280579: ("Gray Warden Saber Mount", 2819, 7, 266861),
 }
+# Aisarra offers one choice per profession quest at Friendly. Skill 300 is required to
+# learn the chosen recipe. Neither quest grants reputation. The other choices are not sales.
+# https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards
+# https://www.wowhead.com/forever/quest=96414/choice-ammunition
+# https://www.wowhead.com/forever/quest=96422/dust-to-dust
+PROFESSION_QUESTS = {
+    96414: ("Choice Ammunition", "Engineering", {
+        274389: "Schematic: Swiftfeather Arrow",
+        274390: "Schematic: Swiftstrike Shot",
+    }),
+    96422: ("Dust to Dust", "Enchanting", {
+        274391: "Formula: Enchant Off Hand - Superior Intellect",
+        274392: "Formula: Enchant Off Hand - Excellent Spirit",
+        274395: "Formula: Enchant Shield - Excellent Stamina",
+        274400: "Formula: Enchant Shield - Critical Strike",
+    }),
+}
+QUEST_RECIPES = {number for _, _, choices in PROFESSION_QUESTS.values() for number in choices}
+# Spell IDs and the separate (PTR-only) application items, as shown on the item tooltips.
+HYJAL_ENCHANTS = {
+    "s1219577": (274391, 273598),
+    "s1219578": (274392, 273599),
+    "s1219581": (274395, 273602),
+    "s1220623": (274400, 273605),
+}
 # Finished piece -> recipe item. Only the leg recipes have a verified Friendly requirement.
 # https://www.wowhead.com/forever/npc=264797/aisarra-nightmeadow
 LEG_RECIPES = {
@@ -38,7 +63,7 @@ LEG_RECIPES = {
                        (273932, 274000, "Spiritcaller Leggings"), (273936, 274004, "Spiritcaller Pants"),
                        (273900, 273968, "Wildstalker's Legguards")],
 }
-CATALOG_ITEMS = frozenset(REWARDS).union(*WATCHER_RINGS.values(), (piece for rows in LEG_RECIPES.values()
+CATALOG_ITEMS = frozenset(REWARDS).union(QUEST_RECIPES, *WATCHER_RINGS.values(), (piece for rows in LEG_RECIPES.values()
                                                                   for piece, _, _ in rows))
 # https://www.wowhead.com/forever/quest=97267 (one turn-in)
 # https://foreverdb.wiki/faction/2765-guardians-of-hyjal/ (five outdoor and three raid quests)
@@ -83,6 +108,16 @@ def apply_sources(db):
             item["phase"] = 1  # buying or using the reward requires reputation earned in Barrow Deeps
     for number, detail in VENDORS.items():
         db.vendors.setdefault(number, detail)
+    for quest, (title, _, choices) in PROFESSION_QUESTS.items():
+        for number, name in choices.items():
+            item = db.items.setdefault(number, {"name": name, "side": "", "twin": None, "limit": None,
+                                                "flags": "n", "groups": frozenset(), "sources": []})
+            previous = [s for s in item["sources"] if s[0] != "r" and s[:2] != ["q", str(quest)]]
+            item["groups"] = (item["groups"] - {"u"}) | {"q", "e"}
+            item["sources"] = [["q", str(quest), title, "", "", "f", *VENDORS[264797][1:], "f"],
+                               ["r", "2765", "4", "Guardians of Hyjal", "f"], *previous]
+            if not previous:
+                item["phase"] = 1  # 650 outdoor reputation cannot reach Friendly
 
 
 def add_requirements(reading):
@@ -124,4 +159,12 @@ def add_requirements(reading):
                 items[piece] = [*existing, {"kind": "r", "side": "", "faction": 2765, "standing": 4,
                                           "vendor": 264797, "recipe": pattern, "via": f"{prefix}: {name}",
                                           "profession": profession, "skill": 300}]
-    return {**reading, "items": items, "vendors": {**VENDORS, **reading.get("vendors", {})}, "factions": factions}
+    for _, profession, choices in PROFESSION_QUESTS.values():
+        for number, name in choices.items():
+            items[number] = [{"kind": "r", "side": "", "faction": 2765, "standing": 4, "vendor": 264797,
+                              "profession": profession, "skill": 300, "recipe": number, "via": name}]
+    enchants = dict(reading.get("enchants", {}))
+    for spell, (formula, _) in HYJAL_ENCHANTS.items():
+        enchants[spell] = {**items[formula][0], "scroll": False}
+    return {**reading, "items": items, "enchants": enchants,
+            "vendors": {**VENDORS, **reading.get("vendors", {})}, "factions": factions}

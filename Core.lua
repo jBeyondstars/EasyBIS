@@ -260,8 +260,7 @@ function ns:SetSide(side)
 end
 
 -- The content phase the lists stop at: 0 before the raids, 1 and up a phase, 9 everything the data
--- holds. Each character keeps its own; until it picks one, it follows the phase the game is in, as it
--- does whatever it picked while the lists show what is available now.
+-- holds. Characters follow the game until they pick a phase. Available now caps that choice.
 local function KnownPhase(phase)
     local meta = ns.data and ns.data.meta or {}
     for _, known in ipairs(meta.phases or {}) do
@@ -270,14 +269,21 @@ local function KnownPhase(phase)
     return false
 end
 
+local function GamePhase()
+    return ns.data and ns.data.meta and ns.data.meta.phase or 0
+end
+
+function ns.PhaseAvailable(phase)
+    return not ns:GetOption("availableNow") or phase <= GamePhase()
+end
+
 function ns.Phase()
-    local game = ns.data and ns.data.meta and ns.data.meta.phase or 0
-    if ns:GetOption("availableNow") or not KnownPhase(ns.char.phase) then return game end
+    if not KnownPhase(ns.char.phase) or not ns.PhaseAvailable(ns.char.phase) then return GamePhase() end
     return ns.char.phase
 end
 
 function ns:SetPhase(phase)
-    if not KnownPhase(phase) or phase == ns.Phase() then return end
+    if not KnownPhase(phase) or not ns.PhaseAvailable(phase) or phase == ns.Phase() then return end
     self.char.phase = phase
     self:Fire("OPTION_CHANGED", "phase", phase)
 end

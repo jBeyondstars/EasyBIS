@@ -3,7 +3,20 @@ from collections import defaultdict
 from dataclasses import replace
 from statistics import median
 
+import raid_dps_outfits
 import simulated
+import specs
+
+
+# Newly catalogued challengers that would bypass an entire measured outfit
+# (including unrelated slots). Keep visible as alternatives pending a replay.
+# A direct measurement supersedes this guard before the projection step.
+PENDING_REPLAY = {
+    ("WARRIOR", 1, "wrist"): {278322},  # Bearclaw Bracers
+    ("ROGUE", 2, "off"): {280207, 278447},  # Amalgamation Splitter, Sacred Glade Talwar
+    ("PRIEST", 3, "legs"): {279495},  # Leggings of Overwhelming Power
+    ("WARLOCK", 2, "legs"): {279495},
+}
 
 
 def _family(slot, gear):
@@ -12,6 +25,15 @@ def _family(slot, gear):
     if slot in ("main", "off", "ranged"):
         return gear["kind"], gear["inv"] == 17
     return slot
+
+
+def _weapon_score(weight, controls):
+    # A weapon's gain over an empty hand includes a base contribution. Scaling
+    # that intercept with the stat budget greatly overvalues expensive weapons.
+    slopes = [(y2 - y1) / (x2 - x1) for i, (x1, y1) in enumerate(controls)
+              for x2, y2 in controls[i + 1:] if x2 != x1]
+    slope = max(0, median(slopes)) if slopes else 0
+    return median(y + slope * (weight - x) for x, y in controls)
 
 
 def apply(db, cls, spec, slot, entries, weights, ranking):
@@ -27,9 +49,14 @@ def apply(db, cls, spec, slot, entries, weights, ranking):
     # physical weapon controls when the client has recorded it for enough of them.
     use_speed = (slot in ("main", "off") and cls != "DRUID"
                  and db.classes[cls]["specs"][spec]["role"] == "Melee DPS")
+    # Changing the initial weapon can invalidate an entire chain of exact
+    # 17-slot trials. Keep their calibration until those profiles are replayed.
+    recalibrate = (cls, spec) not in raid_dps_outfits.catalog(legacy=True)
+    profile = db.classes[cls]["specs"][spec]["weights"]["raid"]
 
     def project(rows, contextual=False):
         anchors = defaultdict(list)
+        rings = []
         if ranking:
             for entry in rows:
                 weight = weights.get(entry.item_id, 0)
@@ -38,6 +65,10 @@ def apply(db, cls, spec, slot, entries, weights, ranking):
                     gear = db.gear[entry.item_id]
                     speed = gear.get("weapon_hit", (0, 0, 0))[2] if use_speed else 0
                     anchors[_family(slot, gear)].append((weight, entry.score, speed))
+                    if (recalibrate and slot == "finger" and profile.get(specs.SPELL_POWER, 0) > 0
+                            and gear["stats"].get(specs.SPELL_POWER, 0) > 0 and not entry.random
+                            and not db.extra.get(entry.item_id) and not db.effects.get(entry.item_id)):
+                        rings.append((gear["stats"], entry.score))
 
         updates = []
         others = []
@@ -63,19 +94,31 @@ def apply(db, cls, spec, slot, entries, weights, ranking):
             speed = gear.get("weapon_hit", (0, 0, 0))[2] if use_speed else 0
             known_speeds = [anchor for anchor in family if anchor[2]] if speed else []
             if len(known_speeds) >= 7:
-                distances = [(abs(points - weight) / weight + abs(period - speed) / speed, gain / points)
+                distances = [(abs(points - weight) / weight + abs(period - speed) / speed, points, gain)
                              for points, gain, period in known_speeds]
             else:
-                distances = [(abs(points - weight), gain / points) for points, gain, _ in family]
+                distances = [(abs(points - weight), points, gain) for points, gain, _ in family]
             distances.sort()
             if len(distances) < 3:
                 others.append(entry)
                 continue
             # Include all controls at the boundary, so tied gear budgets don't bias the sample by list order.
             radius = distances[min(6, len(distances) - 1)][0]
-            estimate = simulated.rounded(weight * median(ratio for distance, ratio in distances if distance <= radius))
+            controls = [(x, y) for distance, x, y in distances if distance <= radius]
+            if recalibrate and slot in ("main", "off") and gear["kind"].startswith("2."):
+                estimate = simulated.rounded(_weapon_score(weight, controls))
+            else:
+                estimate = simulated.rounded(weight * median(y / x for x, y in controls))
+            # More spell power with no loss of any weighted stat is an upgrade
+            # even at the hit cap. Keep it an estimate, one rank step at minimum.
+            for stats, score in rings:
+                if (gear["stats"].get(specs.SPELL_POWER, 0) > stats[specs.SPELL_POWER]
+                        and all(gear["stats"].get(k, 0) >= stats.get(k, 0) for k, v in profile.items() if v > 0)):
+                    estimate = max(estimate, score + simulated.STEP)
             if estimate > 0:
-                updates.append(replace(entry, score=estimate, estimated=False, alternative_only=False, raid_estimate=True))
+                pending = not recalibrate and item in PENDING_REPLAY.get((cls, spec, slot), ())
+                updates.append(replace(entry, score=estimate, estimated=False, alternative_only=pending,
+                                       raid_estimate=True))
             else:
                 others.append(entry)
 

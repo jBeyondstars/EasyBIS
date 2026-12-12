@@ -20,7 +20,7 @@ E	1	chest	i252487 i252462 i252452 s20028 s13917 i273593:9 s13663 i252436 s13607 
 E	1	feet	i252487 i252462 i252452 i252436 s20024 s13687 s13836
 E	1	hands	s1213626 s13948 i252487 i252462 i252452 i252436
 E	1	head	i18330
-E	1	held	s1219577 s1219579
+E	1	held	s1219577:1 s1219579
 E	1	legs	i18330 i252487 i252462 i252452 i252436
 E	1	neck	s1249057
 E	1	shoulder	i23545:9 i20076:9
@@ -48,7 +48,7 @@ E	3	chest	s20028 s20025 s13941 i273593:9 s13917 s13663 s13607 s7776 s7443
 E	3	feet	i252487 i252462 i252452 s20024 i252436 s13687 s13836
 E	3	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	3	head	i18330
-E	3	held	s1219578 s1219579
+E	3	held	s1219578:1 s1219579
 E	3	legs	i18330 i252487 i252462 i252452 i252436
 E	3	neck	s1249058
 E	3	shoulder	i23547:9 i20078:9
@@ -152,7 +152,7 @@ E	2	chest	i252487 i252462 i252452 s20028 s13917 i273593:9 s13663 i252436 s13607 
 E	2	feet	i252487 i252462 i252452 i252436 s20024 s13687 s13836
 E	2	hands	s25078:9 s13948 i252487 i252462 i252452 i252436
 E	2	head	i19787:9 i18330
-E	2	held	s1219577 s1219579
+E	2	held	s1219577:1 s1219579
 E	2	legs	i19787:9 i18330 i252487 i252462 i252452 i252436
 E	2	neck	s1249057
 E	2	shoulder	i23545:9 i20076:9
@@ -166,7 +166,7 @@ E	3	chest	i252487 i252462 i252452 s20028 s13917 i273593:9 s13663 i252436 s13607 
 E	3	feet	i252487 i252462 i252452 i252436 s20024 s13687 s13836
 E	3	hands	s25074:9 s13948 i252487 i252462 i252452 i252436
 E	3	head	i19787:9 i18330
-E	3	held	s1219577 s1219579
+E	3	held	s1219577:1 s1219579
 E	3	legs	i19787:9 i18330 i252487 i252462 i252452 i252436
 E	3	neck	s1249057
 E	3	shoulder	i23545:9 i20076:9
@@ -182,10 +182,10 @@ E	1	chest	s20028 s20025 s13941 s13917 s13663 i273593:9 s13607 s7776 s7443
 E	1	feet	i252487 i252462 i252452 i252436 s20024 s13687 s13836
 E	1	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	1	head	i18330
-E	1	held	s1219577 s1219579
+E	1	held	s1219577:1 s1219579
 E	1	legs	i18330 i252487 i252462 i252452 i252436
 E	1	neck	s1249058
-E	1	shield	i273592:9 s1220623 s20016 s13905 s13659 s13485
+E	1	shield	i273592:9 s1220623:1 s20016 s13905 s13659 s13485
 E	1	shoulder	i23547:9 i20078:9
 E	1	w1h	s22750:9 s23804
 E	1	w2h	s1248636 s22750:9 s23804 s7793
@@ -200,7 +200,7 @@ E	2	hands	i279258 s1213622 i15564 i8173 i4265 s20013 i2313 s13887
 E	2	head	i18331
 E	2	legs	i279258 i18331 i15564 i8173 i4265 i2313
 E	2	neck	s1249057
-E	2	shield	s1219581 s20017 s13817 s13689 s13631 s13378
+E	2	shield	s1219581:1 s20017 s13817 s13689 s13631 s13378
 E	2	shoulder	i23549:9 i20076:9
 E	2	w1h	s22749:9 s20034 s23804 s23799
 E	2	wrist	s1248665 s13931 s13648 s7428 s7418
@@ -250,7 +250,7 @@ E	2	chest	s20028 s20025 s13941 i273593:9 s13917 s13663 s13607 s7776 s7443
 E	2	feet	i252487 i252462 i252452 s20024 s13687 i252436 s13836
 E	2	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	2	head	i19789:9 i18330
-E	2	held	s1219578 s1219579
+E	2	held	s1219578:1 s1219579
 E	2	legs	i19789:9 i18330 i252487 i252462 i252452 i252436
 E	2	neck	s1249058
 E	2	shoulder	i23547:9 i20078:9
@@ -324,10 +324,10 @@ E	1	chest	i252487 i252462 i252452 s20028 s13917 s13663 i273593:9 i252436 s13607 
 E	1	feet	i252487 i252462 i252452 i252436 s20020 s13836
 E	1	hands	s1248645 s13948 i252487 i252462 i252452 i252436
 E	1	head	i18330
-E	1	held	s1219577 s1219579
+E	1	held	s1219577:1 s1219579
 E	1	legs	i18330 i252487 i252462 i252452 i252436
 E	1	neck	s1249057
-E	1	shield	i273592:9 s1220623 s1219581 s20017 s13817 s13905 s13631
+E	1	shield	i273592:9 s1220623:1 s1219581:1 s20017 s13817 s13905 s13631
 E	1	shoulder	i23545:9 i20076:9
 E	1	w1h	s22749:9 s23804
 E	1	w2h	s1219580 s22749:9 s23804 s7793
@@ -351,10 +351,10 @@ E	3	chest	s20028 s20025 s13941 s13917 i273593:9 s13663 s13607 s7776 s7443
 E	3	feet	i252487 i252462 i252452 i252436 s20024 s13687 s13836
 E	3	hands	s25079:9 s13948 i252487 i252462 i252452 i252436
 E	3	head	i18330
-E	3	held	s1219577 s1219579
+E	3	held	s1219577:1 s1219579
 E	3	legs	i18330 i252487 i252462 i252452 i252436
 E	3	neck	s1249058
-E	3	shield	i273592:9 s1220623 s20016 s13905 s13659 s13485
+E	3	shield	i273592:9 s1220623:1 s20016 s13905 s13659 s13485
 E	3	shoulder	i23547:9 i20078:9
 E	3	w1h	s22750:9 s23804
 E	3	w2h	s1248636 s22750:9 s23804 s7793
@@ -368,7 +368,7 @@ E	1	chest	i252487 i252462 i252452 s20028 i273593:9 s13917 i252436 s13663 s13607 
 E	1	feet	i252487 i252462 i252452 i252436 s20020 s13836 s13644
 E	1	hands	s25073:9 s13948 i252487 i252462 i252452 i252436
 E	1	head	i18330
-E	1	held	s1219577 s1219579
+E	1	held	s1219577:1 s1219579
 E	1	legs	i18330 i252487 i252462 i252452 i252436
 E	1	neck	s1249057
 E	1	shoulder	i23545:9 i20076:9
@@ -384,7 +384,7 @@ E	2	chest	i252487 i252462 i252452 s20026 i273593:9 s13858 i252436 s13640 s7857 s
 E	2	feet	i252487 i252462 i252452 s20020 i252436 s13836 s13644 i2313
 E	2	hands	s25073:9 s13948 i252487 i252462 i252452 i252436 i2313
 E	2	head	i18330
-E	2	held	s1219577 s1219579
+E	2	held	s1219577:1 s1219579
 E	2	legs	i18330 i252487 i252462 i252452 i252436 i2313
 E	2	neck	s1249057
 E	2	shoulder	i23545:9 i20076:9
@@ -400,7 +400,7 @@ E	3	chest	i252487 i252462 i252452 s20028 s13917 i252436 s13663 i273593:9 s13607 
 E	3	feet	i252487 i252462 i252452 i252436 s20020 s13836 s13644
 E	3	hands	s25078:9 s13948 i252487 i252462 i252452 i252436
 E	3	head	i18330
-E	3	held	s1219577 s1219579
+E	3	held	s1219577:1 s1219579
 E	3	legs	i18330 i252487 i252462 i252452 i252436
 E	3	neck	s1249057
 E	3	shoulder	i23545:9 i20076:9
@@ -449,7 +449,7 @@ E	3	hands	i279258 i15564 s25080:9 i8173 s1248640 i4265 s20012 i2313 s13815
 E	3	head	i19782:9 i18331
 E	3	legs	i19782:9 i279258 i18331 i15564 i8173 i4265 i2313
 E	3	neck	s1249060
-E	3	shield	s1219581 s20017 s13817 s13689 s13631 s13378
+E	3	shield	s1219581:1 s20017 s13817 s13689 s13631 s13378
 E	3	shoulder	i23549:9
 E	3	w1h	s20034 s23800
 E	3	wrist	s1248665 s13931 s13648 s7428 i273597:9 s7418
@@ -504,13 +504,13 @@ i6043|Iron Counterweight|Counterweight +3% Attack Speed|Blacksmithing 140: recip
 i8173|Thick Armor Kit|Stamina +4 and Armor +32|Leatherworking 195: from a trainer|s
 s1213622|Enchant Gloves - Holy Power|Holy Damage +20|Enchanting 300: recipe Formula: Enchant Gloves - Holy Power, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Gloves - Holy Power|s
 s1213626|Enchant Gloves - Arcane Power|Arcane Damage +20|Enchanting 300: recipe Formula: Enchant Gloves - Arcane Power, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Gloves - Arcane Power|s
-s1219577|Enchant Off-Hand - Superior Intellect|+9 Intellect|Enchanting 300: recipe Formula: Enchant Off Hand - Superior Intellect; or Forever's scroll Enchant Off-Hand - Superior Intellect|k
-s1219578|Enchant Off-Hand - Excellent Spirit|+12 Spirit|Enchanting 300: recipe Formula: Enchant Off Hand - Excellent Spirit; or Forever's scroll Enchant Off-Hand - Excellent Spirit|k
+s1219577|Enchant Off-Hand - Superior Intellect|+9 Intellect|Enchanting 300: recipe Formula: Enchant Off Hand - Superior Intellect, from the quest Dust to Dust (Aisarra Nightmeadow); Friendly with the Guardians of Hyjal, choose one of four formulas|f
+s1219578|Enchant Off-Hand - Excellent Spirit|+12 Spirit|Enchanting 300: recipe Formula: Enchant Off Hand - Excellent Spirit, from the quest Dust to Dust (Aisarra Nightmeadow); Friendly with the Guardians of Hyjal, choose one of four formulas|f
 s1219579|Enchant Off-Hand - Wisdom|+6 Intellect and +5 Spirit|Enchanting 300: recipe Formula: Enchant Off Hand - Wisdom, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Off-Hand - Wisdom|s
 s1219580|Enchant 2H Weapon - Spellblasting|+65 Spell Power|Enchanting 300: recipe Formula: Enchant 2H Weapon - Spellblasting, sold by Alynsia (Redridge Mountains, Alliance) or Beneris (The Barrens, Horde); 240 Merchant's Favor|s
-s1219581|Enchant Shield - Excellent Stamina|+12 Stamina|Enchanting 300: recipe Formula: Enchant Shield - Excellent Stamina; or Forever's scroll Enchant Shield - Excellent Stamina|k
+s1219581|Enchant Shield - Excellent Stamina|+12 Stamina|Enchanting 300: recipe Formula: Enchant Shield - Excellent Stamina, from the quest Dust to Dust (Aisarra Nightmeadow); Friendly with the Guardians of Hyjal, choose one of four formulas|f
 s1219587|Enchant Cloak - Agility|+5 Agility|Enchanting 300: recipe Formula: Enchant Cloak - Agility, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Cloak - Agility|s
-s1220623|Enchant Shield - Critical Strike|+1% Critical Strike Chance|Enchanting 300: recipe Formula: Enchant Shield - Critical Strike; or Forever's scroll Enchant Shield - Critical Strike|k
+s1220623|Enchant Shield - Critical Strike|+1% Critical Strike Chance|Enchanting 300: recipe Formula: Enchant Shield - Critical Strike, from the quest Dust to Dust (Aisarra Nightmeadow); Friendly with the Guardians of Hyjal, choose one of four formulas|f
 s1220624|Enchant Bracer - Greater Spellpower|+16 Spell Power|Enchanting 300: recipe Formula: Enchant Bracer - Greater Spellpower, sold by Alynsia (Redridge Mountains); or Forever's scroll Enchant Bracer - Greater Spellpower|s
 s1248458|Enchant Bracer - Minor Intellect|Intellect +3|Enchanting 70: recipe Formula: Enchant Bracer - Minor Intellect; or Forever's scroll Enchant Bracer - Minor Intellect|s
 s1248459|Enchant Bracer - Minor Healing Power|Healing Spells +8, Damage Spells +3|Enchanting 90: recipe Formula: Enchant Bracer - Minor Healing Power; or Forever's scroll Enchant Bracer - Minor Healing Power|s

@@ -38,12 +38,31 @@ def _signature(row, key):
     return tuple(zip(ids, suffixes))
 
 
-@lru_cache(maxsize=1)
-def catalog():
+@lru_cache(maxsize=2)
+def catalog(legacy=False):
     if not FILE.exists():
         return {}
     found = defaultdict(dict)
-    for row in json.loads(FILE.read_bytes())["outfits"]:
+    rows = json.loads(FILE.read_bytes())["outfits"]
+    if FILE.with_name("warrior_outfits_20261212.json").exists():
+        from raid_measured import warrior_weapons
+        rows.extend(warrior_weapons()[0])
+    review = FILE.with_name("phase1_review_20261212.json")
+    if not legacy and review.exists():
+        report = json.loads(review.read_bytes())
+        for row in report["outfits"]:
+            profile = row["profile"]
+            ref, win = _signature(row, "reference"), _signature(row, "winner")
+            delta, error = row["gain"], row["se"]
+            if (report["n"] != 8000 or report["seed"] != 121239012 or not isfinite(delta)
+                    or not 0 <= error or delta <= max(1, 4 * error) or row["positions"]
+                    or row["provisional"] != [i for i in range(17) if ref[i] != win[i] and win[i][0]]):
+                raise ValueError(f"Unverified Phase 1 comparison for {profile}")
+            # Replace only the previous terminal annotation, keeping the path to this outfit.
+            rows = [r for r in rows if not (r["profile"] == profile and
+                    _signature(r, "reference") == _signature(r, "winner") == ref)]
+            rows.append(row)
+    for row in rows:
         token, spec, side = row["profile"].split("-")
         key = token, int(spec)
         if key in HEALERS or key in TANKS:
@@ -88,7 +107,8 @@ def equivalences():
     fresh_shadow = {(row["profile"], _signature(row, "reference"), row["position"])
                     for row in shadow.get("equivalences", ())}
     for name in ("raid_dps_equiv_warrior.json", "raid_dps_equiv_warrior_destiny.json",
-                 "raid_dps_equiv_nonwar.json", "raid_dps_equiv_rogue.json", "raid_shadow_necks.json"):
+                 "raid_dps_equiv_nonwar.json", "raid_dps_equiv_rogue.json", "raid_shadow_necks.json",
+                 "phase1_review_20261212.json"):
         path = FILE.with_name(name)
         if name == "raid_shadow_necks.json" and shadow:
             report = shadow
@@ -132,6 +152,21 @@ def equivalences():
                 raise ValueError(f"Empty or repeated equivalence in {path.name}: {signature}")
             seen.add(signature)
             groups[key].append(Equivalence(side, ref, pos, tuple(alternatives)))
+    waist = FILE.with_name("warrior_waist_20261212.json")
+    if waist.exists():
+        from raid_measured import warrior_weapons
+        checks = json.loads(waist.read_bytes())
+        for trial in warrior_weapons()[0]:
+            name = trial["profile"]
+            if not name.startswith("WARRIOR-2-"):
+                continue
+            belt = checks[name]
+            if (belt["n"] != 64000 or belt["seed"] != 121276434 or belt["id"] != 279497):
+                raise ValueError(f"Unverified belt comparison for {name}")
+            if -1 < belt["lower"] <= belt["delta"] <= belt["upper"] < 1:
+                # The old tie tested Deepscar. This independent trial uses Persuader.
+                proof = Equivalence(name[-1], _signature(trial, "winner"), 7, ((belt["id"], 0),))
+                groups["WARRIOR", 2].insert(0, proof)
     return dict(groups)
 
 
@@ -230,6 +265,9 @@ def project(slots, original, flt, artisan_limit, standalone):
                 if entry is None:
                     break
                 entry = replace(entry, artisan_blocked=False)
+                if i in trial.provisional and entry.raid_estimate and entry.alternative_only:
+                    # The exact outfit replay supersedes the pending-replay guard only here.
+                    entry = replace(entry, alternative_only=False)
                 if (not entry.can_be_best or entry.pvp_utility or (entry.random and not win[i][1])
                         or any(identify(e, side) == win[i] for e in chosen)):
                     break

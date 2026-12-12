@@ -35,6 +35,21 @@ class RaidSimulationItems(unittest.TestCase):
         self.assertTrue(any("Holy damage proc" in issue for issue in issues))
         self.assertIn("Item set bonuses", self.item(18204)[1])
 
+    def test_december_12_one_handed_weapon_skill_and_beast_bonus(self):
+        for item, skill in ((278222, 3), (278447, 5)):
+            with self.subTest(item=item):
+                record, issues = self.item(item)
+                self.assertEqual(issues, [])
+                props = record["scalingOptions"]["0"]
+                self.assertEqual(props["weaponSkills"], [{"skill": skill, "value": 1}])
+                if item == 278222:
+                    self.assertEqual(props["stats"]["14"], 18)
+                    self.assertEqual(props["mobTypeStats"], [{"mobTypes": [1], "stats": {"14": 15, "15": 15}}])
+                self.assertEqual(self.item(item, record, DECEMBER_11_REVISION)[1], [])
+                del props["weaponSkills"]
+                self.assertIn("Built-in simulator item differs from the raid tooltip",
+                              self.item(item, record, DECEMBER_11_REVISION)[1])
+
     def test_native_mismatch_and_unreviewed_capture_block_promotion(self):
         source, issues = self.item(272403)
         self.assertFalse(issues)

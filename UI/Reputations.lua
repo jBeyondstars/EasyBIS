@@ -157,8 +157,10 @@ local function EntryIcon(entry)
 end
 
 local function EntryPlace(entry)
-    if entry.role == "reward" then return "" end
     local requirement = entry.requirement
+    if entry.role == "reward" then
+        return requirement.profession and ns.ProfessionName(requirement.profession) or ""
+    end
     local place = entry.enchant and ns.Enchants.KeyName(entry.slot) or ns.SlotName(entry.slot)
     if requirement.kind == Reputation.QUEST then return place .. ", " .. L.REP_KIND_QUEST end
     if requirement.profession then
@@ -276,12 +278,16 @@ local function RecipeTooltip(owner, entry)
     Browser.PlaceTooltip(owner)
     pcall(GameTooltip.SetItemByID, GameTooltip, requirement.recipe)
     if GameTooltip:NumLines() == 0 then GameTooltip:SetText(Reputation.RecipeName(requirement) or "", 1, 1, 1) end
-    GameTooltip:AddLine(L.REP_TIP_MAKES:format(EntryName(entry)), 1, 1, 1, true)
+    if entry.id ~= requirement.recipe then
+        GameTooltip:AddLine(L.REP_TIP_MAKES:format(EntryName(entry)), 1, 1, 1, true)
+    end
+    local quest = Reputation.RecipeQuest(requirement)
+    if quest then GameTooltip:AddLine(L.REP_SELLER_QUEST:format(quest), 1, 1, 1, true) end
     GameTooltip:AddLine(L.REP_TIP_NEED:format(Reputation.NeedText(requirement)), 1, 1, 1, true)
     local state = Reputation.Crafter(requirement) == "other"
         and L.REP_CRAFT_NOT_YOURS:format(ns.ProfessionName(requirement.profession)) or Reputation.StateText(requirement)
     GameTooltip:AddLine(state, MUTED[1], MUTED[2], MUTED[3], true)
-    if entry.id then GameTooltip:AddLine(L.REP_PIECE_TIP, MUTED[1], MUTED[2], MUTED[3], true) end
+    if entry.id and entry.slot then GameTooltip:AddLine(L.REP_PIECE_TIP, MUTED[1], MUTED[2], MUTED[3], true) end
     Browser.ShowTooltip()
 end
 
@@ -805,6 +811,7 @@ local function DetailLines(group, ways)
     local recipes, others = group.artisan == true, ForOthers(group)
     local first = Entries(group)[1]
     local title = recipes and L.REP_SECTION_RECIPES or L.REP_SECTION_PIECES
+    if recipes and group.factionID == 2765 and ns.Phase() >= 1 then title = L.REP_PROFESSION_RECIPES end
     if not recipes and (group.factionID == 2819 or group.factionID == 2765) then title = L.REP_SECTION_REWARDS end
     if Section("pieces", title, first and (recipes and RecipeIcon(first) or EntryIcon(first))) then
         for _, entry in ipairs(Entries(group)) do
@@ -824,6 +831,7 @@ local function DetailLines(group, ways)
         end
         if group.factionID == 2819 then
             Add({ kind = "note", text = L.REP_WATCHERS_FARM, evidence = "data" })
+            Add({ kind = "note", text = L.REP_WATCHERS_BROOCH, evidence = "data" })
         elseif group.factionID == 2765 then
             if not recipes then Add({ kind = "note", text = L.REP_HYJAL_SEED, evidence = "data" }) end
             Add({ kind = "note", text = L.REP_HYJAL_RECIPES, evidence = "data" })

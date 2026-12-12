@@ -49,10 +49,17 @@ class SecondaryRaidDropsTest(unittest.TestCase):
         records = raid_secondary_drops.read()
         onyxia = next(r for r in records["encounters"] if r["npc"] == 10184)
         self.assertEqual((records["date"], onyxia["tab"], onyxia["outOf"], onyxia["items"]["2564"]["count"]),
-                         ("2026-12-11", "drops", 56, 2))
+                         ("2026-12-12", "drops", 161, 5))
+        self.assertEqual(len(onyxia["items"]), 129)
+        self.assertEqual(onyxia["items"]["1203"], {
+            "name": "Aegis of Stormwind", "count": 3, "kind": "armor/accessory", "bindsWhen": "equipped",
+        })
+        self.assertEqual(onyxia["items"]["14510"], {"name": "Pattern: Bottomless Bag", "count": 1, "kind": "recipe"})
+        self.assertEqual(onyxia["classicEraOutOf"], 37824)
         self.assertIn("/forever/npc=10184/onyxia#drops", onyxia["url"])
         ids = {int(number) for r in records["encounters"] for number in r["items"]}
-        self.assertTrue(ids.isdisjoint({8170, 15410, 248824, 248825, 17962, 17964, 17965, 17969}))
+        self.assertTrue(ids.isdisjoint({8170, 15410, 249429, 248824, 248825, 17962, 17963, 17964, 17965, 17969,
+                                        21108, 13085}))  # gathering, primary loot, negative count, Classic-only
         self.assertNotIn(1973, self.after.secondary_raid_drops)
         # A second pre-raid source must still be serialized before every new raid route.
         original = self.after.items[2564]["sources"]

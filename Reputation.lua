@@ -556,11 +556,12 @@ function Reputation.Needs(class, spec, list, phase, side)
             end
         end
     end
-    local formulas = {}   -- an enchant the one-handed and two-handed weapons share counts once, at the first
+    local formulas, listedRecipes = {}, {}   -- count each enchant once, at its first slot
     local function AddEnchant(id, key, role)
         local requirement = not formulas[id] and Reputation.EnchantRequirement(id, side)
         if requirement then
             formulas[id] = true
+            if requirement.recipe then listedRecipes[requirement.recipe] = true end
             Add(requirement, { enchant = id, slot = key, role = role })
         end
     end
@@ -573,7 +574,7 @@ function Reputation.Needs(class, spec, list, phase, side)
     if (phase or ns.Filter().phase) >= 1 then
         for _, item in ipairs(ns.data.reputation.raidRewards or {}) do
             local requirement = Reputation.Requirement(item, side)
-            if requirement then Add(requirement, { id = item, role = "reward" }) end
+            if requirement and not listedRecipes[item] then Add(requirement, { id = item, role = "reward" }) end
         end
     end
 
@@ -707,6 +708,13 @@ local function VendorLine(npc)
     return zone and (vendor.name .. ", " .. zone) or vendor.name
 end
 
+function Reputation.RecipeQuest(requirement)
+    local item = requirement.recipe and ns.Items.Get(requirement.recipe)
+    for _, source in ipairs(item and item.sources or {}) do
+        if source.kind == "q" then return source[3] end
+    end
+end
+
 function Reputation.Sellers(group)
     local sellers, seen, counted, unknown = {}, {}, {}, 0
     local function Add(text, vendor)
@@ -727,7 +735,10 @@ function Reputation.Sellers(group)
                 Add(L.REP_SELLER_QUEST:format(requirement.via or L.REP_UNKNOWN))
             elseif requirement.kind == RECIPE then
                 local name, line = Reputation.RecipeName(requirement) or L.REP_UNKNOWN, VendorLine(requirement.vendor)
-                if line then
+                local quest = Reputation.RecipeQuest(requirement)
+                if quest and line then
+                    Add(L.REP_QUEST_CHOICE_AT:format(quest, line), Catalog().vendors[requirement.vendor])
+                elseif line then
                     Add(L.REP_SELLER_RECIPE_AT:format(name, line), Catalog().vendors[requirement.vendor])
                 else
                     Add(L.REP_SELLER_RECIPE:format(name))

@@ -86,10 +86,14 @@ class RaidLaunchTest(unittest.TestCase):
         self.assertFalse(find()[1].zones["Hyjal Summit"])
         window = ns.Browser.window
         game.stub.run(window.available, "OnClick")
+        # Available now caps future phases but respects a pre-raid selection.
+        self.assertEqual(ns.Phase(), 0)
+        ns.SetPhase(ns, 1)
         ns.Browser.ShowSource("raid", "pve")
         shown = next(r for r in window.rowData.values() if r.id == 272403)
         self.assertEqual((ns.Phase(), shown.source.detail), (1, "Ancient of Decay"))
         game.stub.run(window.available, "OnClick")
+        ns.SetPhase(ns, 0)
         ns.Browser.ShowSlot("waist", "pve")
         shown = next(r for r in window.rowData.values() if r.id == 272403)
         self.assertEqual((ns.Phase(), shown.source.detail, shown.source.alternatives), (0, "Pix Xizzix", None))
@@ -103,14 +107,18 @@ class RaidLaunchTest(unittest.TestCase):
         self.assertIn(["d", "2981", "Tracker Stillwind", "", "1", "w"], self.db.items[16665]["sources"])
         self.assertIn("s", self.db.items[16665]["flags"])
 
-    def test_december_11_item_and_route_evidence(self):
+    def test_item_and_route_evidence(self):
         rows = raid_launch.read()["items"]
         self.assertEqual(raid_launch.read()["asOf"], "2026-12-10")
         for token in (279024, 279025, 279026):
             route, = rows[str(token)]["sources"]
-            self.assertEqual((route["instance"], route["encounter"], raid_launch.source_origin(route["evidence"])),
-                             (2981, "The Wild King", "s"))
-        self.assertEqual(rows["16665"]["sources"][0]["sample"], {"npc": 250074, "count": 2, "outOf": 3})
+            self.assertEqual((route["instance"], route["encounter"]), (2981, "The Wild King"))
+            self.assertIn(raid_launch.source_origin(route["evidence"]), {"s", "w"})
+        for item, npc in ((16665, 250074), (279024, 250079)):
+            route, = rows[str(item)]["sources"]
+            self.assertEqual(raid_launch.source_origin(route["evidence"]), "w")
+            self.assertTrue(any(sample["npcId"] == npc and sample["outOf"] >= sample["count"] > 0
+                                for sample in route["samples"]))
         self.assertEqual(rows["278217"]["asOf"], "2026-12-11")
         self.assertEqual(self.db.gear[278217]["weapon_hit"], [167, 251, 3.4])
         self.assertEqual(self.db.gear[278433]["stats"][38], 36)
@@ -143,6 +151,24 @@ class RaidLaunchTest(unittest.TestCase):
             self.assertIsNone(ns.Raids.Drops(12717))
             ns.SetPhase(ns, 1)
             self.assertEqual(ns.Raids.Drops(12717)[1].instance, 3052)
+
+    def test_confirmed_raid_near_launch_routes_and_equipment(self):
+        results = (
+            (278410, "2981", "Tracker Stillwind"),
+            (278538, "2981", "Anara Chillwind"),
+            (278667, "3052", "Well of Sorrow"),
+            (279495, "3052", "Well of Sorrow"),
+            (278501, "2981", "Elder Minderel"),
+        )
+        for item, instance, boss in results:
+            with self.subTest(item=item):
+                self.assertIn(["d", instance, boss, "", "1", "w"], self.db.items[item]["sources"])
+                self.assertEqual(phases.item_phase(self.db.items[item]), 1)
+        self.assertEqual(self.db.gear[279495]["stats"][88], 54)
+        self.assertEqual(self.db.gear[278667]["weapon_hit"], [96, 180, 1.8])
+        plans = self.db.items[279312]["sources"]
+        for instance in ("2981", "3052"):
+            self.assertIn(["d", instance, "Trash", "", "1", "w"], plans)
 
     def test_equipment_reaches_phase_one_rankings_without_entering_pre_raid(self):
         waists = ladders.full_ladder(self.db, "PALADIN", 4, "pvp", "waist")

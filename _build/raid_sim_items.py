@@ -24,6 +24,8 @@ STATS = {4: (0,), 3: (1,), 7: (2,), 5: (3,), 41: (4,), 42: (5,), 45: (4, 5),
          52: (34,), 55: (35,), 54: (36,), 83: (37,), 46: (39,), 124: (32, 33, 34, 35, 36)}
 # Conditional attack power (125..131) and spell damage (133..139).
 MOB_TYPES = {125: 6, 126: 4, 127: 2, 128: 8, 129: 3, 130: 5, 131: 1}
+# The item grants a proficiency bonus to attacks with the named weapon type.
+WEAPON_SKILLS = {100: 3, 103: 5}  # One-handed maces and one-handed swords.
 CASTER_WEAPONS = {228166, 278209, 278221, 278229, 278551, 278664, 278668, 279513}
 VERIFIED_REVISION = "362ce26ac4fd1389f65feac5bfdb630131fbfbd9"
 DECEMBER_11_REVISION = "9a96feab5829b3d4a6e62441902de39b2b4b1259"
@@ -118,6 +120,7 @@ def simulation_item(item_id, native, snapshot, revision=None):
 
     stats = defaultdict(float)
     mobs = defaultdict(dict)
+    skills = []
     for key, value in gear["stats"].items():
         stat = int(key)
         if stat in STATS:
@@ -128,6 +131,8 @@ def simulation_item(item_id, native, snapshot, revision=None):
             mob = MOB_TYPES[stat if attack else stat - 8]
             for dest in (14, 15) if attack else (5,):
                 mobs[mob][str(dest)] = value
+        elif stat in WEAPON_SKILLS:
+            skills.append({"skill": WEAPON_SKILLS[stat], "value": value})
         else:
             issues.append(f"Unmapped ForeverDB stat {stat}")
     if gear.get("armor"):
@@ -137,6 +142,8 @@ def simulation_item(item_id, native, snapshot, revision=None):
         props["ilvl"] = meta["ilvl"]
     if mobs:
         props["mobTypeStats"] = [{"mobTypes": [mob], "stats": values} for mob, values in sorted(mobs.items())]
+    if skills:
+        props["weaponSkills"] = sorted(skills, key=lambda skill: skill["skill"])
     if "weapon_hit" in gear:
         low, high, speed = gear["weapon_hit"]
         record["weaponSpeed"] = speed

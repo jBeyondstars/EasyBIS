@@ -4,7 +4,7 @@
 
 Open **Raids**, the dragon-head tab on the right, to plan your runs in Barrow Deeps (10 players), Hyjal Summit (20) and Onyxia’s Lair (40). **By raid** groups the gear on your tracked lists by encounter. **By piece** shows every raid where a piece can drop. Click a piece to open its slot in the corresponding gear list.
 
-Raids and Dungeons share your **Tracked lists** selection for each specialization. The Raids tab remembers its own view and **Upgrades only** setting. The Phase 1 catalogue covers 296 distinct items, including 238 pieces of equipment. A question mark beside an encounter identifies a provisional drop source.
+Raids and Dungeons share your **Tracked lists** selection for each specialization. The Raids tab remembers its own view and **Upgrades only** setting. The Phase 1 catalogue covers 326 distinct items, including 259 pieces of equipment. A question mark beside an encounter identifies a provisional drop source.
 
 To see how a drop ranks for your specialization, choose **Items → PvE → Raid** and **Phase 1**. A top pick confirmed by single-boss comparisons for your specialization and faction shows **BiS**. A simulated alternative shows **Sim. alt.**. For DPS, the reference is a stationary level 63 boss on dry ground, with no creature or zone bonus. **Tied BiS** marks items confirmed to be within 1 DPS on the same outfit. All tied choices are visible with Alternatives turned off. Gear notes cover encounters where another item wins. **Est. BiS** and **Est. alt.** mark provisional ranks, including cases where a proc is still unmeasured or two items are too close to call. Enable **Alternatives** to see additional gear and weapon combinations.
 

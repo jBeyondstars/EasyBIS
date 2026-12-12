@@ -759,7 +759,11 @@ class WindowTest(unittest.TestCase):
                           for entry in group[1:]}
                 return [entry for entry in entries if entry not in hidden]
 
+            peers = [item for choices in getattr(visible[slot], "equivalences", {}).values()
+                     for item, _ in choices]
             for entry in collapsed(displayed, best, duel):
+                if entry.shown(side) in peers:
+                    continue
                 if entry in best:
                     gap = None if entry in duel or entry.recommended or entry.raid_estimate or entry.raid_measured else 0
                 elif entry.artisan_blocked or entry.unscored or entry in duel or entry == stealth:
@@ -768,6 +772,8 @@ class WindowTest(unittest.TestCase):
                     reference = best[1 if entry.paired_with else 0]
                     gap = None if reference.raid_estimate or reference.raid_measured else self.gap(entry.stored / 10, reference.stored / 10)
                 rows.append(("item", entry.shown(side), slot, entry in best, gap))
+                if best and entry == best[-1]:
+                    rows.extend(("item", item, slot, True, None) for item in peers)
             if alts and other.get(slot):
                 rows.append(("note", None, slot, None, None))
                 for entry in collapsed(other[slot]):
@@ -990,7 +996,7 @@ class WindowTest(unittest.TestCase):
 
     def test_a_rank_that_may_surprise_has_a_word_behind_a_mark(self):
         """After the score of an item with a note (Notes.lua), the information mark; its tooltip says the note."""
-        retribution, saved = ("PALADIN", 3), "EasyBISCharDB = {{ list = '{}' }}"
+        retribution, saved = ("PALADIN", 3), "EasyBISCharDB = {{ list = '{}', phase = 0 }}"
         game = self.open(spec=retribution, saved=saved.format("pve"))
         tooltip = game.lua.globals().GameTooltip
         frames = self.all_frames(game)
@@ -1154,18 +1160,19 @@ class WindowTest(unittest.TestCase):
         # In phase one the one-hander and off hand lead, with the two-handers below.
         main = [frame for frame in rows_of("main") if not frame.data.level]
         self.assertEqual([frame.data.kind for frame in main], ["item"] * 3 + ["note"] + ["item"] * 3)
-        self.assertEqual(main[0].data.id, eventide)
-        self.assertTrue(main[0].data.raidEstimate)
-        self.assertEqual(main[0].sub.text, "One-Hand - One-Handed Swords")
+        self.assertEqual(main[0].data.id, MAGEBLADE)
+        self.assertEqual(main[2].data.id, eventide)
+        self.assertTrue(main[2].data.raidEstimate)
+        self.assertIsNone(main[2].data.gap)
+        self.assertEqual(main[2].sub.text, "One-Hand - One-Handed Swords")
         self.assertEqual(main[3].note.text, "Or a two-hander")
         self.assertFalse(main[3].icon.shown)
         self.assertEqual([bool(frame.data.other) for frame in main if frame.data.kind == "item"],
                          [False] * 3 + [True] * 3)
         for frame in main[4:]:
             self.assertFalse(frame.data.bis)
-            self.assertIsNone(frame.data.gap, "the winning weapon is provisional")
-            self.assertEqual(strip_colors(frame.rank.text),
-                             game.ns.L.RANK_RAID_ESTIMATE if frame.data.raidEstimate else game.ns.L.RANK_ALT)
+            self.assertLess(frame.data.gap, 0)
+            self.assertEqual(strip_colors(frame.rank.text), f"{frame.data.gap:g}%")
         self.assertEqual([frame.data.kind for frame in rows_of("off")], ["item"] * 3)
 
         # with everything the data holds a staff is best: the one-handers and their off hands follow
@@ -1174,13 +1181,13 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(main[0].data.id, ATIESH)
         self.assertEqual([frame.data.kind for frame in main], ["item"] * 3 + ["note"] + ["item"] * 3)
         self.assertEqual(main[3].note.text, "Or a one-hander with an off hand")
-        self.assertEqual([frame.data.id for frame in main[4:]], [eventide, VAULTED_SECRETS, MAGEBLADE])
+        self.assertEqual([frame.data.id for frame in main[4:]], [VAULTED_SECRETS, MAGEBLADE, 21622])
         self.assertEqual(off[0].note.text, "With a one-hander, in place of the two-hander")
         self.assertEqual([frame.data.kind for frame in off], ["note"] + ["item"] * 3)
         self.assertTrue(all(frame.data.other and not frame.data.bis for frame in off[1:]))
-        # Both rows describe the same set. Its main hand is provisional, even when its off hand is measured.
-        self.assertIsNone(main[4].data.gap)
-        self.assertIsNone(off[1].data.gap)
+        # Both rows compare the same measured pair to the winning staff.
+        self.assertLess(main[4].data.gap, 0)
+        self.assertEqual(main[4].data.gap, off[1].data.gap)
         self.assertEqual(self.shown_rows(game),
                          self.reference_rows("MAGE", 2, "pve", default_filter(unsourced=True, phase=EVERYTHING, pvp=True)))
 
@@ -1646,7 +1653,8 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(game.ns.db.listAlts)
         self.assertEqual(look(window.alts), "idle")
         self.assertEqual(self.shown_rows(game), self.reference_rows("MAGE", 2, "pve", alts=False))
-        self.assertTrue(all(row[3] for row in self.shown_rows(game)), "only best picks are left")
+        self.assertTrue(all(row[3] for row in self.shown_rows(game) if row[0] == "item"), "only best picks are left")
+        self.assertEqual(sum(row[0] == "note" for row in self.shown_rows(game)), 1, "the staff occupies both hands")
         # The switch hides ranked alternatives and keeps unranked utility enchants.
         game.stub.run(window.tabs.buttons[2], "OnClick")
         enchants = [frame.data for frame in self.frames(game)]
@@ -1687,10 +1695,9 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.shown_rows(game), self.reference_rows("PRIEST", 3, "pvp",
                                                                     ("a", False, False, phases.CURRENT, True, 6)))
         self.assertEqual(label(window.phase), game.ns.PhaseName(phases.CURRENT))
-        self.assertFalse(window.phase.button.IsEnabled(window.phase.button))
-        game.stub.menu = None
+        self.assertTrue(window.phase.button.IsEnabled(window.phase.button))
         open_dropdown(game, window.phase.button)
-        self.assertIsNone(game.stub.menu, "only the game's phase is available now")
+        self.assertEqual(texts(game.stub.menu), ["Pre-raid", "Phase 1"])
 
         game.stub.run(box, "OnEnter")
         tooltip = game.lua.globals().GameTooltip
@@ -1703,6 +1710,18 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(box.GetChecked(box))
         self.assertTrue(window.phase.button.IsEnabled(window.phase.button))
         self.assertEqual(label(window.phase), chosen, "the phase the character picked comes back")
+
+        game.stub.run(box, "OnClick")
+        open_dropdown(game, window.phase.button)
+        find(game.stub.menu, "Pre-raid").pick()
+        self.assertTrue(box.GetChecked(box))
+        self.assertEqual(label(window.phase), "Pre-raid")
+        self.assertEqual(self.shown_rows(game), self.reference_rows("PRIEST", 3, "pvp",
+                                                                    ("a", False, False, 0, True, 6)))
+        open_dropdown(game, window.phase.button)
+        find(game.stub.menu, "Phase 1").pick()
+        self.assertEqual(label(window.phase), "Phase 1")
+        self.assertTrue(box.GetChecked(box))
 
     def test_options_menu(self):
         game = self.open(spec=ENHANCEMENT, saved="EasyBISCharDB = { list = 'pvp' }")
@@ -2496,6 +2515,10 @@ class WindowTest(unittest.TestCase):
         mage.ns.SetPhase(mage.ns, 1)
         best = luaout.best_enchants(luaout.enchant_ladders(self.db, "MAGE", 2, self.kept["MAGE"][2]),
                                     1)
+        self.assertEqual(cells[("main", 1)].data.id, 944)
+        self.assertEqual(cells[("main", 1)].data.enchant.id, best["w2h"][0])
+        # With the broader pool the default raid trial no longer applies.
+        mage.ns.SetPvPRewards(mage.ns, "pve", True)
         self.assertEqual(cells[("main", 1)].data.enchant.id, best["w1h"][0])
         off, wand = cells[("off", 1)], cells[("ranged", 1)]
         self.assertIsNone(off.data.enchant, "the game has not said what the item is yet")
@@ -2792,7 +2815,10 @@ class WindowTest(unittest.TestCase):
         game.stub.run(button, "OnClick")
         lines = list(view.detailData.values())
         self.assertTrue(any(line.kind == "seller" and "Aisarra" in line.text for line in lines))
-        self.assertTrue(any(line.kind == "note" and "Friendly Advice" in line.text for line in lines))
+        recipe_note = next(line.text for line in lines if line.kind == "note" and "Friendly Advice" in line.text)
+        self.assertIn("8 Malleable Essence of Nature", recipe_note)
+        self.assertIn("gear dropped in Hyjal Summit or Barrow Deeps", recipe_note)
+        self.assertIn("Disenchanting crafted raid gear yields none", recipe_note)
         legs = ns.Reputation.Requirement(273940)
         self.assertEqual((legs.recipe, legs.profession, legs.standing, legs.kind), (274008, "Tailoring", 4, "r"))
         self.assertTrue(ns.Reputation.Reachable(legs))
@@ -2805,6 +2831,18 @@ class WindowTest(unittest.TestCase):
             names = [q.quest for q in ns.Reputation.Ways(609).quests.values()]
             self.assertEqual("The Gods of the Summit" in names, phase == 1)
             self.assertEqual(ns.Reputation.Ways(2819).once, 1500 if phase else 0)
+
+    def test_french_hyjal_recipe_note_explains_the_disenchant_source(self):
+        game = self.open(locale="frFR", cls="WARLOCK", spec=("WARLOCK", 3))
+        ns = game.ns
+        game.stub.run(ns.Browser.window.tabs.buttons[5], "OnClick")
+        view = ns.ReputationView.view
+        button = next(b for b in view.buttons.values() if b.group and b.group.factionID == 2765 and b.group.artisan)
+        game.stub.run(button, "OnClick")
+        note = next(line.text for line in view.detailData.values() if line.kind == "note" and "Friendly Advice" in line.text)
+        self.assertIn("8 essences malléables de la nature", note)
+        self.assertIn("butin au sommet d’Hyjal ou dans les profondeurs des Saisons", note)
+        self.assertIn("l’équipement de raid fabriqué ne donne aucune essence", note)
 
     def test_artisan_equipment_requires_using_the_seed_pod(self):
         # Two otherwise optimal Artisan pieces. The legs give the larger upgrade.
@@ -3131,9 +3169,9 @@ class WindowTest(unittest.TestCase):
 
     TIMBERMAW_PIECES = (15065, 19044, 19049)   # made from Timbermaw's patterns 20254, 19326 and 19327
 
-    def shown_pieces(self, token, spec, count) -> tuple[set, set]:
+    def shown_pieces(self, token, spec, count, phase=phases.CURRENT) -> tuple[set, set]:
         """(shown, best): the items a PvE list shows with that many alternatives, and its best picks."""
-        flt = for_list(default_filter(), "pve")
+        flt = for_list(default_filter(phase=phase), "pve")
         visible = ladders.visible_slots(self.kept[token][spec]["pve"], flt)
         visible["main"], visible["off"] = ladders.weapon_lists(visible["main"], visible["off"])
         shown, best = set(), set()
@@ -3146,7 +3184,7 @@ class WindowTest(unittest.TestCase):
     def timbermaw_formulas(self, token, spec) -> set:
         """The enchants a spec is shown whose formula Timbermaw sells: an enchanter's reason to earn its standing."""
         sold = {enchant for enchant, record in reputations.load()["enchants"].items() if record["faction"] == 576}
-        shown = luaout.best_enchants(luaout.enchant_ladders(self.db, token, spec, self.kept[token][spec]), phases.CURRENT)
+        shown = luaout.best_enchants(luaout.enchant_ladders(self.db, token, spec, self.kept[token][spec]), phases.PRE_RAID)
         return sold & {enchant for enchants in shown.values() for enchant in enchants}
 
     def timbermaw_spec(self) -> tuple:
@@ -3156,7 +3194,7 @@ class WindowTest(unittest.TestCase):
         for count in range(ladders.ALTERNATIVES, ladders.MAX_ALTERNATIVES + 1):
             for token in test_addon.CLASSES:
                 for spec in self.kept[token]:
-                    if (set(self.TIMBERMAW_PIECES) <= self.shown_pieces(token, spec, count)[0]
+                    if (set(self.TIMBERMAW_PIECES) <= self.shown_pieces(token, spec, count, phases.PRE_RAID)[0]
                             and not self.timbermaw_formulas(token, spec)):
                         return token, spec, count
         self.fail("no PvE list shows the pieces of Timbermaw's three patterns: these tests need another example")
@@ -3178,6 +3216,8 @@ class WindowTest(unittest.TestCase):
         alternatives); the player has these professions."""
         token, spec, count = picked or self.timbermaw_spec()
         game = self.open(saved=f"EasyBISDB = {{ altCount = {count} }}", spec=(token, spec), cls=token)
+        if picked is None:
+            game.ns.SetPhase(game.ns, phases.PRE_RAID)
         lua, stub = game.lua, game.stub
         stub.learn(lua.table_from({index: lua.table_from({1: name, 2: rank, 3: line})
                                    for index, (name, rank, line) in enumerate(professions, 1)}))
@@ -4184,6 +4224,7 @@ class WindowTest(unittest.TestCase):
 
     def test_dungeon_pieces_open_their_slot_or_link(self):
         game, view = self.open_dungeons()
+        game.ns.SetPhase(game.ns, phases.PRE_RAID)
         state = game.ns.Browser.state
         turban = self.item_id("Spellweaver's Turban")
         game.stub.itemNames[turban] = "Spellweaver's Turban"
@@ -4412,6 +4453,7 @@ class WindowTest(unittest.TestCase):
 
     def test_dungeons_grid(self):
         game, view = self.open_dungeons()
+        game.ns.SetPhase(game.ns, phases.PRE_RAID)
         model = view.model
         game.stub.run(view.mode.buttons[2], "OnClick")
         self.assertTrue(game.ns.db.dungeonGrid)

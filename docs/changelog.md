@@ -1,3 +1,12 @@
+# Easy BIS 1.13.6
+
+- **Warrior weapons.** Phase 1 Arms recommends Destiny over Sorlandris. Fury recommends Persuader ahead of Beastbreaker and Deepscar Knucklebreaker on both factions. These comparisons use the damage and speed of each weapon with the specialization’s rotation.
+- **Phase 1 PvE rankings.** Updated 33 Alliance and Horde gear sets across 17 other specializations. Enhancement Shamans now favor Abysswalker Greathammer. Fire and Frost Mages favor Elemental Mage Staff with Spellblasting. These changes apply to the tested outfits and carry the **Est. BiS** label.
+- **Hunter bows.** Beast Mastery keeps Eaglehorn Long Bow. Marksmanship favors Crystalstring Hornbow with Phantom Commander Cloak. Ranged Survival favors Featherstorm Longbow. New gear notes explain how the bow affects the choice of Tier 1 chest.
+- **Tied BiS.** On the updated outfits, Shadow Priests lose the previous necklace ties. Destruction Warlocks keep their ring ties on both factions. Fury Warriors keep the Warbelt of the Wildlord tie on Alliance only.
+- **Raids and professions.** The Phase 1 catalogue now covers 326 items, including 259 pieces of equipment. Reputations shows profession recipe choices and updated requirements for the Guardians of Hyjal and The Watchers.
+- **Available now.** You can switch between pre-raid and Phase 1 while keeping the current availability and PvP rank limits enabled.
+
 # Easy BIS 1.13.5
 
 - **PvE healer rankings.** Discipline and Holy Priests, Holy Paladins, Restoration Druids and Restoration Shamans once again use their specialization’s stat weights, including healing power, to rank raid gear.

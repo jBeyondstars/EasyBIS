@@ -27,6 +27,7 @@ from __future__ import annotations
 import re
 
 import enchantments
+import raid_reputations
 import raid_tier_quests
 
 PRE_RAID = 0
@@ -52,6 +53,7 @@ def _by_id(raids: dict) -> dict:
 
 # Quests that need a raid kill or a raid drop.
 RAID_QUESTS = _by_id({
+    "hyjal": raid_reputations.PROFESSION_QUESTS,  # Friendly requires more than the outdoor quests provide
     "barrow": (97235,),  # A Ring of Gems, offered at Friendly with The Watchers
     # Onyxia's head (For All To See, Celebrating Good Times); Quel'Serrar is forged in her breath
     "onyxia": (7491, 7496, 7509),
@@ -138,6 +140,7 @@ RAID_REAGENTS = {
 # Enchants that need a raid, by ForeverDB's id (s<spell>, i<item>): what is applied is a raid reward, or the
 # formula drops from raid bosses. Classic's history again, and only what is certain.
 RAID_ENCHANTS = _by_id({
+    "hyjal": raid_reputations.HYJAL_ENCHANTS,  # the live formulas are rewards from Dust to Dust
     # Enchant Weapon - Spell Power, Healing Power: formulas from Molten Core's bosses
     "mc": ("s22749", "s22750", "i18283"),  # Biznicks requires the schematic and Lava Cores
     # the class enchants made from Zul'Gurub's idols, the Zandalar signets (exalted with the Zandalar Tribe)
@@ -185,6 +188,8 @@ def source_raid(source: list[str], name: str = "") -> str | None:
     if kind in ("m", "R"):
         return RAID_CREATURES.get(number)
     if kind == "r":
+        if number == 2765 and len(source) > 2 and source[2].isdigit() and int(source[2]) >= 4:
+            return "hyjal"  # the 650 outdoor reputation does not reach Friendly
         return RAID_FACTIONS.get(number)
     if kind == "o":
         return RAID_CHESTS.get(source[1])

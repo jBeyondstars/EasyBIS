@@ -9,6 +9,7 @@ sys.path.insert(0, str(BUILD))
 
 import fdb
 import ladders
+import raid_sim_profiles
 import specs
 import verified_gear
 
@@ -44,6 +45,13 @@ class VerifiedGearTest(unittest.TestCase):
                         self.assertAlmostEqual(delta, power * weights[specs.ATTACK_POWER])
                 else:
                     self.assertNotIn(specs.FERAL_ATTACK_POWER, weights)
+
+    def test_draconic_infused_emblem_can_only_fill_one_trinket_slot(self):
+        gear = [{} for _ in range(17)]
+        gear[12] = {"id": 22268}
+        self.assertIsNone(raid_sim_profiles.gear_problem(gear, self.db, "a"))
+        gear[13] = {"id": 22268}
+        self.assertEqual(raid_sim_profiles.gear_problem(gear, self.db, "a"), "duplicate unique item: 22268")
 
     def test_preserve_newer_independent_observations_and_apply_only_once(self):
         db = copy.copy(self.db)

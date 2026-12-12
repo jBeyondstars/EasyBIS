@@ -839,7 +839,10 @@ local function OutfitRows(slot, pos, trial, pool, base, context, filter)
         if expected ~= "0" then
             local chosen
             for _, p in ipairs(n == 0 and firstRows or others) do
-                if OutfitId(p) == expected and not Ladders.Unscored(p.entry)
+                -- A pending raid estimate can lead only on its exact replayed outfit.
+                local replayed = trial.provisional[pos + n] and Ladders.HasFlag(p.entry, "z")
+                    and Ladders.HasFlag(p.entry, "b") and not p.entry.flags:find("[exgc]")
+                if OutfitId(p) == expected and (replayed or not Ladders.Unscored(p.entry))
                     and not Ladders.HasFlag(p.entry, "j") and not selected[expected] then
                     chosen = CopyPick(p)
                     break
@@ -853,7 +856,7 @@ local function OutfitRows(slot, pos, trial, pool, base, context, filter)
                 MarkMeasured(chosen)
             elseif trial.provisional[pos + n] then
                 chosen.raidMeasured, chosen.raidEstimate = nil, true
-                chosen.entry = setmetatable({flags = chosen.entry.flags:gsub("[zy]", "") .. "z"}, {__index = chosen.entry})
+                chosen.entry = setmetatable({flags = chosen.entry.flags:gsub("[bzy]", "") .. "z"}, {__index = chosen.entry})
             end
             rows[#rows + 1], selected[expected] = chosen, true
         end

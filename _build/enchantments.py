@@ -1,10 +1,12 @@
 """Corrections to ForeverDB's enchant recommendations, effects and sources."""
 
+import raid_reputations
+
 COMMERCE_FACTIONS = {"a": (2586, "Azeroth Commerce Authority"), "h": (2587, "Durotar Supply and Logistics")}
 COMMERCE_VENDORS = {"a": (256732, "Alynsia", 1433, 11.2, 71.5), "h": (248199, "Beneris", 1413, 49.7, 29.8)}
 COMMERCE_SOURCE = "Alynsia (Redridge Mountains, Alliance) or Beneris (The Barrens, Horde)"
 
-UNAVAILABLE = frozenset({"i273596"})  # PTR-only application item
+UNAVAILABLE = frozenset({"i273596", *(f"i{scroll}" for _, scroll in raid_reputations.HYJAL_ENCHANTS.values())})
 
 MYSTIC_KITS = {"i252436", "i252452", "i252462", "i252487"}
 # Major Intellect, Greater Stats and Stats, with their levels from ForeverDB's chest profiles.
@@ -57,6 +59,11 @@ def info(db, enchant):
     if enchant in _OPTIONS:
         return _OPTIONS[enchant]
     name, effect, where, origin = (db.enchant_info[enchant] + [""] * 4)[:4]
+    if enchant in raid_reputations.HYJAL_ENCHANTS:
+        formula, _ = raid_reputations.HYJAL_ENCHANTS[enchant]
+        quest, profession, choices = raid_reputations.PROFESSION_QUESTS[96422]
+        return (name, effect, f"{profession} 300: recipe {choices[formula]}, from the quest {quest} "
+                "(Aisarra Nightmeadow); Friendly with the Guardians of Hyjal, choose one of four formulas", "f")
     return name, effect, *_SOURCE.get(enchant, (where, origin))
 
 

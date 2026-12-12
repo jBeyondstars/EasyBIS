@@ -7,13 +7,13 @@
 --   vendors   npc|name|uiMap|x|y
 --   items     id|side|faction|standing|kind|vendor npc|price in copper|quest or recipe|profession|skill|the recipe's item
 --   enchants  id|faction|standing|kind|1 when a scroll does the same|quest or recipe|vendor npc|the recipe's item|profession|skill|side when the recipe is faction-specific
---   a recipe's vendor npc sells the recipe, not the piece it makes
---   kind: w the wearer's reputation, q a quest asks for it, r the crafter's: the recipe is sold against it
+--   a recipe's NPC offers the recipe for sale or as a quest reward; see its item source
+--   kind: w the wearer's reputation, q a quest asks for it, r the crafter's reputation for the recipe
 --   standing: 3 Neutral, 4 Friendly, 5 Honored, 6 Revered, 7 Exalted
 local _, ns = ...
 ns.data = ns.data or {}
 ns.data.reputation = {
-raidRewards = {274025, 274379, 277153, 277519, 280579},
+raidRewards = {274025, 274379, 274389, 274390, 274391, 274392, 274395, 274400, 277153, 277519, 280579},
 factions = [==[
 21|Booty Bay||103|0|8180|7555|||
 59|Thorium Brotherhood||25|9|2050|2050|||
@@ -1572,6 +1572,12 @@ items = [==[
 273948||2765|4|r|264797||Plans: Legguards of Glory|Blacksmithing|300|274016
 274025||2765|7|w|255151|||||
 274379||2765|6|w|255151|||||
+274389||2765|4|r|264797||Schematic: Swiftfeather Arrow|Engineering|300|274389
+274390||2765|4|r|264797||Schematic: Swiftstrike Shot|Engineering|300|274390
+274391||2765|4|r|264797||Formula: Enchant Off Hand - Superior Intellect|Enchanting|300|274391
+274392||2765|4|r|264797||Formula: Enchant Off Hand - Excellent Spirit|Enchanting|300|274392
+274395||2765|4|r|264797||Formula: Enchant Shield - Excellent Stamina|Enchanting|300|274395
+274400||2765|4|r|264797||Formula: Enchant Shield - Critical Strike|Enchanting|300|274400
 274417||2747|6|w|256629|||||
 274420||2747|6|w|256629|||||
 274751||369|4|w|265576|29423||||
@@ -1623,6 +1629,10 @@ i19789|270|4|q||Prophetic Aura||||
 i20076|270|7|q||Signets of the Zandalar||||
 i20077|270|7|q||Signets of the Zandalar||||
 i20078|270|7|q||Signets of the Zandalar||||
+s1219577|2765|4|r||Formula: Enchant Off Hand - Superior Intellect|264797|274391|Enchanting|300
+s1219578|2765|4|r||Formula: Enchant Off Hand - Excellent Spirit|264797|274392|Enchanting|300
+s1219581|2765|4|r||Formula: Enchant Shield - Excellent Stamina|264797|274395|Enchanting|300
+s1220623|2765|4|r||Formula: Enchant Shield - Critical Strike|264797|274400|Enchanting|300
 s23799|59|4|r|1|Formula: Enchant Weapon - Strength|12944|19444|Enchanting|290
 s23800|576|5|r|1|Formula: Enchant Weapon - Agility|11557|19445|Enchanting|290
 s23802|529|6|r|1|Formula: Enchant Bracer - Healing|10856|19447|Enchanting|300

@@ -8385,6 +8385,7 @@ ns.data.names = [==[
 278219|60|Featherstorm Longbow
 278220|60|Stormwraith's Talon
 278221|60|Eventide Blade
+278222|60|Beastbreaker
 278224|60|Yjn'raathma, Sword of the Still Wind
 278226|60|Wand of Forgotten Wails
 278227|60|Dreadmire Hatchet
@@ -8426,6 +8427,7 @@ ns.data.names = [==[
 278295|60|Girdle of Soothing Winds
 278296|60|Aerieguard Breastplate
 278297|60|Thundercrest Pauldrons
+278298|60|Skywarden Pendant
 278299|60|Robe of Veiled Stars
 278300|60|Astral Bindings
 278301|60|Phasewalkers
@@ -8448,11 +8450,14 @@ ns.data.names = [==[
 278318|60|Headdress of Enduring Faith
 278319|60|Leggings of the White Summit
 278320|60|Waistband of Ala'ro
+278322|60|Bearclaw Bracers
 278389|60|Wildweave Pants
 278390|60|Godhunter Grips
 278394|60|Drake Root Pauldrons
 278395|60|Band of the Bound Wyrm
 278405|60|Despair's End
+278407|60|Gloves of Flourishing Grace
+278409|60|Ashleaf Treads
 278410|60|Spaulders of the King's Hunt
 278412|60|Cloak of the Unerring
 278413|60|Mirewoven Mitts
@@ -8467,6 +8472,7 @@ ns.data.names = [==[
 278424|60|Girdle of the Drowned
 278425|60|Patient Terror Pauldrons
 278426|60|Gloomrunner's Ring
+278427|60|Worldspine Maul
 278428|60|Cincture of Possession
 278429|60|Dreambound Husk
 278430|60|Rothide Handguards
@@ -8483,12 +8489,14 @@ ns.data.names = [==[
 278442|60|Sunken Spaulders
 278443|60|Leggings of Ancient Council
 278445|60|Vambraces of Bound Spirit
+278447|60|Sacred Glade Talwar
 278449|60|Tunic of the Restless
 278450|60|Phantomspeaker Mask
 278451|60|Crown of Vigilance
 278453|60|Whisperchain Amulet
 278455|60|Footwraps of Serenity
 278456|60|Rootbinder's Boots
+278457|60|Starsong Circlet
 278461|60|Secare'alas, Edge of Shattering Skies
 278463|60|Shriekstep Slippers
 278464|60|Gloves of Bitter Service
@@ -8499,10 +8507,14 @@ ns.data.names = [==[
 278475|60|Gorget of Remorse
 278477|60|Sorlandris, Branch of a Thousand Shapes
 278480|60|Foreststalker Treads
+278481|60|Final Bloom Spaulders
 278496|60|Starbreaker Gauntlets
+278497|60|Cord of Ancient Burden
 278500|60|Convergence Plate
+278501|60|Blackthorne Boots
 278503|60|Boots of Hidden Tracks
 278504|60|Gharalis' Nightmare
+278505|60|Shackles of Lost Sisters
 278508|60|Last Seer's Handwraps
 278509|60|Vest of the Lightless Sky
 278510|60|Thunderwake Handguards
@@ -8513,6 +8525,7 @@ ns.data.names = [==[
 278520|60|Moonscribe Trousers
 278524|60|Moon Guard Warhelm
 278526|60|Pauldrons of Zin-Azshari
+278537|60|Great-Horn Gauntlets
 278538|60|Oath of Elune
 278539|60|Astral Veil
 278541|60|Vest of Unshackled Beasts
@@ -8543,6 +8556,7 @@ ns.data.names = [==[
 278663|60|Cabochon-Stitched Leggings
 278664|60|Gallowsbough
 278666|60|Crystalstring Hornbow
+278667|60|Sorrow's Reflection
 278668|60|The Tangleclaw
 278669|60|Blackmaw Chopper
 278914|60|Crystalheart Skullcap
@@ -8570,6 +8584,7 @@ ns.data.names = [==[
 278961|60|Earthshaker Sabatons
 278962|60|Omenfur Pelt
 278963|60|Totem of Elders
+278991|60|Ancient Verdict
 278992|60|Barrow Bastion
 279047|60|Black Court Bindings
 279246|60|Torch of Light
@@ -8605,14 +8620,18 @@ ns.data.names = [==[
 279473|1|Makeshift Belt
 279474|1|Dustwallow Dirk
 279480|1|Bigger Rock on Bigger Stick
+279482|60|Mantle of Malignant Ascension
 279484|60|Shawl of the Seventh Vision
 279485|60|Gloves of Unbound Thought
 279486|60|Dynastic Breastplate
+279487|60|Shoulders of the First Priestess
+279488|60|Nightsaber Leggings
 279489|60|Starcaller Cord
 279491|60|Stagspeaker Sash
 279492|60|Boots of Gentle Rain
 279493|60|Chillhowl's Dominion
 279494|60|Vambraces of Echoing Stone
+279495|60|Leggings of Overwhelming Power
 279496|60|Broodweaver's Sabatons
 279497|60|Warbelt of the Wildlord
 279511|60|Rootsilk Cuffs
@@ -8754,6 +8773,7 @@ ns.data.names = [==[
 280095||Cryptwalker Bracers
 280096||Tomb Robber's Gloves
 280206|60|Abysswalker Greathammer
+280207|60|Amalgamation Splitter
 280213|60|Darkened Apotheosis Signet
 280304|1|Invisible Dagger
 280450|60|Manaflare Robes
@@ -9309,6 +9329,7 @@ ns.data.names = [==[
 287075|1|Belgrom's Revenge
 287076|1|Noggle's Razorblade
 290333||Berdun's Trusty Rifle
+291869|60|Wild God's Blessing
 ]==]
 
 -- Random suffixes by the bonus id of the item's link: English name

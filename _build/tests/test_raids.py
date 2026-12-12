@@ -138,14 +138,17 @@ class RaidsTest(unittest.TestCase):
         self.assertIn("Select a list", view.notice.text)
 
     def test_bilingual_encounter_cards_grid_and_item_actions(self):
+        def provisional_route(ns):
+            ns.data["items"] += "\n990902|Test helm|r||d^2981^Tracker Stillwind^^1^c"
+
         saved = """EasyBISCharDB={dungeonLists={["WARRIOR:1"]={gear1=true}}}
             EasyBISDB={gearLists={{class="WARRIOR",spec=1,name="Farm",slots={
-                waist={{id=272403}},shoulder={{id=278410}},finger={{id=279512}}}}}}"""
+                head={{id=990902}},waist={{id=272403}},shoulder={{id=278410}},finger={{id=279512}}}}}}"""
         for locale, raid_name, tracker, ancient, trash in (
                 ("enUS", "Hyjal Summit", "Tracker Stillwind", "Ancient of Decay", "Trash mobs"),
                 ("frFR", "Sommet d’Hyjal", "Pisteur Mortebrise", "Ancien de la putréfaction", "Ennemis ordinaires")):
             with self.subTest(locale=locale):
-                game = Game(cls="WARRIOR", saved=saved, locale=locale)
+                game = Game(cls="WARRIOR", saved=saved, locale=locale, prepare=provisional_route)
                 ns, stub = game.ns, game.stub
                 ns.Browser.Open()
                 button = ns.Browser.window.pages.buttons[3]
@@ -161,9 +164,15 @@ class RaidsTest(unittest.TestCase):
                 self.assertCountEqual(headings, [tracker, ancient])
                 self.assertIn(trash, [plain(f.text) for f in lanes[3052].encounterLabels.values() if f.shown])
                 chips = {c.entry.piece.id: c for c in hyjal.chips.values() if c.shown}
-                self.assertIn("?", chips[278410].sub.text)
+                self.assertEqual(ns.Raids.Drops(278410)[1].origin, "w")
+                self.assertNotIn("?", chips[278410].sub.text)
+                self.assertIn("?", chips[990902].sub.text)
                 self.assertNotIn("?", chips[272403].sub.text)
                 stub.run(chips[278410], "OnEnter")
+                tip = [plain(line[1]) for line in game.lua.globals().GameTooltip.lines.values()]
+                self.assertTrue(any(tracker in line for line in tip), tip)
+                self.assertFalse(any("?" in line for line in tip if tracker in line), tip)
+                stub.run(chips[990902], "OnEnter")
                 tip = [plain(line[1]) for line in game.lua.globals().GameTooltip.lines.values()]
                 self.assertTrue(any(tracker in line and "?" in line for line in tip), tip)
                 stub.itemNames[278410] = "Spaulders of the King's Hunt"
@@ -176,7 +185,10 @@ class RaidsTest(unittest.TestCase):
                 self.assertTrue(view.gridPane.shown)
                 rows = {r.piece.id: r for r in view.rows.values() if r.shown}
                 self.assertIn(tracker, plain(rows[278410].cells[1].text.text))
-                self.assertIn("?", rows[278410].cells[1].text.text)
+                self.assertNotIn("?", rows[278410].cells[1].text.text)
+                cell = plain(rows[990902].cells[1].text.text)
+                self.assertIn(tracker, cell)
+                self.assertIn("?", cell)
                 self.assertIn(ancient, plain(rows[272403].cells[1].text.text))
                 self.assertNotIn("?", rows[272403].cells[1].text.text)
                 ns.Browser.ShowDungeons()

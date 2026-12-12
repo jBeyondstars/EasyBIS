@@ -13,7 +13,9 @@ import fdb
 import hunter_bm
 import ladders
 import luaout
+import raid_dps_outfits
 import raid_estimates
+import raid_measured
 import simulated
 import test_addon
 
@@ -24,6 +26,31 @@ class RaidEstimateRankingTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.db = fdb.load(BUILD / "cache/ForeverDB")
+
+    def test_weapon_base_damage_is_not_multiplied_by_the_stat_budget(self):
+        controls = [(10, 410), (20, 420), (30, 430), (40, 440), (50, 900)]
+        self.assertEqual(raid_estimates._weapon_score(60, controls), 460)
+        self.assertEqual(raid_estimates._weapon_score(60, [(20, 420)] * 3), 420)
+
+    def test_bonus_armor_counts_once_even_on_jewelry(self):
+        for item, total in ((278207, 938), (279511, 154), (18813, 50)):
+            self.assertEqual(ladders.score(self.db, item, {"armor": 1}, "WARRIOR"), total)
+            self.assertEqual(ladders.score(self.db, item, {"armor": 1, 50: 1}, "WARRIOR"), total)
+
+    def test_raid_projections_respect_weapon_controls_and_stronger_spell_power_ring(self):
+        for token, spec, slot, winner, loser in (
+                ("ROGUE", 1, "main", 12590, 278461),
+                ("MAGE", 1, "main", 22383, 278221),
+                ("MAGE", 2, "finger", 278395, 22339),
+                ("MAGE", 3, "finger", 278395, 22339)):
+            full = ladders.full_ladder(self.db, token, spec, "pve", slot)
+            for side in "ah":
+                with self.subTest(token=token, spec=spec, side=side):
+                    rows = ladders.visible(full, (side, False, False, 1, False))
+                    ids = [row.shown(side) for row in rows]
+                    self.assertLess(ids.index(winner), ids.index(loser))
+                    raid = winner if slot == "finger" else loser
+                    self.assertTrue(rows[ids.index(raid)].raid_estimate)
 
     def test_only_comparable_measured_weapons_calibrate_a_raid_drop(self):
         weapon = ladders.Entry(item_id=1, score=50, side="", twin=None, seen=True, new=False, unsourced=False,
@@ -98,6 +125,49 @@ class RaidEstimateRankingTest(unittest.TestCase):
 
 @unittest.skipIf(test_addon.lupa is None, "lupa is not installed")
 class RaidEstimateAddonTest(unittest.TestCase):
+    def test_warrior_main_hand_uses_the_boss_trials_even_with_pvp_rewards(self):
+        for saved in ("", test_addon.WITH_PVP, test_addon.UNKNOWN_TOO,
+                      "EasyBISDB={unsourced=true}", "EasyBISDB={seenOnly=true}"):
+            game = test_addon.Game(cls="WARRIOR", saved=saved)
+            ns = game.ns
+            ns.SetPhase(ns, 1)
+            ns.SetOption(ns, "altCount", 6)
+            for side in "ah":
+                ns.SetSide(ns, side)
+                for spec, winner, overvalued in ((1, 647, 278477), (2, 22384, 278222)):
+                    with self.subTest(spec=spec, side=side, saved=saved):
+                        slots = ns.Ladders.For("WARRIOR", spec, "pve")
+                        main = slots.main.best[1]
+                        self.assertNotEqual(main.id, overvalued)
+                        shown = [p.id for p in ns.Ladders.DisplayPicks(slots.main, True).values()]
+                        for high, low in raid_measured.warrior_weapons()[1][f"WARRIOR-{spec}-{side}"]:
+                            if high in shown and low in shown:
+                                self.assertLess(shown.index(high), shown.index(low), (high, low))
+                        if saved in ("", test_addon.WITH_PVP):
+                            self.assertEqual(main.id, winner)
+                            self.assertTrue(main.raidMeasured)
+                            self.assertFalse(main.raidEstimate)
+                            if spec == 2:
+                                self.assertEqual(slots.off.best[1].id, 278220)
+
+    def test_projections_keep_the_exact_outfits_used_in_phase_one_trials(self):
+        game = test_addon.Game()
+        ns = game.ns
+        ns.SetPhase(ns, 1)
+        for (token, spec), trials in raid_dps_outfits.catalog().items():
+            for side in {t.side for t in trials}:
+                with self.subTest(token=token, spec=spec, side=side):
+                    ns.SetSide(ns, side)
+                    slots = ns.Ladders.For(token, spec, "pve")
+                    worn = []
+                    for slot, positions in raid_dps_outfits.POSITIONS.items():
+                        for i in range(len(positions)):
+                            pick = slots[slot].best[i + 1]
+                            worn.append((pick.id, pick.suffix or 0) if pick else (0, 0))
+                    winners = {t.winner for t in trials if t.side == side}
+                    intermediate = {t.reference for t in trials if t.side == side and t.reference != t.winner}
+                    self.assertIn(tuple(worn), winners - intermediate)
+
     def test_every_selectable_specialization_has_phase_one_raid_targets(self):
         for faction in ("Alliance", "Horde"):
             game = test_addon.Game(faction=faction)

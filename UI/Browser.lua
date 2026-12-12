@@ -296,7 +296,9 @@ end
 local function PhaseChoices()
     local choices = {}
     for _, phase in ipairs(ns.data and ns.data.meta and ns.data.meta.phases or {}) do
-        choices[#choices + 1] = { text = phase == 9 and L.PHASE_ALL_LONG or ns.PhaseName(phase), value = phase }
+        if ns.PhaseAvailable(phase) then
+            choices[#choices + 1] = { text = phase == 9 and L.PHASE_ALL_LONG or ns.PhaseName(phase), value = phase }
+        end
     end
     return choices
 end
@@ -1830,7 +1832,6 @@ Refresh = function()
 
     window.spec:Refresh()
     window.phase:Set(ns.PhaseName(ns.Phase()), false)
-    window.phase.button:SetEnabled(not ns:GetOption("availableNow"))
     window.slot.label:SetText(consumables and L.FILTER_CATEGORY or L.FILTER_SLOT)
     if consumables then
         window.slot:Set(state.category and ns.Consumables.KeyName(state.category) or L.ALL_CATEGORIES, state.category ~= nil)

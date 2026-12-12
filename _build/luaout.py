@@ -779,12 +779,13 @@ def reputation_file(db, all_ladders, reading: dict, extra_ids=()) -> str:
         "the recipe's item",
         "  enchants  id|faction|standing|kind|1 when a scroll does the same|quest or recipe|vendor npc|"
         "the recipe's item|profession|skill|side when the recipe is faction-specific",
-        "  a recipe's vendor npc sells the recipe, not the piece it makes",
-        "  kind: w the wearer's reputation, q a quest asks for it, r the crafter's: the recipe is sold against it",
+        "  a recipe's NPC offers the recipe for sale or as a quest reward; see its item source",
+        "  kind: w the wearer's reputation, q a quest asks for it, r the crafter's reputation for the recipe",
         "  standing: 3 Neutral, 4 Friendly, 5 Honored, 6 Revered, 7 Exalted",
     ))
     lines.append("ns.data.reputation = {")
-    lines.append("raidRewards = {" + ", ".join(map(str, sorted(raid_reputations.REWARDS))) + "},")
+    raid_rewards = raid_reputations.REWARDS.keys() | raid_reputations.QUEST_RECIPES
+    lines.append("raidRewards = {" + ", ".join(map(str, sorted(raid_rewards))) + "},")
     for name, rows in (("factions", factions), ("methods", methods), ("vendors", sellers), ("items", items),
                        ("enchants", formulas)):
         lines.append(f"{name} = {_block(rows)},")

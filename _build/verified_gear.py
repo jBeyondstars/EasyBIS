@@ -29,7 +29,8 @@ def apply(db):
             dps = round((low + high) / (2 * speed), 2)
             if gear["dps"] in (old_dps, dps):
                 gear.update(dps=dps, weapon_hit=(low, high, speed))
-    for item_id in evidence["random_suffix"]:
-        item = db.items.get(item_id)
-        if item and "r" not in item["flags"]:
-            item["flags"] += "r"
+    for flag, numbers in (("r", evidence["random_suffix"]), ("U", evidence["unique_equipped"])):
+        for number in numbers:
+            item = db.items.get(int(number))
+            if item and flag not in item["flags"]:
+                item["flags"] += flag
