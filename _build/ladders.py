@@ -108,8 +108,11 @@ RANGED_INV = (15, 25, 26)
 MELEE = "Melee DPS"
 DAGGER = "2.15"   # item class.subclass
 # The specs whose PvP list holds daggers only, by slot: Mutilate asks for one in each hand (WoWSims Forever,
-# sim/rogue/talents_assassination.go). Backstab and Ambush ask for one in the main hand, and Subtlety has Hemorrhage.
-DAGGERS_ONLY = {("ROGUE", "assassination"): ("main", "off")}
+# sim/rogue/talents_assassination.go). Backstab and Ambush ask for one in the main hand (backstab.go, ambush.go),
+# and Subtlety's own talents feed them: Improved Ambush, Opportunity, Ghostly Strike's Ambush out of Stealth.
+# Hemorrhage takes any weapon, but the stat weights that rank a PvP list cannot see what a mace gives up, so
+# Subtlety's main hand holds daggers too. No Subtlety ability asks for one in the off hand: it stays open.
+DAGGERS_ONLY = {("ROGUE", "assassination"): ("main", "off"), ("ROGUE", "subtlety"): ("main",)}
 
 # Same vendor and reputation within each faction. The Arathi belts here are the
 # level-48 versions, which do not belong to the separate leather and mail sets.
@@ -580,7 +583,7 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
     placed = getattr(db, "placed", None) or {}   # the items put by hand after another one (corrections/effects.json)
     class_only = getattr(db, "class_only", None) or {}   # the classes of an item the game restricts (corrections/classes.json)
     # In a PvP list, which no simulator ranks: a Survival Hunter fights in melee, so its weapon's damage counts, and
-    # an Assassination Rogue's Mutilate asks for a dagger in each hand.
+    # a Rogue's dagger abilities ask for a dagger (DAGGERS_ONLY).
     melee = ours and mode == "pvp" and hunter and spec_def["role"] == MELEE
     daggers = ours and mode == "pvp" and slot in DAGGERS_ONLY.get((cls, spec_def.get("slug")), ())
     # What the weights cannot value (specs.unvalued) is listed whatever they give it: it stands level with the best.

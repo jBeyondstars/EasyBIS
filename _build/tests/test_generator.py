@@ -1645,14 +1645,21 @@ class SpecsTest(unittest.TestCase):
         self.assertEqual({stat: weights["raid"][stat] for stat in specs.SURVIVAL_TURRET}, specs.SURVIVAL_TURRET)
 
     def test_an_assassination_rogue_s_pvp_weapons_are_daggers(self):
-        """Mutilate asks for a dagger in each hand: the Assassination PvP list holds no sword, mace or fist weapon.
-        Subtlety has Hemorrhage, which any weapon deals: its list keeps them."""
+        """Mutilate asks for a dagger in each hand: the Assassination PvP list holds no sword, mace or fist weapon."""
         for slot in ("main", "off"):
             kinds = {self.db.gear[entry.item_id]["kind"] for entry in self.ladder("ROGUE", 1, "pvp", slot)}
             self.assertEqual(kinds, {ladders.DAGGER}, slot)
         self.assertEqual(self.db.classes["ROGUE"]["specs"][1]["slug"], "assassination")
-        others = {self.db.gear[entry.item_id]["kind"] for entry in self.ladder("ROGUE", 3, "pvp")}
-        self.assertGreater(len(others), 1)
+
+    def test_a_subtlety_rogue_s_pvp_main_hand_is_a_dagger(self):
+        """Ambush and Backstab ask for a dagger in the main hand, which the PvP stat weights cannot see: the Subtlety
+        PvP main hand holds daggers only. Its off hand stays open, and so does its simulated PvE list (Hemorrhage)."""
+        self.assertEqual(self.db.classes["ROGUE"]["specs"][3]["slug"], "subtlety")
+        kinds = lambda mode, slot: {self.db.gear[e.item_id]["kind"] for e in self.ladder("ROGUE", 3, mode, slot)}
+        self.assertEqual(kinds("pvp", "main"), {ladders.DAGGER})
+        self.assertGreater(len(kinds("pvp", "off")), 1)
+        self.assertGreater(len(kinds("pve", "main")), 1)
+        self.assertGreater(len({self.db.gear[e.item_id]["kind"] for e in self.ladder("ROGUE", 2, "pvp")}), 1)   # Combat
 
     def test_hand_of_justice_is_in_the_melee_pvp_lists(self):
         """Its 12 attack power left it out of every list ranked on the weights. Its extra attacks are what it is worn

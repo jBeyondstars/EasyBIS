@@ -1,3 +1,7 @@
+# Easy BIS 1.13.7
+
+- **Subtlety Rogue PvP.** The PvP main hand now lists daggers only. Ambush and Backstab require a dagger in the main hand, and Hemorrhage and Ghostly Strike hit harder with one. The off hand still lists every weapon type. The PvE list is unchanged: it is simulated on the Hemorrhage build, where any one-handed weapon can rank first.
+
 # Easy BIS 1.13.6
 
 - **Warrior weapons.** Phase 1 Arms recommends Destiny over Sorlandris. Fury recommends Persuader ahead of Beastbreaker and Deepscar Knucklebreaker on both factions. These comparisons use the damage and speed of each weapon with the specialization’s rotation.
