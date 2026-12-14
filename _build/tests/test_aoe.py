@@ -429,6 +429,7 @@ class AoeTest(unittest.TestCase):
     def test_items_toggle_faction_filters_and_saved_choice(self):
         game = Game(locale="frFR", cls="MAGE", spec=("MAGE", 3))
         ns = game.ns
+        ns.SetPhase(ns, 0)
         ns.Browser.Open()
         window = ns.Browser.window
         def gains():
@@ -548,7 +549,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_ranked_armor_slots_and_unused_activation_in_the_browser(self):
         archive = combined_rankings()
-        game = Game(cls="MAGE", spec=("MAGE", 3), saved="EasyBISCharDB = { aoe = true }")
+        game = Game(cls="MAGE", spec=("MAGE", 3), saved="EasyBISCharDB = { aoe = true, phase = 0 }")
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         self.assertIn("full mana", game.ns.Browser.ScoreInfo("MAGE", 3, "aoe")[4])
@@ -588,6 +589,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_published_feral_cat_helm_keeps_activation_and_cooldown_measurements(self):
         game = Game(cls="DRUID")
+        game.ns.SetPhase(game.ns, 0)
         game.slash("faction alliance")
         head = game.ns.Rows.AoeList("DRUID", 4).head
         row = next(head[i] for i in range(1, len(head) + 1) if head[i][1] == 8348)
@@ -665,7 +667,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_weapon_and_jewelry_tooltips_show_the_measured_configuration(self):
         archive = aoe.read(BUILD / "corrections" / "aoe.json")
-        game = Game(cls="HUNTER", spec=("HUNTER", 4), saved="EasyBISCharDB = { aoe = true }")
+        game = Game(cls="HUNTER", spec=("HUNTER", 4), saved="EasyBISCharDB = { aoe = true, phase = 0 }")
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         for side, faction in (("a", "alliance"), ("h", "horde")):
@@ -706,6 +708,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_melee_hybrids_display_melee_items_in_both_factions(self):
         game = Game()
+        game.ns.SetPhase(game.ns, 0)
         db = fdb.load(BUILD / "cache" / "ForeverDB")
         for faction in ("alliance", "horde"):
             game.slash("faction " + faction)
@@ -753,7 +756,7 @@ class AoeTest(unittest.TestCase):
     @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_new_specs_show_measured_slots_and_pet_contribution(self):
         archive = combined_rankings()
-        game = Game(cls="HUNTER", spec=("HUNTER", 1), saved="EasyBISCharDB = { aoe = true }")
+        game = Game(cls="HUNTER", spec=("HUNTER", 1), saved="EasyBISCharDB = { aoe = true, phase = 0 }")
         game.ns.Browser.Open()
         window = game.ns.Browser.window
         open_dropdown(game, window.slot.button)

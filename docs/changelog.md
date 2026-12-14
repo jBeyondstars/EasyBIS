@@ -1,3 +1,10 @@
+# Easy BIS 1.13.8
+
+- **Phase 1 AoE and dungeon gear.** Choose **Items → PvE → AoE / Dungeons → Phase 1** for updated recommendations across all 21 damage specializations on both factions. The lists compare pre-raid gear with raid drops, crafts, quest rewards and reputation items. Select **Pre-raid** to see the original rankings.
+- **Equipment combinations.** Phase 1 compares weapon pairs, ring pairs, trinket pairs and armor sets. The lists respect the Artisan’s Tier limit before and after you use the Rousing Seed Pod. Both recommended rings and trinkets remain visible with **Alternatives** off. A two-handed recommendation clears the off-hand goal.
+- **Tracking and tooltips.** Dungeons, Raids and item tooltips follow the selected AoE phase and its gear goals. The comparison tooltip flags four damage effects excluded from this release’s simulations, on Rotcleaver, Secare’alas, Soulrip Staff and Prism of Duality.
+- **Raid loot and reputations.** The Phase 1 raid catalogue now covers 329 items and 355 drop assignments. Added Onyxia loot sources, Watchers vendor prices and faction-specific information for the Guardians of Hyjal flask recipes.
+
 # Easy BIS 1.13.7
 
 - **Subtlety Rogue PvP.** The PvP main hand now lists daggers only. Ambush and Backstab require a dagger in the main hand, and Hemorrhage and Ghostly Strike hit harder with one. The off hand still lists every weapon type. The PvE list is unchanged: it is simulated on the Hemorrhage build, where any one-handed weapon can rank first.

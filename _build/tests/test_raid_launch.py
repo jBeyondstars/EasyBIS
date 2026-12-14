@@ -159,6 +159,10 @@ class RaidLaunchTest(unittest.TestCase):
             (278667, "3052", "Well of Sorrow"),
             (279495, "3052", "Well of Sorrow"),
             (278501, "2981", "Elder Minderel"),
+            (278314, "2981", "Elder Minderel"),
+            (278321, "2981", "Elder Minderel"),
+            (278454, "2981", "Council of Thorns"),
+            (278544, "2981", "Elder Minderel"),
         )
         for item, instance, boss in results:
             with self.subTest(item=item):
@@ -166,9 +170,11 @@ class RaidLaunchTest(unittest.TestCase):
                 self.assertEqual(phases.item_phase(self.db.items[item]), 1)
         self.assertEqual(self.db.gear[279495]["stats"][88], 54)
         self.assertEqual(self.db.gear[278667]["weapon_hit"], [96, 180, 1.8])
-        plans = self.db.items[279312]["sources"]
-        for instance in ("2981", "3052"):
-            self.assertIn(["d", instance, "Trash", "", "1", "w"], plans)
+        self.assertEqual(self.db.gear[278454]["stats"][45], 94)
+        self.assertEqual(self.db.gear[278454]["weapon_hit"], [37, 70, 1.7])
+        for item in (279312, 279313, 279319):
+            for instance in ("2981", "3052"):
+                self.assertIn(["d", instance, "Trash", "", "1", "w"], self.db.items[item]["sources"])
 
     def test_equipment_reaches_phase_one_rankings_without_entering_pre_raid(self):
         waists = ladders.full_ladder(self.db, "PALADIN", 4, "pvp", "waist")

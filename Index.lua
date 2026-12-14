@@ -51,8 +51,8 @@ local function ReadClass(class, filter)
     for spec, def in pairs(data.specs) do
         specNames[class][spec] = def.name
         for slot, samples in pairs(ns.Rows.AoeList(class, spec) or {}) do
-            for rank, sample in ns.Rows.AoePicks(samples, true) do
-                Add(aoeByItem, sample[1], { class = class, spec = spec, slot = slot, bis = rank == 1, position = rank })
+            for rank, sample, best in ns.Rows.AoePicks(samples, true) do
+                Add(aoeByItem, sample[1], { class = class, spec = spec, slot = slot, bis = best, position = rank })
             end
         end
         local modes = data.lists[spec]

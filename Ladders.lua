@@ -650,6 +650,7 @@ local function ArtisanLimit()
     local completed = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted or IsQuestFlaggedCompleted
     return completed and completed(96411) and 2 or 1
 end
+Ladders.ArtisanLimit = ArtisanLimit
 
 -- Apply the measured swaps together only if the complete outfit can be worn.
 local function ApplyRaidOutfit(result, visible, trials, count, standalone, artisanLimit)

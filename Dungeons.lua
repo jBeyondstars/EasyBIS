@@ -172,7 +172,12 @@ local function TrackedSlots(state, withAlts, otherWeapons)
             if list.key == "aoe" then aoe = ns.Rows.AoeList(state.class, state.spec)
             elseif not list.gear then ladder = ns.Ladders.For(state.class, state.spec, list.key) end
             if ladder or aoe or list.gear then count = count + 1 end
-            if count == 1 then slots.twoHand = ladder and ladder.twoHand else slots.twoHand = nil end
+            if count == 1 then
+                slots.twoHand = ladder and ladder.twoHand
+                if aoe and aoe.main and aoe.main.goals and aoe.main[1] then
+                    slots.twoHand = aoe.main[1].partner == 0
+                end
+            else slots.twoHand = nil end
             local copies = {}
             for _, slot in ipairs(ns.SLOTS) do
                 local merged, slotGoals = slots[slot], {}
@@ -212,7 +217,7 @@ local function TrackedSlots(state, withAlts, otherWeapons)
                 if list.gear then
                     for _, entry in ipairs(list.gear.slots[slot] or {}) do Add(entry.id, true) end
                 elseif aoe then
-                    for rank, sample in ns.Rows.AoePicks(aoe[slot] or {}, withAlts) do Add(sample[1], rank == 1) end
+                    for _, sample, best in ns.Rows.AoePicks(aoe[slot] or {}, withAlts) do Add(sample[1], best) end
                 elseif ladder then
                     local picks = ladder[slot]
                     local goals = ns.Ladders.BestPicks(picks)

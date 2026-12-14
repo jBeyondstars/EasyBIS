@@ -221,6 +221,15 @@ end
 
 local function OwnSource(item)
     local side = ns.PlayerSide and ns.PlayerSide()
+    -- A recipe's reputation gate belongs to its quest, including the faction that can turn it in.
+    local quest, gate = item.sources[1], item.sources[2]
+    if quest and quest.kind == "q" and gate and gate.kind == "r" and not item.sources[3]
+        and side and (quest[5] == "a" or quest[5] == "h") and quest[5] ~= side then
+        local requirement = ns.Reputation.Requirement(item.id, quest[5])
+        if requirement and requirement.recipe == item.id and not ns.Reputation.Requirement(item.id, side) then
+            return nil
+        end
+    end
     -- When both quartermasters are listed, the reputation requirement identifies the player's seller.
     if item.sources[2] and item.sources[1].kind == "v" then
         local requirement = ns.Reputation.Requirement(item.id, side)

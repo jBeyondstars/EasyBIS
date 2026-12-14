@@ -1,0 +1,73 @@
+context,profile,side,slot,leader,candidate,name,n,pack,pack_se,route,route_se,points,se_bound
+reference,mage-fire,a,finger,22433,278395,Band of the Bound Wyrm,4000,-0.53739,0.01963,-0.26669,0.02975,-0.40204,0.02469
+reference,mage-fire,a,finger,22433,275982,Warden's Signet of Brilliance,4000,0.21377,0.00015,0.16719,0.02004,0.19048,0.0101
+reference,mage-fire,a,finger,22433,275977,Watcher's Signet of Brilliance,4000,0.14251,0.0001,0.10528,0.01622,0.1239,0.00816
+reference,mage-fire,h,finger,22433,278395,Band of the Bound Wyrm,4000,-0.52786,0.01876,-0.31214,0.02611,-0.42,0.02244
+reference,mage-fire,h,finger,22433,275982,Warden's Signet of Brilliance,4000,0.21692,0.00015,0.15494,0.01547,0.18593,0.00781
+reference,mage-fire,h,finger,22433,275977,Watcher's Signet of Brilliance,4000,0.14461,0.0001,0.09576,0.01252,0.12018,0.00631
+reference,warrior-fury,a,finger,260219,278433,Loop of Lingering Echoes,4000,1.05662,0.07006,0.83624,0.0785,0.94643,0.07428
+reference,warrior-fury,a,finger,260219,278311,Ring of Last Light,4000,0.74649,0.06995,0.58837,0.0674,0.66743,0.06868
+reference,warrior-fury,a,finger,260219,278426,Gloomrunner's Ring,4000,-0.50234,0.22349,-0.13367,0.13742,-0.31801,0.18045
+reference,warrior-fury,h,finger,260219,278433,Loop of Lingering Echoes,4000,0.99351,0.06874,0.87731,0.07626,0.93541,0.0725
+reference,warrior-fury,h,finger,260219,278311,Ring of Last Light,4000,0.67019,0.06864,0.61539,0.06689,0.64279,0.06777
+reference,warrior-fury,h,finger,260219,278426,Gloomrunner's Ring,4000,-0.55971,0.22552,-0.03044,0.139,-0.29507,0.18226
+reference,warrior-fury,a,waist,19044,278616,Winterhide Cinch,4000,0.23104,0.18605,0.14423,0.12397,0.18764,0.15501
+reference,warrior-fury,a,waist,19044,279497,Warbelt of the Wildlord,4000,0.37212,0.02691,0.28685,0.05613,0.32949,0.04152
+reference,warrior-fury,a,waist,19044,278303,Shattering Star Girdle,4000,0.06936,0.1351,0.29377,0.10147,0.18156,0.11828
+reference,warrior-fury,h,waist,19044,278616,Winterhide Cinch,4000,0.17343,0.18482,0.13255,0.12486,0.15299,0.15484
+reference,warrior-fury,h,waist,19044,279497,Warbelt of the Wildlord,4000,0.40821,0.03559,0.31766,0.06183,0.36294,0.04871
+reference,warrior-fury,h,waist,19044,278303,Shattering Star Girdle,4000,0.06174,0.13334,0.26435,0.10224,0.16304,0.11779
+reference,hunter-marksmanship,a,waist,18393,278308,Moonsplitter Cord,4000,1.2803,0.12451,0.54078,0.14797,0.91054,0.13624
+reference,hunter-marksmanship,a,waist,18393,278256,Belt of Endless Marches,4000,0.05933,0.02121,0.24892,0.08908,0.15413,0.05515
+reference,hunter-marksmanship,h,waist,18393,278308,Moonsplitter Cord,4000,1.29306,0.12488,0.55001,0.14664,0.92153,0.13576
+reference,hunter-marksmanship,h,waist,18393,278256,Belt of Endless Marches,4000,0.10308,0.02129,0.04103,0.08703,0.07206,0.05416
+reference,hunter-marksmanship,a,back,13340,278259,Phantom Commander Cloak,4000,0.25536,0.00873,0.15105,0.03844,0.2032,0.02358
+reference,hunter-marksmanship,a,back,13340,278412,Cloak of the Unerring,4000,-1.22968,0.00917,-0.57797,0.08642,-0.90382,0.04779
+reference,hunter-marksmanship,h,back,13340,278259,Phantom Commander Cloak,4000,0.25933,0.0088,0.10057,0.0407,0.17995,0.02475
+reference,hunter-marksmanship,h,back,13340,278412,Cloak of the Unerring,4000,-1.29055,0.00931,-0.55319,0.08705,-0.92187,0.04818
+reference,rogue-combat,a,back,13340,278259,Phantom Commander Cloak,4000,0.03837,0.01355,0.04101,0.02389,0.03969,0.01872
+reference,rogue-combat,a,back,13340,278412,Cloak of the Unerring,4000,-0.44003,0.0975,-0.29331,0.06604,-0.36667,0.08177
+reference,rogue-combat,h,back,13340,278259,Phantom Commander Cloak,4000,0.03345,0.01411,0.0407,0.02295,0.03707,0.01853
+reference,rogue-combat,h,back,13340,278412,Cloak of the Unerring,4000,-0.5041,0.09729,-0.28008,0.06572,-0.39209,0.08151
+reference,rogue-combat,a,finger,13098,278433,Loop of Lingering Echoes,4000,1.12304,0.0017,0.805,0.0445,0.96402,0.0231
+reference,rogue-combat,a,finger,13098,278311,Ring of Last Light,4000,0.14038,0.00021,0.11157,0.0166,0.12598,0.00841
+reference,rogue-combat,a,finger,13098,278426,Gloomrunner's Ring,4000,0.33839,0.11479,0.20233,0.06969,0.27036,0.09224
+reference,rogue-combat,h,finger,13098,278433,Loop of Lingering Echoes,4000,1.19159,0.00179,0.81437,0.04581,1.00298,0.0238
+reference,rogue-combat,h,finger,13098,278311,Ring of Last Light,4000,0.14895,0.00022,0.11862,0.01808,0.13378,0.00915
+reference,rogue-combat,h,finger,13098,278426,Gloomrunner's Ring,4000,0.33959,0.11378,0.34475,0.06807,0.34217,0.09093
+phase1,mage-fire,a,finger,22433,278395,Band of the Bound Wyrm,4000,-0.56119,0.01964,-0.31444,0.03074,-0.43782,0.02519
+phase1,mage-fire,a,finger,22433,275982,Warden's Signet of Brilliance,4000,0.21236,0.00015,0.14261,0.01933,0.17748,0.00974
+phase1,mage-fire,a,finger,22433,275977,Watcher's Signet of Brilliance,4000,0.14158,0.0001,0.09808,0.01545,0.11983,0.00777
+phase1,mage-fire,h,finger,22433,278395,Band of the Bound Wyrm,4000,-0.55337,0.01884,-0.37781,0.02561,-0.46559,0.02223
+phase1,mage-fire,h,finger,22433,275982,Warden's Signet of Brilliance,4000,0.21549,0.00014,0.16513,0.01552,0.19031,0.00783
+phase1,mage-fire,h,finger,22433,275977,Watcher's Signet of Brilliance,4000,0.14366,0.0001,0.11949,0.0117,0.13157,0.0059
+phase1,warrior-fury,a,finger,260219,278433,Loop of Lingering Echoes,4000,0.9511,0.06494,0.83558,0.07306,0.89334,0.069
+phase1,warrior-fury,a,finger,260219,278311,Ring of Last Light,4000,0.64604,0.06484,0.65527,0.06164,0.65065,0.06324
+phase1,warrior-fury,a,finger,260219,278426,Gloomrunner's Ring,4000,-0.14327,0.22419,-0.0502,0.13555,-0.09674,0.17987
+phase1,warrior-fury,h,finger,260219,278433,Loop of Lingering Echoes,4000,0.97591,0.06741,0.716,0.07292,0.84595,0.07016
+phase1,warrior-fury,h,finger,260219,278311,Ring of Last Light,4000,0.65734,0.0673,0.53462,0.06175,0.59598,0.06453
+phase1,warrior-fury,h,finger,260219,278426,Gloomrunner's Ring,4000,-0.41109,0.21856,-0.10481,0.13744,-0.25795,0.178
+phase1,warrior-fury,a,waist,19044,278616,Winterhide Cinch,4000,0.45938,0.19343,0.08965,0.12593,0.27452,0.15968
+phase1,warrior-fury,a,waist,19044,279497,Warbelt of the Wildlord,4000,0.39091,0.03379,0.25265,0.06279,0.32178,0.04829
+phase1,warrior-fury,a,waist,19044,278303,Shattering Star Girdle,4000,0.26897,0.13287,0.20902,0.10102,0.239,0.11695
+phase1,warrior-fury,h,waist,19044,278616,Winterhide Cinch,4000,0.44673,0.19065,0.01343,0.12584,0.23008,0.15825
+phase1,warrior-fury,h,waist,19044,279497,Warbelt of the Wildlord,4000,0.45654,0.02986,0.28107,0.05888,0.36881,0.04437
+phase1,warrior-fury,h,waist,19044,278303,Shattering Star Girdle,4000,0.16613,0.13101,0.27528,0.1029,0.22071,0.11695
+phase1,hunter-marksmanship,a,waist,18393,278308,Moonsplitter Cord,4000,1.3049,0.12541,0.55613,0.14972,0.93052,0.13756
+phase1,hunter-marksmanship,a,waist,18393,278256,Belt of Endless Marches,4000,0.08481,0.01991,0.18957,0.09374,0.13719,0.05683
+phase1,hunter-marksmanship,h,waist,18393,278308,Moonsplitter Cord,4000,1.32627,0.12546,0.2092,0.14419,0.76774,0.13483
+phase1,hunter-marksmanship,h,waist,18393,278256,Belt of Endless Marches,4000,0.14082,0.02013,-0.01856,0.0959,0.06113,0.05802
+phase1,hunter-marksmanship,a,back,13340,278259,Phantom Commander Cloak,4000,0.23258,0.00803,0.13209,0.04226,0.18233,0.02515
+phase1,hunter-marksmanship,a,back,13340,278412,Cloak of the Unerring,4000,-1.1992,0.00914,-0.50022,0.09402,-0.84971,0.05158
+phase1,hunter-marksmanship,h,back,13340,278259,Phantom Commander Cloak,4000,0.25043,0.00826,0.08575,0.04374,0.16809,0.026
+phase1,hunter-marksmanship,h,back,13340,278412,Cloak of the Unerring,4000,-1.24873,0.00873,-0.14101,0.09065,-0.69487,0.04969
+phase1,rogue-combat,a,back,13340,278259,Phantom Commander Cloak,4000,0.07654,0.01691,0.0134,0.02182,0.04497,0.01937
+phase1,rogue-combat,a,back,13340,278412,Cloak of the Unerring,4000,-0.37257,0.09228,-0.21549,0.06099,-0.29403,0.07664
+phase1,rogue-combat,h,back,13340,278259,Phantom Commander Cloak,4000,0.03675,0.01319,0.00837,0.02069,0.02256,0.01694
+phase1,rogue-combat,h,back,13340,278412,Cloak of the Unerring,4000,-0.44516,0.09169,-0.22249,0.05971,-0.33382,0.0757
+phase1,rogue-combat,a,finger,13098,278433,Loop of Lingering Echoes,4000,1.09235,0.00157,0.74446,0.04267,0.9184,0.02212
+phase1,rogue-combat,a,finger,13098,278311,Ring of Last Light,4000,0.13654,0.0002,0.07138,0.01695,0.10396,0.00857
+phase1,rogue-combat,a,finger,13098,278426,Gloomrunner's Ring,4000,0.22948,0.10854,0.13201,0.06707,0.18074,0.08781
+phase1,rogue-combat,h,finger,13098,278433,Loop of Lingering Echoes,4000,1.15677,0.00166,0.79369,0.04363,0.97523,0.02264
+phase1,rogue-combat,h,finger,13098,278311,Ring of Last Light,4000,0.1446,0.00021,0.12853,0.0164,0.13656,0.0083
+phase1,rogue-combat,h,finger,13098,278426,Gloomrunner's Ring,4000,0.27379,0.10657,0.06867,0.06764,0.17123,0.0871

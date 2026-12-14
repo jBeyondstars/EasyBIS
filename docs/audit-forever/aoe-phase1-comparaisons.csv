@@ -1,0 +1,625 @@
+profil,faction,emplacement,premier_pre_raid,objectifs_phase_1,objectifs_phase_1_apres_quete_96411,nombre_objets_phase_1_avant_quete
+druid-balance,Alliance,head,Feralheart Cowl (226773),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+druid-balance,Alliance,neck,Emberfury Talisman (12929),Eskhandar's Collar (18205),Eskhandar's Collar (18205),1
+druid-balance,Alliance,shoulder,Mantle of the Timbermaw (19050),Mantle of Malignant Ascension (279482),Mantle of Malignant Ascension (279482),1
+druid-balance,Alliance,back,Cloak of Fire (14134),Eskhandar's Pelt (18204),Eskhandar's Pelt (18204),1
+druid-balance,Alliance,chest,Tunic of the Crescent Moon (22409),Starshaper Vestments (278307),Starshaper Vestments (278307),1
+druid-balance,Alliance,wrist,Arena Wristguards (18709),Arena Wristguards (18709),Arena Wristguards (18709),0
+druid-balance,Alliance,hands,Gloves of the Greatfather (17721),Gloves of Unbound Thought (279485),Gloves of Unbound Thought (279485),1
+druid-balance,Alliance,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+druid-balance,Alliance,legs,Ironfeather Leggings (252486),Miststalker Leggings (278414),Miststalker Leggings (278414),1
+druid-balance,Alliance,feet,Feralheart Galoshes (226774),Feralheart Galoshes (226774),Feralheart Galoshes (226774),0
+druid-balance,Alliance,finger,Don Mauricio's Band of Domination (22433),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),2
+druid-balance,Alliance,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Eye of the Beast (13968),Weakness Analyzer (272438) + Eye of the Beast (13968),0
+druid-balance,Alliance,main,Grove Subjugator's Blade (287034),Grove Subjugator's Blade (287034),Grove Subjugator's Blade (287034),0
+druid-balance,Alliance,off,Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),0
+druid-balance,Alliance,ranged,Idol of the Moon (23197),Idol of the Moon (23197),Idol of the Moon (23197),0
+druid-balance,Horde,head,Feralheart Cowl (226773),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+druid-balance,Horde,neck,Emberfury Talisman (12929),Eskhandar's Collar (18205),Eskhandar's Collar (18205),1
+druid-balance,Horde,shoulder,Mantle of the Timbermaw (19050),Mantle of Malignant Ascension (279482),Mantle of Malignant Ascension (279482),1
+druid-balance,Horde,back,Cloak of Fire (14134),Eskhandar's Pelt (18204),Eskhandar's Pelt (18204),1
+druid-balance,Horde,chest,Tunic of the Crescent Moon (22409),Starshaper Vestments (278307),Starshaper Vestments (278307),1
+druid-balance,Horde,wrist,Arena Wristguards (18709),Arena Wristguards (18709),Arena Wristguards (18709),0
+druid-balance,Horde,hands,Shadowskin Gloves (18238),Gloves of Unbound Thought (279485),Gloves of Unbound Thought (279485),1
+druid-balance,Horde,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+druid-balance,Horde,legs,Ironfeather Leggings (252486),Miststalker Leggings (278414),Miststalker Leggings (278414),1
+druid-balance,Horde,feet,Feralheart Galoshes (226774),Feralheart Galoshes (226774),Feralheart Galoshes (226774),0
+druid-balance,Horde,finger,Don Mauricio's Band of Domination (22433),Warden's Signet of Brilliance (275982) + Dragonslayer's Signet (18403),Warden's Signet of Brilliance (275982) + Dragonslayer's Signet (18403),2
+druid-balance,Horde,trinket,Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),0
+druid-balance,Horde,main,Grove Subjugator's Blade (287034),Grove Subjugator's Blade (287034),Grove Subjugator's Blade (287034),0
+druid-balance,Horde,off,Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),0
+druid-balance,Horde,ranged,Idol of the Moon (23197),Idol of the Moon (23197),Idol of the Moon (23197),0
+druid-feral-cat,Alliance,head,Feralheart Cap (226792),Feralheart Cap (226792),Feralheart Cap (226792),0
+druid-feral-cat,Alliance,neck,Amulet of the Darkmoon (19491),Amulet of the Darkmoon (19491),Amulet of the Darkmoon (19491),0
+druid-feral-cat,Alliance,shoulder,Dark Warder's Pauldrons (22241),Twin Fang Mantle (278660),Twin Fang Mantle (278660),1
+druid-feral-cat,Alliance,back,Cape of the Black Baron (13340),Cloak of the Unerring (278412),Cloak of the Unerring (278412),1
+druid-feral-cat,Alliance,chest,Timbermaw Tunic (252484),Timbermaw Tunic (252484),Timbermaw Tunic (252484),0
+druid-feral-cat,Alliance,wrist,Bracers of the Eclipse (18375),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+druid-feral-cat,Alliance,hands,Timbermaw Brawlers (19049),Timbermaw Brawlers (19049),Timbermaw Brawlers (19049),0
+druid-feral-cat,Alliance,waist,Shifter's Belt (272396),Shifter's Belt (272396),Shifter's Belt (272396),0
+druid-feral-cat,Alliance,legs,Warbear Woolies (15065),Warbear Woolies (15065),Warbear Woolies (15065),0
+druid-feral-cat,Alliance,feet,Swiftwalker Boots (12553),Grovewalker Treads (278211),Grovewalker Treads (278211),1
+druid-feral-cat,Alliance,finger,Queen Guard's Royal Seal (284282),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),2
+druid-feral-cat,Alliance,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Bolt's Charged Eyeball (280032),Blackhand's Breadth (13965) + Bolt's Charged Eyeball (280032),0
+druid-feral-cat,Alliance,main,Legionite Glaive (250619),Abysswalker Greathammer (280206),Abysswalker Greathammer (280206),1
+druid-feral-cat,Alliance,off,Tome of Knowledge (13385),Deux mains,Deux mains,0
+druid-feral-cat,Alliance,ranged,Idol of Ferocity (22397),Idol of Ferocity (22397),Idol of Ferocity (22397),0
+druid-feral-cat,Horde,head,Feralheart Cap (226792),Feralheart Cap (226792),Feralheart Cap (226792),0
+druid-feral-cat,Horde,neck,Amulet of the Darkmoon (19491),Amulet of the Darkmoon (19491),Amulet of the Darkmoon (19491),0
+druid-feral-cat,Horde,shoulder,Dark Warder's Pauldrons (22241),Twin Fang Mantle (278660),Twin Fang Mantle (278660),1
+druid-feral-cat,Horde,back,Cape of the Black Baron (13340),Cloak of the Unerring (278412),Cloak of the Unerring (278412),1
+druid-feral-cat,Horde,chest,Timbermaw Tunic (252484),Timbermaw Tunic (252484),Timbermaw Tunic (252484),0
+druid-feral-cat,Horde,wrist,Bracers of the Eclipse (18375),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+druid-feral-cat,Horde,hands,Gloves of Holy Might (867),Timbermaw Brawlers (19049),Timbermaw Brawlers (19049),0
+druid-feral-cat,Horde,waist,Shifter's Belt (272396),Shifter's Belt (272396),Shifter's Belt (272396),0
+druid-feral-cat,Horde,legs,Warbear Woolies (15065),Warbear Woolies (15065),Warbear Woolies (15065),0
+druid-feral-cat,Horde,feet,Swiftwalker Boots (12553),Grovewalker Treads (278211),Grovewalker Treads (278211),1
+druid-feral-cat,Horde,finger,Queen Guard's Royal Seal (284282),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),2
+druid-feral-cat,Horde,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Bolt's Charged Eyeball (280032),Blackhand's Breadth (13965) + Bolt's Charged Eyeball (280032),0
+druid-feral-cat,Horde,main,Legionite Glaive (250619),Abysswalker Greathammer (280206),Abysswalker Greathammer (280206),1
+druid-feral-cat,Horde,off,Tome of Knowledge (13385),Deux mains,Deux mains,0
+druid-feral-cat,Horde,ranged,Idol of Ferocity (22397),Idol of Ferocity (22397),Idol of Ferocity (22397),0
+hunter-beast-mastery,Alliance,head,Black Dragonscale Helm (252605),Wildstalker's Helm (280898),Wildstalker's Helm (280898),1
+hunter-beast-mastery,Alliance,neck,Mark of Fordring (15411),Onyxia Tooth Pendant (18404),Onyxia Tooth Pendant (18404),1
+hunter-beast-mastery,Alliance,shoulder,Stratholme Militia Shoulderguard (18742),Wildstalker's Spaulders (280897),Wildstalker's Spaulders (280897),1
+hunter-beast-mastery,Alliance,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+hunter-beast-mastery,Alliance,chest,Dawn Armor (252483),Dawn Armor (252483),Dawn Armor (252483),0
+hunter-beast-mastery,Alliance,wrist,Bracers of the Eclipse (18375),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+hunter-beast-mastery,Alliance,hands,Beastmaster's Gauntlets (226883),Longwatch Handguards (278205),Longwatch Handguards (278205),1
+hunter-beast-mastery,Alliance,waist,Ranger's Belt (272397),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+hunter-beast-mastery,Alliance,legs,Legguards of the Chromatic Defier (12903),Leggings of Borrowed Flesh (278436),Leggings of Borrowed Flesh (278436),1
+hunter-beast-mastery,Alliance,feet,Beastmaster's Treads (226881),Beastmaster's Treads (226881),Beastmaster's Treads (226881),0
+hunter-beast-mastery,Alliance,finger,Painweaver Band (13098),Loop of Lingering Echoes (278433) + Tarnished Elven Ring (18500),Loop of Lingering Echoes (278433) + Tarnished Elven Ring (18500),1
+hunter-beast-mastery,Alliance,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+hunter-beast-mastery,Alliance,main,Barbarous Blade (18520),Blackmaw Chopper (278669),Blackmaw Chopper (278669),1
+hunter-beast-mastery,Alliance,off,Cho'Rush's Blade (18484),Deux mains,Deux mains,0
+hunter-beast-mastery,Alliance,ranged,Dwarven Hand Cannon (2099),Featherstorm Longbow (278219),Featherstorm Longbow (278219),1
+hunter-beast-mastery,Horde,head,Black Dragonscale Helm (252605),Wildstalker's Helm (280898),Wildstalker's Helm (280898),1
+hunter-beast-mastery,Horde,neck,Mark of Fordring (15411),Onyxia Tooth Pendant (18404),Onyxia Tooth Pendant (18404),1
+hunter-beast-mastery,Horde,shoulder,Stratholme Militia Shoulderguard (18742),Wildstalker's Spaulders (280897),Wildstalker's Spaulders (280897),1
+hunter-beast-mastery,Horde,back,Cape of the Black Baron (13340),Eskhandar's Pelt (18204),Eskhandar's Pelt (18204),1
+hunter-beast-mastery,Horde,chest,Dawn Armor (252483),Wildstalker's Breastplate (280896),Wildstalker's Breastplate (280896),1
+hunter-beast-mastery,Horde,wrist,Bracers of the Eclipse (18375),Marksman Bands (18296),Marksman Bands (18296),0
+hunter-beast-mastery,Horde,hands,Beastmaster's Gauntlets (226883),Longwatch Handguards (278205),Longwatch Handguards (278205),1
+hunter-beast-mastery,Horde,waist,Ranger's Belt (272397),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+hunter-beast-mastery,Horde,legs,Legguards of the Chromatic Defier (12903),Leggings of Borrowed Flesh (278436),Leggings of Borrowed Flesh (278436),1
+hunter-beast-mastery,Horde,feet,Beastmaster's Treads (226881),Wildstalker's Greaves (280894),Wildstalker's Greaves (280894),1
+hunter-beast-mastery,Horde,finger,Painweaver Band (13098),Loop of Lingering Echoes (278433) + Gloomrunner's Ring (278426),Loop of Lingering Echoes (278433) + Gloomrunner's Ring (278426),2
+hunter-beast-mastery,Horde,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+hunter-beast-mastery,Horde,main,Barbarous Blade (18520),Blackmaw Chopper (278669),Blackmaw Chopper (278669),1
+hunter-beast-mastery,Horde,off,Cho'Rush's Blade (18484),Deux mains,Deux mains,0
+hunter-beast-mastery,Horde,ranged,Dwarven Hand Cannon (2099),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+hunter-marksmanship,Alliance,head,Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),0
+hunter-marksmanship,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+hunter-marksmanship,Alliance,shoulder,Stratholme Militia Shoulderguard (18742),Stratholme Militia Shoulderguard (18742),Stratholme Militia Shoulderguard (18742),0
+hunter-marksmanship,Alliance,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+hunter-marksmanship,Alliance,chest,Dawn Armor (252483),Dawn Armor (252483),Dawn Armor (252483),0
+hunter-marksmanship,Alliance,wrist,Bracers of the Eclipse (18375),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+hunter-marksmanship,Alliance,hands,Gordok's Gloves (18368),Longwatch Handguards (278205),Longwatch Handguards (278205),1
+hunter-marksmanship,Alliance,waist,Warpwood Binding (18393),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+hunter-marksmanship,Alliance,legs,Legguards of the Chromatic Defier (12903),Leggings of Borrowed Flesh (278436),Leggings of Borrowed Flesh (278436),1
+hunter-marksmanship,Alliance,feet,Beastmaster's Treads (226881),Pulsewalker Boots (278919),Pulsewalker Boots (278919),1
+hunter-marksmanship,Alliance,finger,Painweaver Band (13098),Gloomrunner's Ring (278426) + Loop of Lingering Echoes (278433),Gloomrunner's Ring (278426) + Loop of Lingering Echoes (278433),2
+hunter-marksmanship,Alliance,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+hunter-marksmanship,Alliance,main,Barbarous Blade (18520),Blackmaw Chopper (278669),Blackmaw Chopper (278669),1
+hunter-marksmanship,Alliance,off,Heartseeker (12783),Deux mains,Deux mains,0
+hunter-marksmanship,Alliance,ranged,Dwarven Hand Cannon (2099),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+hunter-marksmanship,Horde,head,Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),0
+hunter-marksmanship,Horde,neck,Mark of Fordring (15411),Onyxia Tooth Pendant (18404),Onyxia Tooth Pendant (18404),1
+hunter-marksmanship,Horde,shoulder,Stratholme Militia Shoulderguard (18742),Wildstalker's Spaulders (280897),Wildstalker's Spaulders (280897),1
+hunter-marksmanship,Horde,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+hunter-marksmanship,Horde,chest,Dawn Armor (252483),Scarletfang Vest (278935),Scarletfang Vest (278935),1
+hunter-marksmanship,Horde,wrist,Beastmaster's Bindings (226885),Marksman Bands (18296),Marksman Bands (18296),0
+hunter-marksmanship,Horde,hands,Gordok's Gloves (18368),Longwatch Handguards (278205),Longwatch Handguards (278205),1
+hunter-marksmanship,Horde,waist,Warpwood Binding (18393),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+hunter-marksmanship,Horde,legs,Leggings of Destruction (18524),Leggings of Borrowed Flesh (278436),Leggings of Borrowed Flesh (278436),1
+hunter-marksmanship,Horde,feet,Beastmaster's Treads (226881),Pulsewalker Boots (278919),Pulsewalker Boots (278919),1
+hunter-marksmanship,Horde,finger,Painweaver Band (13098),Gloomrunner's Ring (278426) + Loop of Lingering Echoes (278433),Gloomrunner's Ring (278426) + Loop of Lingering Echoes (278433),2
+hunter-marksmanship,Horde,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+hunter-marksmanship,Horde,main,Barbarous Blade (18520),Blackmaw Chopper (278669),Blackmaw Chopper (278669),1
+hunter-marksmanship,Horde,off,Heartseeker (12783),Deux mains,Deux mains,0
+hunter-marksmanship,Horde,ranged,Dwarven Hand Cannon (2099),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+hunter-survival,Alliance,head,Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),0
+hunter-survival,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+hunter-survival,Alliance,shoulder,Stratholme Militia Shoulderguard (18742),Wildstalker's Spaulders (280897),Wildstalker's Spaulders (280897),1
+hunter-survival,Alliance,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+hunter-survival,Alliance,chest,Dawn Armor (252483),Dawn Armor (252483),Dawn Armor (252483),0
+hunter-survival,Alliance,wrist,Bracers of the Eclipse (18375),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+hunter-survival,Alliance,hands,Gordok's Gloves (18368),Longwatch Handguards (278205),Longwatch Handguards (278205),1
+hunter-survival,Alliance,waist,Ranger's Belt (272397),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+hunter-survival,Alliance,legs,Legguards of the Chromatic Defier (12903),Leggings of Borrowed Flesh (278436),Leggings of Borrowed Flesh (278436),1
+hunter-survival,Alliance,feet,Beastmaster's Treads (226881),Pulsewalker Boots (278919),Pulsewalker Boots (278919),1
+hunter-survival,Alliance,finger,Painweaver Band (13098),Nighthunt Signet (278547) + Loop of Lingering Echoes (278433),Nighthunt Signet (278547) + Loop of Lingering Echoes (278433),2
+hunter-survival,Alliance,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+hunter-survival,Alliance,main,Barbarous Blade (18520),Strataspike (278614),Strataspike (278614),1
+hunter-survival,Alliance,off,Cho'Rush's Blade (18484),Deux mains,Deux mains,0
+hunter-survival,Alliance,ranged,Dwarven Hand Cannon (2099),Featherstorm Longbow (278219),Featherstorm Longbow (278219),1
+hunter-survival,Horde,head,Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),Black Dragonscale Helm (252605),0
+hunter-survival,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+hunter-survival,Horde,shoulder,Stratholme Militia Shoulderguard (18742),Wildstalker's Spaulders (280897),Wildstalker's Spaulders (280897),1
+hunter-survival,Horde,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+hunter-survival,Horde,chest,Dawn Armor (252483),Dawn Armor (252483),Dawn Armor (252483),0
+hunter-survival,Horde,wrist,Bracers of the Eclipse (18375),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+hunter-survival,Horde,hands,Gordok's Gloves (18368),Longwatch Handguards (278205),Longwatch Handguards (278205),1
+hunter-survival,Horde,waist,Ranger's Belt (272397),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+hunter-survival,Horde,legs,Legguards of the Chromatic Defier (12903),Leggings of Borrowed Flesh (278436),Leggings of Borrowed Flesh (278436),1
+hunter-survival,Horde,feet,Beastmaster's Treads (226881),Pulsewalker Boots (278919),Pulsewalker Boots (278919),1
+hunter-survival,Horde,finger,Innervating Band (18701),Innervating Band (18701) + Loop of Lingering Echoes (278433),Innervating Band (18701) + Loop of Lingering Echoes (278433),1
+hunter-survival,Horde,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+hunter-survival,Horde,main,Barbarous Blade (18520),Strataspike (278614),Strataspike (278614),1
+hunter-survival,Horde,off,Cho'Rush's Blade (18484),Deux mains,Deux mains,0
+hunter-survival,Horde,ranged,Dwarven Hand Cannon (2099),Featherstorm Longbow (278219),Featherstorm Longbow (278219),1
+mage-arcane,Alliance,head,Sorcerer's Crown (226935),Sorcerer's Crown (226935),Sorcerer's Crown (226935),0
+mage-arcane,Alliance,neck,Orb of the Darkmoon (19426),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+mage-arcane,Alliance,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+mage-arcane,Alliance,back,Cloak of Fire (14134),Sapphiron Drape (17078),Sapphiron Drape (17078),1
+mage-arcane,Alliance,chest,Robe of the Archmage (14152),Robe of the Archmage (14152),Robe of the Archmage (14152),0
+mage-arcane,Alliance,wrist,Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),0
+mage-arcane,Alliance,hands,Sorcerer's Gauntlets (226930),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+mage-arcane,Alliance,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+mage-arcane,Alliance,legs,Sorcerer's Leggings (226933),Manaflare Pants (273904),Manaflare Pants (273904),1
+mage-arcane,Alliance,feet,Sorcerer's Sandals (226931),Manaflare Boots (280452),Manaflare Boots (280452),1
+mage-arcane,Alliance,finger,Elemental Focus Band (20682),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),2
+mage-arcane,Alliance,trinket,Draconic Infused Emblem (22268),Draconic Infused Emblem (22268) + Royal Seal of Eldre'Thalas (18468),Draconic Infused Emblem (22268) + Royal Seal of Eldre'Thalas (18468),0
+mage-arcane,Alliance,main,Sageblade (22383),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+mage-arcane,Alliance,off,Obsidian Bauble (18316),Obsidian Bauble (18316),Obsidian Bauble (18316),0
+mage-arcane,Alliance,ranged,Wand of Arcane Potency (18338),Wand of Forgotten Wails (278226),Wand of Forgotten Wails (278226),1
+mage-arcane,Horde,head,Sorcerer's Crown (226935),Sorcerer's Crown (226935),Sorcerer's Crown (226935),0
+mage-arcane,Horde,neck,Orb of the Darkmoon (19426),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+mage-arcane,Horde,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+mage-arcane,Horde,back,Cloak of Fire (14134),Sapphiron Drape (17078),Sapphiron Drape (17078),1
+mage-arcane,Horde,chest,Robe of the Archmage (14152),Robe of the Archmage (14152),Robe of the Archmage (14152),0
+mage-arcane,Horde,wrist,Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),0
+mage-arcane,Horde,hands,Sorcerer's Gauntlets (226930),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+mage-arcane,Horde,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+mage-arcane,Horde,legs,Sorcerer's Leggings (226933),Manaflare Pants (273904),Manaflare Pants (273904),1
+mage-arcane,Horde,feet,Sorcerer's Sandals (226931),Manaflare Boots (280452),Manaflare Boots (280452),1
+mage-arcane,Horde,finger,Elemental Focus Band (20682),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),2
+mage-arcane,Horde,trinket,Draconic Infused Emblem (22268),Royal Seal of Eldre'Thalas (18468) + Draconic Infused Emblem (22268),Royal Seal of Eldre'Thalas (18468) + Draconic Infused Emblem (22268),0
+mage-arcane,Horde,main,Sageblade (22383),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+mage-arcane,Horde,off,Obsidian Bauble (18316),Obsidian Bauble (18316),Obsidian Bauble (18316),0
+mage-arcane,Horde,ranged,Wand of Arcane Potency (18338),Wand of Forgotten Wails (278226),Wand of Forgotten Wails (278226),1
+mage-fire,Alliance,head,Sorcerer's Crown (226935),Sorcerer's Crown (226935),Sorcerer's Crown (226935),0
+mage-fire,Alliance,neck,Orb of the Darkmoon (19426),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+mage-fire,Alliance,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+mage-fire,Alliance,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+mage-fire,Alliance,chest,Robe of the Archmage (14152),Robe of the Archmage (14152),Robe of the Archmage (14152),0
+mage-fire,Alliance,wrist,Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),0
+mage-fire,Alliance,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+mage-fire,Alliance,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+mage-fire,Alliance,legs,Sorcerer's Leggings (226933),Manaflare Pants (273904),Manaflare Pants (273904),1
+mage-fire,Alliance,feet,Sorcerer's Sandals (226931),Manaflare Boots (280452),Manaflare Boots (280452),1
+mage-fire,Alliance,finger,Don Mauricio's Band of Domination (22433),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),1
+mage-fire,Alliance,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),0
+mage-fire,Alliance,main,Blade of Eternal Darkness (17780),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+mage-fire,Alliance,off,Obsidian Bauble (18316),Lord Sakrasis' Scepter (5028),Lord Sakrasis' Scepter (5028),0
+mage-fire,Alliance,ranged,Bonecreeper Stylus (13938),Wand of Forgotten Wails (278226),Wand of Forgotten Wails (278226),1
+mage-fire,Horde,head,Sorcerer's Crown (226935),Sorcerer's Crown (226935),Sorcerer's Crown (226935),0
+mage-fire,Horde,neck,Chains of the Lich (23125),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+mage-fire,Horde,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+mage-fire,Horde,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+mage-fire,Horde,chest,Robe of the Archmage (14152),Robe of the Archmage (14152),Robe of the Archmage (14152),0
+mage-fire,Horde,wrist,Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),0
+mage-fire,Horde,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+mage-fire,Horde,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+mage-fire,Horde,legs,Sorcerer's Leggings (226933),Manaflare Pants (273904),Manaflare Pants (273904),1
+mage-fire,Horde,feet,Sorcerer's Sandals (226931),Manaflare Boots (280452),Manaflare Boots (280452),1
+mage-fire,Horde,finger,Don Mauricio's Band of Domination (22433),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),1
+mage-fire,Horde,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),0
+mage-fire,Horde,main,Blade of Eternal Darkness (17780),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+mage-fire,Horde,off,Obsidian Bauble (18316),Lord Sakrasis' Scepter (5028),Lord Sakrasis' Scepter (5028),0
+mage-fire,Horde,ranged,Bonecreeper Stylus (13938),Wand of Forgotten Wails (278226),Wand of Forgotten Wails (278226),1
+mage-frost,Alliance,head,Sorcerer's Crown (226935),Sorcerer's Crown (226935),Sorcerer's Crown (226935),0
+mage-frost,Alliance,neck,Emberfury Talisman (12929),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+mage-frost,Alliance,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+mage-frost,Alliance,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+mage-frost,Alliance,chest,Robe of the Archmage (14152),Robe of the Archmage (14152),Robe of the Archmage (14152),0
+mage-frost,Alliance,wrist,Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),0
+mage-frost,Alliance,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+mage-frost,Alliance,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+mage-frost,Alliance,legs,Sorcerer's Leggings (226933),Manaflare Pants (273904),Manaflare Pants (273904),1
+mage-frost,Alliance,feet,Sorcerer's Sandals (226931),Manaflare Boots (280452),Manaflare Boots (280452),1
+mage-frost,Alliance,finger,Don Mauricio's Band of Domination (22433),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),1
+mage-frost,Alliance,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),0
+mage-frost,Alliance,main,Elemental Mage Staff (944),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+mage-frost,Alliance,off,Obsidian Bauble (18316),Obsidian Bauble (18316),Obsidian Bauble (18316),0
+mage-frost,Alliance,ranged,Felflick's Fire Flicker (275837),Wand of Forgotten Wails (278226),Wand of Forgotten Wails (278226),1
+mage-frost,Horde,head,Sorcerer's Crown (226935),Sorcerer's Crown (226935),Sorcerer's Crown (226935),0
+mage-frost,Horde,neck,Emberfury Talisman (12929),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+mage-frost,Horde,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+mage-frost,Horde,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+mage-frost,Horde,chest,Robe of the Archmage (14152),Robe of the Archmage (14152),Robe of the Archmage (14152),0
+mage-frost,Horde,wrist,Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),Sorcerer's Bindings (226929),0
+mage-frost,Horde,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+mage-frost,Horde,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+mage-frost,Horde,legs,Sorcerer's Leggings (226933),Manaflare Pants (273904),Manaflare Pants (273904),1
+mage-frost,Horde,feet,Sorcerer's Sandals (226931),Manaflare Boots (280452),Manaflare Boots (280452),1
+mage-frost,Horde,finger,Don Mauricio's Band of Domination (22433),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),Don Mauricio's Band of Domination (22433) + Warden's Signet of Brilliance (275982),1
+mage-frost,Horde,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),Weakness Analyzer (272438) + Draconic Infused Emblem (22268),0
+mage-frost,Horde,main,Elemental Mage Staff (944),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+mage-frost,Horde,off,Obsidian Bauble (18316),Obsidian Bauble (18316),Obsidian Bauble (18316),0
+mage-frost,Horde,ranged,Felflick's Fire Flicker (275837),Wand of Forgotten Wails (278226),Wand of Forgotten Wails (278226),1
+paladin-retribution,Alliance,head,Soulforge Greathelm (226976),Stalwart Helm (250599),Stalwart Helm (250599),0
+paladin-retribution,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+paladin-retribution,Alliance,shoulder,Earthslag Shoulders (11632),Justice Spaulders (273910),Justice Spaulders (273910),1
+paladin-retribution,Alliance,back,Regal Direhorn Drape (280045),Sapphiron Drape (17078),Sapphiron Drape (17078),1
+paladin-retribution,Alliance,chest,Soulforge Breastplate (226973),Convergence Plate (278500),Convergence Plate (278500),1
+paladin-retribution,Alliance,wrist,Soulforge Bracers (226970),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+paladin-retribution,Alliance,hands,Gloves of Holy Might (867),Gloves of Holy Might (867),Gloves of Holy Might (867),0
+paladin-retribution,Alliance,waist,Vindicator's Belt (272404),Girdle of Living Granite (278268),Girdle of Living Granite (278268),1
+paladin-retribution,Alliance,legs,Pristine Scorpid Leggings (252606),Undertow Legplates (278932),Undertow Legplates (278932),1
+paladin-retribution,Alliance,feet,Death Knight Sabatons (18692),Justice Greaves (280926),Justice Greaves (280926),1
+paladin-retribution,Alliance,finger,Engraved Band (260219),Warden's Signet of Brilliance (275982) + Ring of Violet Diamonds (278921),Warden's Signet of Brilliance (275982) + Ring of Violet Diamonds (278921),2
+paladin-retribution,Alliance,trinket,Blackhand's Breadth (13965),Heart of Wyrmthalak (22321) + Blackhand's Breadth (13965),Heart of Wyrmthalak (22321) + Blackhand's Breadth (13965),0
+paladin-retribution,Alliance,main,Flame Wrath (11809),Abysswalker Greathammer (280206),Abysswalker Greathammer (280206),1
+paladin-retribution,Alliance,ranged,Libram of Law (272435),Libram of Law (272435),Libram of Law (272435),0
+paladin-retribution,Horde,head,Soulforge Greathelm (226976),Stalwart Helm (250599),Stalwart Helm (250599),0
+paladin-retribution,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+paladin-retribution,Horde,shoulder,Earthslag Shoulders (11632),Mantle of Malignant Ascension (279482),Mantle of Malignant Ascension (279482),1
+paladin-retribution,Horde,back,Regal Direhorn Drape (280045),Sapphiron Drape (17078),Sapphiron Drape (17078),1
+paladin-retribution,Horde,chest,Soulforge Breastplate (226973),Convergence Plate (278500),Convergence Plate (278500),1
+paladin-retribution,Horde,wrist,Soulforge Bracers (226970),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+paladin-retribution,Horde,hands,Gloves of Holy Might (867),Justice Gauntlets (273909),Justice Gauntlets (273909),1
+paladin-retribution,Horde,waist,Vindicator's Belt (272404),Girdle of Living Granite (278268),Girdle of Living Granite (278268),1
+paladin-retribution,Horde,legs,Pristine Scorpid Leggings (252606),Undertow Legplates (278932),Undertow Legplates (278932),1
+paladin-retribution,Horde,feet,Death Knight Sabatons (18692),Justice Greaves (280926),Justice Greaves (280926),1
+paladin-retribution,Horde,finger,Engraved Band (260219),Warden's Signet of Brilliance (275982) + Ring of Violet Diamonds (278921),Warden's Signet of Brilliance (275982) + Ring of Violet Diamonds (278921),2
+paladin-retribution,Horde,trinket,Blackhand's Breadth (13965),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+paladin-retribution,Horde,main,Flame Wrath (11809),Abysswalker Greathammer (280206),Abysswalker Greathammer (280206),1
+paladin-retribution,Horde,ranged,Libram of Law (272435),Libram of Law (272435),Libram of Law (272435),0
+paladin-shockadin,Alliance,head,Stalwart Helm (250599),Justice Crown (280930),Justice Crown (280930),1
+paladin-shockadin,Alliance,neck,Lady Maye's Pendant (14558),Eskhandar's Collar (18205),Eskhandar's Collar (18205),1
+paladin-shockadin,Alliance,shoulder,Mantle of the Timbermaw (19050),Justice Spaulders (280929),Justice Spaulders (280929),1
+paladin-shockadin,Alliance,back,Cloak of Fire (14134),Eskhandar's Pelt (18204),Eskhandar's Pelt (18204),1
+paladin-shockadin,Alliance,chest,Soulforge Breastplate (226973),Justice Breastplate (280928),Justice Breastplate (280928),1
+paladin-shockadin,Alliance,wrist,Soulforge Bracers (226970),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+paladin-shockadin,Alliance,hands,Heartflame Gauntlets (280028),Heartflame Gauntlets (280028),Heartflame Gauntlets (280028),0
+paladin-shockadin,Alliance,waist,Belt of the Archmage (18405),Girdle of Living Granite (278268),Girdle of Living Granite (278268),1
+paladin-shockadin,Alliance,legs,Ironfeather Leggings (252486),Miststalker Leggings (278414),Miststalker Leggings (278414),1
+paladin-shockadin,Alliance,feet,Dragonrider Boots (18102),Phasewalkers (278301),Phasewalkers (278301),1
+paladin-shockadin,Alliance,finger,Elemental Focus Band (20682),Ring of Violet Diamonds (278921) + Elemental Focus Band (20682),Ring of Violet Diamonds (278921) + Elemental Focus Band (20682),1
+paladin-shockadin,Alliance,trinket,Blackhand's Breadth (13965),Blackhand's Breadth (13965) + Briarwood Reed (12930),Blackhand's Breadth (13965) + Briarwood Reed (12930),0
+paladin-shockadin,Alliance,main,Flame Wrath (11809),Flame Wrath (11809),Flame Wrath (11809),0
+paladin-shockadin,Alliance,off,Obsidian Bauble (18316),Deux mains,Deux mains,0
+paladin-shockadin,Alliance,ranged,Libram of Law (272435),Libram of Law (272435),Libram of Law (272435),0
+paladin-shockadin,Horde,head,Stalwart Helm (250599),Justice Crown (280930),Justice Crown (280930),1
+paladin-shockadin,Horde,neck,Lady Maye's Pendant (14558),Eskhandar's Collar (18205),Eskhandar's Collar (18205),1
+paladin-shockadin,Horde,shoulder,Mantle of the Timbermaw (19050),Justice Spaulders (280929),Justice Spaulders (280929),1
+paladin-shockadin,Horde,back,Cloak of Fire (14134),Eskhandar's Pelt (18204),Eskhandar's Pelt (18204),1
+paladin-shockadin,Horde,chest,Soulforge Breastplate (226973),Justice Breastplate (280928),Justice Breastplate (280928),1
+paladin-shockadin,Horde,wrist,Soulforge Bracers (226970),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+paladin-shockadin,Horde,hands,Storm Gauntlets (12632),Storm Gauntlets (12632),Storm Gauntlets (12632),0
+paladin-shockadin,Horde,waist,Belt of the Archmage (18405),Girdle of Living Granite (278268),Girdle of Living Granite (278268),1
+paladin-shockadin,Horde,legs,Ironfeather Leggings (252486),Miststalker Leggings (278414),Miststalker Leggings (278414),1
+paladin-shockadin,Horde,feet,Dragonrider Boots (18102),Phasewalkers (278301),Phasewalkers (278301),1
+paladin-shockadin,Horde,finger,Elemental Focus Band (20682),Elemental Focus Band (20682) + Ring of Violet Diamonds (278921),Elemental Focus Band (20682) + Ring of Violet Diamonds (278921),1
+paladin-shockadin,Horde,trinket,Blackhand's Breadth (13965),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+paladin-shockadin,Horde,main,Flame Wrath (11809),Flame Wrath (11809),Flame Wrath (11809),0
+paladin-shockadin,Horde,off,Obsidian Bauble (18316),Deux mains,Deux mains,0
+paladin-shockadin,Horde,ranged,Libram of Law (272435),Libram of Law (272435),Libram of Law (272435),0
+priest-shadow,Alliance,head,Virtuous Cowl (226957),Crown of the Hollow Queen (278615),Crown of the Hollow Queen (278615),1
+priest-shadow,Alliance,neck,Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),0
+priest-shadow,Alliance,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+priest-shadow,Alliance,back,Arcanoweave Cloak (272411),Fel Cape (279269),Fel Cape (279269),1
+priest-shadow,Alliance,chest,Robe of Winter Night (14136),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+priest-shadow,Alliance,wrist,Netherpearl Cuffs (254067),Moonwake Bands (278210),Moonwake Bands (278210),1
+priest-shadow,Alliance,hands,Felcloth Gloves (18407),Felcloth Gloves (18407),Felcloth Gloves (18407),0
+priest-shadow,Alliance,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+priest-shadow,Alliance,legs,Leggings of Torment (22342),Leggings of Overwhelming Power (279495),Leggings of Overwhelming Power (279495),1
+priest-shadow,Alliance,feet,Virtuous Slippers (226959),Shriekstep Slippers (278463),Shriekstep Slippers (278463),1
+priest-shadow,Alliance,finger,Elemental Focus Band (20682),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),1
+priest-shadow,Alliance,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Briarwood Reed (12930),Weakness Analyzer (272438) + Briarwood Reed (12930),0
+priest-shadow,Alliance,main,Hand of Edward the Odd (2243),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+priest-shadow,Alliance,off,Obsidian Bauble (18316),Ancient Cornerstone Grimoire (17067),Ancient Cornerstone Grimoire (17067),1
+priest-shadow,Alliance,ranged,Skul's Ghastly Touch (13396),Skul's Ghastly Touch (13396),Skul's Ghastly Touch (13396),0
+priest-shadow,Horde,head,Virtuous Cowl (226957),Crown of the Hollow Queen (278615),Crown of the Hollow Queen (278615),1
+priest-shadow,Horde,neck,Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),0
+priest-shadow,Horde,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+priest-shadow,Horde,back,Arcanoweave Cloak (272411),Fel Cape (279269),Fel Cape (279269),1
+priest-shadow,Horde,chest,Robe of Winter Night (14136),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+priest-shadow,Horde,wrist,Netherpearl Cuffs (254067),Moonwake Bands (278210),Moonwake Bands (278210),1
+priest-shadow,Horde,hands,Felcloth Gloves (18407),Felcloth Gloves (18407),Felcloth Gloves (18407),0
+priest-shadow,Horde,waist,Belt of the Archmage (18405),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+priest-shadow,Horde,legs,Leggings of Torment (22342),Leggings of Overwhelming Power (279495),Leggings of Overwhelming Power (279495),1
+priest-shadow,Horde,feet,Virtuous Slippers (226959),Shriekstep Slippers (278463),Shriekstep Slippers (278463),1
+priest-shadow,Horde,finger,Elemental Focus Band (20682),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),1
+priest-shadow,Horde,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Briarwood Reed (12930),Weakness Analyzer (272438) + Briarwood Reed (12930),0
+priest-shadow,Horde,main,Hand of Edward the Odd (2243),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+priest-shadow,Horde,off,Obsidian Bauble (18316),Ancient Cornerstone Grimoire (17067),Ancient Cornerstone Grimoire (17067),1
+priest-shadow,Horde,ranged,Skul's Ghastly Touch (13396),Wand of Forgotten Wails (278226),Wand of Forgotten Wails (278226),1
+rogue-assassination,Alliance,head,Darkmantle Cap (226829),Grimstitch Mask (280877),Grimstitch Mask (280877),1
+rogue-assassination,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+rogue-assassination,Alliance,shoulder,Stormshroud Shoulders (15058),Stormshroud Shoulders (15058),Stormshroud Shoulders (15058),0
+rogue-assassination,Alliance,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+rogue-assassination,Alliance,chest,Darkmantle Tunic (226825),Dawn Armor (252483),Dawn Armor (252483),0
+rogue-assassination,Alliance,wrist,Darkmantle Bracers (226830),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+rogue-assassination,Alliance,hands,Stormshroud Gloves (21278),Stormshroud Gloves (21278),Stormshroud Gloves (21278),0
+rogue-assassination,Alliance,waist,Assassin's Waistguard (272395),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+rogue-assassination,Alliance,legs,Stormshroud Pants (15057),Stormshroud Pants (15057),Stormshroud Pants (15057),0
+rogue-assassination,Alliance,feet,Darkmantle Footpads (226831),Grimstitch Boots (280878),Grimstitch Boots (280878),1
+rogue-assassination,Alliance,finger,Blackstone Ring (17713),Loop of Lingering Echoes (278433) + Warden's Signet of Ferocity (275981),Loop of Lingering Echoes (278433) + Warden's Signet of Ferocity (275981),2
+rogue-assassination,Alliance,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+rogue-assassination,Alliance,main,Felstriker (12590),"Secare'alas, Edge of Shattering Skies (278461)","Secare'alas, Edge of Shattering Skies (278461)",1
+rogue-assassination,Alliance,off,Bonescraper (13368),Felstriker (12590),Felstriker (12590),0
+rogue-assassination,Alliance,ranged,Riphook (12653),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+rogue-assassination,Horde,head,Darkmantle Cap (226829),Grimstitch Mask (280877),Grimstitch Mask (280877),1
+rogue-assassination,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+rogue-assassination,Horde,shoulder,Stormshroud Shoulders (15058),Stormshroud Shoulders (15058),Stormshroud Shoulders (15058),0
+rogue-assassination,Horde,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+rogue-assassination,Horde,chest,Darkmantle Tunic (226825),Dawn Armor (252483),Dawn Armor (252483),0
+rogue-assassination,Horde,wrist,Darkmantle Bracers (226830),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+rogue-assassination,Horde,hands,Stormshroud Gloves (21278),Stormshroud Gloves (21278),Stormshroud Gloves (21278),0
+rogue-assassination,Horde,waist,Assassin's Waistguard (272395),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+rogue-assassination,Horde,legs,Stormshroud Pants (15057),Stormshroud Pants (15057),Stormshroud Pants (15057),0
+rogue-assassination,Horde,feet,Darkmantle Footpads (226831),Grimstitch Boots (280878),Grimstitch Boots (280878),1
+rogue-assassination,Horde,finger,Blackstone Ring (17713),Loop of Lingering Echoes (278433) + Warden's Signet of Ferocity (275981),Loop of Lingering Echoes (278433) + Warden's Signet of Ferocity (275981),2
+rogue-assassination,Horde,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+rogue-assassination,Horde,main,Felstriker (12590),"Secare'alas, Edge of Shattering Skies (278461)","Secare'alas, Edge of Shattering Skies (278461)",1
+rogue-assassination,Horde,off,Bonescraper (13368),Felstriker (12590),Felstriker (12590),0
+rogue-assassination,Horde,ranged,Riphook (12653),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+rogue-combat,Alliance,head,Darkmantle Cap (226829),Grimstitch Mask (280877),Grimstitch Mask (280877),1
+rogue-combat,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+rogue-combat,Alliance,shoulder,Darkmantle Spaulders (226826),Grimstitch Spaulders (280876),Grimstitch Spaulders (280876),1
+rogue-combat,Alliance,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+rogue-combat,Alliance,chest,Dawn Armor (252483),Grimstitch Chestpiece (280879),Grimstitch Chestpiece (280879),1
+rogue-combat,Alliance,wrist,Darkmantle Bracers (226830),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+rogue-combat,Alliance,hands,Devilsaur Gauntlets (15063),Grimstitch Gloves (273929),Grimstitch Gloves (273929),1
+rogue-combat,Alliance,waist,Assassin's Waistguard (272395),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+rogue-combat,Alliance,legs,Devilsaur Leggings (15062),Devilsaur Leggings (15062),Devilsaur Leggings (15062),0
+rogue-combat,Alliance,feet,Darkmantle Footpads (226831),Grimstitch Boots (280878),Grimstitch Boots (280878),1
+rogue-combat,Alliance,finger,Painweaver Band (13098),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),2
+rogue-combat,Alliance,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),0
+rogue-combat,Alliance,main,Teebu's Blazing Longsword (1728),Deathbringer (17068),Deathbringer (17068),1
+rogue-combat,Alliance,off,Persuader (22384),Deepscar Knucklebreaker (278555),Deepscar Knucklebreaker (278555),1
+rogue-combat,Alliance,ranged,Riphook (12653),Riphook (12653),Riphook (12653),0
+rogue-combat,Horde,head,Darkmantle Cap (226829),Grimstitch Mask (280877),Grimstitch Mask (280877),1
+rogue-combat,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+rogue-combat,Horde,shoulder,Darkmantle Spaulders (226826),Grimstitch Spaulders (280876),Grimstitch Spaulders (280876),1
+rogue-combat,Horde,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+rogue-combat,Horde,chest,Dawn Armor (252483),Grimstitch Chestpiece (280879),Grimstitch Chestpiece (280879),1
+rogue-combat,Horde,wrist,Darkmantle Bracers (226830),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+rogue-combat,Horde,hands,Devilsaur Gauntlets (15063),Grimstitch Gloves (273929),Grimstitch Gloves (273929),1
+rogue-combat,Horde,waist,Assassin's Waistguard (272395),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+rogue-combat,Horde,legs,Devilsaur Leggings (15062),Devilsaur Leggings (15062),Devilsaur Leggings (15062),0
+rogue-combat,Horde,feet,Darkmantle Footpads (226831),Grimstitch Boots (280878),Grimstitch Boots (280878),1
+rogue-combat,Horde,finger,Painweaver Band (13098),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),2
+rogue-combat,Horde,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),0
+rogue-combat,Horde,main,Teebu's Blazing Longsword (1728),Deathbringer (17068),Deathbringer (17068),1
+rogue-combat,Horde,off,Persuader (22384),Deepscar Knucklebreaker (278555),Deepscar Knucklebreaker (278555),1
+rogue-combat,Horde,ranged,Riphook (12653),Riphook (12653),Riphook (12653),0
+rogue-subtlety,Alliance,head,Darkmantle Cap (226829),Grimstitch Mask (280877),Grimstitch Mask (280877),1
+rogue-subtlety,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+rogue-subtlety,Alliance,shoulder,Darkmantle Spaulders (226826),Grimstitch Spaulders (280876),Grimstitch Spaulders (280876),1
+rogue-subtlety,Alliance,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+rogue-subtlety,Alliance,chest,Dawn Armor (252483),Grimstitch Chestpiece (280879),Dawn Armor (252483),1
+rogue-subtlety,Alliance,wrist,Darkmantle Bracers (226830),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+rogue-subtlety,Alliance,hands,Devilsaur Gauntlets (15063),Devilsaur Gauntlets (15063),Grimstitch Gloves (273929),0
+rogue-subtlety,Alliance,waist,Assassin's Waistguard (272395),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+rogue-subtlety,Alliance,legs,Devilsaur Leggings (15062),Devilsaur Leggings (15062),Grimstitch Pants (273928),0
+rogue-subtlety,Alliance,feet,Darkmantle Footpads (226831),Grimstitch Boots (280878),Grimstitch Boots (280878),1
+rogue-subtlety,Alliance,finger,Knucklebone Ring (274614),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),2
+rogue-subtlety,Alliance,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),0
+rogue-subtlety,Alliance,main,Teebu's Blazing Longsword (1728),Rumination (278218),Rumination (278218),1
+rogue-subtlety,Alliance,off,Dragon's Call (10847),Deepscar Knucklebreaker (278555),Deepscar Knucklebreaker (278555),1
+rogue-subtlety,Alliance,ranged,Riphook (12653),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+rogue-subtlety,Horde,head,Darkmantle Cap (226829),Grimstitch Mask (280877),Grimstitch Mask (280877),1
+rogue-subtlety,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+rogue-subtlety,Horde,shoulder,Darkmantle Spaulders (226826),Grimstitch Spaulders (280876),Grimstitch Spaulders (280876),1
+rogue-subtlety,Horde,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+rogue-subtlety,Horde,chest,Dawn Armor (252483),Grimstitch Chestpiece (280879),Dawn Armor (252483),1
+rogue-subtlety,Horde,wrist,Darkmantle Bracers (226830),Bands of the Abyss (278435),Bands of the Abyss (278435),1
+rogue-subtlety,Horde,hands,Devilsaur Gauntlets (15063),Devilsaur Gauntlets (15063),Grimstitch Gloves (273929),0
+rogue-subtlety,Horde,waist,Assassin's Waistguard (272395),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+rogue-subtlety,Horde,legs,Devilsaur Leggings (15062),Devilsaur Leggings (15062),Grimstitch Pants (273928),0
+rogue-subtlety,Horde,feet,Darkmantle Footpads (226831),Grimstitch Boots (280878),Grimstitch Boots (280878),1
+rogue-subtlety,Horde,finger,Knucklebone Ring (274614),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),Warden's Signet of Ferocity (275981) + Loop of Lingering Echoes (278433),2
+rogue-subtlety,Horde,trinket,Flamebreak Talisman (280071),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),Blackhand's Breadth (13965) + Royal Seal of Eldre'Thalas (18465),0
+rogue-subtlety,Horde,main,Teebu's Blazing Longsword (1728),Rumination (278218),Rumination (278218),1
+rogue-subtlety,Horde,off,Felstriker (12590),Deepscar Knucklebreaker (278555),Deepscar Knucklebreaker (278555),1
+rogue-subtlety,Horde,ranged,Riphook (12653),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+shaman-elemental,Alliance,head,Coif of The Five Thunders (227002),Spiritcaller Helmet (280951),Spiritcaller Helmet (280951),1
+shaman-elemental,Alliance,neck,Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),0
+shaman-elemental,Alliance,shoulder,Spaulders of The Five Thunders (227019),Skyhowl Spaulder (278959),Skyhowl Spaulder (278959),1
+shaman-elemental,Alliance,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+shaman-elemental,Alliance,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+shaman-elemental,Alliance,wrist,Bindings of The Five Thunders (227001),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+shaman-elemental,Alliance,hands,Fists of The Five Thunders (227022),Gloves of the Greatfather (17721),Gloves of the Greatfather (17721),0
+shaman-elemental,Alliance,waist,Cord of The Five Thunders (227008),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+shaman-elemental,Alliance,legs,Ironfeather Leggings (252486),Ironfeather Leggings (252486),Ironfeather Leggings (252486),0
+shaman-elemental,Alliance,feet,Slippers of The Five Thunders (227007),Phasewalkers (278301),Phasewalkers (278301),1
+shaman-elemental,Alliance,finger,Elemental Focus Band (20682),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),1
+shaman-elemental,Alliance,trinket,Weakness Analyzer (272438),Royal Seal of Eldre'Thalas (18471) + Weakness Analyzer (272438),Royal Seal of Eldre'Thalas (18471) + Weakness Analyzer (272438),0
+shaman-elemental,Alliance,main,Hand of Edward the Odd (2243),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+shaman-elemental,Alliance,off,Obsidian Bauble (18316),Ancient Cornerstone Grimoire (17067),Ancient Cornerstone Grimoire (17067),1
+shaman-elemental,Alliance,ranged,Totem of the Storm (23199),Totem of the Storm (23199),Totem of the Storm (23199),0
+shaman-elemental,Horde,head,Coif of The Five Thunders (227002),Spiritcaller Helmet (280951),Spiritcaller Helmet (280951),1
+shaman-elemental,Horde,neck,Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),Orb of the Darkmoon (19426),0
+shaman-elemental,Horde,shoulder,Spaulders of The Five Thunders (227019),Skyhowl Spaulder (278959),Skyhowl Spaulder (278959),1
+shaman-elemental,Horde,back,Cloak of Fire (14134),Sapphiron Drape (17078),Sapphiron Drape (17078),1
+shaman-elemental,Horde,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+shaman-elemental,Horde,wrist,Bindings of The Five Thunders (227001),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+shaman-elemental,Horde,hands,Fists of The Five Thunders (227022),Gloves of the Greatfather (17721),Gloves of the Greatfather (17721),0
+shaman-elemental,Horde,waist,Cord of The Five Thunders (227008),Belt of the Archmage (18405),Belt of the Archmage (18405),0
+shaman-elemental,Horde,legs,Ironfeather Leggings (252486),Ironfeather Leggings (252486),Ironfeather Leggings (252486),0
+shaman-elemental,Horde,feet,Slippers of The Five Thunders (227007),Phasewalkers (278301),Phasewalkers (278301),1
+shaman-elemental,Horde,finger,Elemental Focus Band (20682),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),Elemental Focus Band (20682) + Warden's Signet of Brilliance (275982),1
+shaman-elemental,Horde,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Royal Seal of Eldre'Thalas (18471),Weakness Analyzer (272438) + Royal Seal of Eldre'Thalas (18471),0
+shaman-elemental,Horde,main,Hand of Edward the Odd (2243),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+shaman-elemental,Horde,off,Obsidian Bauble (18316),Ancient Cornerstone Grimoire (17067),Ancient Cornerstone Grimoire (17067),1
+shaman-elemental,Horde,ranged,Totem of the Storm (23199),Totem of the Storm (23199),Totem of the Storm (23199),0
+shaman-enhancement,Alliance,head,Face of The Five Thunders (227021),Spiritcaller Helmet (280951),Spiritcaller Helmet (280951),1
+shaman-enhancement,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+shaman-enhancement,Alliance,shoulder,Spaulders of The Five Thunders (227019),Mantle of Malignant Ascension (279482),Mantle of Malignant Ascension (279482),1
+shaman-enhancement,Alliance,back,Regal Direhorn Drape (280045),Sapphiron Drape (17078),Sapphiron Drape (17078),1
+shaman-enhancement,Alliance,chest,Chain of The Five Thunders (227024),Starshaper Vestments (278307),Starshaper Vestments (278307),1
+shaman-enhancement,Alliance,wrist,Bands of The Five Thunders (227017),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+shaman-enhancement,Alliance,hands,Fists of The Five Thunders (227022),Gloves of Unbound Thought (279485),Gloves of Unbound Thought (279485),1
+shaman-enhancement,Alliance,waist,Windseeker's Belt (272410),Girdle of Soothing Winds (278295),Girdle of Soothing Winds (278295),1
+shaman-enhancement,Alliance,legs,Pristine Scorpid Leggings (252606),Miststalker Leggings (278414),Miststalker Leggings (278414),1
+shaman-enhancement,Alliance,feet,Skirmisher's Mail Sabatons (252578),Blackthorne Boots (278501),Blackthorne Boots (278501),1
+shaman-enhancement,Alliance,finger,Engraved Band (260219),Loop of Lingering Echoes (278433) + Ring of Violet Diamonds (278921),Loop of Lingering Echoes (278433) + Ring of Violet Diamonds (278921),2
+shaman-enhancement,Alliance,trinket,Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+shaman-enhancement,Alliance,main,Stormcarver (250617),Seeping Willow (12969),Seeping Willow (12969),0
+shaman-enhancement,Alliance,ranged,Totem of the Storm (23199),Totem of the Storm (23199),Totem of the Storm (23199),0
+shaman-enhancement,Horde,head,Face of The Five Thunders (227021),Spiritcaller Helmet (280951),Spiritcaller Helmet (280951),1
+shaman-enhancement,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+shaman-enhancement,Horde,shoulder,Spaulders of The Five Thunders (227019),Mantle of Malignant Ascension (279482),Mantle of Malignant Ascension (279482),1
+shaman-enhancement,Horde,back,Regal Direhorn Drape (280045),Sapphiron Drape (17078),Sapphiron Drape (17078),1
+shaman-enhancement,Horde,chest,Chain of The Five Thunders (227024),Starshaper Vestments (278307),Starshaper Vestments (278307),1
+shaman-enhancement,Horde,wrist,Bands of The Five Thunders (227017),Vambraces of Echoing Stone (279494),Vambraces of Echoing Stone (279494),1
+shaman-enhancement,Horde,hands,Fists of The Five Thunders (227022),Gloves of Unbound Thought (279485),Gloves of Unbound Thought (279485),1
+shaman-enhancement,Horde,waist,Windseeker's Belt (272410),Girdle of Soothing Winds (278295),Girdle of Soothing Winds (278295),1
+shaman-enhancement,Horde,legs,Pristine Scorpid Leggings (252606),Miststalker Leggings (278414),Miststalker Leggings (278414),1
+shaman-enhancement,Horde,feet,Skirmisher's Mail Sabatons (252578),Phasewalkers (278301),Phasewalkers (278301),1
+shaman-enhancement,Horde,finger,Engraved Band (260219),Loop of Lingering Echoes (278433) + Ring of Violet Diamonds (278921),Loop of Lingering Echoes (278433) + Ring of Violet Diamonds (278921),2
+shaman-enhancement,Horde,trinket,Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+shaman-enhancement,Horde,main,Stormcarver (250617),Seeping Willow (12969),Seeping Willow (12969),0
+shaman-enhancement,Horde,ranged,Totem of the Storm (23199),Totem of the Storm (23199),Totem of the Storm (23199),0
+warlock-affliction,Alliance,head,Crown of the Ogre King (18526),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+warlock-affliction,Alliance,neck,Emberfury Talisman (12929),Eskhandar's Collar (18205),Eskhandar's Collar (18205),1
+warlock-affliction,Alliance,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+warlock-affliction,Alliance,back,Cloak of Fire (14134),Eskhandar's Pelt (18204),Eskhandar's Pelt (18204),1
+warlock-affliction,Alliance,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+warlock-affliction,Alliance,wrist,Arena Wristguards (18709),Arena Wristguards (18709),Arena Wristguards (18709),0
+warlock-affliction,Alliance,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+warlock-affliction,Alliance,waist,Belt of the Archmage (18405),Cincture of Possession (278428),Cincture of Possession (278428),1
+warlock-affliction,Alliance,legs,High Priestess's Kilt (286640),High Priestess's Kilt (286640),High Priestess's Kilt (286640),0
+warlock-affliction,Alliance,feet,Omnicast Boots (11822),Omnicast Boots (11822),Omnicast Boots (11822),0
+warlock-affliction,Alliance,finger,Don Mauricio's Band of Domination (22433),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),2
+warlock-affliction,Alliance,trinket,Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),0
+warlock-affliction,Alliance,main,Elemental Mage Staff (944),Elemental Mage Staff (944),Elemental Mage Staff (944),0
+warlock-affliction,Alliance,off,Scepter of Interminable Focus (22329),Deux mains,Deux mains,0
+warlock-affliction,Alliance,ranged,Felflick's Fire Flicker (275837),Tidesong Wand (276735),Tidesong Wand (276735),0
+warlock-affliction,Horde,head,Crown of the Ogre King (18526),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+warlock-affliction,Horde,neck,Emberfury Talisman (12929),Eskhandar's Collar (18205),Eskhandar's Collar (18205),1
+warlock-affliction,Horde,shoulder,Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),Mantle of the Timbermaw (19050),0
+warlock-affliction,Horde,back,Cloak of Fire (14134),Eskhandar's Pelt (18204),Eskhandar's Pelt (18204),1
+warlock-affliction,Horde,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+warlock-affliction,Horde,wrist,Arena Wristguards (18709),Arena Wristguards (18709),Arena Wristguards (18709),0
+warlock-affliction,Horde,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+warlock-affliction,Horde,waist,Belt of the Archmage (18405),Cincture of Possession (278428),Cincture of Possession (278428),1
+warlock-affliction,Horde,legs,High Priestess's Kilt (286640),High Priestess's Kilt (286640),High Priestess's Kilt (286640),0
+warlock-affliction,Horde,feet,Omnicast Boots (11822),Omnicast Boots (11822),Omnicast Boots (11822),0
+warlock-affliction,Horde,finger,Don Mauricio's Band of Domination (22433),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),Dragonslayer's Signet (18403) + Warden's Signet of Brilliance (275982),2
+warlock-affliction,Horde,trinket,Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),0
+warlock-affliction,Horde,main,Elemental Mage Staff (944),Elemental Mage Staff (944),Elemental Mage Staff (944),0
+warlock-affliction,Horde,off,Scepter of Interminable Focus (22329),Deux mains,Deux mains,0
+warlock-affliction,Horde,ranged,Felflick's Fire Flicker (275837),Tidesong Wand (276735),Tidesong Wand (276735),0
+warlock-demonology,Alliance,head,Crown of the Ogre King (18526),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+warlock-demonology,Alliance,neck,Emberfury Talisman (12929),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+warlock-demonology,Alliance,shoulder,Mantle of the Timbermaw (19050),Demonheart Spaulders (280882),Demonheart Spaulders (280882),1
+warlock-demonology,Alliance,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+warlock-demonology,Alliance,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+warlock-demonology,Alliance,wrist,Arena Wristguards (18709),Magister's Bindings (16683),Magister's Bindings (16683),0
+warlock-demonology,Alliance,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+warlock-demonology,Alliance,waist,Belt of the Archmage (18405),Cincture of Possession (278428),Cincture of Possession (278428),1
+warlock-demonology,Alliance,legs,High Priestess's Kilt (286640),High Priestess's Kilt (286640),High Priestess's Kilt (286640),0
+warlock-demonology,Alliance,feet,Dragonrider Boots (18102),Demonheart Boots (280889),Demonheart Boots (280889),1
+warlock-demonology,Alliance,finger,Don Mauricio's Band of Domination (22433),Warden's Signet of Brilliance (275982) + Nighthunt Signet (278547),Warden's Signet of Brilliance (275982) + Nighthunt Signet (278547),2
+warlock-demonology,Alliance,trinket,Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),0
+warlock-demonology,Alliance,main,Elemental Mage Staff (944),Elemental Mage Staff (944),Elemental Mage Staff (944),0
+warlock-demonology,Alliance,off,Scepter of Interminable Focus (22329),Deux mains,Deux mains,0
+warlock-demonology,Alliance,ranged,Tidesong Wand (276735),Tidesong Wand (276735),Tidesong Wand (276735),0
+warlock-demonology,Horde,head,Crown of the Ogre King (18526),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+warlock-demonology,Horde,neck,Emberfury Talisman (12929),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+warlock-demonology,Horde,shoulder,Mantle of the Timbermaw (19050),Demonheart Spaulders (280882),Demonheart Spaulders (280882),1
+warlock-demonology,Horde,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+warlock-demonology,Horde,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+warlock-demonology,Horde,wrist,Arena Wristguards (18709),Magister's Bindings (16683),Magister's Bindings (16683),0
+warlock-demonology,Horde,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+warlock-demonology,Horde,waist,Belt of the Archmage (18405),Cincture of Possession (278428),Cincture of Possession (278428),1
+warlock-demonology,Horde,legs,High Priestess's Kilt (286640),High Priestess's Kilt (286640),High Priestess's Kilt (286640),0
+warlock-demonology,Horde,feet,Dragonrider Boots (18102),Demonheart Boots (280889),Demonheart Boots (280889),1
+warlock-demonology,Horde,finger,Don Mauricio's Band of Domination (22433),Warden's Signet of Brilliance (275982) + Nighthunt Signet (278547),Warden's Signet of Brilliance (275982) + Nighthunt Signet (278547),2
+warlock-demonology,Horde,trinket,Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),Eye of the Beast (13968) + Weakness Analyzer (272438),0
+warlock-demonology,Horde,main,Elemental Mage Staff (944),Elemental Mage Staff (944),Elemental Mage Staff (944),0
+warlock-demonology,Horde,off,Scepter of Interminable Focus (22329),Deux mains,Deux mains,0
+warlock-demonology,Horde,ranged,Tidesong Wand (276735),Tidesong Wand (276735),Tidesong Wand (276735),0
+warlock-destruction,Alliance,head,Crown of the Ogre King (18526),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+warlock-destruction,Alliance,neck,Emberfury Talisman (12929),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+warlock-destruction,Alliance,shoulder,Mantle of the Timbermaw (19050),Demonheart Spaulders (280882),Demonheart Spaulders (280882),1
+warlock-destruction,Alliance,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+warlock-destruction,Alliance,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+warlock-destruction,Alliance,wrist,Arena Wristguards (18709),Magister's Bindings (16683),Magister's Bindings (16683),0
+warlock-destruction,Alliance,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+warlock-destruction,Alliance,waist,Belt of the Archmage (18405),Cincture of Possession (278428),Cincture of Possession (278428),1
+warlock-destruction,Alliance,legs,High Priestess's Kilt (286640),High Priestess's Kilt (286640),High Priestess's Kilt (286640),0
+warlock-destruction,Alliance,feet,Dragonrider Boots (18102),Demonheart Boots (280889),Demonheart Boots (280889),1
+warlock-destruction,Alliance,finger,Don Mauricio's Band of Domination (22433),Dragonslayer's Signet (18403) + Nighthunt Signet (278547),Dragonslayer's Signet (18403) + Nighthunt Signet (278547),2
+warlock-destruction,Alliance,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Eye of the Beast (13968),Weakness Analyzer (272438) + Eye of the Beast (13968),0
+warlock-destruction,Alliance,main,Elemental Mage Staff (944),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+warlock-destruction,Alliance,off,Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),0
+warlock-destruction,Alliance,ranged,Tidesong Wand (276735),Tidesong Wand (276735),Tidesong Wand (276735),0
+warlock-destruction,Horde,head,Crown of the Ogre King (18526),Hood of Twisted Renewal (278247),Hood of Twisted Renewal (278247),1
+warlock-destruction,Horde,neck,Emberfury Talisman (12929),Shockseed Amulet (278546),Shockseed Amulet (278546),1
+warlock-destruction,Horde,shoulder,Mantle of the Timbermaw (19050),Demonheart Spaulders (280882),Demonheart Spaulders (280882),1
+warlock-destruction,Horde,back,Cloak of Fire (14134),Cloak of Fire (14134),Cloak of Fire (14134),0
+warlock-destruction,Horde,chest,Alanna's Embrace (13314),Vest of Unshackled Beasts (278541),Vest of Unshackled Beasts (278541),1
+warlock-destruction,Horde,wrist,Arena Wristguards (18709),Magister's Bindings (16683),Magister's Bindings (16683),0
+warlock-destruction,Horde,hands,Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),Gloves of Spell Mastery (14146),0
+warlock-destruction,Horde,waist,Belt of the Archmage (18405),Cincture of Possession (278428),Cincture of Possession (278428),1
+warlock-destruction,Horde,legs,High Priestess's Kilt (286640),High Priestess's Kilt (286640),High Priestess's Kilt (286640),0
+warlock-destruction,Horde,feet,Dragonrider Boots (18102),Demonheart Boots (280889),Demonheart Boots (280889),1
+warlock-destruction,Horde,finger,Don Mauricio's Band of Domination (22433),Dragonslayer's Signet (18403) + Nighthunt Signet (278547),Dragonslayer's Signet (18403) + Nighthunt Signet (278547),2
+warlock-destruction,Horde,trinket,Weakness Analyzer (272438),Weakness Analyzer (272438) + Eye of the Beast (13968),Weakness Analyzer (272438) + Eye of the Beast (13968),0
+warlock-destruction,Horde,main,Elemental Mage Staff (944),Astralthorn Dagger (278454),Astralthorn Dagger (278454),1
+warlock-destruction,Horde,off,Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),Scepter of Interminable Focus (22329),0
+warlock-destruction,Horde,ranged,Tidesong Wand (276735),Tidesong Wand (276735),Tidesong Wand (276735),0
+warrior-arms,Alliance,head,Lionheart Helm (12640),Lionheart Helm (12640),Lionheart Helm (12640),0
+warrior-arms,Alliance,neck,Mark of Fordring (15411),Onyxia Tooth Pendant (18404),Onyxia Tooth Pendant (18404),1
+warrior-arms,Alliance,shoulder,Dark Warder's Pauldrons (22241),Shoulders of Glory (280903),Shoulders of Glory (280903),1
+warrior-arms,Alliance,back,Cape of the Black Baron (13340),Cloak of the Unerring (278412),Cloak of the Unerring (278412),1
+warrior-arms,Alliance,chest,Timbermaw Tunic (252484),Dawn Armor (252483),Dawn Armor (252483),0
+warrior-arms,Alliance,wrist,Vambraces of the Sadist (13400),Bracers of Royal Authority (278549),Bracers of Royal Authority (278549),1
+warrior-arms,Alliance,hands,Gloves of Holy Might (867),Grips of Fading Life (278239),Grips of Fading Life (278239),1
+warrior-arms,Alliance,waist,Valiant's Waistguard (272403),Warbelt of the Wildlord (279497),Warbelt of the Wildlord (279497),1
+warrior-arms,Alliance,legs,Cloudkeeper Legplates (14554),Titanic Leggings (22385),Titanic Leggings (22385),0
+warrior-arms,Alliance,feet,Scalegut Treaders (275618),Greaves of Glory (280900),Greaves of Glory (280900),1
+warrior-arms,Alliance,finger,Engraved Band (260219),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),2
+warrior-arms,Alliance,trinket,Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+warrior-arms,Alliance,main,Blackblade of Shahram (12592),Abysswalker Greathammer (280206),Abysswalker Greathammer (280206),1
+warrior-arms,Alliance,ranged,Truesight Rifle (280083),Dragonslayer's Javelin (228165),Dragonslayer's Javelin (228165),1
+warrior-arms,Horde,head,Lionheart Helm (12640),Lionheart Helm (12640),Lionheart Helm (12640),0
+warrior-arms,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+warrior-arms,Horde,shoulder,Dark Warder's Pauldrons (22241),Shoulders of Glory (280903),Shoulders of Glory (280903),1
+warrior-arms,Horde,back,Cape of the Black Baron (13340),Phantom Commander Cloak (278259),Phantom Commander Cloak (278259),1
+warrior-arms,Horde,chest,Timbermaw Tunic (252484),Timbermaw Tunic (252484),Timbermaw Tunic (252484),0
+warrior-arms,Horde,wrist,Vambraces of the Sadist (13400),Bearclaw Bracers (278322),Bearclaw Bracers (278322),1
+warrior-arms,Horde,hands,Gloves of Holy Might (867),Grips of Fading Life (278239),Grips of Fading Life (278239),1
+warrior-arms,Horde,waist,Valiant's Waistguard (272403),Moonsplitter Cord (278308),Moonsplitter Cord (278308),1
+warrior-arms,Horde,legs,Cloudkeeper Legplates (14554),Titanic Leggings (22385),Titanic Leggings (22385),0
+warrior-arms,Horde,feet,Scalegut Treaders (275618),Greaves of Glory (280900),Greaves of Glory (280900),1
+warrior-arms,Horde,finger,Engraved Band (260219),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),2
+warrior-arms,Horde,trinket,Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+warrior-arms,Horde,main,Blackblade of Shahram (12592),Strataspike (278614),Strataspike (278614),1
+warrior-arms,Horde,ranged,Truesight Rifle (280083),Dragonslayer's Javelin (228165),Dragonslayer's Javelin (228165),1
+warrior-fury,Alliance,head,Lionheart Helm (12640),Lionheart Helm (12640),Lionheart Helm (12640),0
+warrior-fury,Alliance,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+warrior-fury,Alliance,shoulder,Hermit's Pauldron (275737),Shoulders of Glory (280903),Shoulders of Glory (280903),1
+warrior-fury,Alliance,back,Cape of the Black Baron (13340),Cloak of the Unerring (278412),Cloak of the Unerring (278412),1
+warrior-fury,Alliance,chest,Timbermaw Tunic (252484),Timbermaw Tunic (252484),Timbermaw Tunic (252484),0
+warrior-fury,Alliance,wrist,Vambraces of the Sadist (13400),Bearclaw Bracers (278322),Bearclaw Bracers (278322),1
+warrior-fury,Alliance,hands,Devilsaur Gauntlets (15063),Grips of Fading Life (278239),Grips of Fading Life (278239),1
+warrior-fury,Alliance,waist,Might of the Timbermaw (19044),Warbelt of the Wildlord (279497),Warbelt of the Wildlord (279497),1
+warrior-fury,Alliance,legs,Titanic Leggings (22385),Titanic Leggings (22385),Titanic Leggings (22385),0
+warrior-fury,Alliance,feet,Battleboots of Heroism (226857),Greaves of Glory (280900),Greaves of Glory (280900),1
+warrior-fury,Alliance,finger,Engraved Band (260219),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),2
+warrior-fury,Alliance,trinket,Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+warrior-fury,Alliance,main,Teebu's Blazing Longsword (1728),Deathbringer (17068),Deathbringer (17068),1
+warrior-fury,Alliance,off,Dragon's Call (10847),Deepscar Knucklebreaker (278555),Deepscar Knucklebreaker (278555),1
+warrior-fury,Alliance,ranged,Riphook (12653),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1
+warrior-fury,Horde,head,Lionheart Helm (12640),Lionheart Helm (12640),Lionheart Helm (12640),0
+warrior-fury,Horde,neck,Mark of Fordring (15411),Seed of Unreason (278271),Seed of Unreason (278271),1
+warrior-fury,Horde,shoulder,Hermit's Pauldron (275737),Shoulders of Glory (280903),Shoulders of Glory (280903),1
+warrior-fury,Horde,back,Cape of the Black Baron (13340),Cloak of the Unerring (278412),Cloak of the Unerring (278412),1
+warrior-fury,Horde,chest,Timbermaw Tunic (252484),Timbermaw Tunic (252484),Timbermaw Tunic (252484),0
+warrior-fury,Horde,wrist,Vambraces of the Sadist (13400),Bearclaw Bracers (278322),Bearclaw Bracers (278322),1
+warrior-fury,Horde,hands,Devilsaur Gauntlets (15063),Grips of Fading Life (278239),Grips of Fading Life (278239),1
+warrior-fury,Horde,waist,Might of the Timbermaw (19044),Warbelt of the Wildlord (279497),Warbelt of the Wildlord (279497),1
+warrior-fury,Horde,legs,Titanic Leggings (22385),Titanic Leggings (22385),Titanic Leggings (22385),0
+warrior-fury,Horde,feet,Battleboots of Heroism (226857),Greaves of Glory (280900),Greaves of Glory (280900),1
+warrior-fury,Horde,finger,Engraved Band (260219),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),Ring of Last Light (278311) + Loop of Lingering Echoes (278433),2
+warrior-fury,Horde,trinket,Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),Blackhand's Breadth (13965) + Heart of Wyrmthalak (22321),0
+warrior-fury,Horde,main,Teebu's Blazing Longsword (1728),Deathbringer (17068),Deathbringer (17068),1
+warrior-fury,Horde,off,Dragon's Call (10847),Deepscar Knucklebreaker (278555),Deepscar Knucklebreaker (278555),1
+warrior-fury,Horde,ranged,Riphook (12653),Crystalstring Hornbow (278666),Crystalstring Hornbow (278666),1

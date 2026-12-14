@@ -25,11 +25,19 @@ REWARDS = {
     280579: ("Gray Warden Saber Mount", 2819, 7, 266861),
 }
 # Aisarra offers one choice per profession quest at Friendly. Skill 300 is required to
-# learn the chosen recipe. Neither quest grants reputation. The other choices are not sales.
+# learn the chosen recipe. These choices do not grant reputation.
 # https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards
 # https://www.wowhead.com/forever/quest=96414/choice-ammunition
 # https://www.wowhead.com/forever/quest=96422/dust-to-dust
+# https://www.wowhead.com/forever/quest=96404/a-useful-concoction
+# https://www.curseforge.com/wow/addons/important-npcs/files/10273745 (Friendly, December 13)
 PROFESSION_QUESTS = {
+    96404: ("A Useful Concoction", "Alchemy", {
+        274277: "Recipe: Flask of Natural Accuracy",
+        274278: "Recipe: Flask of Natural Aggression",
+        274279: "Recipe: Flask of Natural Precision",
+        274280: "Recipe: Flask of Natural Swiftness",
+    }),
     96414: ("Choice Ammunition", "Engineering", {
         274389: "Schematic: Swiftfeather Arrow",
         274390: "Schematic: Swiftstrike Shot",
@@ -42,6 +50,9 @@ PROFESSION_QUESTS = {
     }),
 }
 QUEST_RECIPES = {number for _, _, choices in PROFESSION_QUESTS.values() for number in choices}
+# The recorded reward-from-q rows for all four formulas have side 2 (Horde).
+# An Alliance turn-in has not been verified. This is the source's side, not a restriction on using a flask.
+QUEST_SIDES = {96404: "h"}
 # Spell IDs and the separate (PTR-only) application items, as shown on the item tooltips.
 HYJAL_ENCHANTS = {
     "s1219577": (274391, 273598),
@@ -114,7 +125,7 @@ def apply_sources(db):
                                                 "flags": "n", "groups": frozenset(), "sources": []})
             previous = [s for s in item["sources"] if s[0] != "r" and s[:2] != ["q", str(quest)]]
             item["groups"] = (item["groups"] - {"u"}) | {"q", "e"}
-            item["sources"] = [["q", str(quest), title, "", "", "f", *VENDORS[264797][1:], "f"],
+            item["sources"] = [["q", str(quest), title, "", QUEST_SIDES.get(quest, ""), "f", *VENDORS[264797][1:], "f"],
                                ["r", "2765", "4", "Guardians of Hyjal", "f"], *previous]
             if not previous:
                 item["phase"] = 1  # 650 outdoor reputation cannot reach Friendly
@@ -159,9 +170,10 @@ def add_requirements(reading):
                 items[piece] = [*existing, {"kind": "r", "side": "", "faction": 2765, "standing": 4,
                                           "vendor": 264797, "recipe": pattern, "via": f"{prefix}: {name}",
                                           "profession": profession, "skill": 300}]
-    for _, profession, choices in PROFESSION_QUESTS.values():
+    for quest, (_, profession, choices) in PROFESSION_QUESTS.items():
         for number, name in choices.items():
-            items[number] = [{"kind": "r", "side": "", "faction": 2765, "standing": 4, "vendor": 264797,
+            items[number] = [{"kind": "r", "side": QUEST_SIDES.get(quest, ""), "faction": 2765, "standing": 4,
+                              "vendor": 264797,
                               "profession": profession, "skill": 300, "recipe": number, "via": name}]
     enchants = dict(reading.get("enchants", {}))
     for spell, (formula, _) in HYJAL_ENCHANTS.items():

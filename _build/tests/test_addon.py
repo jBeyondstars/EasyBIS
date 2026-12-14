@@ -1043,7 +1043,7 @@ class AddonTest(unittest.TestCase):
         game.stub.equipLocs[item] = "INVTYPE_HEAD"
         for spec in (1, 2, 3):
             game.ns.Custom.Add("ROGUE", spec, "pve", item)
-        game.ns.data.aoe.lists["ROGUE:2:a"] = game.lua.eval("{head = {{990001}}}")
+        game.ns.data.aoe.phase1["ROGUE:2:a"].lists = game.lua.eval("{head = {{990001}}}")
         game.ns.Index.Reset()
         self.assertEqual([left for left, _ in game.lines(item)],
                          ["<classicon-rogue> Rogue Assassination, Subtlety", "<classicon-rogue> Rogue Combat"])

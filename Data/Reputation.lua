@@ -13,7 +13,7 @@
 local _, ns = ...
 ns.data = ns.data or {}
 ns.data.reputation = {
-raidRewards = {274025, 274379, 274389, 274390, 274391, 274392, 274395, 274400, 277153, 277519, 280579},
+raidRewards = {274025, 274277, 274278, 274279, 274280, 274379, 274389, 274390, 274391, 274392, 274395, 274400, 277153, 277519, 280579},
 factions = [==[
 21|Booty Bay||103|0|8180|7555|||
 59|Thorium Brotherhood||25|9|2050|2050|||
@@ -1571,6 +1571,10 @@ items = [==[
 273944||2765|4|r|264797||Plans: Legplates of Glory|Blacksmithing|300|274012
 273948||2765|4|r|264797||Plans: Legguards of Glory|Blacksmithing|300|274016
 274025||2765|7|w|255151|||||
+274277|h|2765|4|r|264797||Recipe: Flask of Natural Accuracy|Alchemy|300|274277
+274278|h|2765|4|r|264797||Recipe: Flask of Natural Aggression|Alchemy|300|274278
+274279|h|2765|4|r|264797||Recipe: Flask of Natural Precision|Alchemy|300|274279
+274280|h|2765|4|r|264797||Recipe: Flask of Natural Swiftness|Alchemy|300|274280
 274379||2765|6|w|255151|||||
 274389||2765|4|r|264797||Schematic: Swiftfeather Arrow|Engineering|300|274389
 274390||2765|4|r|264797||Schematic: Swiftstrike Shot|Engineering|300|274390

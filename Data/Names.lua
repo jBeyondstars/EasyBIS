@@ -8450,6 +8450,7 @@ ns.data.names = [==[
 278318|60|Headdress of Enduring Faith
 278319|60|Leggings of the White Summit
 278320|60|Waistband of Ala'ro
+278321|60|Snowdrift Bindings
 278322|60|Bearclaw Bracers
 278389|60|Wildweave Pants
 278390|60|Godhunter Grips
@@ -8494,6 +8495,7 @@ ns.data.names = [==[
 278450|60|Phantomspeaker Mask
 278451|60|Crown of Vigilance
 278453|60|Whisperchain Amulet
+278454|60|Astralthorn Dagger
 278455|60|Footwraps of Serenity
 278456|60|Rootbinder's Boots
 278457|60|Starsong Circlet
@@ -8530,6 +8532,7 @@ ns.data.names = [==[
 278539|60|Astral Veil
 278541|60|Vest of Unshackled Beasts
 278542|60|Dreamsap Wristguards
+278544|60|Wildfang Chainmail
 278545|60|Dawnbloom Bracers
 278546|60|Shockseed Amulet
 278547|60|Nighthunt Signet

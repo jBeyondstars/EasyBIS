@@ -129,9 +129,10 @@ class RouteRotationTest(unittest.TestCase):
                 player = req["raid"]["parties"][0]["players"][0]
                 player["rotation"] = rotations.route_rotation(profile, player["rotation"], root)
                 req["encounter"] = encounter.encounter()
-                # Limit this control's mana by 1,200 and omit the two drinks so a
-                # Shadowformed priest runs out in time to resume casting after Shoot.
-                player["bonusStats"] = {"stats": [0, 0, 0, -80]}
+                # With 1,200 less mana the first Shoot can occur on the final
+                # half-second, leaving no time to regenerate Mind Flay's cost.
+                # Remove 1,800 and both drinks to exercise recovery during wave 3.
+                player["bonusStats"] = {"stats": [0, 0, 0, -120]}
                 for target in req["encounter"]["targets"]:
                     target["targetInputs"][3]["numberValue"] = 0
                 req["simOptions"].update(randomSeed="80000", debugFirstIteration=True)

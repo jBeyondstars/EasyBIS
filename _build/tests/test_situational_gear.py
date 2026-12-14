@@ -348,6 +348,7 @@ class SituationalGearClientTest(unittest.TestCase):
     def test_barbarous_blade_reports_the_aoe_target_type(self):
         for faction in ("Alliance", "Horde"):
             game = Game(cls="HUNTER", faction=faction, locale="frFR")
+            game.ns.SetPhase(game.ns, 0)
             for spec in (1, 2, 4):
                 state = game.lua.table(slot="main", spec=spec)
                 state["class"] = "HUNTER"

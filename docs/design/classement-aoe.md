@@ -1,5 +1,7 @@
 # Classement AOE pour les donjons et le farm
 
+Depuis la phase 1, le sélecteur de phase s’applique aussi aux listes AoE. Les chiffres historiques ci-dessous décrivent le pré-raid. Voir les [résultats de phase 1](../audit-forever/aoe-phase1-classements.md) pour les comparaisons de tenues, les paires de bijoux et les mesures effectuées après l’ouverture des raids.
+
 ## Classements disponibles
 
 Dans **Objets → PvE → AoE / Dungeons**, les armes sont classées en points selon leur DPS de base effectivement utilisé, leurs statistiques, leurs effets et les dégâts que leur type, leur vitesse et leur plage de dégâts apportent à la rotation. L’armure, les bagues, les bijoux et les reliques sont classés selon le gain de dégâts moyen. L’infobulle donne pour chaque objet le gain mesuré sur le pack de 15 secondes et sur les trois packs du parcours de donjon, ainsi que le détail de chaque pack. [Comparatif des résultats par spécialisation](comparatif-pack-donjon.md)

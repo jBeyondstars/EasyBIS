@@ -1,0 +1,454 @@
+id,objet,limite,emplacements,profils_admis,profils_archives,premiers_choix_raid_ecartes,ecart_stats
+15138,Onyxia Scale Cloak,,back,,,,0
+15141,Onyxia Scale Breastplate,,chest,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+15968,Elunarian Sphere,,off,paladin-shockadin,,,0
+17064,Shard of the Scale,,trinket,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+17067,Ancient Cornerstone Grimoire,,off,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+17068,Deathbringer,,main off,paladin-shockadin rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+17075,Vis'kag the Bloodletter,,main off,paladin-shockadin rogue-combat rogue-subtlety warrior-fury,,,0
+17078,Sapphiron Drape,,back,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+18202,Eskhandar's Left Claw,,off,hunter-beast-mastery hunter-marksmanship hunter-survival rogue-combat rogue-subtlety warrior-fury,,,0
+18203,Eskhandar's Right Claw,,main,druid-feral-cat rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+18204,Eskhandar's Pelt,,back,druid-balance druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival mage-arcane mage-fire mage-frost paladin-retribution paladin-shockadin priest-shadow rogue-assassination rogue-combat rogue-subtlety shaman-elemental shaman-enhancement warlock-affliction warlock-demonology warlock-destruction warrior-arms warrior-fury,,,0
+18205,Eskhandar's Collar,,neck,druid-balance druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival mage-arcane mage-fire mage-frost paladin-retribution paladin-shockadin priest-shadow rogue-assassination rogue-combat rogue-subtlety shaman-elemental shaman-enhancement warlock-affliction warlock-demonology warlock-destruction warrior-arms warrior-fury,,,0
+18348,Quel'Serrar,,main,paladin-shockadin warrior-fury,,,0
+18403,Dragonslayer's Signet,,finger,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+18404,Onyxia Tooth Pendant,,neck,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,priest-shadow,0
+18406,Onyxia Blood Talisman,,trinket,,,,0
+18813,Ring of Binding,,finger,,,,0
+228162,Deceit,,main,druid-feral-cat rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+228165,Dragonslayer's Javelin,,ranged,rogue-assassination rogue-combat rogue-subtlety warrior-arms warrior-fury,,,0
+228166,Key to the Kingdom,,main,druid-balance mage-arcane mage-fire mage-frost priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+273884,Grovekeeper Trousers,ArtisansTier,legs,druid-balance,,,0
+273885,Grovekeeper Grips,ArtisansTier,hands,druid-balance,,,0
+273886,Grovekeeper Shoulderpads,ArtisansTier,shoulder,druid-balance,,,0
+273887,Grovekeeper Stompers,ArtisansTier,feet,druid-balance,,,0
+273888,Grovekeeper Kilt,ArtisansTier,legs,druid-feral-cat,,,0
+273889,Grovekeeper Mitts,ArtisansTier,hands,druid-feral-cat,,,0
+273890,Grovekeeper Mantle,ArtisansTier,shoulder,druid-feral-cat,,,0
+273891,Grovekeeper Sandals,ArtisansTier,feet,druid-feral-cat,,,0
+273892,Grovekeeper Legguards,ArtisansTier,legs,,,,0
+273893,Grovekeeper Handguards,ArtisansTier,hands,,,,0
+273894,Grovekeeper Pauldrons,ArtisansTier,shoulder,,,,0
+273895,Grovekeeper Boots,ArtisansTier,feet,,,,0
+273896,Grovekeeper Leggings,ArtisansTier,legs,druid-feral-cat,,,0
+273897,Grovekeeper Gauntlets,ArtisansTier,hands,druid-feral-cat,,,0
+273898,Grovekeeper Spaulders,ArtisansTier,shoulder,druid-feral-cat,,,0
+273899,Grovekeeper Treads,ArtisansTier,feet,druid-feral-cat,,,0
+273900,Wildstalker's Legguards,ArtisansTier,legs,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+273901,Wildstalker's Gauntlets,ArtisansTier,hands,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+273902,Wildstalker's Spaulders,ArtisansTier,shoulder,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+273903,Wildstalker's Greaves,ArtisansTier,feet,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+273904,Manaflare Pants,ArtisansTier,legs,mage-arcane mage-fire mage-frost,,,0
+273905,Manaflare Gloves,ArtisansTier,hands,mage-arcane mage-fire mage-frost,,,0
+273906,Manaflare Mantle,ArtisansTier,shoulder,mage-arcane mage-fire mage-frost,,,0
+273907,Manaflare Boots,ArtisansTier,feet,mage-arcane mage-fire mage-frost,,,0
+273908,Justice Leggings,ArtisansTier,legs,paladin-retribution paladin-shockadin,,,0
+273909,Justice Gauntlets,ArtisansTier,hands,paladin-retribution paladin-shockadin,,,0
+273910,Justice Spaulders,ArtisansTier,shoulder,paladin-retribution paladin-shockadin,,,0
+273911,Justice Greaves,ArtisansTier,feet,paladin-retribution paladin-shockadin,,,0
+273912,Justice Legplates,ArtisansTier,legs,,,,0
+273913,Justice Gloves,ArtisansTier,hands,,,,0
+273914,Justice Epaulets,ArtisansTier,shoulder,,,,0
+273915,Justice Treads,ArtisansTier,feet,,,,0
+273916,Justice Legguards,ArtisansTier,legs,paladin-shockadin,,,0
+273917,Justice Handguards,ArtisansTier,hands,paladin-shockadin,,,0
+273918,Justice Pauldrons,ArtisansTier,shoulder,paladin-shockadin,,,0
+273919,Justice Sabatons,ArtisansTier,feet,paladin-retribution paladin-shockadin,,,0
+273920,Pants of Conviction,ArtisansTier,legs,priest-shadow,,,0
+273921,Gloves of Conviction,ArtisansTier,hands,priest-shadow,,,0
+273922,Mantle of Conviction,ArtisansTier,shoulder,priest-shadow,,,0
+273923,Treads of Conviction,ArtisansTier,feet,priest-shadow,,,0
+273924,Leggings of Conviction,ArtisansTier,legs,,,,0
+273925,Handguards of Conviction,ArtisansTier,hands,,,,0
+273926,Pauldrons of Conviction,ArtisansTier,shoulder,,,,0
+273927,Boots of Conviction,ArtisansTier,feet,,,,0
+273928,Grimstitch Pants,ArtisansTier,legs,rogue-assassination rogue-combat rogue-subtlety,,,0
+273929,Grimstitch Gloves,ArtisansTier,hands,rogue-assassination rogue-combat rogue-subtlety,,,0
+273930,Grimstitch Spaulders,ArtisansTier,shoulder,rogue-assassination rogue-combat rogue-subtlety,,,0
+273931,Grimstitch Boots,ArtisansTier,feet,rogue-assassination rogue-combat rogue-subtlety,,,0
+273932,Spiritcaller Leggings,ArtisansTier,legs,shaman-elemental shaman-enhancement,,,0
+273933,Spiritcaller Grips,ArtisansTier,hands,shaman-elemental shaman-enhancement,,,0
+273934,Spiritcaller Spaulders,ArtisansTier,shoulder,shaman-elemental shaman-enhancement,,,0
+273935,Spiritcaller Treads,ArtisansTier,feet,shaman-elemental shaman-enhancement,,,0
+273936,Spiritcaller Pants,ArtisansTier,legs,,,,0
+273937,Spiritcaller Gauntlets,ArtisansTier,hands,,,,0
+273938,Spiritcaller Epaulets,ArtisansTier,shoulder,,,,0
+273939,Spiritcaller Greaves,ArtisansTier,feet,,,,0
+273940,Demonheart Leggings,ArtisansTier,legs,warlock-affliction warlock-demonology warlock-destruction,,,0
+273941,Demonheart Gloves,ArtisansTier,hands,warlock-affliction warlock-demonology warlock-destruction,,,0
+273942,Demonheart Spaulders,ArtisansTier,shoulder,warlock-affliction warlock-demonology warlock-destruction,,,0
+273943,Demonheart Boots,ArtisansTier,feet,warlock-affliction warlock-demonology warlock-destruction,,,0
+273944,Legplates of Glory,ArtisansTier,legs,warrior-arms warrior-fury,,,0
+273945,Gauntlets of Glory,ArtisansTier,hands,warrior-arms warrior-fury,,,0
+273946,Shoulders of Glory,ArtisansTier,shoulder,warrior-arms warrior-fury,,,0
+273947,Greaves of Glory,ArtisansTier,feet,warrior-arms warrior-fury,,,0
+273948,Legguards of Glory,ArtisansTier,legs,warrior-arms warrior-fury,,,0
+273949,Handguards of Glory,ArtisansTier,hands,warrior-arms warrior-fury,,,0
+273950,Pauldrons of Glory,ArtisansTier,shoulder,warrior-arms warrior-fury,,,0
+273951,Sabatons of Glory,ArtisansTier,feet,warrior-arms warrior-fury,,,0
+275968,Initiate's Signet of Ferocity,WatchersRing,finger,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,rogue-assassination warrior-fury,,0
+275969,Initiate's Signet of Brilliance,WatchersRing,finger,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,druid-balance mage-arcane mage-fire mage-frost shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,0
+275970,Initiate's Signet of Resolve,WatchersRing,finger,,,,0
+275971,Initiate's Signet of Vigilance,WatchersRing,finger,druid-feral-cat paladin-retribution paladin-shockadin warrior-arms warrior-fury,paladin-retribution,,0
+275972,Tracker's Signet of Ferocity,WatchersRing,finger,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,0
+275973,Tracker's Signet of Brilliance,WatchersRing,finger,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,0
+275974,Tracker's Signet of Resolve,WatchersRing,finger,,,,0
+275975,Tracker's Signet of Vigilance,WatchersRing,finger,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,paladin-retribution rogue-assassination,,0
+275976,Watcher's Signet of Ferocity,WatchersRing,finger,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,0
+275977,Watcher's Signet of Brilliance,WatchersRing,finger,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,0
+275979,Watcher's Signet of Resolve,WatchersRing,finger,,,,0
+275980,Watcher's Signet of Vigilance,WatchersRing,finger,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,paladin-retribution,,0
+275981,Warden's Signet of Ferocity,WatchersRing,finger,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,0
+275982,Warden's Signet of Brilliance,WatchersRing,finger,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,0
+275983,Warden's Signet of Resolve,WatchersRing,finger,,,,0
+275984,Warden's Signet of Vigilance,WatchersRing,finger,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+276538,Spiritcaller Kilt,ArtisansTier,legs,shaman-elemental,,,0
+276539,Spiritcaller Gloves,ArtisansTier,hands,shaman-elemental,,,0
+276540,Spiritcaller Mantle,ArtisansTier,shoulder,shaman-elemental,,,0
+276541,Spiritcaller Boots,ArtisansTier,feet,shaman-elemental,,,0
+278202,Dreampiercer,,main,druid-feral-cat paladin-retribution paladin-shockadin warrior-arms,,,0
+278203,Moonwoven Leggings,,legs,,,,0
+278204,Wildkeeper's Cord,,waist,druid-balance paladin-shockadin shaman-elemental,,,0
+278205,Longwatch Handguards,,hands,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278206,Dreamcaller's Visage,,head,,,,0
+278207,Ironoak Breastplate,,chest,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278208,Seed of Eternity,,trinket,,,,0
+278209,Bandalar's Grasp,,main off,druid-balance shaman-elemental,,,0
+278210,Moonwake Bands,,wrist,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278211,Grovewalker Treads,,feet,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278212,Mantle of the Greatstag,,shoulder,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278213,Stormroot Bindings,,wrist,paladin-shockadin shaman-elemental,,,0
+278214,Rootbreaker Boots,,feet,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278215,Drape of the Black Thorn,,back,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278216,Bulwark of Lost Seasons,,off,,,,0
+278217,"Wyr'raendor, the Rotcleaver",,main,paladin-retribution paladin-shockadin shaman-enhancement warrior-arms,,,0
+278218,Rumination,,main off,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-shockadin rogue-combat rogue-subtlety warrior-fury,,,0
+278219,Featherstorm Longbow,,ranged,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+278220,Stormwraith's Talon,,main off,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+278221,Eventide Blade,,main,mage-arcane mage-fire mage-frost paladin-shockadin warlock-affliction warlock-demonology warlock-destruction,,,0
+278222,Beastbreaker,,main off,druid-feral-cat paladin-shockadin rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+278224,"Yjn'raathma, Sword of the Still Wind",,main off,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-shockadin rogue-combat rogue-subtlety warrior-fury,,,0
+278226,Wand of Forgotten Wails,,ranged,mage-arcane mage-fire mage-frost priest-shadow warlock-affliction warlock-demonology warlock-destruction,,,0
+278227,Dreadmire Hatchet,,main off,paladin-shockadin rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+278228,Halberd of Regret,,main,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin warrior-arms,,,0
+278229,Soulrip Staff,,main,druid-balance mage-arcane mage-fire mage-frost priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278236,Robe of Withered Boughs,,chest,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278237,Mask of Festering Madness,,head,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278238,Thornrot Treads,,feet,,,,0
+278239,Grips of Fading Life,,hands,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278240,Rootbound Girdle,,waist,paladin-shockadin,,,0
+278247,Hood of Twisted Renewal,,head,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278248,Leggings of Forgotten Duty,,legs,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278250,Sporebloom Bracers,,wrist,,,,0
+278251,Blightbark Hauberk,,chest,paladin-shockadin shaman-elemental,,,0
+278253,Fallen Grove Sabatons,,feet,,,,0
+278254,Footwraps of the Fallen Watch,,feet,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278255,Echoesworn Brigandine,,chest,,,,0
+278256,Belt of Endless Marches,,waist,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278257,Spiritbound Wristguards,,wrist,,,,0
+278258,Greathelm of the Colossus,,head,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278259,Phantom Commander Cloak,,back,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278260,Wraithfang Knives,,ranged,rogue-assassination rogue-combat rogue-subtlety warrior-arms warrior-fury,,,0
+278263,Spritewing Mantle,,shoulder,,,,0
+278264,Vaelorian's Clutches,,hands,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278266,Legionstriders,,feet,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278267,Legguards of the Last Stand,,legs,paladin-shockadin,,,0
+278268,Girdle of Living Granite,,waist,,,,0
+278269,Basaltus' Seal,,finger,,,,0
+278270,Decayer's Drape,,back,,,,0
+278271,Seed of Unreason,,neck,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278272,Belt of Restorative Gales,,waist,,,,0
+278273,Roostkeeper's Visage,,head,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278274,Summitrider Footpads,,feet,druid-balance paladin-shockadin shaman-elemental,,,0
+278275,Cuirass of the Broken Oath,,chest,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278277,Huntmaster's Gauntlets,,hands,paladin-retribution paladin-shockadin,,,0
+278278,Libram of the Wild Sky,,ranged,,,,0
+278280,Tempestwing Circlet,,head,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278294,Dusksong Dungarees,,legs,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278295,Girdle of Soothing Winds,,waist,,,,0
+278296,Aerieguard Breastplate,,chest,,,,0
+278297,Thundercrest Pauldrons,,shoulder,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278298,Skywarden Pendant,,neck,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278299,Robe of Veiled Stars,,chest,,,,0
+278300,Astral Bindings,,wrist,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278301,Phasewalkers,,feet,paladin-shockadin shaman-elemental,,,0
+278302,Crown of the Crescent Hunt,,head,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278303,Shattering Star Girdle,,waist,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278304,Prism of Duality,,trinket,druid-balance druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival mage-arcane mage-fire mage-frost paladin-retribution paladin-shockadin priest-shadow rogue-assassination rogue-combat rogue-subtlety shaman-elemental shaman-enhancement warlock-affliction warlock-demonology warlock-destruction warrior-arms warrior-fury,,,0
+278305,Wand of Pale Light,,ranged,,,,0
+278306,Moonstep Slippers,,feet,,,,0
+278307,Starshaper Vestments,,chest,druid-balance paladin-shockadin shaman-elemental,,,0
+278308,Moonsplitter Cord,,waist,paladin-retribution paladin-shockadin shaman-enhancement,,hunter-beast-mastery hunter-marksmanship hunter-survival rogue-subtlety,0
+278309,Starfall Leggings,,legs,,,,0
+278310,Gauntlets of Lunar Resolve,,hands,,,,0
+278311,Ring of Last Light,,finger,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278312,Frozen Shoulderpads,,shoulder,mage-frost,,,0
+278313,Cowl of Winter's Grace,,head,,,,0
+278314,Chain of the Dark Elder,,chest,paladin-retribution paladin-shockadin shaman-elemental shaman-enhancement,,,0
+278315,Helm of the Unbreakable,,head,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278316,Froststride Sabatons,,feet,,,,0
+278317,Shroud of Vitality,,back,,,,0
+278318,Headdress of Enduring Faith,,head,,,,0
+278319,Leggings of the White Summit,,legs,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278320,Waistband of Ala'ro,,waist,paladin-shockadin shaman-elemental,,,0
+278321,Snowdrift Bindings,,wrist,,,,0
+278322,Bearclaw Bracers,,wrist,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278389,Wildweave Pants,,legs,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278390,Godhunter Grips,,hands,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278394,Drake Root Pauldrons,,shoulder,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278395,Band of the Bound Wyrm,,finger,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278405,Despair's End,,off,,,,0
+278407,Gloves of Flourishing Grace,,hands,,,,0
+278409,Ashleaf Treads,,feet,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278410,Spaulders of the King's Hunt,,shoulder,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278412,Cloak of the Unerring,,back,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278413,Mirewoven Mitts,,hands,priest-shadow,,,0
+278414,Miststalker Leggings,,legs,druid-balance paladin-shockadin shaman-elemental,,shaman-enhancement,0
+278416,Belt of Faded Steps,,waist,paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278417,Helm of the Murkwatch,,head,paladin-shockadin shaman-elemental,,,0
+278418,Suffocating Gauntlets,,hands,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278419,Old Gloomlurker Eye,,trinket,,,,0
+278420,Robe of Unseen Whispers,,chest,,,,0
+278421,Spaulders of Lost Paths,,shoulder,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278422,Gloomhide Chestguard,,chest,,,,0
+278424,Girdle of the Drowned,,waist,paladin-retribution paladin-shockadin,,,0
+278425,Patient Terror Pauldrons,,shoulder,,,,0
+278426,Gloomrunner's Ring,,finger,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278427,Worldspine Maul,,main,druid-balance druid-feral-cat paladin-retribution paladin-shockadin shaman-elemental shaman-enhancement,,,0
+278428,Cincture of Possession,,waist,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278429,Dreambound Husk,,chest,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278430,Rothide Handguards,,hands,,,,0
+278431,Pauldrons of the Hollow God,,shoulder,paladin-shockadin shaman-elemental,,,0
+278432,Helm of the Empty Vessel,,head,paladin-retribution paladin-shockadin,,,0
+278433,Loop of Lingering Echoes,,finger,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278434,Specterskin Bracers,,wrist,,,,0
+278435,Bands of the Abyss,,wrist,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278436,Leggings of Borrowed Flesh,,legs,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278438,Soulwake Gauntlets,,hands,,,,0
+278439,Monolith Sabatons,,feet,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278440,Totem of The Undergrove,,ranged,,,,0
+278441,Dreamless Sky Epaulets,,shoulder,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278442,Sunken Spaulders,,shoulder,,,,0
+278443,Leggings of Ancient Council,,legs,paladin-shockadin shaman-elemental,,,0
+278445,Vambraces of Bound Spirit,,wrist,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278447,Sacred Glade Talwar,,main off,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-shockadin rogue-combat rogue-subtlety warrior-fury,,,0
+278449,Tunic of the Restless,,chest,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278450,Phantomspeaker Mask,,head,,,,0
+278451,Crown of Vigilance,,head,,,,0
+278453,Whisperchain Amulet,,neck,,,,0
+278454,Astralthorn Dagger,,main,druid-balance mage-arcane mage-fire mage-frost priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278455,Footwraps of Serenity,,feet,,,,0
+278456,Rootbinder's Boots,,feet,druid-balance paladin-shockadin shaman-elemental,,,0
+278457,Starsong Circlet,,head,druid-balance paladin-shockadin shaman-elemental,,,0
+278461,"Secare'alas, Edge of Shattering Skies",,main off,druid-balance druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival mage-arcane mage-fire mage-frost priest-shadow rogue-assassination rogue-combat rogue-subtlety shaman-elemental shaman-enhancement warlock-affliction warlock-demonology warlock-destruction warrior-fury,,,0
+278463,Shriekstep Slippers,,feet,priest-shadow,,warlock-affliction,0
+278464,Gloves of Bitter Service,,hands,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278473,Sky-Shorn Bracers,,wrist,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278474,Legplates of Mourning,,legs,,,,0
+278475,Gorget of Remorse,,neck,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278477,"Sorlandris, Branch of a Thousand Shapes",,main,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival shaman-enhancement warrior-arms,,,0
+278480,Foreststalker Treads,,feet,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278481,Final Bloom Spaulders,,shoulder,,,,0
+278496,Starbreaker Gauntlets,,hands,paladin-retribution shaman-elemental shaman-enhancement,,,0
+278497,Cord of Ancient Burden,,waist,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278500,Convergence Plate,,chest,paladin-retribution paladin-shockadin,,,0
+278501,Blackthorne Boots,,feet,,,,0
+278503,Boots of Hidden Tracks,,feet,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278504,Gharalis' Nightmare,,neck,,,,0
+278505,Shackles of Lost Sisters,,wrist,,,,0
+278508,Last Seer's Handwraps,,hands,,,,0
+278509,Vest of the Lightless Sky,,chest,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278510,Thunderwake Handguards,,hands,paladin-shockadin shaman-elemental,,,0
+278511,Kaldorei Resistance Leggings,,legs,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278513,Belt of Fallen Kingdoms,,waist,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278514,Shroud of Bygone Thrones,,back,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278519,Votive Ring,,finger,,,,0
+278520,Moonscribe Trousers,,legs,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278524,Moon Guard Warhelm,,head,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278526,Pauldrons of Zin-Azshari,,shoulder,paladin-retribution paladin-shockadin,,,0
+278537,Great-Horn Gauntlets,,hands,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278538,Oath of Elune,,neck,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278539,Astral Veil,,back,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,paladin-retribution shaman-enhancement,0
+278541,Vest of Unshackled Beasts,,chest,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278542,Dreamsap Wristguards,,wrist,druid-balance paladin-shockadin shaman-elemental,,shaman-enhancement,0
+278544,Wildfang Chainmail,,chest,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278545,Dawnbloom Bracers,,wrist,,,,0
+278546,Shockseed Amulet,,neck,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278547,Nighthunt Signet,,finger,druid-balance mage-arcane mage-fire mage-frost paladin-retribution paladin-shockadin priest-shadow shaman-elemental shaman-enhancement warlock-affliction warlock-demonology warlock-destruction,,,0
+278548,Sash of the Broodmother,,waist,,,,0
+278549,Bracers of Royal Authority,,wrist,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278550,Regent's Veil,,back,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278551,Matron's Call,,main,,,,0
+278552,Grips of Influence,,hands,druid-balance paladin-shockadin shaman-elemental,,,0
+278553,Prestor's Stride,,legs,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278555,Deepscar Knucklebreaker,,main off,druid-feral-cat paladin-shockadin rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+278607,Auroral Epaulets,,shoulder,druid-balance paladin-shockadin shaman-elemental,,,0
+278611,Legguards of Bitter Cold,,legs,,,,1
+278614,Strataspike,,main,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin warrior-arms,,,0
+278615,Crown of the Hollow Queen,,head,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278616,Winterhide Cinch,,waist,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278656,Snowrunners,,feet,paladin-shockadin shaman-elemental,,,0
+278657,Deepwell Armguards,,wrist,,,,0
+278658,Crystalline Rampart,,off,paladin-shockadin shaman-elemental,,,0
+278659,Webwoven Sash,,waist,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278660,Twin Fang Mantle,,shoulder,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278661,Hexcalibur,,main,paladin-retribution paladin-shockadin warrior-arms,,,0
+278662,Garb of Endless Gleam,,chest,,,,0
+278663,Cabochon-Stitched Leggings,,legs,druid-balance paladin-shockadin shaman-elemental,,,0
+278664,Gallowsbough,,main,,,,0
+278666,Crystalstring Hornbow,,ranged,hunter-beast-mastery hunter-marksmanship hunter-survival rogue-assassination rogue-combat rogue-subtlety warrior-arms warrior-fury,,,0
+278667,Sorrow's Reflection,,ranged,,,,0
+278668,The Tangleclaw,,main,druid-balance shaman-elemental,,,0
+278669,Blackmaw Chopper,,main,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms,,,0
+278914,Crystalheart Skullcap,,head,,,,0
+278918,Gemcutter's Grips,,hands,paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278919,Pulsewalker Boots,,feet,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+278920,Talusguard Legplates,,legs,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278921,Ring of Violet Diamonds,,finger,druid-balance mage-arcane mage-fire mage-frost paladin-retribution paladin-shockadin priest-shadow shaman-elemental shaman-enhancement warlock-affliction warlock-demonology warlock-destruction,,,0
+278927,Purified Loop,,finger,paladin-shockadin,,,0
+278928,Manaflow Bracers,,wrist,mage-frost,,,0
+278929,Moonmist Mask,,head,,,,0
+278930,Stillwater Striders,,feet,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278931,Breastplate of the Drowned Moon,,chest,paladin-shockadin shaman-elemental,,,0
+278932,Undertow Legplates,,legs,paladin-retribution paladin-shockadin,,,0
+278933,Riptide Pendant,,neck,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278934,Dreadspun Legwraps,,legs,druid-balance mage-arcane mage-fire mage-frost paladin-shockadin priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+278935,Scarletfang Vest,,chest,paladin-retribution paladin-shockadin shaman-enhancement,,,0
+278936,Mask of the Dreadmother,,head,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278938,Venomclasp Gauntlets,,hands,,,,0
+278939,The Hanging Thread,,trinket,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278942,Gravesilk Mantle,,shoulder,,,,0
+278947,Hands of the Ancestors,,hands,,,,0
+278958,Greatbear Legguards,,legs,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278959,Skyhowl Spaulder,,shoulder,paladin-shockadin shaman-elemental,,,0
+278960,Crown of the Blackmaw,,head,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278961,Earthshaker Sabatons,,feet,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+278962,Omenfur Pelt,,back,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+278963,Totem of Elders,,ranged,,,,0
+278991,Ancient Verdict,,main,druid-feral-cat paladin-retribution paladin-shockadin shaman-enhancement warrior-arms,,,0
+278992,Barrow Bastion,,off,,,,0
+279047,Black Court Bindings,,wrist,mage-fire shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+279246,Torch of Light,,ranged,,,,0
+279247,Steadfast Libram,,ranged,,,,0
+279248,Libram of Infusion,,ranged,paladin-shockadin,paladin-shockadin,,0
+279249,Totem of Urgency,,ranged,,,,0
+279250,Idol of Swiftness,,ranged,,,,0
+279251,Idol of the Ursine Twins,,ranged,,,,0
+279252,Elderwild Waistcord,,waist,,,,0
+279253,Outlaw's Collar,,head,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,0
+279254,Elderwild Pants,,legs,,,,0
+279255,Eternity Pauldrons,,shoulder,,,,0
+279256,Tranquil Wristguards,,wrist,paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,paladin-retribution shaman-enhancement warrior-arms warrior-fury,,0
+279257,Mourning Handguards,,hands,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution shaman-enhancement,,0
+279259,Ironwood Blade,,main off,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-shockadin rogue-combat rogue-subtlety warrior-fury,paladin-shockadin rogue-combat rogue-subtlety warrior-fury,,0
+279260,Forest Defender's Axe,,main,paladin-retribution paladin-shockadin shaman-elemental shaman-enhancement warrior-arms,paladin-retribution paladin-shockadin shaman-enhancement warrior-arms,,0
+279261,Greenhammer,,main off,druid-feral-cat paladin-shockadin rogue-combat rogue-subtlety shaman-enhancement warrior-fury,druid-feral-cat paladin-shockadin rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,0
+279262,Evergreen Shield,,off,,,,0
+279263,Depleted Thorium Sabatons,,feet,paladin-retribution paladin-shockadin,paladin-retribution paladin-shockadin,,0
+279264,Heavy Thorium Gauntlets,,hands,paladin-retribution paladin-shockadin warrior-arms warrior-fury,warrior-arms warrior-fury,,0
+279265,Azerothium Legplates,,legs,paladin-retribution paladin-shockadin warrior-arms warrior-fury,paladin-retribution warrior-arms warrior-fury,,0
+279266,Robes of Fiery Devastation,,chest,mage-fire shaman-elemental warlock-affliction warlock-demonology warlock-destruction,warlock-destruction,,0
+279267,Mana-infused Cord,,waist,mage-arcane mage-fire mage-frost,mage-arcane,,0
+279268,Rime-encrusted Boots,,feet,mage-frost,,,0
+279269,Fel Cape,,back,priest-shadow warlock-affliction warlock-demonology warlock-destruction,warlock-affliction warlock-demonology warlock-destruction,,0
+279270,Cloak of Earth and Sky,,back,druid-balance shaman-elemental,druid-balance shaman-elemental,,0
+279273,Hyper Deluxe Sniper Rifle Mk XVII,,ranged,hunter-beast-mastery hunter-marksmanship hunter-survival,hunter-beast-mastery hunter-marksmanship hunter-survival,,0
+279482,Mantle of Malignant Ascension,,shoulder,druid-balance paladin-shockadin shaman-elemental,,,0
+279484,Shawl of the Seventh Vision,,head,priest-shadow,,warlock-affliction,0
+279485,Gloves of Unbound Thought,,hands,druid-balance paladin-shockadin shaman-elemental,,,0
+279486,Dynastic Breastplate,,chest,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+279487,Shoulders of the First Priestess,,shoulder,,,,0
+279488,Nightsaber Leggings,,legs,druid-feral-cat hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+279489,Starcaller Cord,,waist,paladin-shockadin shaman-elemental,,,0
+279491,Stagspeaker Sash,,waist,,,,0
+279492,Boots of Gentle Rain,,feet,,,,0
+279493,Chillhowl's Dominion,,hands,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+279494,Vambraces of Echoing Stone,,wrist,paladin-shockadin shaman-elemental,,shaman-enhancement,0
+279495,Leggings of Overwhelming Power,,legs,priest-shadow,,warlock-affliction,0
+279496,Broodweaver's Sabatons,,feet,,,,0
+279497,Warbelt of the Wildlord,,waist,paladin-retribution paladin-shockadin shaman-elemental shaman-enhancement,,warrior-arms,0
+279511,Rootsilk Cuffs,,wrist,,,,0
+279512,Ring of Feral Hunger,,finger,druid-balance mage-arcane mage-fire mage-frost paladin-retribution paladin-shockadin priest-shadow shaman-elemental shaman-enhancement warlock-affliction warlock-demonology warlock-destruction,,,0
+279513,Dream's Divide,,main,druid-balance mage-arcane mage-fire mage-frost priest-shadow shaman-elemental warlock-affliction warlock-demonology warlock-destruction,,,0
+279514,Springtide Sash,,waist,,,,0
+279515,Howling Peak Helm,,head,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-retribution paladin-shockadin shaman-enhancement warrior-arms warrior-fury,,,0
+279516,Overgrowth Leggings,,legs,paladin-shockadin shaman-elemental,,,0
+279517,Frost Giant Belt,,waist,paladin-retribution paladin-shockadin warrior-arms warrior-fury,,,0
+279518,Nordrassil's Ward,,finger,druid-feral-cat paladin-retribution paladin-shockadin rogue-assassination rogue-combat rogue-subtlety shaman-enhancement warrior-arms warrior-fury,,,0
+280206,Abysswalker Greathammer,,main,druid-feral-cat paladin-retribution paladin-shockadin shaman-enhancement warrior-arms,,,0
+280207,Amalgamation Splitter,,main off,hunter-beast-mastery hunter-marksmanship hunter-survival paladin-shockadin rogue-combat rogue-subtlety shaman-enhancement warrior-fury,,,0
+280213,Darkened Apotheosis Signet,,finger,,,,0
+280450,Manaflare Robes,,chest,mage-arcane mage-fire mage-frost,,,0
+280452,Manaflare Boots,,feet,mage-arcane mage-fire mage-frost,,,0
+280454,Manaflare Mantle,,shoulder,mage-arcane mage-fire mage-frost,,,0
+280455,Manaflare Crown,,head,mage-arcane mage-fire mage-frost,,,0
+280876,Grimstitch Spaulders,,shoulder,rogue-assassination rogue-combat rogue-subtlety,,,0
+280877,Grimstitch Mask,,head,rogue-assassination rogue-combat rogue-subtlety,,,0
+280878,Grimstitch Boots,,feet,rogue-assassination rogue-combat rogue-subtlety,,,0
+280879,Grimstitch Chestpiece,,chest,rogue-assassination rogue-combat rogue-subtlety,,,0
+280882,Demonheart Spaulders,,shoulder,warlock-affliction warlock-demonology warlock-destruction,,,0
+280883,Demonheart Robes,,chest,warlock-affliction warlock-demonology warlock-destruction,,,0
+280887,Demonheart Skullcap,,head,warlock-affliction warlock-demonology warlock-destruction,,,0
+280889,Demonheart Boots,,feet,warlock-affliction warlock-demonology warlock-destruction,,,0
+280894,Wildstalker's Greaves,,feet,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+280896,Wildstalker's Breastplate,,chest,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+280897,Wildstalker's Spaulders,,shoulder,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+280898,Wildstalker's Helm,,head,hunter-beast-mastery hunter-marksmanship hunter-survival,,,0
+280900,Greaves of Glory,,feet,warrior-arms warrior-fury,,,0
+280902,Breastplate of Glory,,chest,warrior-arms warrior-fury,,,0
+280903,Shoulders of Glory,,shoulder,warrior-arms warrior-fury,,,0
+280904,Helm of Glory,,head,warrior-arms warrior-fury,,,0
+280906,Sabatons of Glory,,feet,warrior-arms warrior-fury,,,0
+280908,Chestguard of Glory,,chest,warrior-arms warrior-fury,,,0
+280909,Pauldrons of Glory,,shoulder,warrior-arms warrior-fury,,,0
+280910,Greathelm of Glory,,head,warrior-arms warrior-fury,,,0
+280912,Robes of Conviction,,chest,,,,0
+280914,Boots of Conviction,,feet,,,,0
+280917,Pauldrons of Conviction,,shoulder,,,,0
+280918,Halo of Conviction,,head,,,,0
+280919,Garb of Conviction,,chest,priest-shadow,,,0
+280921,Treads of Conviction,,feet,priest-shadow,,,0
+280923,Mantle of Conviction,,shoulder,priest-shadow,,,0
+280924,Crown of Conviction,,head,priest-shadow,,,0
+280926,Justice Greaves,,feet,paladin-retribution paladin-shockadin,,,0
+280928,Justice Breastplate,,chest,paladin-retribution paladin-shockadin,,,0
+280929,Justice Spaulders,,shoulder,paladin-retribution paladin-shockadin,,,0
+280930,Justice Crown,,head,paladin-retribution paladin-shockadin,,,0
+280932,Justice Treads,,feet,,,,0
+280934,Justice Tunic,,chest,,,,0
+280935,Justice Epaulets,,shoulder,,,,0
+280936,Justice Headpiece,,head,,,,0
+280937,Justice Greathelm,,head,paladin-shockadin,,,0
+280939,Justice Sabatons,,feet,paladin-retribution paladin-shockadin,,,0
+280941,Justice Chestguard,,chest,paladin-shockadin,,,0
+280942,Justice Pauldrons,,shoulder,paladin-shockadin,,,0
+280944,Spiritcaller Epaulets,,shoulder,,,,0
+280945,Spiritcaller Greaves,,feet,,,,0
+280950,Spiritcaller Breastplate,,chest,,,,0
+280951,Spiritcaller Helmet,,head,shaman-elemental,,,0
+280953,Spiritcaller Treads,,feet,shaman-elemental shaman-enhancement,,,0
+280955,Spiritcaller Armor,,chest,shaman-elemental shaman-enhancement,,,0
+280956,Spiritcaller Spaulders,,shoulder,shaman-elemental shaman-enhancement,,,0
+280957,Spiritcaller Crown,,head,shaman-elemental shaman-enhancement,,,0
+280959,Spiritcaller Boots,,feet,shaman-elemental,,,0
+280961,Spiritcaller Embrace,,chest,shaman-elemental,,,0
+280962,Spiritcaller Mantle,,shoulder,shaman-elemental,,,0
+280963,Spiritcaller Headdress,,head,shaman-elemental,,,0
+280967,Grovekeeper Boots,,feet,,,,0
+280974,Grovekeeper Chestguard,,chest,,,,0
+280976,Grovekeeper Pauldrons,,shoulder,,,,0
+280977,Grovekeeper Cover,,head,,,,0
+280986,Grovekeeper Headdress,,head,druid-feral-cat,,,0
+280987,Grovekeeper Spaulders,,shoulder,druid-feral-cat,,,0
+280988,Grovekeeper Armor,,chest,druid-feral-cat,,,0
+280990,Grovekeeper Treads,,feet,druid-feral-cat,,,0
+280992,Grovekeeper Antlers,,head,druid-feral-cat,,,0
+280993,Grovekeeper Mantle,,shoulder,druid-feral-cat,,,0
+280994,Grovekeeper Leathers,,chest,druid-feral-cat,,,0
+280996,Grovekeeper Sandals,,feet,druid-feral-cat,,,0
+280998,Grovekeeper Cowl,,head,druid-balance,,,0
+280999,Grovekeeper Shoulderpads,,shoulder,druid-balance,,,0
+281000,Grovekeeper Vest,,chest,druid-balance,,,0
+281002,Grovekeeper Stompers,,feet,druid-balance,,,0
+291869,Wild God's Blessing,,trinket,,,,0

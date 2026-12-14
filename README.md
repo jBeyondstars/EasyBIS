@@ -28,7 +28,9 @@ In **Items → PvE → AoE / Dungeons**, each item is tested in two scenarios. T
 
 Weapons have their own recommendation points. They account for base DPS, stats, set bonuses, procs and the damage the specialization’s rotation gains or loses when it changes weapons. The points use half of the rotation adjustment and the full value of base DPS, stats and procs. For example, a slow main hand can give Fury stronger Whirlwind and Cleave hits. For ranged hunters, melee stats can benefit shots. In Beast Mastery, main-hand DPS also contributes to the summoned hawks’ damage. Main-hand and off-hand choices are evaluated together. Hover over a weapon to see its partner, the breakdown in points and its measured damage gains in both scenarios. A higher-ranked weapon can have a smaller measured damage gain.
 
-The AoE / Dungeons lists cover 21 damage profiles on both factions, including ranged Survival. Tank and healing specializations have Raid and PvP lists. Rings and trinkets keep their second slot equipped, and hunters keep a working bow for the ranged comparison. [Ranking changes by specialization](docs/design/comparatif-pack-donjon.md) · [Scenarios and measurements](docs/design/classement-aoe.md)
+The AoE / Dungeons lists cover 21 damage profiles on both factions, including ranged Survival. Tank and healing specializations have Raid and PvP lists. Choose **Pre-raid** for the original comparisons or **Phase 1** for the cumulative list including raid drops, crafts, quests and reputations. Phase 1 tests ring and trinket pairs, checks armor sets and observes the one- or two-piece Artisan’s Tier limit. A two-handed winner leaves the off-hand slot free. The same choices apply to item tooltips and tracked lists in Dungeons and Raids.
+
+The Phase 1 comparisons use 2,000 short pulls and 2,000 routes per setup. Weapon points use 2,048 trials. The list identifies items with an unverified damage proc in the tooltip. [Phase 1 results](docs/audit-forever/aoe-phase1-classements.md) · [Pre-raid ranking changes](docs/design/comparatif-pack-donjon.md) · [Scenarios and measurements](docs/design/classement-aoe.md)
 
 ![The Items tab](docs/screenshots/items.png)
 

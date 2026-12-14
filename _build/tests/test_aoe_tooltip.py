@@ -15,6 +15,7 @@ class AoeTooltipTest(unittest.TestCase):
         game = Game(cls="MAGE")
         ns = game.ns
         # Isolate tooltip-only candidates from the real Raid and PvP memberships.
+        ns.SetPhase(ns, 0)
         ns.data.aoe.lists = game.lua.eval("""{
             ["MAGE:3:a"] = {head = {{910001}, {910002}, {910003}, {910004}}, off = {{910002}}},
             ["MAGE:3:h"] = {head = {{910005}}},
@@ -50,7 +51,7 @@ class AoeTooltipTest(unittest.TestCase):
         ns = game.ns
         ns.SetPhase(ns, 1)
         helm = 252605
-        ns.data.aoe.lists["SHAMAN:2:a"] = game.lua.eval("{head = {{252605}}}")
+        ns.data.aoe.phase1["SHAMAN:2:a"].lists = game.lua.eval("{head = {{252605}}}")
         ns.Index.Reset()
         self.assertIn(("<classicon-shaman> Shaman Enhancement", "BiS Raid · BiS AoE/Dung"),
                       game.lines(helm))

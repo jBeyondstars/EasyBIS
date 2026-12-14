@@ -602,6 +602,9 @@ local function WeaponPair(main, off)
     return off ~= 0 and (name .. " + " .. AoeItemName(off)) or name
 end
 
+-- WoWSims 9546fde2 has no verified proc rate for these four effects.
+local unknownAoeProc = { [278217] = true, [278229] = true, [278304] = true, [278461] = true }
+
 local expandedVersions = {}
 
 local function ItemTooltip(owner, data, side)
@@ -675,6 +678,11 @@ local function ItemTooltip(owner, data, side)
         elseif data.pairedItem then
             GameTooltip:AddLine(L.AOE_FIXED_PAIR:format(AoeItemName(data.pairedItem)), MUTED[1], MUTED[2], MUTED[3], true)
         end
+        local companion = data.weaponPartner or data.pairedItem
+        local uncertain = unknownAoeProc[data.id] and data.id or (unknownAoeProc[companion] and companion)
+        if uncertain then
+            GameTooltip:AddLine(L.AOE_UNKNOWN_PROC:format(AoeItemName(uncertain)), 1, 0.82, 0, true)
+        end
     elseif data.option then
         GameTooltip:AddLine(ns.Ladders.OptionNote(data.option), 1, 0.82, 0, true)
     elseif data.custom then
@@ -719,7 +727,9 @@ function Browser.ScoreInfo(class, spec, list)
         local lastPack = route.packs[3].health
         local group = L.AOE_ROUTE_GROUP:format(route.packs[1].health[1], lastPack[#lastPack], route.partyDps)
         if route.manaBetweenPacks == "full" then group = group .. " " .. L.AOE_ROUTE_MANA end
-        return { L.AOE_SCORE, L.AOE_FIGHT:format(aoe.targets, aoe.level, aoe.seconds), L.AOE_ROUTE_FIGHT, group }
+        local info = { L.AOE_SCORE, L.AOE_FIGHT:format(aoe.targets, aoe.level, aoe.seconds), L.AOE_ROUTE_FIGHT, group }
+        if ns.Phase() >= 1 and aoe.phase1 then info[5] = L.AOE_PHASE_ONE end
+        return info
     end
     local lines
     if ns.Ladders.Measured(class, spec, list) then

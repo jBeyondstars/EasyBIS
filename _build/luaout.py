@@ -1250,6 +1250,9 @@ def write_all(db, all_ladders, out_dir) -> dict[str, int]:
     archive = json.loads((Path(__file__).parent / "corrections" / "aoe.json").read_text(encoding="utf-8"))
     dungeon = json.loads((Path(__file__).parent / "corrections" / "aoe_dungeon.json").read_text(encoding="utf-8"))
     aoe, extra_items = combined_aoe_file(db, archive, dungeon)
+    import aoe_phase1
+    phase1, phase1_items = aoe_phase1.lua_file(db, _header, _aoe_lua)
+    extra_items.update(phase1_items)
     weave = hunter_weave.load(db)
     if weave:
         extra_items.update(entry.item_id for entries in weave[1].values() for entry in entries)
@@ -1257,6 +1260,7 @@ def write_all(db, all_ladders, out_dir) -> dict[str, int]:
         "Meta.lua": meta_file(db),
         "Lists.lua": lists_file(db, all_ladders, weave),
         "Aoe.lua": aoe,
+        "AoePhase1.lua": phase1,
         "Items.lua": items_file(db, all_ladders, extra_items),
         "Enchants.lua": enchants_file(db, all_ladders),
         "Consumables.lua": consumables_file(db),

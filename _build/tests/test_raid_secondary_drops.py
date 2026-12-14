@@ -49,17 +49,20 @@ class SecondaryRaidDropsTest(unittest.TestCase):
         records = raid_secondary_drops.read()
         onyxia = next(r for r in records["encounters"] if r["npc"] == 10184)
         self.assertEqual((records["date"], onyxia["tab"], onyxia["outOf"], onyxia["items"]["2564"]["count"]),
-                         ("2026-12-12", "drops", 161, 5))
-        self.assertEqual(len(onyxia["items"]), 129)
+                         ("2026-12-14", "drops", 217, 9))
+        self.assertEqual(len(onyxia["items"]), 136)
         self.assertEqual(onyxia["items"]["1203"], {
             "name": "Aegis of Stormwind", "count": 3, "kind": "armor/accessory", "bindsWhen": "equipped",
         })
         self.assertEqual(onyxia["items"]["14510"], {"name": "Pattern: Bottomless Bag", "count": 1, "kind": "recipe"})
-        self.assertEqual(onyxia["classicEraOutOf"], 37824)
+        self.assertEqual(onyxia["classicEraSamples"], [{"outOf": 37762, "rows": 23}, {"outOf": 37824, "rows": 26}])
+        self.assertEqual(onyxia["items"]["13085"], {
+            "name": "Horizon Choker", "count": 1, "kind": "armor/accessory", "bindsWhen": "equipped",
+        })
         self.assertIn("/forever/npc=10184/onyxia#drops", onyxia["url"])
         ids = {int(number) for r in records["encounters"] for number in r["items"]}
         self.assertTrue(ids.isdisjoint({8170, 15410, 249429, 248824, 248825, 17962, 17963, 17964, 17965, 17969,
-                                        21108, 13085}))  # gathering, primary loot, negative count, Classic-only
+                                        21108, 13083}))  # gathering, primary loot, negative count, Classic-only
         self.assertNotIn(1973, self.after.secondary_raid_drops)
         # A second pre-raid source must still be serialized before every new raid route.
         original = self.after.items[2564]["sources"]
@@ -77,3 +80,12 @@ class SecondaryRaidDropsTest(unittest.TestCase):
                                                                           values={2564: self.before.items[2564]}):
             self.assertFalse(raid_secondary_drops.apply(self.before))
         self.assertEqual(self.before.items[2564]["sources"], source)
+
+    def test_confirmed_common_trash_drops_extend_both_raids(self):
+        shared_armor = {14680, 14863, 14866, 14976, 14981, 15441}
+        self.assertTrue(shared_armor <= self.after.secondary_raid_drops)
+        for item in shared_armor:
+            with self.subTest(item=item):
+                sources = self.after.items[item]["sources"]
+                for instance in ("2981", "3052"):
+                    self.assertIn(["d", instance, "Trash", "", "1", "w"], sources)

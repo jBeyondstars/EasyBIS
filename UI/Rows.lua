@@ -139,12 +139,22 @@ local function FilterItems(all, facets, state)
 end
 
 function Rows.AoeList(class, spec)
-    return ns.data.aoe.lists[class .. ":" .. spec .. ":" .. ns.PlayerSide()]
+    local key = class .. ":" .. spec .. ":" .. ns.PlayerSide()
+    local aoe = ns.data.aoe
+    local phase = ns.Phase() >= 1 and aoe.phase1 and aoe.phase1[key]
+    if not phase then return aoe.lists[key] end
+    local overrides = ns:GetOption("seenOnly") and phase.seen
+        or (ns.Ladders.ArtisanLimit() == 2 and phase.unlocked)
+    if not overrides or not next(overrides) then return phase.lists end
+    local slots = {}
+    for slot, block in pairs(phase.lists) do slots[slot] = overrides[slot] or block end
+    return slots
 end
 
 -- Each slot is ranked after applying the source-evidence preference.
 function Rows.AoePicks(tested, withAlternatives)
-    local limit = 1 + (withAlternatives and ns.Alternatives() or 0)
+    local goals = tested.goals or 1
+    local limit = goals + (withAlternatives and ns.Alternatives() or 0)
     local seenOnly = ns:GetOption("seenOnly")
     local index, shown = 0, 0
     return function()
@@ -153,7 +163,7 @@ function Rows.AoePicks(tested, withAlternatives)
             local sample = tested[index]
             if not seenOnly or ns.Items.Get(sample[1]).flags:find("s", 1, true) then
                 shown = shown + 1
-                return shown, sample
+                return shown, sample, shown <= goals
             end
         end
     end
@@ -166,9 +176,9 @@ function Rows.Aoe(state)
     for _, slot in ipairs(ns.SLOTS) do
         local tested = slots[slot]
         if tested and (not state.slot or state.slot == slot) then
-            for rank, sample in Rows.AoePicks(tested, withAlternatives) do
+            for _, sample, best in Rows.AoePicks(tested, withAlternatives) do
                 AddItem(all, facets, slot, sample[1], {
-                    bis = rank == 1,
+                    bis = best,
                     why = ns.Notes.For(sample[1], state.class, state.spec, "aoe", slot),
                     gain = sample[2], se = sample[3], weaponPartner = sample.partner,
                     weaponPriority = sample.weaponPriority, weaponBasePoints = sample.weaponBasePoints,
@@ -178,13 +188,15 @@ function Rows.Aoe(state)
                     shortAverageGain = sample.shortAverageGain, routeAverageGain = sample.routeAverageGain,
                     cooldownSeconds = sample.cooldownSeconds,
                     shortRank = sample.shortRank, routeRank = sample.routeRank,
-                    shortBaseline = tested.shortBaseline, routeBaseline = tested.routeBaseline,
-                    routePackDamage = sample.routePackDamage, routeBaselinePackDamage = tested.routeBaselinePackDamage,
+                    shortBaseline = sample.shortBaseline or tested.shortBaseline,
+                    routeBaseline = sample.routeBaseline or tested.routeBaseline,
+                    routePackDamage = sample.routePackDamage,
+                    routeBaselinePackDamage = sample.routeBaselinePackDamage or tested.routeBaselinePackDamage,
                     schools = sample.shortSchools, petPct = sample.shortPetPct,
                     passiveGain = sample.shortPassiveGain, activeGain = sample.shortActiveGain,
                     useAfter = sample.shortUseAfter, routeActivated = sample.routeActivated,
                     routeUsePack = sample.routeUsePack, routeUseAfter = sample.routeUseAfter,
-                    pairedItem = tested.pairedItem, comparisonItem = tested.comparisonItem,
+                    pairedItem = sample.pairedItem or tested.pairedItem, comparisonItem = tested.comparisonItem,
                     referenceWeapons = tested.referenceWeapons, activatedWeapons = sample.shortActivated,
                 })
             end

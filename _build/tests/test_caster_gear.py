@@ -162,6 +162,7 @@ class CasterGearTest(unittest.TestCase):
                     state.slot, state.list = "main", "pvp"
                     self.assertFalse(any(row.choiceLabel == ns.L.PRE_RAID_PAIR for row in rows(True)))
 
+                ns.SetPhase(ns, 0)
                 aoe = ns.Rows.AoeList(cls, spec).main
                 matches = [(rank, sample.partner) for rank, sample in aoe.items()
                            if isinstance(rank, int) and sample[1] == 2243]
