@@ -18,6 +18,65 @@ PENDING_REPLAY = {
     ("WARLOCK", 2, "legs"): {279495},
 }
 
+# Raid drops catalogued on December 16 that no simulation covers. They are shown beside the
+# ranked pieces as estimates, and leave the first picks and the alternatives of every list as
+# they are without them (add_pending). Take an item out of this set once it is measured.
+PENDING_SIMULATION = frozenset({
+    278223, 278323, 278392, 278393, 278446, 278458, 278478, 278495, 278498, 278499, 278502, 278522, 278540,
+    278913, 278946, 278988, 279490, 280208, 280210,
+})
+
+# The Tier 1 gloves added on December 17. In these PvE lists their estimate would replace the first pick and
+# break up the outfit measured around it. The outfits of tier_final.py were measured with the gloves themselves.
+PENDING_TIER = {
+    ("MAGE", 1): frozenset({280451}), ("MAGE", 2): frozenset({280451}),
+    ("WARLOCK", 2): frozenset({280888}), ("DRUID", 1): frozenset({281003}),
+}
+
+
+def waiting(cls, spec, mode="pve"):
+    """The pieces shown beside the ranked ones in that list, never ahead of them."""
+    return PENDING_SIMULATION | (PENDING_TIER.get((cls, spec), frozenset()) if mode == "pve" else frozenset())
+
+
+def pending(db, cls, spec, pools, mode="pve"):
+    """The unsimulated drops a list would rank."""
+    data = db.classes[cls]
+    sources = (data["pools"], data["specs"][spec].get("pools", {}))
+    return waiting(cls, spec, mode).intersection(i for source in sources for pool in pools for i, _ in source.get(pool, ()))
+
+
+def _insert(rows, trimmed, staged, held):
+    result = list(rows)
+    present = {e.item_id for e in result}
+    # A list keeps its first two rows, which hold the best picks of rings and trinkets.
+    leading = {e.item_id for e in trimmed[:2]}
+    first = max((i for i, e in enumerate(result) if e.item_id in leading), default=-1) + 1
+    for entry in staged:
+        if entry.item_id not in held or entry.item_id in present:
+            continue
+        at = next((i for i in range(first, len(result)) if result[i].stored < entry.stored), len(result))
+        result.insert(at, replace(entry, alternative_only=True, pvp_utility=True, raid_estimate=True,
+                                  raid_measured=False))
+    return result
+
+
+def add_pending(entries, trimmed, staged, held):
+    """Put the pieces of `held` that `staged` ranks in `entries`, the same list ranked without them.
+
+    `trimmed` is what the addon keeps of `entries`, and `staged` what it would keep with the drops ranked:
+    one too weak to be shown there is not added.
+    """
+    for name in ("contexts", "raid_contexts"):
+        shown, ranked = getattr(trimmed, name, {}), getattr(staged, name, {})
+        if hasattr(entries, name):
+            setattr(entries, name, {key: _insert(rows, shown[key], ranked.get(key, ()), held)
+                                    for key, rows in getattr(entries, name).items()})
+    if getattr(entries, "raid", None):
+        entries.raid = _insert(entries.raid, trimmed.raid, getattr(staged, "raid", ()), held)
+    entries[:] = _insert(entries, trimmed, staged, held)
+    return entries
+
 
 def _family(slot, gear):
     # A dagger, a staff and a held caster item can have very different measured

@@ -136,9 +136,10 @@ end
 local READERS = {
     q = function(f)
         local quest = tonumber(f[2])
-        local token = ns.data.raidTierQuestTokens and ns.data.raidTierQuestTokens[quest]
+        -- "t<token>" stands for a token's quest whose number is not known
+        local token = ns.data.raidTierQuestTokens and ns.data.raidTierQuestTokens[quest or f[2]]
         if token then
-            local questName = C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(quest)
+            local questName = quest and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(quest)
             local drop = Sources.Describe(token)
             local name = ns.Items.Name(token)
             if drop.category == "raid" then name = name .. " (" .. drop.detail .. ")" end

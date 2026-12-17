@@ -217,7 +217,7 @@ local function TrackedSlots(state, withAlts, otherWeapons)
                 if list.gear then
                     for _, entry in ipairs(list.gear.slots[slot] or {}) do Add(entry.id, true) end
                 elseif aoe then
-                    for _, sample, best in ns.Rows.AoePicks(aoe[slot] or {}, withAlts) do Add(sample[1], best) end
+                    for _, sample, best in ns.Rows.AoePicks(aoe[slot] or {}, withAlts) do Add(sample[1], best, nil, sample) end
                 elseif ladder then
                     local picks = ladder[slot]
                     local goals = ns.Ladders.BestPicks(picks)
@@ -241,6 +241,9 @@ local function TrackedSlots(state, withAlts, otherWeapons)
                     end
                     for _, id in ipairs(ns.Custom.List(state.class, state.spec, list.key, slot)) do
                         if not slotGoals[id] then Add(id, true, true) end
+                    end
+                    if not withAlts and picks.outfit and picks.standalone then
+                        Add(picks.standalone.id, false, false, picks.standalone)
                     end
                     if withAlts then
                         for _, pick in ipairs(ns.Ladders.DisplayPicks(picks, true)) do

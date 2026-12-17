@@ -113,7 +113,9 @@ class RaidMeasuredTests(unittest.TestCase):
             for phase in (0, 1):
                 flt = game.lua.table(side=side, phase=phase, alternatives=6)
                 hands = game.ns.Ladders.Compute(data, 2, "pve", flt).hands
-                self.assertEqual(hands.best[1].id, 20717)
+                # The raid gloves complete the set in Phase 1; Desert Bloom Gloves stay the best single piece.
+                self.assertEqual(hands.best[1].id, 280913 if phase else 20717)
+                self.assertEqual(hands.standalone and hands.standalone.id, 20717 if phase else None)
                 self.assertNotIn(278413, [row.id for row in hands.alts.values()])
 
     def test_shaman_chopper_and_ret_partial_stay_distinct_through_phase_and_pvp_filters(self):

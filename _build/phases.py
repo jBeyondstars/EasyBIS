@@ -53,8 +53,8 @@ def _by_id(raids: dict) -> dict:
 
 # Quests that need a raid kill or a raid drop.
 RAID_QUESTS = _by_id({
-    "hyjal": raid_reputations.PROFESSION_QUESTS,  # Friendly requires more than the outdoor quests provide
-    "barrow": (97235,),  # A Ring of Gems, offered at Friendly with The Watchers
+    "hyjal": (*raid_reputations.PROFESSION_QUESTS, raid_reputations.WILD_KING_QUEST),
+    "barrow": (97235, raid_reputations.BROOCH_QUEST),  # A Ring of Gems and the prison key
     # Onyxia's head (For All To See, Celebrating Good Times); Quel'Serrar is forged in her breath
     "onyxia": (7491, 7496, 7509),
     # A Hero's Reward (Hydraxian Waterlords)
@@ -71,7 +71,10 @@ RAID_QUESTS = _by_id({
            9023),
     # Ramaladni's Icy Grasp, the frost resistance pieces, Atiesh
     "naxx": (9230, 9232, *range(9234, 9247), 9257, 9269, 9270, 9271),
-}) | {quest["id"]: quest["raid"] for quest in raid_tier_quests.read()["quests"].values()}
+}) | {quest["id"]: quest["raid"] for quest in raid_tier_quests.read()["quests"].values() if quest["id"]}
+# The token quests no source numbers yet.
+RAID_TOKENS = {raid_tier_quests.reference(token, quest): quest["raid"]
+               for token, quest in raid_tier_quests.read()["quests"].items() if not quest["id"]}
 
 # Creatures of a raid, and the world bosses a raid group kills.
 RAID_CREATURES = _by_id({
@@ -184,7 +187,7 @@ def source_raid(source: list[str], name: str = "") -> str | None:
             return RAID_INSTANCES.get(number, NEW_RAID)
         return None
     if kind == "q":
-        return RAID_QUESTS.get(number)
+        return RAID_QUESTS.get(number) if number else RAID_TOKENS.get(source[1])
     if kind in ("m", "R"):
         return RAID_CREATURES.get(number)
     if kind == "r":

@@ -2788,7 +2788,7 @@ class WindowTest(unittest.TestCase):
         game.stub.run(window.tabs.buttons[5], "OnClick")
         view = ns.ReputationView.view
         for faction, rewards, vendor, method in (
-                (2819, {277153, 277519, 280579}, "Nelanna Keeneye", "Unsullied Owl Statuette"),
+                (2819, {277136, 277153, 277519, 280579}, "Nelanna Keeneye", "Unsullied Owl Statuette"),
                 (2765, {274025, 274379}, "Rhylin Stonethorn", "The Gods of the Summit")):
             button = next(b for b in view.buttons.values() if b.group and b.group.factionID == faction and not b.group.artisan)
             game.stub.run(button, "OnClick")
@@ -2823,8 +2823,10 @@ class WindowTest(unittest.TestCase):
         self.assertEqual((legs.recipe, legs.profession, legs.standing, legs.kind), (274008, "Tailoring", 4, "r"))
         self.assertTrue(ns.Reputation.Reachable(legs))
         self.assertTrue(any(line.kind == "note" and "275" in line.text for line in lines))
-        self.assertTrue(any(line.kind == "note" and "Blizzard" in line.text for line in lines))
-        for phase, quests, gain in ((0, 5, 650), (1, 8, 1050)):
+        king_reward = next(line.text for line in lines if line.kind == "note" and "Rix Xizzix" in line.text)
+        for detail in ("Big Bauble Bag", "22", "200"):
+            self.assertIn(detail, king_reward)
+        for phase, quests, gain in ((0, 5, 650), (1, 8, 1250)):
             ns.SetPhase(ns, phase)
             ways = ns.Reputation.Ways(2765)
             self.assertEqual((ways.total, ways.listed, ways.once), (quests, quests, gain))

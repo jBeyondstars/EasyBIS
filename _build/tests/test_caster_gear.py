@@ -171,6 +171,27 @@ class CasterGearTest(unittest.TestCase):
                     self.assertIn("90", ns.Notes.For(2243, cls, spec, "aoe", "main"))
 
     @unittest.skipIf(lupa is None, "lupa is not installed")
+    def test_edward_pair_stays_beside_the_outfits(self):
+        """The Phase 1 lists open on an outfit with other weapons: the pre-raid pair is still an option."""
+        chosen = set()
+        for (cls, spec), (_, partner) in caster_gear.EDWARD_PAIRS.items():
+            for faction in ("Alliance", "Horde"):
+                game = Game(cls=cls, spec=(cls, spec), faction=faction, outfits=True)
+                ns = game.ns
+                ns.SetPhase(ns, 1)
+                for rewards in (False, True):
+                    ns.SetPvPRewards(ns, "pve", rewards)
+                    with self.subTest(cls=cls, faction=faction, rewards=rewards):
+                        chosen.add(ns.Ladders.For(cls, spec, "pve").tierChoice)
+                        for slot, item in (("main", 2243), ("off", partner)):
+                            state = game.lua.table_from({"class": cls, "spec": spec, "slot": slot, "list": "pve"})
+                            rows = [r for r in ns.Rows.Items(state, True)[0].values() if r.kind == "item"]
+                            self.assertEqual([r.id for r in rows].count(item), 1)
+                        self.assertTrue(any(h["class"] == cls and h.spec == spec and h.list == "pve"
+                                            for h in ns.Index.ForItem(2243).values()))
+        self.assertIn("plain", chosen)
+
+    @unittest.skipIf(lupa is None, "lupa is not installed")
     def test_edward_shockadin_tooltip_toggle_and_pair_filters(self):
         game = Game(cls="PALADIN", spec=("PALADIN", 4), locale="frFR")
         ns = game.ns

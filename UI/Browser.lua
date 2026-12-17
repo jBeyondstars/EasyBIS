@@ -648,8 +648,9 @@ local function ItemTooltip(owner, data, side)
     for _, other in ipairs((data.primarySource or source).alternatives or {}) do
         if other ~= source then OtherSource(other) end
     end
-    if data.bisContext then
-        GameTooltip:AddLine(data.bisContext == "set" and L.TIP_BIS_SET or L.TIP_BIS_STANDALONE, 1, 0.82, 0, true)
+    local setPiece = data.bisContext or data.setPiece
+    if setPiece then
+        GameTooltip:AddLine(setPiece == "set" and L.TIP_BIS_SET or L.TIP_BIS_STANDALONE, 1, 0.82, 0, true)
     end
     if data.versionKey then
         GameTooltip:AddLine(data.versionExpanded and L.ITEM_VERSIONS_CLOSE or L.ITEM_VERSIONS_OPEN,
@@ -718,9 +719,74 @@ local function EnchantTooltip(owner, enchant, requirement)
     end
 end
 
+local function TierOffer(class, spec, list)
+    if ns.Phase() ~= 1 then return end
+    if list == "pve" then
+        local slots = ns.Ladders.For(class, spec, list)
+        return slots and slots.tierOffer
+    elseif list == "aoe" then
+        local _, offer = ns.Rows.AoeComparison(class, spec)
+        return offer
+    end
+end
+
+-- "5 T1 · 1 crafted": what an outfit wears of each kind, empty when it wears none.
+local function TierParts(tier, dungeon, crafts)
+    local parts = {}
+    for _, part in ipairs({ { L.CARD_T1, tier }, { L.CARD_DUNGEON, dungeon }, { L.CARD_CRAFTED, crafts } }) do
+        if (part[2] or 0) > 0 then parts[#parts + 1] = part[1]:format(part[2]) end
+    end
+    return table.concat(parts, " \194\183 ")
+end
+
+-- Where the off-set outfit replaces the standard list, it is what the set compares with.
+local function TierSummary(offer, choice)
+    local superseded = ns.Outfits.Superseded(offer)
+    local set = choice ~= "plain" and offer.set
+    local loose = TierParts(offer.plainTier, offer.plainDungeon)
+    local name = set and L.TIER_SET:format(offer.tier, offer.dungeon, offer.crafts)
+        or loose ~= "" and L.TIER_PLAIN_LOOSE:format(loose) or L.TIER_PLAIN
+    local gain = set and offer.gain or offer.plainGain
+    local threat = set and offer.threat or offer.plainThreat
+    if offer.worn then   -- beside another standard list, the two outfits still compare with each other
+        if not set then return name end
+        gain, threat = (gain or 0) - offer.plainGain, threat and threat - (offer.plainThreat or 0)
+        if gain == 0 then return name end
+    elseif superseded and set then
+        gain, threat = gain - offer.plainGain, threat and threat - (offer.plainThreat or 0)
+    end
+    local text = L["TIER_" .. offer.kind]:format(gain, threat)
+    if offer.worn or superseded and set then
+        text = L.TIER_VS_PLAIN:format(text)
+    elseif superseded then
+        text = L.TIER_VS_SLOTS:format(text)
+    elseif gain == 0 then
+        text = offer.kind == "resto" and L.TIER_CURRENT_RESTO or L.TIER_CURRENT
+    else
+        text = L.TIER_VS:format(text)
+    end
+    if ns.locale == "frFR" then text = text:gsub("(%d)%.(%d)", "%1,%2") end
+    return name .. "\n" .. text
+end
+
+local function TierNote(offer)
+    return offer.worn and L.TIER_COMPARE_BESIDE or ns.Outfits.Superseded(offer) and L.TIER_COMPARE_OUTFIT or L.TIER_COMPARE
+end
+
 -- What a score is in that list, a line each: measured by the simulator for the lists the data says so of
 -- (Ladders.Measured), with the fight simulated; the weighted stats for the others.
 function Browser.ScoreInfo(class, spec, list)
+    local offer = TierOffer(class, spec, list)
+    local choice = ns.Outfits.Choice(class, spec, list, offer, ns.char.tierChoices)
+    if choice ~= "standard" then
+        local lines = { TierSummary(offer, choice), TierNote(offer) }
+        if offer.kind == "resto" then lines[3] = L.TIER_RESTO_LIMITS end
+        return lines
+    end
+    if class == "PRIEST" and (spec == 1 or spec == 2) and list == "pve" and ns.Phase() == 1 then
+        local plan = ns.Ladders.For(class, spec, list).priestSet
+        if plan then return { L["PRIEST_" .. plan], L.PRIEST_TRIAL, L.PRIEST_COMPARE } end
+    end
     if list == "aoe" then
         local aoe = ns.data.aoe
         local route = aoe.route
@@ -1507,6 +1573,217 @@ local function SetupGearTab(button)
     end, false, "RightButton")
 end
 
+local function TierChoice()
+    return ns.Outfits.Choice(state.class, state.spec, state.itemList, window.outfits.offer, ns.char.tierChoices)
+end
+
+-- What "Standard" wears on its card: the spec, as the game's talent trees picture it.
+local ICONS = "Interface\\Icons\\"
+local SPEC_ICONS = {
+    DRUID = { "Spell_Nature_StarFall", "Ability_Racial_BearForm", "Spell_Nature_HealingTouch", "Ability_Druid_CatForm" },
+    HUNTER = { "Ability_Hunter_BeastTaming", "Ability_Marksmanship", "Ability_Hunter_SwiftStrike", "Ability_Hunter_SwiftStrike" },
+    MAGE = { "Spell_Holy_MagicalSentry", "Spell_Fire_FlameBolt", "Spell_Frost_FrostBolt02" },
+    PALADIN = { "Spell_Holy_HolyBolt", "Spell_Holy_DevotionAura", "Spell_Holy_AuraOfLight", "Spell_Holy_HolyBolt" },
+    PRIEST = { "Spell_Holy_PowerWordShield", "Spell_Holy_HolyBolt", "Spell_Shadow_ShadowWordPain" },
+    ROGUE = { "Ability_Rogue_Eviscerate", "Ability_BackStab", "Ability_Stealth" },
+    SHAMAN = { "Spell_Nature_Lightning", "Spell_Nature_LightningShield", "Spell_Nature_MagicImmunity" },
+    WARLOCK = { "Spell_Shadow_DeathCoil", "Spell_Shadow_Metamorphosis", "Spell_Shadow_RainOfFire" },
+    WARRIOR = { "Ability_Warrior_SavageBlow", "Ability_Warrior_InnerRage", "Ability_Warrior_DefensiveStance" },
+}
+local BRONZE = { 0.66, 0.54, 0.30 }
+local GetSetInfo = (C_Item and C_Item.GetItemSetInfo) or GetItemSetInfo
+
+local function ItemIcon(id)
+    return GetIcon and GetIcon(id) or UNKNOWN_ICON
+end
+
+-- The listed pieces are epic, but for a few: until the game has told, the edge is the epics'.
+local function ItemEdge(id)
+    local quality = GetInfo and select(3, GetInfo(id))
+    return { ns.QualityColor(quality or 4) }
+end
+
+-- The game's name of the set a piece belongs to, nil until the game has loaded the piece.
+local function SetName(id)
+    local set = GetInfo and select(16, GetInfo(id))
+    if not (GetSetInfo and type(set) == "number" and set > 0) then return nil end
+    local ok, name = pcall(GetSetInfo, set)
+    return ok and type(name) == "string" and name ~= "" and name or nil
+end
+
+local function Decimal(text)
+    return ns.locale == "frFR" and (text:gsub("(%d)%.(%d)", "%1,%2")) or text
+end
+
+local function StandardCard(sub)
+    local icons = SPEC_ICONS[state.class]
+    return { value = "standard", name = L.CARD_STANDARD, sub = sub, edge = BRONZE,
+        icon = icons and icons[state.spec] and ICONS .. icons[state.spec] or UNKNOWN_ICON }
+end
+
+local function AddGain(card, offer, gain, threat)
+    local superseded = ns.Outfits.Superseded(offer)
+    if offer.worn or superseded then
+        if card.value == "plain" then return end
+        gain = (gain or 0) - offer.plainGain
+        threat = superseded and threat and threat - (offer.plainThreat or 0) or nil
+    end
+    if gain == 0 then return end
+    card.gain, card.better = Decimal(L["CARD_GAIN_" .. offer.kind]:format(gain)), gain > 0
+    card.gainNote = threat and Decimal(L.CARD_THREAT:format(threat)) or (offer.worn or superseded) and L.CARD_VS_PLAIN or L.CARD_VS
+end
+
+-- The best outfit first. It beat the standard list by more than the trials' margin for every list that has cards,
+-- but two outfits can be close: for the Rogues the set leads the off-set one by 1 to 3 DPS.
+-- Beside another standard list only the outfits compare: the standard card stays first, with no rank.
+local function RankCards(cards, offer)
+    local ranked, order = {}, {}
+    for index, card in ipairs(cards) do
+        order[card] = index
+        if not offer.worn or card.value ~= "standard" or card.included then ranked[#ranked + 1] = card end
+    end
+    local function Score(card)
+        if card.value == "plain" then return offer.plainGain end
+        return (card.value == "set" or card.included) and offer.gain or 0
+    end
+    local function Better(a, b)
+        if Score(a) ~= Score(b) then return Score(a) > Score(b) end
+        return order[a] < order[b]
+    end
+    table.sort(ranked, Better)
+    if ranked[2] and Score(ranked[1]) > Score(ranked[2]) then
+        ranked[1].best = offer.worn and L.CARD_BEST_BESIDE or L.CARD_BEST_TIP
+    end
+    if #ranked < #cards then table.insert(ranked, 1, cards[1]) end
+    return ranked
+end
+
+-- An outfit the standard list already wears has no card of its own: nothing would change. Neither has the standard
+-- list where the off-set outfit beats it: without a set to choose, no card is left and the list wears that outfit.
+local function TierCards(offer)
+    local superseded = ns.Outfits.Superseded(offer)
+    local parts, loose = TierParts(offer.tier, offer.dungeon, offer.crafts), TierParts(offer.plainTier, offer.plainDungeon)
+    local standard = StandardCard(L.CARD_STANDARD_SUB)
+    local cards = superseded and {} or { standard }
+    if offer.set then
+        local emblem = ns.Outfits.Emblem(offer)
+        if not superseded and #ns.Outfits.Changes(offer, "set") == 0 then
+            standard.sub, standard.included = L.CARD_INCLUDED:format(parts), true
+            standard.badge, standard.icon, standard.edge = standard.icon, ItemIcon(emblem), ItemEdge(emblem)
+        else
+            -- Pieces of two sets: neither name says it all.
+            local card = { value = "set", name = offer.dungeon == 0 and SetName(emblem) or L.RANK_BIS_SET, sub = parts,
+                icon = ItemIcon(emblem), edge = ItemEdge(emblem) }
+            AddGain(card, offer, offer.gain, offer.threat)
+            cards[#cards + 1] = card
+        end
+    end
+    local first = ns.Outfits.Changes(offer, "plain")[1]
+    if first then
+        local card = { value = "plain", name = L.CARD_PLAIN, sub = loose ~= "" and loose or L.CARD_PLAIN_SUB, icon = ItemIcon(first.id), edge = ItemEdge(first.id) }
+        AddGain(card, offer, offer.plainGain, offer.plainThreat)
+        cards[#cards + 1] = card
+    end
+    return RankCards(cards, offer)
+end
+
+local function PriestChoice()
+    return ns.Ladders.PriestChoice(state.spec, ns.char.priestSets)
+end
+
+local function SelectPriestGear(value)
+    if value == PriestChoice() then return end
+    local previous = window.rowData
+    ns.Ladders.SetPriestChoice(state.spec, value)
+    -- OPTION_CHANGED has refreshed the rows. Some Holy plans only change weapons.
+    if state.slot or previous == window.rowData then return end
+    local old, first = {}
+    for _, row in ipairs(previous) do
+        if row.kind == "item" and row.bis then old[row.id] = true end
+    end
+    local scroll = window.scroll:GetVerticalScroll()
+    for index, row in ipairs(window.rowData) do
+        if row.kind == "item" and row.bis and not old[row.id] then
+            local _, _, _, _, y = window.rows[index]:GetPoint()
+            if -y >= scroll and -y + RowHeight(row) <= scroll + window.scroll:GetHeight() then return end
+            first = first or row.slot
+        end
+    end
+    if first then RestoreScenarioScroll(first, 0) end
+end
+
+-- The piece each priest plan is known by, and how many of its set it wears.
+local PRIEST_CARDS = {
+    noHead = { 280917, "CONVICTION", 5 }, noFeet = { 280918, "CONVICTION", 5 }, mixed = { 280918, "CONVICTION", 5 },
+    four = { 280918, "CONVICTION", 4 }, virtuous = { 226947, "VIRTUOUS", 6 },
+}
+
+-- The better of each pair comes first: Insight, except for a Horde Holy Priest with the full prayer. A pair
+-- shares one fight, so the two pairs of Holy do not compare, nor does the standard list, which was not in the trials.
+local function PriestCards()
+    local cards = { StandardCard(L.PRIEST_CARD_STANDARD) }
+    local choices = state.spec == 1 and { "insight", "staff" } or { "insight", "staff", "shortInsight", "shortStaff" }
+    if state.spec == 2 and ns.PlayerSide() == "h" then choices[1], choices[2] = "staff", "insight" end
+    for _, choice in ipairs(choices) do
+        local plan, pieces = ns.Ladders.PriestLoadout(state.spec, choice)
+        local look = PRIEST_CARDS[plan]
+        cards[#cards + 1] = { value = choice, name = L["PRIEST_NAME_" .. look[2]],
+            sub = L["PRIEST_CARD_" .. choice]:format(look[3]), icon = ItemIcon(look[1]), edge = ItemEdge(look[1]),
+            badge = ItemIcon(pieces[#pieces].id), plan = plan, pieces = pieces,
+            blocked = ns.Ladders.PriestBlocked(state.spec, choice) }
+    end
+    for first = 2, #cards, 2 do
+        if not cards[first].blocked then cards[first].best = L.CARD_BEST_PRIEST end
+    end
+    return cards
+end
+
+local function SelectOutfit(value)
+    if window.outfits.offer then
+        ns.Outfits.Select(state.class, state.spec, state.itemList, value)
+    else
+        SelectPriestGear(value)
+    end
+end
+
+local function OutfitTooltip(_, card)
+    local function Line(text, color)
+        GameTooltip:AddLine(text, color[1], color[2], color[3], true)
+    end
+    local gold, white, offer = { 1, 0.82, 0 }, { 1, 1, 1 }, window.outfits.offer
+    GameTooltip:SetText(card.name, 1, 1, 1)
+    if card.best then Line(card.best, { 0.35, 0.88, 0.40 }) end
+    local pieces = card.pieces
+    if card.value == "standard" then
+        Line(not offer and L.PRIEST_DEFAULT or card.included and L.CARD_INCLUDED_TIP or L.CARD_STANDARD_TIP, gold)
+        return
+    elseif offer then
+        Line(TierSummary(offer, card.value), gold)
+        local from = ns.Outfits.Superseded(offer) and (card.value == "set" and "plain" or "set") or nil
+        pieces = ns.Outfits.Changes(offer, card.value, from)
+        Line(from and L["CARD_CHANGES_" .. from] or L.CARD_CHANGES, white)
+    else
+        if card.blocked then
+            Line(ns:GetOption("seenOnly") and L.PRIEST_SEEN_ONLY or L.PRIEST_BLOCKED, { 1, 0.4, 0.3 })
+        end
+        local spell = state.spec == 1 and L.PRIEST_PENANCE or L.PRIEST_PRAYER
+        Line(L["PRIEST_" .. card.value]:format(spell), gold)
+        Line(L["PRIEST_" .. card.plan], gold)
+    end
+    for _, piece in ipairs(pieces) do
+        local edge = ItemEdge(piece.id)
+        GameTooltip:AddDoubleLine(ns.SlotName(piece.slot), ns.Items.Name(piece.id, piece.suffix),
+            MUTED[1], MUTED[2], MUTED[3], edge[1], edge[2], edge[3])
+    end
+    if offer then
+        Line(TierNote(offer), MUTED)
+        if offer.kind == "resto" then Line(L.TIER_RESTO_LIMITS, MUTED) end
+    else
+        Line(ns.Ladders.PriestBonus(card.plan), white)
+        Line(L.PRIEST_TRIAL, MUTED)
+    end
+end
+
 local function LayoutScenarios(selected)
     local group = window.scenario
     local choices, page = {}, 1
@@ -1659,6 +1936,10 @@ local function Build()
     window.scenario.dropMarker = marker
     window.scenario:Layout(nil, 20)
     window.scenario:SetPoint("TOPLEFT", inset, "TOPLEFT", 8, -5)
+    -- The inset is 6 points inside the window on each side, the cards 8 inside the inset.
+    window.outfits = Widgets.Cards(inset, WIDTH - 28, SelectOutfit, OutfitTooltip)
+    window.outfits:SetPoint("TOPLEFT", window.scenario, "BOTTOMLEFT", 0, -8)
+    window.outfits:Hide()
     window.newList = Widgets.ChoiceButton(inset, "+")
     window.newList:SetWidth(44)
     window.newList:SetPoint("LEFT", window.scenario, "RIGHT", 4, 0)
@@ -1805,6 +2086,14 @@ Refresh = function()
     local gear = ns.Custom.GearList(state.class, state.spec, state.itemList)
     ns.GearDialog.Check(state, items and state.list == "pve")
     if not items or aoe then ns.AddItem.Close() end
+    local showScenario = items and state.list == "pve"
+    local priest = showScenario and state.itemList == "pve" and state.class == "PRIEST"
+        and (state.spec == 1 or state.spec == 2) and ns.Phase() == 1
+    local offer = showScenario and not priest and TierOffer(state.class, state.spec, state.itemList) or nil
+    window.outfits.offer = offer
+    local cards = priest and PriestCards() or offer and TierCards(offer) or {}
+    local compared = #cards > 1
+    state.outfitCards = compared
     local rows, facets = {}, { sources = {}, zones = {} }
     if items then
         if aoe and state.slot == "off" and not ns.Rows.AoeList(state.class, state.spec).off then
@@ -1859,11 +2148,19 @@ Refresh = function()
     local listed = items or enchants or consumables
     window.listLabel:SetShown(not enchants and not instances)
     window.list:SetShown(not enchants and not instances)
-    local showScenario = items and state.list == "pve"
     window.newList:SetShown(showScenario)
     window.import:SetShown(gear ~= nil)
     window.scenario:SetShown(showScenario)
     if showScenario then LayoutScenarios(state.itemList) end
+    window.outfits:SetShown(compared)
+    if compared then
+        local choice = priest and PriestChoice() or TierChoice()
+        local shown = "standard"
+        for _, card in ipairs(cards) do
+            if card.value == choice and not card.blocked then shown = choice end
+        end
+        window.outfits:SetCards(cards, shown)
+    end
     window.consumableView:SetShown(hasSets)
     window.inMyBags:SetShown(showSet)
     if showSet then window.inMyBags:Refresh() end
@@ -1874,10 +2171,12 @@ Refresh = function()
     end
     if hasSets then window.consumableView:Refresh() end
     local views = showScenario and window.scenario or hasSets and window.consumableView
-    if window.scroll.views ~= views then
-        window.scroll.views = views
+    local comparison = compared and window.outfits or nil
+    if window.scroll.views ~= views or window.scroll.comparison ~= comparison then
+        window.scroll.views, window.scroll.comparison = views, comparison
         window.scroll:ClearAllPoints()
         local top = views and (-views:GetHeight() - 10) or -6
+        if comparison then top = top - comparison:GetHeight() - 5 end
         window.scroll:SetPoint("TOPLEFT", window.inset, "TOPLEFT", 6, top)
         window.scroll:SetPoint("BOTTOMRIGHT", window.inset, "BOTTOMRIGHT", -28, 6)
     end

@@ -1,0 +1,378 @@
+﻿Liste ou rôle;Classe;Spécialisation;Faction;Emplacement;ID actuels;ID candidats;Écart
+Tank;DRUID;Feral (Bear);Alliance;back;278962;278550;Remplacement
+Tank;DRUID;Feral (Bear);Alliance;hands;226802;278464;Remplacement
+Tank;DRUID;Feral (Bear);Alliance;head;226801;278273;Remplacement
+Tank;DRUID;Feral (Bear);Alliance;shoulder;278421;280987;Remplacement
+Tank;DRUID;Feral (Bear);Horde;back;278962;278550;Remplacement
+Tank;DRUID;Feral (Bear);Horde;hands;226802;278464;Remplacement
+Tank;DRUID;Feral (Bear);Horde;head;226801;278273;Remplacement
+Tank;DRUID;Feral (Bear);Horde;shoulder;278421;280987;Remplacement
+Soins;DRUID;Restoration;Alliance;back;18510;278317;Remplacement
+Soins;DRUID;Restoration;Alliance;chest;22272;278420;Remplacement
+Soins;DRUID;Restoration;Alliance;feet;278501;278306;Remplacement
+Soins;DRUID;Restoration;Alliance;finger;275983 + 278519;280213 + 275983;Remplacement
+Soins;DRUID;Restoration;Horde;back;18510;278317;Remplacement
+Soins;DRUID;Restoration;Horde;chest;22272;278420;Remplacement
+Soins;DRUID;Restoration;Horde;feet;278501;278306;Remplacement
+Soins;DRUID;Restoration;Horde;finger;275983 + 278519;280213 + 275983;Remplacement
+DPS mêlée;HUNTER;Survival (Melee);Alliance;back;278259;13340;Remplacement
+DPS mêlée;HUNTER;Survival (Melee);Alliance;feet;278919;280894;Remplacement
+DPS mêlée;HUNTER;Survival (Melee);Alliance;waist;22232;278308;Remplacement
+DPS mêlée;HUNTER;Survival (Melee);Horde;back;278259;278962;Remplacement
+DPS mêlée;HUNTER;Survival (Melee);Horde;feet;278919;280894;Remplacement
+DPS mêlée;HUNTER;Survival (Melee);Horde;waist;22232;278308;Remplacement
+Tank;PALADIN;Protection;Alliance;back;278962;278550;Remplacement
+Tank;PALADIN;Protection;Alliance;chest;278207;280941;Remplacement
+Tank;PALADIN;Protection;Alliance;feet;279263;280939;Remplacement
+Tank;PALADIN;Protection;Alliance;off;278992;278658;Remplacement
+Tank;PALADIN;Protection;Alliance;shoulder;278297;280942;Remplacement
+Tank;PALADIN;Protection;Horde;back;278962;278550;Remplacement
+Tank;PALADIN;Protection;Horde;chest;278207;280941;Remplacement
+Tank;PALADIN;Protection;Horde;feet;279263;280939;Remplacement
+Tank;PALADIN;Protection;Horde;off;278992;278658;Remplacement
+Tank;PALADIN;Protection;Horde;shoulder;278297;280942;Remplacement
+Soins;PRIEST;Discipline;Alliance;feet;278501;278306;Remplacement
+Soins;PRIEST;Discipline;Alliance;finger;278519 + 275983;280213 + 278519;Remplacement
+Soins;PRIEST;Discipline;Alliance;head;280918;278247;Remplacement
+Soins;PRIEST;Discipline;Alliance;shoulder;280917;278263;Remplacement
+Soins;PRIEST;Discipline;Horde;feet;278501;278306;Remplacement
+Soins;PRIEST;Discipline;Horde;finger;278519 + 275983;280213 + 278519;Remplacement
+Soins;PRIEST;Discipline;Horde;head;280918;278247;Remplacement
+Soins;PRIEST;Discipline;Horde;shoulder;280917;278263;Remplacement
+Soins;PRIEST;Holy;Alliance;back;18510;278317;Remplacement
+Soins;PRIEST;Holy;Alliance;feet;278501;278455;Remplacement
+Soins;PRIEST;Holy;Alliance;finger;275983 + 278519;275983 + 280213;Remplacement
+Soins;PRIEST;Holy;Alliance;head;14140;278247;Remplacement
+Soins;PRIEST;Holy;Alliance;shoulder;280917;279487;Remplacement
+Soins;PRIEST;Holy;Horde;back;18510;278317;Remplacement
+Soins;PRIEST;Holy;Horde;feet;278501;278455;Remplacement
+Soins;PRIEST;Holy;Horde;finger;275983 + 278519;275983 + 280213;Remplacement
+Soins;PRIEST;Holy;Horde;head;14140;278247;Remplacement
+Soins;PRIEST;Holy;Horde;shoulder;280917;279487;Remplacement
+Soins;SHAMAN;Restoration;Alliance;trinket;272439 + 17064;272439 + 11302;Remplacement
+Soins;SHAMAN;Restoration;Horde;trinket;272439 + 17064;272439 + 11302;Remplacement
+Tank;WARRIOR;Protection;Alliance;chest;278207;280908;Remplacement
+Tank;WARRIOR;Protection;Alliance;main;279261;278220;Remplacement
+Tank;WARRIOR;Protection;Alliance;off;278992;278216;Remplacement
+Tank;WARRIOR;Protection;Horde;chest;278207;280908;Remplacement
+Tank;WARRIOR;Protection;Horde;main;279261;278220;Remplacement
+Tank;WARRIOR;Protection;Horde;off;278992;278216;Remplacement
+JcJ;DRUID;Balance;Alliance;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;DRUID;Balance;Alliance;main;279513;278229;Remplacement
+JcJ;DRUID;Balance;Alliance;neck;19426;278546;Remplacement
+JcJ;DRUID;Balance;Alliance;off;17067;;Remplacement
+JcJ;DRUID;Balance;Horde;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;DRUID;Balance;Horde;main;279513;278229;Remplacement
+JcJ;DRUID;Balance;Horde;neck;19426;278546;Remplacement
+JcJ;DRUID;Balance;Horde;off;17067;;Remplacement
+JcJ;DRUID;Feral (Bear);Alliance;back;278215;18204;Remplacement
+JcJ;DRUID;Feral (Bear);Alliance;neck;278538;18205;Remplacement
+JcJ;DRUID;Feral (Bear);Alliance;trinket;20071 + 278208;278939 + 20071;Remplacement
+JcJ;DRUID;Feral (Bear);Alliance;waist;278497;272756;Remplacement
+JcJ;DRUID;Feral (Bear);Horde;back;278215;18204;Remplacement
+JcJ;DRUID;Feral (Bear);Horde;neck;278538;18205;Remplacement
+JcJ;DRUID;Feral (Bear);Horde;trinket;20072 + 278208;278939 + 20072;Remplacement
+JcJ;DRUID;Feral (Bear);Horde;waist;278497;272521;Remplacement
+JcJ;DRUID;Restoration;Alliance;finger;278519 + 275983;280213 + 278519;Remplacement
+JcJ;DRUID;Restoration;Alliance;hands;273399;278407;Remplacement
+JcJ;DRUID;Restoration;Alliance;neck;18723;278453;Remplacement
+JcJ;DRUID;Restoration;Alliance;shoulder;278263;280976;Remplacement
+JcJ;DRUID;Restoration;Horde;finger;278519 + 275983;280213 + 278519;Remplacement
+JcJ;DRUID;Restoration;Horde;hands;273419;278407;Remplacement
+JcJ;DRUID;Restoration;Horde;neck;18723;278453;Remplacement
+JcJ;DRUID;Restoration;Horde;shoulder;278263;280976;Remplacement
+JcJ;DRUID;Feral (Cat);Alliance;back;278215;18204;Remplacement
+JcJ;DRUID;Feral (Cat);Alliance;neck;278538;18205;Remplacement
+JcJ;DRUID;Feral (Cat);Alliance;trinket;20071 + 278208;278939 + 20071;Remplacement
+JcJ;DRUID;Feral (Cat);Alliance;waist;278497;272756;Remplacement
+JcJ;DRUID;Feral (Cat);Horde;back;278215;18204;Remplacement
+JcJ;DRUID;Feral (Cat);Horde;neck;278538;18205;Remplacement
+JcJ;DRUID;Feral (Cat);Horde;trinket;20072 + 278208;278939 + 20072;Remplacement
+JcJ;DRUID;Feral (Cat);Horde;waist;278497;272521;Remplacement
+JcJ;HUNTER;Beast Mastery;Alliance;back;278962;18204;Remplacement
+JcJ;HUNTER;Beast Mastery;Alliance;head;279253;278302;Remplacement
+JcJ;HUNTER;Beast Mastery;Alliance;legs;22748;278553;Remplacement
+JcJ;HUNTER;Beast Mastery;Alliance;neck;18404;18205;Remplacement
+JcJ;HUNTER;Beast Mastery;Alliance;shoulder;20059;280897;Remplacement
+JcJ;HUNTER;Beast Mastery;Alliance;trinket;280065 + 20071;278939 + 280065;Remplacement
+JcJ;HUNTER;Beast Mastery;Alliance;wrist;278435;272770;Remplacement
+JcJ;HUNTER;Beast Mastery;Horde;back;278962;18204;Remplacement
+JcJ;HUNTER;Beast Mastery;Horde;head;279253;278302;Remplacement
+JcJ;HUNTER;Beast Mastery;Horde;legs;22673;278553;Remplacement
+JcJ;HUNTER;Beast Mastery;Horde;neck;18404;18205;Remplacement
+JcJ;HUNTER;Beast Mastery;Horde;shoulder;20194;280897;Remplacement
+JcJ;HUNTER;Beast Mastery;Horde;trinket;280065 + 20072;278939 + 280065;Remplacement
+JcJ;HUNTER;Beast Mastery;Horde;wrist;278435;272535;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;feet;272771;280894;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;head;279253;278302;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;legs;22748;278553;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;neck;18404;18205;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;shoulder;271956;280897;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;trinket;280065 + 270275;278939 + 280065;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;waist;272773;278308;Remplacement
+JcJ;HUNTER;Marksmanship;Alliance;wrist;278435;272770;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;feet;272534;280894;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;head;279253;278302;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;legs;22673;278553;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;neck;18404;18205;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;shoulder;272106;280897;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;trinket;280065 + 19120;278939 + 280065;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;waist;272537;278308;Remplacement
+JcJ;HUNTER;Marksmanship;Horde;wrist;278435;272535;Remplacement
+JcJ;HUNTER;Survival (Melee);Alliance;back;278215;18204;Remplacement
+JcJ;HUNTER;Survival (Melee);Alliance;head;278524;278302;Remplacement
+JcJ;HUNTER;Survival (Melee);Alliance;legs;22748;278553;Remplacement
+JcJ;HUNTER;Survival (Melee);Alliance;neck;18404;18205;Remplacement
+JcJ;HUNTER;Survival (Melee);Alliance;trinket;280065 + 18537;278939 + 280065;Remplacement
+JcJ;HUNTER;Survival (Melee);Alliance;wrist;278435;272770;Remplacement
+JcJ;HUNTER;Survival (Melee);Horde;back;278215;18204;Remplacement
+JcJ;HUNTER;Survival (Melee);Horde;head;278524;278302;Remplacement
+JcJ;HUNTER;Survival (Melee);Horde;legs;22673;278553;Remplacement
+JcJ;HUNTER;Survival (Melee);Horde;neck;18404;18205;Remplacement
+JcJ;HUNTER;Survival (Melee);Horde;trinket;280065 + 18537;278939 + 280065;Remplacement
+JcJ;HUNTER;Survival (Melee);Horde;wrist;278435;272535;Remplacement
+JcJ;HUNTER;Survival (Ranged);Alliance;back;278962;18204;Remplacement
+JcJ;HUNTER;Survival (Ranged);Alliance;neck;18404;18205;Remplacement
+JcJ;HUNTER;Survival (Ranged);Alliance;trinket;20071 + 271903;278939 + 20071;Remplacement
+JcJ;HUNTER;Survival (Ranged);Alliance;wrist;278435;18296;Remplacement
+JcJ;HUNTER;Survival (Ranged);Horde;back;278962;18204;Remplacement
+JcJ;HUNTER;Survival (Ranged);Horde;neck;18404;18205;Remplacement
+JcJ;HUNTER;Survival (Ranged);Horde;trinket;20072 + 272061;278939 + 20072;Remplacement
+JcJ;HUNTER;Survival (Ranged);Horde;wrist;278435;18296;Remplacement
+JcJ;MAGE;Arcane;Alliance;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;MAGE;Arcane;Alliance;head;280455;278280;Remplacement
+JcJ;MAGE;Arcane;Alliance;legs;22752;278934;Remplacement
+JcJ;MAGE;Arcane;Alliance;main;22383;278229;Remplacement
+JcJ;MAGE;Arcane;Alliance;neck;19426;278546;Remplacement
+JcJ;MAGE;Arcane;Alliance;off;17067;;Remplacement
+JcJ;MAGE;Arcane;Alliance;shoulder;278263;278441;Remplacement
+JcJ;MAGE;Arcane;Horde;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;MAGE;Arcane;Horde;head;280455;278280;Remplacement
+JcJ;MAGE;Arcane;Horde;legs;22747;278934;Remplacement
+JcJ;MAGE;Arcane;Horde;main;22383;278229;Remplacement
+JcJ;MAGE;Arcane;Horde;neck;19426;278546;Remplacement
+JcJ;MAGE;Arcane;Horde;off;17067;;Remplacement
+JcJ;MAGE;Arcane;Horde;shoulder;278263;278441;Remplacement
+JcJ;MAGE;Fire;Alliance;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;MAGE;Fire;Alliance;head;280455;278280;Remplacement
+JcJ;MAGE;Fire;Alliance;legs;22752;278934;Remplacement
+JcJ;MAGE;Fire;Alliance;main;22383;278229;Remplacement
+JcJ;MAGE;Fire;Alliance;neck;19426;278546;Remplacement
+JcJ;MAGE;Fire;Alliance;off;17067;;Remplacement
+JcJ;MAGE;Fire;Alliance;shoulder;278263;278441;Remplacement
+JcJ;MAGE;Fire;Horde;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;MAGE;Fire;Horde;head;280455;278280;Remplacement
+JcJ;MAGE;Fire;Horde;legs;22747;278934;Remplacement
+JcJ;MAGE;Fire;Horde;main;22383;278229;Remplacement
+JcJ;MAGE;Fire;Horde;neck;19426;278546;Remplacement
+JcJ;MAGE;Fire;Horde;off;17067;;Remplacement
+JcJ;MAGE;Fire;Horde;shoulder;278263;278441;Remplacement
+JcJ;MAGE;Frost;Alliance;finger;278395 + 275982;275982 + 18403;Remplacement
+JcJ;MAGE;Frost;Alliance;head;280455;278615;Remplacement
+JcJ;MAGE;Frost;Alliance;legs;22752;278934;Remplacement
+JcJ;MAGE;Frost;Alliance;main;22383;278229;Remplacement
+JcJ;MAGE;Frost;Alliance;neck;19426;278546;Remplacement
+JcJ;MAGE;Frost;Alliance;off;17067;;Remplacement
+JcJ;MAGE;Frost;Alliance;shoulder;278263;278312;Remplacement
+JcJ;MAGE;Frost;Horde;finger;278395 + 275982;275982 + 18403;Remplacement
+JcJ;MAGE;Frost;Horde;head;280455;278615;Remplacement
+JcJ;MAGE;Frost;Horde;legs;22747;278934;Remplacement
+JcJ;MAGE;Frost;Horde;main;22383;278229;Remplacement
+JcJ;MAGE;Frost;Horde;neck;19426;278546;Remplacement
+JcJ;MAGE;Frost;Horde;off;17067;;Remplacement
+JcJ;MAGE;Frost;Horde;shoulder;278263;278312;Remplacement
+JcJ;PALADIN;Holy;Alliance;chest;272852;278296;Remplacement
+JcJ;PALADIN;Holy;Alliance;finger;278519 + 280213;280213 + 278519;Ordre seul
+JcJ;PALADIN;Holy;Alliance;head;278206;278451;Remplacement
+JcJ;PALADIN;Holy;Alliance;legs;272853;278474;Remplacement
+JcJ;PALADIN;Holy;Alliance;neck;18723;278453;Remplacement
+JcJ;PALADIN;Holy;Alliance;shoulder;278481;271957;Remplacement
+JcJ;PALADIN;Holy;Alliance;waist;273328;278295;Remplacement
+JcJ;PALADIN;Holy;Horde;chest;274244;278296;Remplacement
+JcJ;PALADIN;Holy;Horde;finger;278519 + 280213;280213 + 278519;Ordre seul
+JcJ;PALADIN;Holy;Horde;head;278206;278451;Remplacement
+JcJ;PALADIN;Holy;Horde;legs;274245;278474;Remplacement
+JcJ;PALADIN;Holy;Horde;neck;18723;278453;Remplacement
+JcJ;PALADIN;Holy;Horde;shoulder;278481;272107;Remplacement
+JcJ;PALADIN;Holy;Horde;waist;274249;278295;Remplacement
+JcJ;PALADIN;Protection;Alliance;chest;278207;280941;Remplacement
+JcJ;PALADIN;Protection;Alliance;legs;278920;278267;Remplacement
+JcJ;PALADIN;Protection;Alliance;shoulder;271959;280942;Remplacement
+JcJ;PALADIN;Protection;Alliance;trinket;278208 + 20071;278939 + 278208;Remplacement
+JcJ;PALADIN;Protection;Horde;chest;278207;280941;Remplacement
+JcJ;PALADIN;Protection;Horde;legs;278920;278267;Remplacement
+JcJ;PALADIN;Protection;Horde;shoulder;272108;280942;Remplacement
+JcJ;PALADIN;Protection;Horde;trinket;278208 + 20072;278939 + 278208;Remplacement
+JcJ;PALADIN;Retribution;Alliance;finger;275981 + 19325;278311 + 275981;Remplacement
+JcJ;PALADIN;Retribution;Alliance;hands;272780;278537;Remplacement
+JcJ;PALADIN;Retribution;Alliance;head;278524;278258;Remplacement
+JcJ;PALADIN;Retribution;Alliance;neck;278475;18205;Remplacement
+JcJ;PALADIN;Retribution;Alliance;trinket;20071 + 280065;278939 + 20071;Remplacement
+JcJ;PALADIN;Retribution;Horde;finger;275981 + 19325;278311 + 275981;Remplacement
+JcJ;PALADIN;Retribution;Horde;hands;274236;278537;Remplacement
+JcJ;PALADIN;Retribution;Horde;head;278524;278258;Remplacement
+JcJ;PALADIN;Retribution;Horde;neck;278475;18205;Remplacement
+JcJ;PALADIN;Retribution;Horde;trinket;20072 + 280065;278939 + 20072;Remplacement
+JcJ;PALADIN;Shockadin;Alliance;finger;278395 + 278426;278426 + 275982;Remplacement
+JcJ;PALADIN;Shockadin;Alliance;neck;14558;278475;Remplacement
+JcJ;PALADIN;Shockadin;Alliance;shoulder;278431;278526;Remplacement
+JcJ;PALADIN;Shockadin;Alliance;trinket;20071 + 272438;278939 + 20071;Remplacement
+JcJ;PALADIN;Shockadin;Horde;finger;278395 + 278426;278426 + 275982;Remplacement
+JcJ;PALADIN;Shockadin;Horde;legs;279516;278267;Remplacement
+JcJ;PALADIN;Shockadin;Horde;neck;14558;278475;Remplacement
+JcJ;PALADIN;Shockadin;Horde;shoulder;278431;278526;Remplacement
+JcJ;PALADIN;Shockadin;Horde;trinket;20072 + 272438;278939 + 20072;Remplacement
+JcJ;PRIEST;Discipline;Alliance;feet;273426;273443;Remplacement
+JcJ;PRIEST;Discipline;Alliance;finger;278519 + 275983;280213 + 278519;Remplacement
+JcJ;PRIEST;Discipline;Alliance;hands;273427;278407;Remplacement
+JcJ;PRIEST;Discipline;Alliance;head;272677;280918;Remplacement
+JcJ;PRIEST;Discipline;Alliance;neck;18723;278453;Remplacement
+JcJ;PRIEST;Discipline;Alliance;shoulder;278263;280917;Remplacement
+JcJ;PRIEST;Discipline;Alliance;waist;273428;278548;Remplacement
+JcJ;PRIEST;Discipline;Horde;feet;273429;272611;Remplacement
+JcJ;PRIEST;Discipline;Horde;finger;278519 + 275983;280213 + 278519;Remplacement
+JcJ;PRIEST;Discipline;Horde;hands;273431;278407;Remplacement
+JcJ;PRIEST;Discipline;Horde;head;272649;280918;Remplacement
+JcJ;PRIEST;Discipline;Horde;neck;18723;278453;Remplacement
+JcJ;PRIEST;Discipline;Horde;shoulder;278263;280917;Remplacement
+JcJ;PRIEST;Discipline;Horde;waist;273432;278548;Remplacement
+JcJ;PRIEST;Holy;Alliance;feet;273426;273443;Remplacement
+JcJ;PRIEST;Holy;Alliance;finger;278519 + 275983;280213 + 278519;Remplacement
+JcJ;PRIEST;Holy;Alliance;hands;273427;278407;Remplacement
+JcJ;PRIEST;Holy;Alliance;head;272677;280918;Remplacement
+JcJ;PRIEST;Holy;Alliance;neck;18723;278453;Remplacement
+JcJ;PRIEST;Holy;Alliance;shoulder;278263;280917;Remplacement
+JcJ;PRIEST;Holy;Alliance;waist;278272;278548;Remplacement
+JcJ;PRIEST;Holy;Horde;feet;273429;272611;Remplacement
+JcJ;PRIEST;Holy;Horde;finger;278519 + 275983;280213 + 278519;Remplacement
+JcJ;PRIEST;Holy;Horde;hands;273431;278407;Remplacement
+JcJ;PRIEST;Holy;Horde;head;272649;280918;Remplacement
+JcJ;PRIEST;Holy;Horde;neck;18723;278453;Remplacement
+JcJ;PRIEST;Holy;Horde;shoulder;278263;280917;Remplacement
+JcJ;PRIEST;Holy;Horde;waist;278272;278548;Remplacement
+JcJ;PRIEST;Shadow;Alliance;back;279269;278539;Remplacement
+JcJ;PRIEST;Shadow;Alliance;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;PRIEST;Shadow;Alliance;main;279513;278229;Remplacement
+JcJ;PRIEST;Shadow;Alliance;neck;19426;278546;Remplacement
+JcJ;PRIEST;Shadow;Alliance;off;19309;;Remplacement
+JcJ;PRIEST;Shadow;Alliance;shoulder;278263;278441;Remplacement
+JcJ;PRIEST;Shadow;Horde;back;279269;278539;Remplacement
+JcJ;PRIEST;Shadow;Horde;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;PRIEST;Shadow;Horde;main;279513;278229;Remplacement
+JcJ;PRIEST;Shadow;Horde;neck;19426;278546;Remplacement
+JcJ;PRIEST;Shadow;Horde;off;19309;;Remplacement
+JcJ;PRIEST;Shadow;Horde;shoulder;278263;278441;Remplacement
+JcJ;ROGUE;Assassination;Alliance;neck;18404;18205;Remplacement
+JcJ;ROGUE;Assassination;Alliance;shoulder;20059;280876;Remplacement
+JcJ;ROGUE;Assassination;Alliance;trinket;18465 + 20071;18465 + 278939;Remplacement
+JcJ;ROGUE;Assassination;Horde;neck;18404;18205;Remplacement
+JcJ;ROGUE;Assassination;Horde;shoulder;20194;280876;Remplacement
+JcJ;ROGUE;Assassination;Horde;trinket;18465 + 20072;18465 + 278939;Remplacement
+JcJ;ROGUE;Combat;Alliance;back;278962;18204;Remplacement
+JcJ;ROGUE;Combat;Alliance;legs;22749;279488;Remplacement
+JcJ;ROGUE;Combat;Alliance;neck;18404;18205;Remplacement
+JcJ;ROGUE;Combat;Alliance;off;279261;278220;Remplacement
+JcJ;ROGUE;Combat;Alliance;shoulder;20059;280876;Remplacement
+JcJ;ROGUE;Combat;Alliance;trinket;18465 + 20071;18465 + 278939;Remplacement
+JcJ;ROGUE;Combat;Alliance;wrist;278300;272769;Remplacement
+JcJ;ROGUE;Combat;Horde;back;278962;18204;Remplacement
+JcJ;ROGUE;Combat;Horde;legs;22740;279488;Remplacement
+JcJ;ROGUE;Combat;Horde;neck;18404;18205;Remplacement
+JcJ;ROGUE;Combat;Horde;off;279261;278220;Remplacement
+JcJ;ROGUE;Combat;Horde;shoulder;20194;280876;Remplacement
+JcJ;ROGUE;Combat;Horde;trinket;18465 + 20072;18465 + 278939;Remplacement
+JcJ;ROGUE;Combat;Horde;wrist;278300;272524;Remplacement
+JcJ;ROGUE;Subtlety;Alliance;back;278962;18204;Remplacement
+JcJ;ROGUE;Subtlety;Alliance;neck;18404;18205;Remplacement
+JcJ;ROGUE;Subtlety;Alliance;shoulder;20059;280876;Remplacement
+JcJ;ROGUE;Subtlety;Alliance;trinket;18465 + 20071;18465 + 278939;Remplacement
+JcJ;ROGUE;Subtlety;Horde;back;278962;18204;Remplacement
+JcJ;ROGUE;Subtlety;Horde;neck;18404;18205;Remplacement
+JcJ;ROGUE;Subtlety;Horde;shoulder;20194;280876;Remplacement
+JcJ;ROGUE;Subtlety;Horde;trinket;18465 + 20072;18465 + 278939;Remplacement
+JcJ;SHAMAN;Elemental;Alliance;chest;278931;280961;Remplacement
+JcJ;SHAMAN;Elemental;Alliance;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;SHAMAN;Elemental;Alliance;head;280951;278457;Remplacement
+JcJ;SHAMAN;Elemental;Alliance;neck;19426;278546;Remplacement
+JcJ;SHAMAN;Elemental;Alliance;shoulder;278263;279482;Remplacement
+JcJ;SHAMAN;Elemental;Horde;chest;278931;280961;Remplacement
+JcJ;SHAMAN;Elemental;Horde;finger;275982 + 278395;275982 + 18403;Remplacement
+JcJ;SHAMAN;Elemental;Horde;head;280951;278457;Remplacement
+JcJ;SHAMAN;Elemental;Horde;neck;19426;278546;Remplacement
+JcJ;SHAMAN;Elemental;Horde;shoulder;278263;279482;Remplacement
+JcJ;SHAMAN;Enhancement;Alliance;back;278412;18204;Remplacement
+JcJ;SHAMAN;Enhancement;Alliance;finger;275981 + 19325;278311 + 275981;Remplacement
+JcJ;SHAMAN;Enhancement;Alliance;hands;278496;274184;Remplacement
+JcJ;SHAMAN;Enhancement;Alliance;neck;278933;18205;Remplacement
+JcJ;SHAMAN;Enhancement;Alliance;trinket;20071 + 280065;278939 + 20071;Remplacement
+JcJ;SHAMAN;Enhancement;Horde;back;278412;18204;Remplacement
+JcJ;SHAMAN;Enhancement;Horde;finger;275981 + 19325;278311 + 275981;Remplacement
+JcJ;SHAMAN;Enhancement;Horde;hands;278496;272539;Remplacement
+JcJ;SHAMAN;Enhancement;Horde;neck;278933;18205;Remplacement
+JcJ;SHAMAN;Enhancement;Horde;trinket;20072 + 280065;278939 + 20072;Remplacement
+JcJ;SHAMAN;Restoration;Alliance;feet;278306;274206;Remplacement
+JcJ;SHAMAN;Restoration;Alliance;finger;278519 + 280213;280213 + 278519;Ordre seul
+JcJ;SHAMAN;Restoration;Alliance;hands;274207;278407;Remplacement
+JcJ;SHAMAN;Restoration;Alliance;neck;20685;278453;Remplacement
+JcJ;SHAMAN;Restoration;Alliance;shoulder;278481;278942;Remplacement
+JcJ;SHAMAN;Restoration;Alliance;waist;14553;278295;Remplacement
+JcJ;SHAMAN;Restoration;Horde;feet;278306;273344;Remplacement
+JcJ;SHAMAN;Restoration;Horde;finger;278519 + 280213;280213 + 278519;Ordre seul
+JcJ;SHAMAN;Restoration;Horde;hands;273345;278407;Remplacement
+JcJ;SHAMAN;Restoration;Horde;neck;20685;278453;Remplacement
+JcJ;SHAMAN;Restoration;Horde;shoulder;278481;278942;Remplacement
+JcJ;SHAMAN;Restoration;Horde;waist;14553;278295;Remplacement
+JcJ;WARLOCK;Affliction;Alliance;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;WARLOCK;Affliction;Alliance;ranged;278226;278305;Remplacement
+JcJ;WARLOCK;Affliction;Alliance;shoulder;278263;280882;Remplacement
+JcJ;WARLOCK;Affliction;Horde;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;WARLOCK;Affliction;Horde;ranged;278226;278305;Remplacement
+JcJ;WARLOCK;Affliction;Horde;shoulder;278263;280882;Remplacement
+JcJ;WARLOCK;Demonology;Alliance;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;WARLOCK;Demonology;Alliance;neck;19426;278546;Remplacement
+JcJ;WARLOCK;Demonology;Alliance;off;271932;278405;Remplacement
+JcJ;WARLOCK;Demonology;Alliance;shoulder;278263;280882;Remplacement
+JcJ;WARLOCK;Demonology;Horde;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;WARLOCK;Demonology;Horde;neck;19426;278546;Remplacement
+JcJ;WARLOCK;Demonology;Horde;off;272087;278405;Remplacement
+JcJ;WARLOCK;Demonology;Horde;shoulder;278263;280882;Remplacement
+JcJ;WARLOCK;Destruction;Alliance;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;WARLOCK;Destruction;Alliance;legs;22752;278389;Remplacement
+JcJ;WARLOCK;Destruction;Alliance;neck;19426;278546;Remplacement
+JcJ;WARLOCK;Destruction;Alliance;shoulder;278263;280882;Remplacement
+JcJ;WARLOCK;Destruction;Horde;finger;278395 + 275982;275982 + 20682;Remplacement
+JcJ;WARLOCK;Destruction;Horde;legs;22747;278389;Remplacement
+JcJ;WARLOCK;Destruction;Horde;neck;19426;278546;Remplacement
+JcJ;WARLOCK;Destruction;Horde;shoulder;278263;280882;Remplacement
+JcJ;WARRIOR;Arms;Alliance;back;278412;18204;Remplacement
+JcJ;WARRIOR;Arms;Alliance;finger;275981 + 19325;275981 + 278311;Remplacement
+JcJ;WARRIOR;Arms;Alliance;hands;272793;278537;Remplacement
+JcJ;WARRIOR;Arms;Alliance;neck;278475;18205;Remplacement
+JcJ;WARRIOR;Arms;Alliance;trinket;280065 + 20071;278939 + 280065;Remplacement
+JcJ;WARRIOR;Arms;Horde;back;278412;18204;Remplacement
+JcJ;WARRIOR;Arms;Horde;finger;275981 + 19325;275981 + 278311;Remplacement
+JcJ;WARRIOR;Arms;Horde;hands;272513;278537;Remplacement
+JcJ;WARRIOR;Arms;Horde;neck;278475;18205;Remplacement
+JcJ;WARRIOR;Arms;Horde;trinket;280065 + 20072;278939 + 280065;Remplacement
+JcJ;WARRIOR;Fury;Alliance;back;278412;18204;Remplacement
+JcJ;WARRIOR;Fury;Alliance;finger;275981 + 19325;278311 + 275981;Remplacement
+JcJ;WARRIOR;Fury;Alliance;hands;272793;278537;Remplacement
+JcJ;WARRIOR;Fury;Alliance;neck;278475;18205;Remplacement
+JcJ;WARRIOR;Fury;Alliance;off;279259;278220;Remplacement
+JcJ;WARRIOR;Fury;Alliance;trinket;280065 + 20071;278939 + 280065;Remplacement
+JcJ;WARRIOR;Fury;Horde;back;278412;18204;Remplacement
+JcJ;WARRIOR;Fury;Horde;finger;275981 + 19325;278311 + 275981;Remplacement
+JcJ;WARRIOR;Fury;Horde;hands;272513;278537;Remplacement
+JcJ;WARRIOR;Fury;Horde;neck;278475;18205;Remplacement
+JcJ;WARRIOR;Fury;Horde;off;279259;278220;Remplacement
+JcJ;WARRIOR;Fury;Horde;trinket;280065 + 20072;278939 + 280065;Remplacement
+JcJ;WARRIOR;Protection;Alliance;back;278962;278550;Remplacement
+JcJ;WARRIOR;Protection;Alliance;chest;278207;280908;Remplacement
+JcJ;WARRIOR;Protection;Alliance;main;278555;278220;Remplacement
+JcJ;WARRIOR;Protection;Alliance;off;278992;278216;Remplacement
+JcJ;WARRIOR;Protection;Alliance;trinket;278208 + 20071;278939 + 278208;Remplacement
+JcJ;WARRIOR;Protection;Horde;back;278962;278550;Remplacement
+JcJ;WARRIOR;Protection;Horde;chest;278207;280908;Remplacement
+JcJ;WARRIOR;Protection;Horde;main;278555;278220;Remplacement
+JcJ;WARRIOR;Protection;Horde;off;278992;278216;Remplacement
+JcJ;WARRIOR;Protection;Horde;trinket;278208 + 20072;278939 + 278208;Remplacement

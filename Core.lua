@@ -332,13 +332,15 @@ function ns.Filter()
         rankCap = availableNow and ns.RankCap() or nil,
         pvpRewards = { pve = ns:PvPRewards("pve"), pvp = ns:PvPRewards("pvp") },
         phase = ns.Phase(),
+        priestSets = ns.char.priestSets,
+        tierChoices = ns.char.tierChoices or {},
         alternatives = ns.Alternatives(),
     }
 end
 
 -- The options (and the phase) that change what the lists hold: OPTION_CHANGED keys.
 ns.FILTER_OPTIONS = { unsourced = true, seenOnly = true, availableNow = true, pvpRewards = true, phase = true, artisanLimit = true,
-    side = true,
+    side = true, priestSets = true, tierChoices = true,
     altCount = true }
 
 ---------------------------------------------------------------------------

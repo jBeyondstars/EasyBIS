@@ -831,8 +831,9 @@ local function DetailLines(group, ways)
         end
         if group.factionID == 2819 then
             Add({ kind = "note", text = L.REP_WATCHERS_FARM, evidence = "data" })
-            Add({ kind = "note", text = L.REP_WATCHERS_KILLS, evidence = "check" })
+            Add({ kind = "note", text = L.REP_WATCHERS_KILLS, evidence = "data" })
             Add({ kind = "note", text = L.REP_WATCHERS_BROOCH, evidence = "data" })
+            Add({ kind = "note", text = L.REP_WATCHERS_PRISON, evidence = "data" })
             Add({ kind = "note", text = L.REP_WATCHERS_PRICES, evidence = "data" })
         elseif group.factionID == 2765 then
             if not recipes then Add({ kind = "note", text = L.REP_HYJAL_SEED, evidence = "data" }) end
@@ -842,12 +843,7 @@ local function DetailLines(group, ways)
                     Add({ kind = "note", text = L.REP_HYJAL_FLASKS_ALLIANCE, evidence = "unknown" })
                 end
                 Add({ kind = "note", text = L.REP_HYJAL_FARM, evidence = "check" })
-                for _, quest in ipairs(ways.quests) do
-                    if quest.pending then
-                        Add({ kind = "note", text = L.REP_HYJAL_QUEST_ISSUE, evidence = "check" })
-                        break
-                    end
-                end
+                Add({ kind = "note", text = L.REP_HYJAL_KING_REWARD, evidence = "data" })
             end
         end
     end

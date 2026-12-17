@@ -1,0 +1,376 @@
+﻿ID;Objet;Emplacement;Source ou catégorie;Dans Items.lua;Traitement;Niveau modifié;Dégâts après;Vitesse modifiée (s);Variation des stats brutes;PvE premiers;PvE affichés;AoE premiers;AoE affichés;JcJ premiers;JcJ affichés
+17064;Shard of the Scale;Bijou;Onyxia;oui;Premier choix;68;;;Régén. mana -2;2;16;0;12;0;0
+17067;Ancient Cornerstone Grimoire;Arme ou main gauche;Onyxia;oui;Premier choix;70;;;Puissance des sorts +1;0;28;4;20;12;22
+17068;Deathbringer;Arme ou main gauche;Onyxia;oui;Premier choix;70;104 - 195;;;0;0;4;6;0;0
+17075;Vis'kag the Bloodletter;Arme ou main gauche;Onyxia;oui;Alternative;70;93 - 175;;;0;0;0;6;0;0
+17078;Sapphiron Drape;Dos;Onyxia;oui;Premier choix;68;;;Puissance des sorts +2 / Armure +2;0;25;7;24;0;30
+18202;Eskhandar's Left Claw;Arme ou main gauche;Hyjal;oui;Alternative;70;54 - 101;;Agilité +1;0;6;0;4;0;0
+18203;Eskhandar's Right Claw;Arme ou main gauche;Hyjal;oui;Alternative;70;54 - 101;;;0;2;0;0;0;0
+18204;Eskhandar's Pelt;Dos;Barrow;oui;Premier choix;;;;PA +16 / Endurance -5;0;46;7;26;6;50
+18205;Eskhandar's Collar;Cou;Onyxia;oui;Premier choix;68;;;PA +22 / Endurance -2 / Esquive -12;0;6;6;13;0;34
+18348;Quel'Serrar;Arme ou main gauche;Quête;oui;Alternative;70;82 - 124;;Endurance +2;0;4;0;0;0;4
+18813;Ring of Binding;Doigt;Onyxia;oui;Hors affichage;68;;;Défense +2 / Expertise +5;0;0;0;0;0;0
+228162;Deceit;Arme ou main gauche;Onyxia;oui;Alternative;70;57 - 107;;Endurance +2;0;6;0;2;0;8
+228165;Dragonslayer's Javelin;À distance ou relique;Onyxia;oui;Premier choix;70;84 - 157;;Endurance -4;0;12;2;10;0;12
+228166;Key to the Kingdom;Arme ou main gauche;Onyxia;oui;Premier choix;70;131 - 198;;Intelligence +3 / Esprit +1 / Endurance -5 / Critique +14 / Soins +4 / Dégâts des sorts +4;12;18;0;16;0;20
+273932;Spiritcaller Leggings;Jambes;Artisanat;oui;Hors affichage;;;;Agilité -12 / Intelligence -2 / Critique +14;0;0;0;0;0;0
+273933;Spiritcaller Grips;Mains;Artisanat;oui;Hors affichage;;;;Intelligence -3 / Endurance -2 / Toucher +9;0;0;0;0;0;0
+273934;Spiritcaller Spaulders;Épaules;Artisanat;oui;Hors affichage;;;;Endurance -4 / Expertise +10 / Puissance des sorts +1;0;0;0;0;0;0
+273935;Spiritcaller Treads;Pieds;Artisanat;oui;Alternative;;;;Force -1 / Intelligence -3 / Endurance -5 / Critique +14;0;0;0;2;0;0
+278202;Dreampiercer;Arme ou main gauche;Hyjal;oui;Alternative;70;171 - 258;3,2;Force +1 / Esprit +1 / Endurance +1;0;4;0;2;0;4
+278204;Wildkeeper's Cord;Taille;Hyjal;oui;Alternative;;;;Intelligence -3 / Endurance -5 / Puissance des sorts +16;0;8;0;0;0;16
+278207;Ironoak Breastplate;Torse;Hyjal;oui;Premier choix;;;;Endurance +5;4;4;0;0;4;4
+278209;Bandalar's Grasp;Arme ou main gauche;Hyjal;oui;Alternative;70;62 - 116;;Esprit -10 / Endurance -5 / Toucher +11 / Soins +4 / Dégâts des sorts +4;0;4;0;4;0;4
+278210;Moonwake Bands;Poignets;Hyjal;oui;Premier choix;;;;Intelligence -10 / Toucher +10;2;24;2;24;0;18
+278211;Grovewalker Treads;Pieds;Hyjal;oui;Premier choix;;;;Force -5 / Toucher +10;0;8;2;12;0;0
+278212;Mantle of the Greatstag;Épaules;Hyjal;oui;Alternative;;;;Force +11 / Esprit -16 / Défense +4;0;2;0;0;0;0
+278213;Stormroot Bindings;Poignets;Hyjal;oui;Alternative;;;;Intelligence +7 / Esprit -4;0;2;0;8;0;0
+278214;Rootbreaker Boots;Pieds;Hyjal;oui;Alternative;;;;Agilité +1 / Résist. Nature -1;0;0;0;1;0;0
+278215;Drape of the Black Thorn;Dos;Hyjal;oui;Premier choix;;;;PA +14 / Endurance -4;0;18;0;15;6;50
+278216;Bulwark of Lost Seasons;Arme ou main gauche;Hyjal;oui;Alternative;70;;;Endurance +13 / Défense -4 / Armure +177;0;4;0;0;0;4
+278217;Wyr'raendor, the Rotcleaver;Arme ou main gauche;Hyjal;oui;Alternative;70;198 - 298;3,7;Force +2 / Endurance +1;0;6;0;4;0;8
+278218;Rumination;Arme ou main gauche;Hyjal;oui;Premier choix;70;90 - 168;;PA +4;4;6;2;6;0;0
+278219;Featherstorm Longbow;À distance ou relique;Hyjal;oui;Premier choix;70;81 - 152;;;2;8;3;6;0;8
+278220;Stormwraith's Talon;Arme ou main gauche;Hyjal;oui;Premier choix;70;75 - 141;;Endurance -4 / Expertise +11;2;18;0;0;0;18
+278221;Eventide Blade;Arme ou main gauche;Hyjal;oui;Alternative;70;53 - 98;;Endurance -10 / Soins +4 / Dégâts des sorts +4;0;16;0;12;0;20
+278222;Beastbreaker;Arme ou main gauche;Hyjal;oui;Alternative;70;68 - 128;;;0;10;0;2;0;4
+278223;Fang of the Forlorn;Arme ou main gauche;Source à vérifier;non;Vérifier la source;70;40 - 76;;Esprit +1 / Endurance +1 / Soins +8 / Dégâts des sorts +3;0;0;0;0;0;0
+278224;Yjn'raathma, Sword of the Still Wind;Arme ou main gauche;Hyjal;oui;Alternative;70;93 - 175;;Agilité -3 / Endurance -2 / Toucher +11;0;2;0;4;0;6
+278226;Wand of Forgotten Wails;À distance ou relique;Hyjal;oui;Premier choix;70;119 - 223;;Puissance des sorts +1;14;18;7;14;12;18
+278227;Dreadmire Hatchet;Arme ou main gauche;Hyjal;oui;Alternative;70;97 - 181;;Force +1 / Endurance -6;0;4;0;5;0;10
+278228;Halberd of Regret;Arme ou main gauche;Hyjal;oui;Premier choix;70;128 - 193;;Force +1 / Endurance +1 / Défense +1 / Résist. Ombre +1;2;5;0;2;0;12
+278229;Soulrip Staff;Arme ou main gauche;Hyjal;oui;Alternative;70;123 - 186;;Intelligence +4 / Esprit -31 / Endurance +7 / Critique +28 / Soins +4 / Dégâts des sorts +4;0;18;0;0;0;18
+278236;Robe of Withered Boughs;Torse;Hyjal;oui;Alternative;;;;Intelligence -5 / Endurance -9 / Toucher +20;0;18;0;16;0;18
+278237;Mask of Festering Madness;Tête;Hyjal;oui;Alternative;;;;PA +22 / Endurance -5;0;18;0;10;0;18
+278238;Thornrot Treads;Pieds;Hyjal;oui;Hors affichage;;;;Intelligence +18 / Endurance -10;0;0;0;0;0;0
+278247;Hood of Twisted Renewal;Tête;Hyjal;oui;Premier choix;;;;Intelligence +1 / Esprit -5 / Puissance des sorts +10 / Soins +19;0;8;8;16;0;0
+278248;Leggings of Forgotten Duty;Jambes;Hyjal;oui;Alternative;;;;Force +24 / Endurance -13;0;2;0;0;0;6
+278250;Sporebloom Bracers;Poignets;Hyjal;oui;Alternative;;;;Intelligence +7 / Endurance -3;0;2;0;0;0;2
+278251;Blightbark Hauberk;Torse;Hyjal;oui;Alternative;;;;Intelligence +14 / Esprit -7 / Endurance -8 / Toucher +16;0;0;0;0;0;2
+278253;Fallen Grove Sabatons;Pieds;Hyjal;oui;Hors affichage;;;;Intelligence +12 / Endurance -5;0;0;0;0;0;0
+278254;Footwraps of the Fallen Watch;Pieds;Hyjal;oui;Alternative;68;;;Intelligence +14 / Esprit -2 / Endurance -6 / Armure +3;0;6;0;6;0;14
+278255;Echoesworn Brigandine;Torse;Hyjal;oui;Alternative;68;;;Intelligence +7 / Esprit +2 / Endurance -8 / Armure +8;0;6;0;0;0;8
+278256;Belt of Endless Marches;Taille;Hyjal;oui;Alternative;68;;;Agilité +1 / Intelligence +7 / Endurance -7 / Armure +10;0;8;0;6;0;8
+278257;Spiritbound Wristguards;Poignets;Hyjal;oui;Alternative;68;;;Intelligence +9 / Esprit -3 / Armure +8;0;4;0;0;0;4
+278258;Greathelm of the Colossus;Tête;Hyjal;oui;Alternative;68;;;Force +1 / Endurance +23 / Armure +27;0;6;0;3;0;0
+278259;Phantom Commander Cloak;Dos;Hyjal;oui;Premier choix;68;;;Agilité +1 / Armure +2;10;18;12;19;0;0
+278260;Wraithfang Knives;À distance ou relique;Hyjal;oui;Premier choix;70;58 - 109;;Toucher +1;2;12;0;6;2;12
+278263;Spritewing Mantle;Épaules;Hyjal;oui;Premier choix;68;;;Intelligence +12 / Endurance -14 / Puissance des sorts +2 / Soins +5 / Armure +3;0;19;0;3;22;30
+278264;Vaelorian's Clutches;Mains;Hyjal;oui;Hors affichage;68;;;Force +10 / Endurance -5 / Armure +5;0;0;0;0;0;0
+278266;Legionstriders;Pieds;Hyjal;oui;Alternative;68;;;PA +18 / Intelligence +2 / Endurance -13 / Armure +12;0;3;0;0;0;10
+278267;Legguards of the Last Stand;Jambes;Hyjal;oui;Premier choix;68;;;Intelligence -9 / Endurance +1 / Puissance des sorts +11 / Armure +28;2;4;0;0;0;8
+278268;Girdle of Living Granite;Taille;Hyjal;oui;Premier choix;68;;;Puissance des sorts +1 / Soins +2 / Armure +18;0;2;4;4;0;2
+278269;Basaltus' Seal;Doigt;Hyjal;oui;Premier choix;68;;;Force +9 / Endurance -3;4;4;0;0;4;4
+278270;Decayer's Drape;Dos;Hyjal;oui;Alternative;;;;Puissance des sorts +16 / Pénétration des sorts -2;0;13;0;2;0;0
+278271;Seed of Unreason;Cou;Hyjal;oui;Premier choix;;;;Intelligence +9 / Esprit -9;11;24;16;22;0;6
+278272;Belt of Restorative Gales;Taille;Hyjal;oui;Premier choix;70;;;Intelligence +1 / Esprit +1 / Puissance des sorts +1 / Soins +1 / Armure +4;10;26;0;0;2;10
+278273;Roostkeeper's Visage;Tête;Hyjal;oui;Alternative;70;;;Force +1 / Endurance +1 / Défense +1 / Armure +11;0;2;0;0;0;10
+278274;Summitrider Footpads;Pieds;Hyjal;oui;Alternative;70;;;Intelligence +1 / Esprit +1 / Endurance -4 / Toucher +1 / Puissance des sorts +14 / Armure +8;0;11;0;0;0;16
+278275;Cuirass of the Broken Oath;Torse;Hyjal;oui;Premier choix;70;;;Agilité +1 / Intelligence +2 / Endurance -3 / Critique +7 / Armure +30;0;10;0;6;8;10
+278277;Huntmaster's Gauntlets;Mains;Hyjal;oui;Premier choix;70;;;Agilité -10 / Force +1 / Intelligence +1 / Endurance +1 / Expertise +11 / Puissance des sorts +1 / Armure +34;1;6;0;4;0;8
+278278;Libram of the Wild Sky;À distance ou relique;Hyjal;oui;Vérifier le jeton ou effet;70;;;;0;0;0;4;0;0
+278280;Tempestwing Circlet;Tête;Hyjal;oui;Alternative;70;;;Intelligence +1 / Esprit +9 / Endurance -5 / Puissance des sorts +11 / Armure +6;0;17;0;21;0;18
+278294;Dusksong Dungarees;Jambes;Hyjal;oui;Alternative;70;;;Agilité +1 / Endurance +1 / Expertise +11 / Armure +11 / Résist. Ombre -2;0;18;0;14;0;18
+278295;Girdle of Soothing Winds;Taille;Hyjal;oui;Premier choix;70;;;Intelligence -3 / Endurance +1 / Puissance des sorts +7 / Soins +15 / Armure +17;0;6;2;6;0;2
+278296;Aerieguard Breastplate;Torse;Hyjal;oui;Alternative;70;;;Intelligence +1 / Esprit -7 / Endurance -4 / Puissance des sorts +10 / Soins +19 / Armure +54;0;0;0;0;0;2
+278297;Thundercrest Pauldrons;Épaules;Hyjal;oui;Premier choix;70;;;Agilité +1 / Force +1 / Endurance +1 / Défense +1 / Toucher -10 / Expertise +11 / Armure +41;2;8;0;4;6;12
+278298;Skywarden Pendant;Cou;Hyjal;oui;Alternative;70;;;Endurance -4 / Critique +7;0;24;0;8;0;28
+278300;Astral Bindings;Poignets;Hyjal;oui;Premier choix;;;;PA -20 / Force +10;2;10;0;9;2;22
+278302;Crown of the Crescent Hunt;Tête;Hyjal;oui;Alternative;;;;Esprit -13 / Toucher +13;0;6;0;6;0;6
+278305;Wand of Pale Light;À distance ou relique;Hyjal;oui;Premier choix;70;101 - 189;;Endurance +1 / Puissance des sorts +1 / Soins +1;0;4;0;0;6;18
+278306;Moonstep Slippers;Pieds;Hyjal;oui;Premier choix;;;;Intelligence +14 / Endurance -7;0;10;0;0;2;20
+278307;Starshaper Vestments;Torse;Hyjal;oui;Premier choix;;;;Intelligence -10 / Endurance -6 / Puissance des sorts +18;0;5;4;10;2;4
+278308;Moonsplitter Cord;Taille;Hyjal;oui;Premier choix;;;;Intelligence +13 / Toucher +10 / Pénétration des sorts -6;8;18;13;20;0;0
+278309;Starfall Leggings;Jambes;Hyjal;oui;Hors affichage;;;;Intelligence +12 / Endurance -6;0;0;0;0;0;0
+278311;Ring of Last Light;Doigt;Hyjal;oui;Premier choix;;;;Force -3 / Toucher +8;5;8;6;12;0;8
+278312;Frozen Shoulderpads;Épaules;Hyjal;oui;Alternative;68;;;Intelligence +10 / Givre +1 / Armure +3 / Résist. Givre -5;0;2;0;2;0;2
+278313;Cowl of Winter's Grace;Tête;Hyjal;oui;Alternative;68;;;Puissance des sorts +4 / Soins +7 / Armure +7 / Résist. Givre -5;0;0;0;0;0;6
+278314;Chain of the Dark Elder;Torse;Hyjal;oui;Premier choix;68;;;Force +1 / Armure +18;4;6;0;7;0;0
+278315;Helm of the Unbreakable;Tête;Hyjal;oui;Alternative;68;;;Endurance +1 / Armure +27;0;4;0;0;0;10
+278316;Froststride Sabatons;Pieds;Hyjal;oui;Alternative;68;;;Intelligence +7 / Endurance -6 / Armure +23;0;2;0;0;0;4
+278317;Shroud of Vitality;Dos;Hyjal;oui;Alternative;68;;;Esprit +1 / Soins +2 / Armure +2;0;10;0;4;0;12
+278318;Headdress of Enduring Faith;Tête;Hyjal;oui;Alternative;68;;;Intelligence +7 / Esprit +1 / Endurance -7 / Armure +4;0;6;0;0;0;20
+278319;Leggings of the White Summit;Jambes;Hyjal;oui;Premier choix;68;;;Endurance +1 / Toucher +13 / Armure +6 / Résist. Givre -7;0;0;0;2;2;15
+278320;Waistband of Ala'ro;Taille;Hyjal;oui;Premier choix;68;;;Endurance +1 / Armure +10;2;4;0;4;0;4
+278321;Snowdrift Bindings;Poignets;Hyjal;oui;Alternative;68;;;Intelligence +7 / Endurance -6 / Armure +8;0;6;0;6;0;18
+278322;Bearclaw Bracers;Poignets;Hyjal;oui;Premier choix;68;;;Force +1 / Endurance +1 / Armure +14;0;10;3;6;6;12
+278323;Great Bear's Mark;Cou;Source à vérifier;non;Vérifier la source;68;;;Endurance +1;0;0;0;0;0;0
+278389;Wildweave Pants;Jambes;Hyjal;oui;Premier choix;70;;;Intelligence -2 / Endurance +1 / Toucher +6 / Puissance des sorts +1 / Armure +6;10;20;0;18;0;22
+278390;Godhunter Grips;Mains;Hyjal;oui;Alternative;70;;;Agilité +5 / Force +1 / Intelligence -8 / Endurance -3 / Toucher +5 / Armure +8;0;6;0;2;0;12
+278392;Grovemender's Cinch;Taille;Source à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Endurance +1 / Puissance des sorts +2 / Soins +2 / Armure +17;0;0;0;0;0;0
+278393;Primeval Beast Girdle;Taille;Source à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Endurance +1 / Défense +1 / Sacré +2 / Armure +30;0;0;0;0;0;0
+278394;Drake Root Pauldrons;Épaules;Hyjal;oui;Alternative;72;;;Agilité +1 / Force +1 / Endurance +1 / Parade -12 / Armure +57;0;4;0;4;0;4
+278395;Band of the Bound Wyrm;Doigt;Hyjal;oui;Premier choix;72;;;Endurance -7 / Toucher +1 / Puissance des sorts +1;14;22;0;0;20;26
+278405;Despair's End;Arme ou main gauche;Hyjal;oui;Premier choix;70;;;Endurance +1;0;15;0;0;6;28
+278407;Gloves of Flourishing Grace;Mains;Hyjal;oui;Premier choix;70;;;Intelligence +1 / Endurance +1 / Puissance des sorts +1 / Soins +4 / Armure +4;0;22;0;2;6;42
+278408;Chaps of Faded Reverie;Jambes;Source à vérifier;non;Vérifier la source;72;;;Intelligence +8 / Régén. mana -2 / Puissance des sorts +1 / Soins +3 / Armure +15;0;0;0;0;0;0
+278409;Ashleaf Treads;Pieds;Hyjal;oui;Premier choix;70;;;Force +1 / Endurance +1 / Défense +1 / Toucher +1 / Armure +8;2;12;0;0;2;18
+278410;Spaulders of the King's Hunt;Épaules;Hyjal;oui;Alternative;70;;;Agilité +5 / Intelligence +1 / Esprit -9 / Endurance -3 / Toucher +1 / Armure +23;0;7;0;3;0;10
+278411;Legplates of Predatory Instinct;Jambes;Source à vérifier;non;Vérifier la source;70;;;Force +1 / Intelligence +1 / Endurance +1 / Toucher +1 / Armure +47;0;0;0;0;0;0
+278412;Cloak of the Unerring;Dos;Hyjal;oui;Premier choix;70;;;Force +1 / Armure +4;10;27;5;16;6;32
+278413;Mirewoven Mitts;Mains;Hyjal;oui;Alternative;;;;Endurance -6 / Toucher +12;0;4;0;2;0;8
+278414;Miststalker Leggings;Jambes;Hyjal;oui;Premier choix;;;;Intelligence -14 / Critique +14;5;14;6;10;0;2
+278416;Belt of Faded Steps;Taille;Hyjal;oui;Alternative;;;;Force +4 / Endurance -4;0;6;0;4;0;8
+278417;Helm of the Murkwatch;Tête;Hyjal;oui;Alternative;;;;Esprit -2 / Toucher +2;0;2;0;2;0;4
+278420;Robe of Unseen Whispers;Torse;Hyjal;oui;Alternative;;;;Endurance -5 / Puissance des sorts +4 / Soins +7;0;10;0;0;0;16
+278421;Spaulders of Lost Paths;Épaules;Hyjal;oui;Premier choix;;;;Esquive -12;2;18;0;6;0;18
+278422;Gloomhide Chestguard;Torse;Hyjal;oui;Premier choix;;;;Intelligence +6 / Esprit -16 / Puissance des sorts +8 / Soins +14;4;4;0;2;0;0
+278425;Patient Terror Pauldrons;Épaules;Hyjal;oui;Alternative;;;;Intelligence +2 / Esprit -16 / Critique +14;0;0;0;0;0;2
+278427;Worldspine Maul;Arme ou main gauche;Hyjal;oui;Premier choix;70;187 - 282;;Force +1 / Endurance +1 / Puissance des sorts +3;0;10;0;10;12;14
+278428;Cincture of Possession;Taille;Hyjal;oui;Premier choix;68;;;Intelligence +3 / Endurance -10 / Puissance des sorts +8 / Armure +3;0;0;6;14;0;0
+278429;Dreambound Husk;Torse;Hyjal;oui;Alternative;72;;;Agilité +13 / Force +2 / Endurance -4 / Défense +1 / Armure +18;0;2;0;0;0;6
+278430;Rothide Handguards;Mains;Hyjal;oui;Alternative;68;;;Endurance +1 / Armure +5;0;6;0;0;0;8
+278431;Pauldrons of the Hollow God;Épaules;Hyjal;oui;Premier choix;68;;;Intelligence +1 / Endurance -5 / Puissance des sorts +6 / Armure +14;0;2;0;0;2;4
+278432;Helm of the Empty Vessel;Tête;Hyjal;oui;Premier choix;68;;;Agilité -12 / Expertise +12 / Armure +27;0;6;0;4;2;8
+278433;Loop of Lingering Echoes;Doigt;Hyjal;oui;Premier choix;68;;;Intelligence +1;18;22;20;22;0;4
+278434;Specterskin Bracers;Poignets;Hyjal;oui;Alternative;68;;;Intelligence +10 / Esprit -7 / Armure +2;0;10;0;0;0;6
+278435;Bands of the Abyss;Poignets;Hyjal;oui;Premier choix;68;;;Agilité +1 / Endurance -5 / Armure +4;16;20;12;16;8;20
+278436;Leggings of Borrowed Flesh;Jambes;Hyjal;oui;Premier choix;68;;;PA à distance +24 / Agilité +1 / Esprit -10 / Armure +16;8;10;6;7;0;0
+278438;Soulwake Gauntlets;Mains;Hyjal;oui;Hors affichage;68;;;Intelligence +9 / Esprit -4 / Endurance +1 / Armure +11;0;0;0;0;0;0
+278439;Monolith Sabatons;Pieds;Hyjal;oui;Alternative;68;;;Force -4 / Toucher +10 / Armure +23;0;4;0;0;0;0
+278440;Totem of The Undergrove;À distance ou relique;Hyjal;oui;Vérifier le jeton ou effet;68;;;;0;2;0;2;0;0
+278441;Dreamless Sky Epaulets;Épaules;Hyjal;oui;Premier choix;72;;;Intelligence +1 / Endurance -2 / Toucher +4 / Puissance des sorts +1 / Armure +8;6;20;0;15;0;18
+278442;Sunken Spaulders;Épaules;Hyjal;oui;Alternative;68;;;Intelligence +22 / Esprit -21 / Armure +6;0;2;0;0;0;2
+278443;Leggings of Ancient Council;Jambes;Hyjal;oui;Premier choix;70;;;Intelligence +1 / Endurance -5 / Puissance des sorts +7 / Armure +26;0;4;0;8;2;6
+278444;Boots of Emerald Lightning;Pieds;Source à vérifier;non;Vérifier la source;72;;;Agilité +1 / Intelligence +4 / Endurance -4 / Toucher +2 / Armure +29;0;0;0;0;0;0
+278445;Vambraces of Bound Spirit;Poignets;Hyjal;oui;Premier choix;70;;;Endurance +1 / Armure +23;4;4;0;0;4;8
+278446;Cloak of the Verdant Conclave;Dos;Source à vérifier;non;Vérifier la source;70;;;Endurance -5 / Expertise +6 / Armure +4;0;0;0;0;0;0
+278447;Sacred Glade Talwar;Arme ou main gauche;Hyjal;oui;Alternative;70;79 - 148;;Force +2;0;6;0;5;0;2
+278448;Lucid Slumber Leggings;Jambes;Source à vérifier;non;Vérifier la source;72;;;Intelligence +1 / Esprit -8 / Endurance -2 / Puissance des sorts +9 / Soins +20 / Armure +9;0;0;0;0;0;0
+278449;Tunic of the Restless;Torse;Hyjal;oui;Alternative;70;;;Agilité +1 / Endurance -2 / Toucher +3 / Armure +13 / Résist. Ombre -2;0;18;0;6;0;18
+278450;Phantomspeaker Mask;Tête;Hyjal;oui;Alternative;70;;;Intelligence +1 / Esprit -6 / Endurance +1 / Critique +14 / Puissance des sorts +2 / Soins +2 / Armure +24;0;0;0;0;0;2
+278451;Crown of Vigilance;Tête;Hyjal;oui;Alternative;70;;;Intelligence +3 / Esprit -17 / Endurance +1 / Critique +14 / Puissance des sorts +1 / Soins +4 / Armure +44;0;2;0;0;0;2
+278452;Warplate of Burden;Torse;Source à vérifier;non;Vérifier la source;72;;;Agilité +2 / Force +9 / Esprit -15 / Armure +76;0;0;0;0;0;0
+278453;Whisperchain Amulet;Cou;Hyjal;oui;Alternative;70;;;Endurance +3 / Puissance des sorts +1 / Soins +3 / Résist. Ombre -3;0;14;0;4;0;20
+278454;Astralthorn Dagger;Arme ou main gauche;Hyjal;oui;Premier choix;70;40 - 76;;Soins +4 / Dégâts des sorts +4 / Pénétration des sorts -2;0;18;12;18;0;18
+278455;Footwraps of Serenity;Pieds;Hyjal;oui;Alternative;70;;;Intelligence +11 / Esprit +1 / Endurance -3 / Puissance des sorts +3 / Soins +6 / Armure +5;0;1;0;0;0;24
+278456;Rootbinder's Boots;Pieds;Hyjal;oui;Hors affichage;70;;;Intelligence +1 / Esprit -10 / Endurance +1 / Puissance des sorts +8 / Soins +16 / Armure +8;0;0;0;0;0;0
+278457;Starsong Circlet;Tête;Hyjal;oui;Premier choix;70;;;Intelligence -3 / Endurance -4 / Toucher +18 / Puissance des sorts +1 / Armure +11;0;0;0;4;2;6
+278458;Bracers of Natural Order;Poignets;Source à vérifier;non;Vérifier la source;70;;;Agilité -8 / Force +1 / Puissance des sorts +9 / Armure +13;0;0;0;0;0;0
+278459;Direclaw Greaves;Pieds;Source à vérifier;non;Vérifier la source;70;;;Force +1 / Sacré +3 / Armure +37;0;0;0;0;0;0
+278460;Idol of the Wild Court;À distance ou relique;Source à vérifier;non;Vérifier la source;70;;;;0;0;0;0;0;0
+278461;Secare'alas, Edge of Shattering Skies;Arme ou main gauche;Hyjal;oui;Premier choix;70;57 - 107;;Toucher +3;0;12;2;6;4;14
+278463;Shriekstep Slippers;Pieds;Hyjal;oui;Premier choix;70;;;Intelligence +19 / Esprit -18 / Toucher +1 / Ombre +2 / Armure +5;4;7;2;2;0;0
+278464;Gloves of Bitter Service;Mains;Hyjal;oui;Alternative;72;;;Force +1 / Esprit -8 / Endurance +1 / Défense +1 / Toucher +1 / Expertise +8 / Armure +11;0;8;0;0;0;0
+278473;Sky-Shorn Bracers;Poignets;Hyjal;oui;Alternative;72;;;Agilité +1 / Intelligence +1 / Endurance -8 / Armure +19;0;7;0;6;0;8
+278474;Legplates of Mourning;Jambes;Hyjal;oui;Alternative;70;;;Intelligence +1 / Endurance -4 / Puissance des sorts +3 / Soins +6 / Armure +47;0;2;0;0;0;2
+278475;Gorget of Remorse;Cou;Hyjal;oui;Premier choix;72;;;Force +1 / Esprit -5 / Endurance +1 / Expertise +6;0;12;0;10;6;24
+278476;Bark of the Scale;Bijou;Source à vérifier;non;Vérifier la source;72;;;Régén. vie -15 / Résist. Nature -5;0;0;0;0;0;0
+278477;Sorlandris, Branch of a Thousand Shapes;Arme ou main gauche;Hyjal;oui;Premier choix;70;145 - 218;;Agilité +1 / Force +2 / Intelligence +1 / Endurance +1;2;12;0;2;0;14
+278478;Temerabor, Greatsword of Reckoning;Arme ou main gauche;Source à vérifier;non;Vérifier la source;70;187 - 282;3,5;Agilité -10 / Force +1 / Endurance +1;0;0;0;0;0;0
+278480;Foreststalker Treads;Pieds;Hyjal;oui;Alternative;68;;;Agilité +3 / Endurance -1 / Armure +5;0;16;0;16;0;20
+278481;Final Bloom Spaulders;Épaules;Hyjal;oui;Premier choix;72;;;Intelligence +20 / Endurance -19 / Soins +2 / Armure +32;4;4;0;0;4;4
+278486;Mortal King Legguards;Jambes;Source à vérifier;non;Vérifier la source;72;;;Agilité +2 / Force +1 / Endurance -5 / Expertise +13 / Armure +66;0;0;0;0;0;0
+278487;Wild God's Favor;Bijou;Source à vérifier;non;Vérifier la source;72;;;;0;0;0;0;0;0
+278488;Thaloruun, Crown of the Wild King;Tête;Source à vérifier;non;Vérifier la source;;;;Agilité +5 / Endurance -5;0;0;0;0;0;0
+278495;King's Covenant;Cou;Source à vérifier;non;Vérifier la source;72;;;Intelligence -4 / Toucher +5 / Puissance des sorts +2;0;0;0;0;0;0
+278496;Starbreaker Gauntlets;Mains;Hyjal;oui;Premier choix;;;;Intelligence +15 / Endurance -9;2;8;0;8;2;10
+278497;Cord of Ancient Burden;Taille;Hyjal;oui;Premier choix;;;;Agilité +11 / Endurance -11;2;4;0;0;4;26
+278498;Astraea's Promise;Doigt;Source à vérifier;non;Vérifier la source;;;;Intelligence +11 / Esprit -5;0;0;0;0;0;0
+278499;Kindred Bands;Poignets;Source à vérifier;non;Vérifier la source;;;;Intelligence -5 / Toucher +10;0;0;0;0;0;0
+278500;Convergence Plate;Torse;Hyjal;oui;Premier choix;;;;Agilité -12 / Expertise +12;0;8;2;4;2;12
+278502;Stillwind's Bindings;Poignets;Source à vérifier;non;Vérifier la source;;;;Agilité +2 / Endurance -3;0;0;0;0;0;0
+278503;Boots of Hidden Tracks;Pieds;Hyjal;oui;Alternative;;;;Agilité +10 / Endurance -14;0;2;0;0;0;18
+278506;Ring of Root and Star;Doigt;Source à vérifier;non;Vérifier la source;;;;Agilité -7 / Force -4 / Expertise +11;0;0;0;0;0;0
+278509;Vest of the Lightless Sky;Torse;Hyjal;oui;Premier choix;;;;Endurance -8 / Toucher +10 / Critique +7;0;18;0;12;2;22
+278510;Thunderwake Handguards;Mains;Hyjal;oui;Premier choix;;;;Intelligence -4 / Toucher +4;3;4;0;4;0;4
+278511;Kaldorei Resistance Leggings;Jambes;Hyjal;oui;Alternative;;;;Agilité -2 / Endurance -2;0;0;0;0;0;2
+278520;Moonscribe Trousers;Jambes;Hyjal;oui;Alternative;68;;;Intelligence +1 / Esprit -10 / Toucher +10 / Armure +4;0;22;0;24;0;24
+278522;Footpads of the Sisterhood;Pieds;Source à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Esprit -5 / Endurance +1 / Puissance des sorts +5 / Soins +10 / Armure +8;0;0;0;0;0;0
+278524;Moon Guard Warhelm;Tête;Hyjal;oui;Premier choix;;;;Critique -14;0;12;0;10;4;16
+278526;Pauldrons of Zin-Azshari;Épaules;Hyjal;oui;Alternative;68;;;Force -4 / Expertise +10 / Armure +25;0;6;0;4;0;2
+278537;Great-Horn Gauntlets;Mains;Hyjal;oui;Alternative;70;;;Force +1 / Endurance -6 / Toucher +1 / Critique +14 / Armure +34;0;10;0;0;0;12
+278539;Astral Veil;Dos;Hyjal;oui;Premier choix;68;;;Puissance des sorts +1 / Armure +2;22;36;0;24;18;32
+278540;Starlight Throwing Knives;À distance ou relique;Source à vérifier;non;Vérifier la source;70;52 - 97;;Force +1;0;0;0;0;0;0
+278541;Vest of Unshackled Beasts;Torse;Hyjal;oui;Premier choix;68;;;Intelligence -2 / Endurance -10 / Puissance des sorts +12 / Armure +5;0;2;10;23;0;16
+278542;Dreamsap Wristguards;Poignets;Hyjal;oui;Premier choix;68;;;Armure +4;3;10;0;6;0;4
+278544;Wildfang Chainmail;Torse;Hyjal;oui;Alternative;68;;;Endurance -4 / Armure +18;0;8;0;6;0;10
+278545;Dawnbloom Bracers;Poignets;Hyjal;oui;Alternative;68;;;Intelligence +1 / Armure +14;0;2;0;0;0;4
+278546;Shockseed Amulet;Cou;Hyjal;oui;Premier choix;70;;;Intelligence -10 / Puissance des sorts +15;0;9;10;24;0;32
+278547;Nighthunt Signet;Doigt;Hyjal;oui;Premier choix;70;;;Intelligence -4 / Puissance des sorts +8 / Pénétration des sorts -2;0;3;5;17;0;0
+278548;Sash of the Broodmother;Taille;Onyxia;oui;Alternative;68;;;Intelligence +10 / Esprit -5 / Puissance des sorts +1 / Soins +1 / Armure +3;0;12;0;0;0;16
+278549;Bracers of Royal Authority;Poignets;Onyxia;oui;Premier choix;68;;;Force +1 / Esprit -5 / Toucher +5 / Armure +14;2;6;1;4;0;6
+278550;Regent's Veil;Dos;Onyxia;oui;Premier choix;68;;;Endurance +1 / Toucher +10 / Régén. vie -15 / Armure +2;2;6;0;0;2;14
+278551;Matron's Call;Arme ou main gauche;Onyxia;oui;Premier choix;70;55 - 103;;Intelligence +5 / Esprit +1 / Endurance -2 / Soins +8 / Dégâts des sorts +3;4;12;0;0;10;10
+278552;Grips of Influence;Mains;Onyxia;oui;Hors affichage;68;;;Endurance -9 / Puissance des sorts +18 / Armure +5;0;0;0;0;0;0
+278553;Prestor's Stride;Jambes;Onyxia;oui;Alternative;68;;;Agilité +1 / Toucher +10 / Armure +16 / Résist. Feu -5;0;1;0;6;0;8
+278555;Deepscar Knucklebreaker;Arme ou main gauche;Barrow;oui;Premier choix;70;97 - 181;;Endurance -8;0;12;6;6;10;14
+278607;Auroral Epaulets;Épaules;Barrow;oui;Premier choix;;;;Intelligence -11 / Toucher +11;6;7;0;10;0;0
+278614;Strataspike;Arme ou main gauche;Barrow;oui;Premier choix;70;193 - 290;;Agilité +1 / Intelligence +1 / Endurance -2;1;15;3;14;0;16
+278615;Crown of the Hollow Queen;Tête;Barrow;oui;Premier choix;;;;Endurance -4 / Toucher +10;0;15;2;22;0;22
+278616;Winterhide Cinch;Taille;Barrow;oui;Premier choix;;;;Agilité -13 / Force -1 / Critique +14;1;20;0;16;0;12
+278657;Deepwell Armguards;Poignets;Barrow;oui;Alternative;;;;Hâte +10 / Régén. mana -4;0;4;0;0;0;4
+278658;Crystalline Rampart;Arme ou main gauche;Barrow;oui;Premier choix;70;;;Endurance -3 / Toucher +5 / Puissance des sorts +1 / Armure +177;0;6;0;4;4;10
+278659;Webwoven Sash;Taille;Barrow;oui;Alternative;68;;;Intelligence +16 / Esprit -24 / Armure +3;0;18;0;0;0;14
+278660;Twin Fang Mantle;Épaules;Barrow;oui;Premier choix;68;;;Force +3 / Endurance -2 / Armure +6;0;21;2;15;2;14
+278661;Hexcalibur;Arme ou main gauche;Barrow;oui;Alternative;70;182 - 274;3,4;Force +1 / Intelligence -3 / Endurance +1 / Sacré +13;0;7;0;2;0;6
+278662;Garb of Endless Gleam;Torse;Barrow;oui;Alternative;;;;Intelligence +12 / Esprit -18 / Résist. Arcanes +6;0;0;0;0;0;18
+278663;Cabochon-Stitched Leggings;Jambes;Barrow;oui;Premier choix;;;;Intelligence -11 / Puissance des sorts +13;0;2;0;6;2;6
+278664;Gallowsbough;Arme ou main gauche;Barrow;oui;Premier choix;70;131 - 198;;Intelligence +1 / Esprit -21 / Endurance +2 / Critique +21 / Soins +8 / Dégâts des sorts +3;8;8;0;0;0;12
+278666;Crystalstring Hornbow;À distance ou relique;Barrow;oui;Premier choix;70;76 - 141;;Toucher +1;14;20;9;12;18;20
+278667;Sorrow's Reflection;À distance ou relique;Barrow;oui;Premier choix;70;107 - 201;;Puissance des sorts +1 / Soins +1;4;16;0;0;0;18
+278668;The Tangleclaw;Arme ou main gauche;Barrow;oui;Alternative;70;57 - 107;;Endurance -2 / Soins +4 / Dégâts des sorts +4;0;4;0;4;0;4
+278669;Blackmaw Chopper;Arme ou main gauche;Barrow;oui;Premier choix;70;177 - 266;3,3;Agilité +1 / Intelligence +1 / Endurance +1 / Toucher +1;5;11;4;6;8;16
+278918;Gemcutter's Grips;Mains;Barrow;oui;Alternative;;;;Endurance -2;0;8;0;4;0;8
+278919;Pulsewalker Boots;Pieds;Barrow;oui;Premier choix;;;;Endurance -4;6;14;4;10;0;10
+278920;Talusguard Legplates;Jambes;Barrow;oui;Premier choix;;;;Endurance -7;2;4;0;0;2;9
+278921;Ring of Violet Diamonds;Doigt;Barrow;oui;Premier choix;;;;Force -5 / Intelligence +10;4;7;6;29;0;0
+278927;Purified Loop;Doigt;Barrow;oui;Alternative;68;;;Sacré +2;0;2;0;2;0;2
+278928;Manaflow Bracers;Poignets;Barrow;oui;Premier choix;68;;;Endurance -3 / Régén. mana -1 / Givre +4 / Armure +2;2;2;0;2;0;2
+278929;Moonmist Mask;Tête;Barrow;oui;Alternative;68;;;Intelligence +9 / Esprit -8 / Armure +7;0;2;0;0;0;0
+278930;Stillwater Striders;Pieds;Barrow;oui;Premier choix;68;;;Agilité +2 / Armure +5;2;24;0;17;0;18
+278931;Breastplate of the Drowned Moon;Torse;Barrow;oui;Premier choix;68;;;Endurance -11 / Critique +14 / Armure +18;0;4;0;8;2;8
+278932;Undertow Legplates;Jambes;Barrow;oui;Premier choix;68;;;Force +1 / Armure +28;2;8;2;8;0;0
+278933;Riptide Pendant;Cou;Barrow;oui;Premier choix;68;;;Force +4 / Résist. Givre -3;0;8;0;11;2;14
+278934;Dreadspun Legwraps;Jambes;Barrow;oui;Alternative;68;;;Intelligence +10 / Esprit -20 / Toucher +15 / Armure +4;0;16;0;18;0;16
+278935;Scarletfang Vest;Torse;Barrow;oui;Premier choix;68;;;Agilité +5 / Expertise +11 / Pénétration des sorts -6 / Armure +8;0;24;1;12;0;2
+278936;Mask of the Dreadmother;Tête;Barrow;oui;Alternative;68;;;Endurance +1 / Armure +7;0;2;0;2;0;12
+278938;Venomclasp Gauntlets;Mains;Barrow;oui;Alternative;68;;;Endurance +1 / Puissance des sorts +1 / Soins +1 / Armure +21;0;0;0;0;0;2
+278939;The Hanging Thread;Bijou;Barrow;oui;Premier choix;68;;;Endurance +10 / Résist. Ombre -5;2;12;0;16;0;10
+278942;Gravesilk Mantle;Épaules;Barrow;oui;Alternative;68;;;Endurance +1 / Armure +14;0;4;0;0;0;4
+278959;Skyhowl Spaulder;Épaules;Barrow;oui;Premier choix;;;;Intelligence -5 / Toucher +10;0;3;2;8;0;0
+278960;Crown of the Blackmaw;Tête;Barrow;oui;Alternative;;;;Parade -15;0;4;0;2;0;8
+278961;Earthshaker Sabatons;Pieds;Barrow;oui;Alternative;;;;Expertise +3 / Résist. Feu -8 / Résist. Nature +1;0;4;0;3;0;8
+278962;Omenfur Pelt;Dos;Barrow;oui;Premier choix;;;;Endurance -6 / Toucher +8;4;28;0;14;10;32
+279024;Corrupted Chestguard of the Warden;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;72;;;;0;0;0;0;0;0
+279025;Corrupted Chestguard of the Sentinel;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;72;;;;0;0;0;0;0;0
+279026;Corrupted Chestguard of the Harbinger;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;72;;;;0;0;0;0;0;0
+279028;Corrupted Pauldrons of the Warden;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;70;;;;0;0;0;0;0;0
+279029;Corrupted Pauldrons of the Sentinel;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;70;;;;0;0;0;0;0;0
+279030;Corrupted Pauldrons of the Harbinger;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;70;;;;0;0;0;0;0;0
+279031;Corrupted Helm of the Warden;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;68;;;;0;0;0;0;0;0
+279032;Corrupted Helm of the Sentinel;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;68;;;;0;0;0;0;0;0
+279033;Corrupted Helm of the Harbinger;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;68;;;;0;0;0;0;0;0
+279034;Corrupted Gloves of the Warden;Jeton;Jeton T1 à vérifier;non;Vérifier la source;70;;;;0;0;0;0;0;0
+279035;Corrupted Gloves of the Sentinel;Jeton;Jeton T1 à vérifier;non;Vérifier la source;70;;;;0;0;0;0;0;0
+279036;Corrupted Gloves of the Harbinger;Jeton;Jeton T1 à vérifier;non;Vérifier la source;70;;;;0;0;0;0;0;0
+279037;Corrupted Leggings of the Warden;Jeton;Jeton T1 à vérifier;non;Vérifier la source;72;;;;0;0;0;0;0;0
+279038;Corrupted Leggings of the Sentinel;Jeton;Jeton T1 à vérifier;non;Vérifier la source;72;;;;0;0;0;0;0;0
+279039;Corrupted Leggings of the Harbinger;Jeton;Jeton T1 à vérifier;non;Vérifier la source;72;;;;0;0;0;0;0;0
+279040;Corrupted Boots of the Warden;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;70;;;;0;0;0;0;0;0
+279041;Corrupted Boots of the Sentinel;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;70;;;;0;0;0;0;0;0
+279042;Corrupted Boots of the Harbinger;Jeton;Jeton T1;oui;Vérifier le jeton ou effet;70;;;;0;0;0;0;0;0
+279482;Mantle of Malignant Ascension;Épaules;Hyjal;oui;Premier choix;72;;;Intelligence +5 / Endurance -3 / Puissance des sorts +2 / Armure +13;0;10;5;10;2;8
+279485;Gloves of Unbound Thought;Mains;Hyjal;oui;Premier choix;;;;Intelligence -6 / Endurance -1 / Critique +7 / Puissance des sorts +6;0;7;4;10;0;2
+279486;Dynastic Breastplate;Torse;Hyjal;oui;Premier choix;;;;Endurance -6 / Toucher +13;0;3;0;4;2;10
+279487;Shoulders of the First Priestess;Épaules;Hyjal;oui;Premier choix;;;;Intelligence +10 / Endurance -5;2;10;0;0;0;8
+279488;Nightsaber Leggings;Jambes;Hyjal;oui;Alternative;70;;;Agilité +1 / Endurance +1 / Armure +11;0;18;0;4;0;20
+279489;Starcaller Cord;Taille;Hyjal;oui;Alternative;68;;;Intelligence -5 / Puissance des sorts +7 / Armure +10;0;0;0;6;0;2
+279490;Vanguard Greathelm;Tête;Source à vérifier;non;Vérifier la source;70;;;Endurance +1 / Puissance des sorts +2 / Armure +44;0;0;0;0;0;0
+279491;Stagspeaker Sash;Taille;Hyjal;oui;Alternative;68;;;Esprit +1 / Armure +3;0;8;0;0;0;20
+279492;Boots of Gentle Rain;Pieds;Hyjal;oui;Premier choix;68;;;Armure +12;2;4;0;0;0;4
+279494;Vambraces of Echoing Stone;Poignets;Barrow;oui;Premier choix;;;;Intelligence -5 / Endurance -3 / Puissance des sorts +7;5;15;8;8;4;8
+279495;Leggings of Overwhelming Power;Jambes;Barrow;oui;Premier choix;;;;Endurance -5 / Toucher +10;4;6;2;4;4;8
+279497;Warbelt of the Wildlord;Taille;Barrow;oui;Premier choix;;;;Agilité -12 / Intelligence +4 / Toucher +8;7;12;3;10;2;12
+279517;Frost Giant Belt;Taille;Hyjal;oui;Hors affichage;;;;Endurance +1 / Critique +14 / Résist. Givre -10;0;0;0;0;0;0
+280205;Cloak of Wild Majesty;Dos;Source à vérifier;non;Vérifier la source;72;;;Intelligence +11 / Esprit -4 / Endurance -1 / Puissance des sorts +1 / Soins +1 / Armure +5;0;0;0;0;0;0
+280206;Abysswalker Greathammer;Arme ou main gauche;Hyjal;oui;Premier choix;70;193 - 290;;Force +1 / Endurance +1;4;10;5;10;0;10
+280209;Gloves of Stolen Divinity;Mains;Source à vérifier;non;Vérifier la source;72;;;Agilité +1 / Force +2 / Endurance +1 / Armure +11;0;0;0;0;0;0
+280210;Ritualforged Breastplate;Torse;Source à vérifier;non;Vérifier la source;72;;;Agilité -19 / Force +1 / Intelligence +15 / Endurance +1 / Toucher +10 / Puissance des sorts +1 / Armure +42;0;0;0;0;0;0
+280211;Bracers of Borrowed Power;Poignets;Source à vérifier;non;Vérifier la source;72;;;Agilité +1 / Force +1 / Intelligence +1 / Endurance +1 / Sacré +2 / Armure +33;0;0;0;0;0;0
+280213;Darkened Apotheosis Signet;Doigt;Hyjal;oui;Premier choix;72;;;Intelligence +1 / Endurance +1 / Puissance des sorts +1 / Soins +2;4;10;0;0;4;10
+280451;Manaflare Gloves;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Esprit +1 / Endurance +1 / Toucher +1 / Puissance des sorts +1 / Armure +4 / Résist. Nature +1;0;0;0;0;0;0
+280452;Manaflare Boots;Pieds;Quête T1;oui;Premier choix;70;;;Intelligence +1 / Puissance des sorts +1 / Armure +5 / Résist. Nature +1;6;6;6;6;0;6
+280453;Manaflare Pants;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +2 / Esprit +1 / Endurance +1 / Puissance des sorts +2 / Armure +9;0;0;0;0;0;0
+280454;Manaflare Mantle;Épaules;Quête T1;oui;Premier choix;70;;;Intelligence +1 / Puissance des sorts +2 / Armure +5 / Résist. Nature +1;1;6;0;6;0;6
+280455;Manaflare Crown;Tête;Quête T1;oui;Premier choix;68;;;Armure +4;2;6;0;6;6;6
+280872;Grimstitch Pants;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Agilité +2 / Force +2 / Endurance +2 / Toucher +1 / Armure +15;0;0;0;0;0;0
+280875;Grimstitch Gloves;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Force +3 / Endurance +1 / Armure +8 / Résist. Nature +1;0;0;0;0;0;0
+280876;Grimstitch Spaulders;Épaules;Quête T1;oui;Premier choix;70;;;Agilité +1 / Force +3 / Endurance +1 / Armure +9 / Résist. Nature +1;2;6;4;6;0;6
+280877;Grimstitch Mask;Tête;Quête T1;oui;Premier choix;68;;;Agilité +1 / Force +1 / Endurance +1 / Armure +7;6;6;6;6;0;6
+280878;Grimstitch Boots;Pieds;Quête T1;oui;Premier choix;70;;;Agilité +1 / Toucher +1 / Armure +8 / Résist. Nature +1;6;6;6;6;0;6
+280879;Grimstitch Chestpiece;Torse;Quête T1;oui;Premier choix;72;;;Agilité +2 / Endurance +2 / Toucher +1 / Armure +18;2;6;4;6;6;6
+280882;Demonheart Spaulders;Épaules;Quête T1;oui;Premier choix;70;;;Intelligence +1 / Endurance +1 / Puissance des sorts +2 / Armure +5 / Résist. Nature +1;4;6;4;6;0;6
+280886;Demonheart Leggings;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +1 / Esprit +1 / Endurance +1 / Toucher +1 / Puissance des sorts +1 / Armure +9;0;0;0;0;0;0
+280887;Demonheart Skullcap;Tête;Quête T1;oui;Premier choix;68;;;Intelligence +1 / Endurance +1 / Armure +4;4;6;0;4;0;6
+280888;Demonheart Gloves;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Endurance +1 / Puissance des sorts +2 / Armure +4 / Résist. Nature +1;0;0;0;0;0;0
+280889;Demonheart Boots;Pieds;Quête T1;oui;Premier choix;70;;;Intelligence +1 / Endurance +1 / Puissance des sorts +1 / Armure +5 / Résist. Nature +1;4;6;4;6;0;6
+280893;Wildstalker's Gauntlets;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +2 / Armure +19 / Résist. Nature +1;0;0;0;0;0;0
+280894;Wildstalker's Greaves;Pieds;Quête T1;oui;Premier choix;70;;;Agilité +1 / Intelligence +1 / Esprit -13 / Endurance +1 / Toucher +1 / Critique +14 / Armure +21 / Résist. Nature +1;0;6;1;4;0;2
+280895;Wildstalker's Legguards;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Agilité +2 / Intelligence +2 / Endurance +2 / Armure +37;0;0;0;0;0;0
+280896;Wildstalker's Breastplate;Torse;Quête T1;oui;Premier choix;72;;;Agilité +2 / Intelligence +2 / Endurance +1 / Armure +42;0;8;1;6;0;8
+280897;Wildstalker's Spaulders;Épaules;Quête T1;oui;Premier choix;70;;;Agilité +1 / Intelligence +3 / Endurance +1 / Armure +23 / Résist. Nature +1;2;8;5;6;0;8
+280898;Wildstalker's Helm;Tête;Quête T1;oui;Premier choix;68;;;Armure +15;0;6;2;6;0;8
+280899;Gauntlets of Glory;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Agilité +1 / Force +1 / Armure +34 / Résist. Nature +1;0;0;0;0;0;0
+280900;Greaves of Glory;Pieds;Quête T1;oui;Premier choix;70;;;Force +1 / Endurance +2 / Armure +37 / Résist. Nature +1;4;4;4;4;0;6
+280901;Legplates of Glory;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Agilité +1 / Force +2 / Endurance +2 / Toucher +1 / Armure +66;0;0;0;0;0;0
+280902;Breastplate of Glory;Torse;Quête T1;oui;Premier choix;72;;;Force +2 / Endurance +2 / Toucher +2 / Expertise +1 / Armure +76;0;6;0;2;4;6
+280903;Shoulders of Glory;Épaules;Quête T1;oui;Premier choix;70;;;Agilité +1 / Force +1 / Endurance +1 / Armure +41 / Résist. Nature +1;4;6;4;4;0;6
+280904;Helm of Glory;Tête;Quête T1;oui;Premier choix;68;;;Force +1 / Armure +27;0;4;0;4;4;6
+280905;Handguards of Glory;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Endurance +1 / Défense +1 / Armure +34 / Résist. Nature +1;0;0;0;0;0;0
+280906;Sabatons of Glory;Pieds;Quête T1;oui;Premier choix;70;;;Force +1 / Endurance +1 / Défense +1 / Armure +37 / Résist. Nature +1;2;2;0;0;0;2
+280907;Legguards of Glory;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Force +3 / Endurance +3 / Parade +1 / Armure +66;0;0;0;0;0;0
+280908;Chestguard of Glory;Torse;Quête T1;oui;Alternative;72;;;Force +1 / Endurance +2 / Défense +1 / Toucher +1 / Armure +76;0;2;0;0;0;6
+280909;Pauldrons of Glory;Épaules;Quête T1;oui;Premier choix;70;;;Force +1 / Endurance +1 / Expertise +2 / Armure +41 / Résist. Nature +1;2;2;0;4;0;6
+280910;Greathelm of Glory;Tête;Quête T1;oui;Premier choix;68;;;Endurance +1 / Armure +27;2;2;0;0;2;6
+280913;Handguards of Conviction;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Esprit +1 / Puissance des sorts +2 / Soins +2 / Armure +4 / Résist. Nature +1;0;0;0;0;0;0
+280914;Boots of Conviction;Pieds;Quête T1;oui;Alternative;70;;;Intelligence +1 / Puissance des sorts +1 / Soins +2 / Armure +5 / Résist. Nature +1;0;4;0;0;0;4
+280915;Leggings of Conviction;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +1 / Esprit +1 / Endurance +1 / Soins +2 / Armure +9;0;0;0;0;0;0
+280917;Pauldrons of Conviction;Épaules;Quête T1;oui;Premier choix;70;;;Intelligence +1 / Esprit +1 / Endurance +1 / Soins +2 / Armure +5 / Résist. Nature +1;4;4;0;0;0;4
+280918;Halo of Conviction;Tête;Quête T1;oui;Premier choix;68;;;Intelligence +1 / Endurance +1 / Armure +4;2;4;0;0;0;6
+280920;Gloves of Conviction;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Endurance +1 / Puissance des sorts +3 / Armure +4 / Résist. Nature +1;0;0;0;0;0;0
+280921;Treads of Conviction;Pieds;Quête T1;oui;Alternative;70;;;Intelligence +1 / Esprit +1 / Puissance des sorts +1 / Armure +5 / Résist. Nature +1;0;2;0;0;0;2
+280922;Pants of Conviction;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +2 / Esprit +1 / Endurance +2 / Puissance des sorts +3 / Armure +9;0;0;0;0;0;0
+280923;Mantle of Conviction;Épaules;Quête T1;oui;Alternative;70;;;Intelligence +1 / Toucher +1 / Puissance des sorts +1 / Armure +5 / Résist. Nature +1;0;2;0;0;0;2
+280924;Crown of Conviction;Tête;Quête T1;oui;Premier choix;68;;;Endurance +1 / Armure +4;2;2;0;0;0;2
+280925;Justice Gauntlets;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Force +1 / Intelligence +1 / Toucher +1 / Puissance des sorts +1 / Armure +34 / Résist. Nature +1;0;0;0;0;0;0
+280926;Justice Greaves;Pieds;Quête T1;oui;Premier choix;70;;;Intelligence +1 / Endurance +1 / Puissance des sorts +3 / Armure +37 / Résist. Nature +1;3;4;2;4;0;4
+280927;Justice Leggings;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Force +1 / Intelligence +1 / Endurance +1 / Puissance des sorts +4 / Armure +66;0;0;0;0;0;0
+280928;Justice Breastplate;Torse;Quête T1;oui;Premier choix;72;;;Force +2 / Intelligence +1 / Endurance +2 / Expertise +1 / Puissance des sorts +1 / Armure +76;2;4;2;3;0;4
+280929;Justice Spaulders;Épaules;Quête T1;oui;Premier choix;70;;;Force +1 / Intelligence +1 / Endurance +1 / Toucher +1 / Puissance des sorts +1 / Armure +41 / Résist. Nature +1;2;6;2;3;0;4
+280930;Justice Crown;Tête;Quête T1;oui;Premier choix;68;;;Armure +27;0;4;2;4;0;4
+280931;Justice Gloves;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Puissance des sorts +1 / Soins +2 / Armure +34 / Résist. Nature +1;0;0;0;0;0;0
+280932;Justice Treads;Pieds;Quête T1;oui;Alternative;70;;;Intelligence +1 / Puissance des sorts +3 / Soins +6 / Armure +37 / Résist. Nature +1;0;2;0;0;0;2
+280933;Justice Legplates;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +2 / Esprit +1 / Endurance +2 / Puissance des sorts +1 / Soins +3 / Armure +66;0;0;0;0;0;0
+280934;Justice Tunic;Torse;Quête T1;oui;Alternative;72;;;Intelligence +1 / Endurance +1 / Critique +1 / Soins +2 / Armure +76;0;2;0;0;0;4
+280935;Justice Epaulets;Épaules;Quête T1;oui;Alternative;70;;;Intelligence +1 / Esprit +1 / Endurance +1 / Puissance des sorts +3 / Soins +4 / Armure +41 / Résist. Nature +1;0;0;0;1;0;2
+280936;Justice Headpiece;Tête;Quête T1;oui;Alternative;68;;;Intelligence +1 / Armure +27;0;2;0;0;0;2
+280937;Justice Greathelm;Tête;Quête T1;oui;Premier choix;68;;;Endurance +1 / Armure +27;2;2;0;0;2;6
+280938;Justice Handguards;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Endurance +1 / Défense +1 / Puissance des sorts +1 / Armure +34 / Résist. Nature +1;0;0;0;0;0;0
+280939;Justice Sabatons;Pieds;Quête T1;oui;Alternative;70;;;Endurance +1 / Puissance des sorts +1 / Armure +37 / Résist. Nature +1;0;2;0;0;0;4
+280940;Justice Legguards;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +1 / Endurance +2 / Défense +1 / Toucher +1 / Puissance des sorts +1 / Armure +66;0;0;0;0;0;0
+280941;Justice Chestguard;Torse;Quête T1;oui;Alternative;72;;;Intelligence +1 / Endurance +2 / Défense +1 / Blocage +1 / Puissance des sorts +1 / Armure +76;0;2;0;0;0;4
+280942;Justice Pauldrons;Épaules;Quête T1;oui;Alternative;70;;;Endurance +1 / Défense +1 / Puissance des sorts +1 / Armure +41 / Résist. Nature +1;0;2;0;0;0;4
+280944;Spiritcaller Epaulets;Épaules;Quête T1;oui;Alternative;70;;;Esprit +1 / Endurance +1 / Puissance des sorts +1 / Soins +2 / Armure +23 / Résist. Nature +1;0;0;0;0;0;2
+280945;Spiritcaller Greaves;Pieds;Quête T1;oui;Alternative;70;;;Intelligence +1 / Esprit +1 / Puissance des sorts +1 / Soins +2 / Armure +21 / Résist. Nature +1;0;2;0;0;0;2
+280947;Spiritcaller Pants;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +2 / Esprit +1 / Endurance +2 / Puissance des sorts +2 / Soins +3 / Armure +37;0;0;0;0;0;0
+280949;Spiritcaller Gauntlets;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Puissance des sorts +1 / Soins +2 / Armure +19 / Résist. Nature +1;0;0;0;0;0;0
+280950;Spiritcaller Breastplate;Torse;Quête T1;oui;Alternative;72;;;Intelligence +2 / Esprit +2 / Endurance +2 / Soins +2 / Armure +42;0;0;0;0;0;2
+280951;Spiritcaller Helmet;Tête;Quête T1;oui;Premier choix;68;;;Intelligence +1 / Endurance +1 / Puissance des sorts -22 / Soins +22 / Dégâts des sorts -11 / Armure +15;0;4;4;4;2;4
+280952;Spiritcaller Grips;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence -2 / Endurance -1 / Toucher +10 / Puissance des sorts +1 / Armure +19 / Résist. Nature +1;0;0;0;0;0;0
+280953;Spiritcaller Treads;Pieds;Quête T1;oui;Alternative;70;;;Force +1 / Intelligence -3 / Endurance -5 / Critique +14 / Puissance des sorts +1 / Armure +21 / Résist. Nature +1;0;0;0;2;0;0
+280954;Spiritcaller Leggings;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Agilité -13 / Force +1 / Intelligence +1 / Endurance +1 / Critique +14 / Puissance des sorts +1 / Armure +37;0;0;0;0;0;0
+280955;Spiritcaller Armor;Torse;Quête T1;oui;Alternative;72;;;Force +2 / Intelligence +1 / Endurance -4 / Critique +14 / Puissance des sorts +1 / Armure +42;0;0;0;0;0;2
+280956;Spiritcaller Spaulders;Épaules;Quête T1;oui;Alternative;70;;;Force +1 / Intelligence +1 / Endurance -4 / Expertise +11 / Puissance des sorts +1 / Armure +23 / Résist. Nature +1;0;0;0;0;0;2
+280957;Spiritcaller Crown;Tête;Quête T1;oui;Alternative;68;;;Agilité -8 / Force +1 / Endurance +1 / Expertise +8 / Armure +15;0;2;0;2;0;0
+280958;Spiritcaller Gloves;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Intelligence +1 / Esprit +1 / Puissance des sorts +1 / Armure +19 / Résist. Nature +1;0;0;0;0;0;0
+280959;Spiritcaller Boots;Pieds;Quête T1;oui;Alternative;70;;;Intelligence +1 / Puissance des sorts +1 / Armure +21 / Résist. Nature +1;0;2;0;4;0;2
+280960;Spiritcaller Kilt;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +2 / Endurance +2 / Puissance des sorts +3 / Armure +37;0;0;0;0;0;0
+280961;Spiritcaller Embrace;Torse;Quête T1;oui;Alternative;72;;;Intelligence +2 / Esprit -2 / Endurance +2 / Puissance des sorts +23 / Nature -23 / Armure +42;0;2;0;1;0;2
+280962;Spiritcaller Mantle;Épaules;Quête T1;oui;Alternative;70;;;Endurance +1 / Puissance des sorts +3 / Armure +23 / Résist. Nature +1;0;0;0;4;0;2
+280963;Spiritcaller Headdress;Tête;Quête T1;oui;Premier choix;68;;;Endurance +1 / Armure +15;2;2;0;2;0;2
+280965;Grovekeeper Handguards;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Endurance +1 / Puissance des sorts +2 / Soins +3 / Armure +8 / Résist. Nature +1;0;0;0;0;0;0
+280967;Grovekeeper Boots;Pieds;Quête T1;oui;Alternative;70;;;Intelligence +1 / Puissance des sorts +1 / Soins +2 / Armure +8 / Résist. Nature +1;0;2;0;0;0;2
+280971;Grovekeeper Legguards;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +2 / Esprit +2 / Endurance +2 / Puissance des sorts +1 / Soins +1 / Armure +15;0;0;0;0;0;0
+280974;Grovekeeper Chestguard;Torse;Quête T1;oui;Alternative;72;;;Intelligence +2 / Esprit +2 / Endurance +2 / Soins +2 / Armure +18;0;2;0;0;0;2
+280976;Grovekeeper Pauldrons;Épaules;Quête T1;oui;Alternative;70;;;Intelligence +1 / Esprit +1 / Puissance des sorts +1 / Soins +2 / Armure +9 / Résist. Nature +1;0;2;0;0;0;2
+280977;Grovekeeper Cover;Tête;Quête T1;oui;Alternative;68;;;Intelligence +1 / Endurance +1 / Armure +7;0;2;0;0;0;2
+280986;Grovekeeper Headdress;Tête;Quête T1;oui;Alternative;68;;;Endurance +1 / Armure +7;0;2;0;0;0;0
+280987;Grovekeeper Spaulders;Épaules;Quête T1;oui;Alternative;70;;;Agilité +2 / Force +1 / Endurance +1 / Armure +9 / Résist. Nature +1;0;2;0;2;0;4
+280988;Grovekeeper Armor;Torse;Quête T1;oui;Alternative;72;;;Agilité +2 / Force +1 / Endurance +2 / Armure +18;0;2;0;0;0;4
+280989;Grovekeeper Leggings;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Agilité +2 / Force +2 / Endurance +2 / Armure +15;0;0;0;0;0;0
+280990;Grovekeeper Treads;Pieds;Quête T1;oui;Alternative;70;;;Force +1 / Endurance +1 / Armure +8 / Résist. Nature +1;0;2;0;0;0;0
+280991;Grovekeeper Gauntlets;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Force +1 / Endurance +1 / Défense +1 / Expertise +1 / Armure +8 / Résist. Nature +1;0;0;0;0;0;0
+280992;Grovekeeper Antlers;Tête;Quête T1;oui;Alternative;68;;;Armure +7;0;2;0;2;0;0
+280993;Grovekeeper Mantle;Épaules;Quête T1;oui;Alternative;70;;;Agilité +1 / Force +1 / Intelligence +1 / Endurance +1 / Armure +9 / Résist. Nature +1;0;0;0;2;0;0
+280994;Grovekeeper Leathers;Torse;Quête T1;oui;Alternative;72;;;Agilité +2 / Force +1 / Intelligence +1 / Endurance +2 / Armure +18;0;4;0;2;0;4
+280995;Grovekeeper Kilt;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Agilité +1 / Force +1 / Intelligence +1 / Endurance +1 / Armure +15;0;0;0;0;0;0
+280996;Grovekeeper Sandals;Pieds;Quête T1;oui;Alternative;70;;;Agilité +1 / Force +1 / Armure +8 / Résist. Nature +1;0;4;0;2;0;0
+280997;Grovekeeper Mitts;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Force +1 / Intelligence +1 / Endurance +1 / Armure +8 / Résist. Nature +1;0;0;0;0;0;0
+280998;Grovekeeper Cowl;Tête;Quête T1;oui;Alternative;68;;;Intelligence +1 / Armure +7;0;2;0;0;0;2
+280999;Grovekeeper Shoulderpads;Épaules;Quête T1;oui;Alternative;70;;;Intelligence +1 / Puissance des sorts +2 / Armure +9 / Résist. Nature +1;0;0;0;0;0;2
+281000;Grovekeeper Vest;Torse;Quête T1;oui;Premier choix;72;;;Intelligence +2 / Esprit +1 / Endurance +2 / Toucher +1 / Puissance des sorts +1 / Armure +18;2;2;0;0;0;2
+281001;Grovekeeper Trousers;Jambes;Gants ou jambes T1 à vérifier;non;Vérifier la source;72;;;Intelligence +2 / Esprit +1 / Endurance +2 / Puissance des sorts +1 / Armure +15;0;0;0;0;0;0
+281002;Grovekeeper Stompers;Pieds;Quête T1;oui;Premier choix;70;;;Intelligence +1 / Esprit +1 / Puissance des sorts +1 / Armure +8 / Résist. Nature +1;2;2;0;2;0;2
+281003;Grovekeeper Grips;Mains;Gants ou jambes T1 à vérifier;non;Vérifier la source;70;;;Endurance +1 / Puissance des sorts +1 / Armure +8 / Résist. Nature +1;0;0;0;0;0;0
+291869;Wild God's Blessing;Bijou;Hyjal;oui;Vérifier le jeton ou effet;72;;;;0;0;0;0;0;0

@@ -82,7 +82,7 @@ def encode_entry(entry: ladders.Entry) -> str:
     flags += "p" if entry.pvp else ""
     flags += "v" if entry.honor else ""
     flags += "e" if entry.placed else ""
-    flags += "x" if entry.level or entry.pvp_utility else ""
+    flags += "x" if entry.level or (entry.pvp_utility and not entry.raid_estimate) else ""
     flags += "j" if entry.pvp_utility else ""
     flags += "f" if entry.fourth_option else ""
     flags += "k" if entry.preraid_option else ""
@@ -308,6 +308,8 @@ def lists_file(db, all_ladders, weave=None) -> str:
         "         H score includes Mighty Healing Power on a two-hander,",
         "         g ranked by simulation on a score that is no full measure (a random bonus, an effect or a proc rate the",
         "           simulator lacks): it keeps its rank, and the addon shows no score for it,",
+        "         j listed beside the alternatives asked for, not counted among them: a situational option or, with",
+        "           b and z, a new raid drop no simulation covers (raid_estimates.PENDING_SIMULATION),",
         "         k a situational pick in pre-raid unless its ordinary score earns BiS,",
         "         q the pre-raid rank depends on a condition or an explicit situational recommendation,",
         *(("         b a partial faction-specific measure retained as an alternative only,",) if contextual else ()),
@@ -564,7 +566,8 @@ def items_file(db, all_ladders, extra_ids=()) -> str:
     costs = (f'[{quest}]="{item}:{amount}"' for quest, (item, amount) in raid_reputations.QUEST_TURN_INS.items())
     lines.append("ns.data.questTurnIns = {" + ", ".join(costs) + "}")
     if getattr(db, "raid_tier_rewards", None):
-        tokens = (f"[{quest['id']}]={token}" for token, quest in raid_tier_quests.read()["quests"].items())
+        tokens = (f"[{quest['id']}]={token}" if quest["id"] else f'["{raid_tier_quests.reference(token, quest)}"]={token}'
+                  for token, quest in raid_tier_quests.read()["quests"].items())
         lines.append("ns.data.raidTierQuestTokens = {" + ", ".join(tokens) + "}")
     lines.append("ns.data.currencies = {")
     priced = getattr(db, "priced", None)
@@ -720,8 +723,6 @@ def reputation_file(db, all_ladders, reading: dict, extra_ids=()) -> str:
             row = "|".join(map(str, (number, _field(title), amount, repeats, quest_side, mask or "", low, high, choice)))
             if title in raid_reputations.RAID_QUESTS and title in raid_reputations.QUESTS.get(number, {}):
                 row += "|1"
-                if (number, title) in raid_reputations.PENDING_REWARDS:
-                    row += f"|{raid_reputations.PENDING_REWARDS[number, title]}"
             methods.append(row)
 
     items, used = [], set(vendors.values())
@@ -784,8 +785,7 @@ def reputation_file(db, all_ladders, reading: dict, extra_ids=()) -> str:
         "  standing: 3 Neutral, 4 Friendly, 5 Honored, 6 Revered, 7 Exalted",
     ))
     lines.append("ns.data.reputation = {")
-    raid_rewards = raid_reputations.REWARDS.keys() | raid_reputations.QUEST_RECIPES
-    lines.append("raidRewards = {" + ", ".join(map(str, sorted(raid_rewards))) + "},")
+    lines.append("raidRewards = {" + ", ".join(map(str, sorted(raid_reputations.TRACK_REWARDS))) + "},")
     for name, rows in (("factions", factions), ("methods", methods), ("vendors", sellers), ("items", items),
                        ("enchants", formulas)):
         lines.append(f"{name} = {_block(rows)},")

@@ -13,7 +13,7 @@
 local _, ns = ...
 ns.data = ns.data or {}
 ns.data.reputation = {
-raidRewards = {274025, 274277, 274278, 274279, 274280, 274379, 274389, 274390, 274391, 274392, 274395, 274400, 277153, 277519, 280579},
+raidRewards = {274025, 274277, 274278, 274279, 274280, 274379, 274389, 274390, 274391, 274392, 274395, 274400, 277136, 277153, 277519, 280579},
 factions = [==[
 21|Booty Bay||103|0|8180|7555|||
 59|Thorium Brotherhood||25|9|2050|2050|||
@@ -35,10 +35,10 @@ factions = [==[
 2586|Azeroth Commerce Authority|a|0|0|0|0|256732||
 2587|Durotar Supply and Logistics|h|0|0|0|0|248199||
 2747|Barkskin Burrow||0|0|0|0|256629||
-2765|Guardians of Hyjal||8|0|1050|1050|255151||
+2765|Guardians of Hyjal||8|0|1250|1250|255151||
 2798|Darkspear Raiders|h|2|0|0|350|263570||16606
 2799|Theramore Expeditionary Force|a|2|0|350|0|263569||16606
-2819|The Watchers||1|0|1500|1500|266861||
+2819|The Watchers||1|0|1500|1500|266861|1|
 2827|Powderfuse||44|0|3085|3160|255897||
 ]==],
 methods = [==[
@@ -1111,7 +1111,7 @@ methods = [==[
 910|The Qiraji Conqueror|100|0|||7||8747:8752
 2765|The Gods of the Summit|200|0||||||1
 2765|The Darkness Below|200|0||||||1
-2765|The Wild King Must Die|0|0||||||1|200
+2765|The Wild King Must Die|200|0||||||1
 2765|Paying Back the Pact|150|0|||||
 2765|Ve'han's Fall|150|0|||||
 2765|Work Well Done|150|0|||||
@@ -1192,6 +1192,7 @@ vendors = [==[
 265576|Rettrick|1446|51.7|28.8
 265577|Zippie Fizzbolt|1452|61.5|38.6
 266861|Nelanna Keeneye|1452|52.8|40.4
+268606|Thera Duskwhisper|1452|52.9|40.4
 ]==],
 items = [==[
 12625||529|6|r|||Plans: Dawnbringer Shoulders|Blacksmithing|265|12698
@@ -1619,6 +1620,7 @@ items = [==[
 276203||2827|5|w|255897|118729||||
 276204||2827|5|w|255897|61019||||
 276538||2765|4|r|264797||Pattern: Spiritcaller Kilt|Leatherworking|300|276542
+277136||2819|5|q|268606||Secret of the Barrow Deeps|||
 277153||2819|5|w|266861|||||
 277519||2819|5|w|266861|||||
 280579||2819|7|w|266861|||||

@@ -11,6 +11,7 @@ import ladders
 import luaout
 import phases
 import raid_launch
+import raid_sim_profiles
 import test_addon
 
 
@@ -36,6 +37,25 @@ class RaidLaunchTest(unittest.TestCase):
                                     (278963, "ranged", {"SHAMAN"})):
             self.assertEqual({cls for cls, data in self.db.classes.items()
                               if any(i == item for i, _ in data["pools"][pool])}, allowed)
+
+    def test_twisted_bough_starts_at_nythus_for_three_classes(self):
+        staff = 266151
+        route, = raid_launch.read()["items"][str(staff)]["sources"]
+        self.assertEqual((route["npcs"], raid_launch.source_origin(route["evidence"])), ([250078], "s"))
+        self.assertFalse(route.get("sample") or route.get("samples"))
+        self.assertIn(["d", "2981", "Nythus the Dreambound", "", "1", "s"], self.db.items[staff]["sources"])
+        self.assertEqual(phases.item_phase(self.db.items[staff]), 1)
+        allowed = {"PRIEST", "SHAMAN", "DRUID"}
+        self.assertEqual(self.db.class_only[staff], allowed)
+        gear = self.db.gear[staff]
+        self.assertEqual((gear["inv"], gear["kind"], gear["weapon_hit"]), (17, "2.10", [104, 157, 3.0]))
+        self.assertEqual((gear["stats"][41], gear["stats"][42]), (169, 56))
+        for cls in self.db.classes:
+            with self.subTest(cls=cls):
+                ranking = ladders.full_ladder(self.db, cls, 1, "pve", "main")
+                self.assertEqual(any(p.item_id == staff for p in ranking), cls in allowed)
+        for reward in ("266152", "266153"):
+            self.assertNotIn(reward, raid_launch.read()["items"])
 
     def test_new_native_export_retains_tooltip_omissions_and_accepts_changes(self):
         rows = raid_launch.read()["items"]
@@ -178,11 +198,39 @@ class RaidLaunchTest(unittest.TestCase):
 
     def test_equipment_reaches_phase_one_rankings_without_entering_pre_raid(self):
         waists = ladders.full_ladder(self.db, "PALADIN", 4, "pvp", "waist")
-        for phase, expected in ((phases.PRE_RAID, 272405), (1, 278240)):
+        for phase, expected in ((phases.PRE_RAID, 272405), (1, 278393)):
             flt = ("a", False, False, phase, False, None)
             visible = [e.item_id for e in waists if e.passes(flt)]
             self.assertEqual(visible[0], expected)
-            self.assertEqual(278240 in visible, phase == 1)
+            for raid_waist in (278240, 278393):
+                self.assertEqual(raid_waist in visible, phase == 1)
+
+    def test_december_16_counts_prison_loot_and_current_gear(self):
+        rows = raid_launch.read()["items"]
+        for token in (279025, 279026):
+            route, = rows[str(token)]["sources"]
+            self.assertEqual(raid_launch.source_origin(route["evidence"]), "w")
+            self.assertTrue(any(sample["npcId"] == 250079 and sample["count"] > 0
+                                for sample in route["samples"]))
+        for item in (278913, 278946, 278988):
+            route, = rows[str(item)]["sources"]
+            self.assertEqual((route["instance"], route["encounter"], route["npcs"]),
+                             (3052, "Umbrinoth", [259913]))
+            self.assertIn("player-report", route["evidence"])
+            self.assertEqual(phases.item_phase(self.db.items[item]), 1)
+        self.assertEqual(self.db.gear[280208]["stats"][45], 18)
+        self.assertEqual(self.db.gear[278223]["stats"][41], 184)
+        self.assertEqual(self.db.game_classes[278460], {"DRUID"})
+
+    def test_wild_god_trinkets_share_one_equipped_slot(self):
+        favorites = (278487, 291869)
+        gear = [{} for _ in range(17)]
+        for item in favorites:
+            self.assertEqual(self.db.items[item]["limit"], "721")
+            gear[12] = {"id": item}
+            self.assertIsNone(raid_sim_profiles.gear_problem(gear, self.db, "a"))
+        gear[12:14] = [{"id": item} for item in favorites]
+        self.assertEqual(raid_sim_profiles.gear_problem(gear, self.db, "a"), "unique-equipped category: 721")
 
     def test_all_encounters_with_drops_and_equipment_are_distinct(self):
         rows = raid_launch.read()["items"]

@@ -40,6 +40,7 @@ import audited_gear
 import pvp_insignia
 import random_suffix
 import raid_estimates
+import raid_budgets
 import raid_measured
 import ranks
 import reputations
@@ -405,6 +406,8 @@ def _healer_weapon_ladder(db, cls, spec, slot, entries):
     weights = db.classes[cls]["specs"][spec]["weights"]["raid"]
     enchants = db.enchants.get(cls, {}).get((spec, "raid"), {})
     priest = cls == "PRIEST" and spec in (1, 2)
+    if priest:
+        db = raid_budgets.reviewed(db)
     preferred_regen = None
     progression = entries
     if priest and slot == "main":
@@ -455,8 +458,19 @@ def _healer_weapon_ladder(db, cls, spec, slot, entries):
 
 def full_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None = None,
                 rank_rewards: bool = True) -> list[Entry]:
+    ours = rank_rewards and level in (None, db.meta["cap"])
+    unsimulated = raid_estimates.pending(db, cls, spec, dict(SLOTS)[slot], mode) if ours else ()
+    staged = _full_ladder(db, cls, spec, mode, slot, level, rank_rewards)
+    if not unsimulated:
+        return staged
+    # New raid drops no simulation covers must not move the picks measured without them.
+    entries = _full_ladder(db, cls, spec, mode, slot, level, rank_rewards, unsimulated)
+    return raid_estimates.add_pending(entries, kept_ladder(slot, entries), kept_ladder(slot, staged), unsimulated)
+
+
+def _full_ladder(db, cls, spec, mode, slot, level, rank_rewards, without=()) -> list[Entry]:
     weighed = {}
-    entries = _ranked_ladder(db, cls, spec, mode, slot, level, rank_rewards, weighed)
+    entries = _ranked_ladder(db, cls, spec, mode, slot, level, rank_rewards, weighed, without)
     if not rank_rewards or (level is not None and level != db.meta["cap"]):
         return entries
     healing = mode == "pve" and db.classes[cls]["specs"][spec]["role"] == "Healer"
@@ -541,7 +555,8 @@ def _prefer_heavier_armor(entries: list[Entry], variants: dict[int, int]) -> lis
     return [entry for entry in entries if entry.item_id not in variants or not replaced(entry)]
 
 
-def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None, rank_rewards: bool, weighed):
+def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | None, rank_rewards: bool, weighed,
+                   without=()):
     """Every pick for the slot, best first, with no faction or source filter applied.
 
     rank_rewards=False is foreverdb.net/bis's rule: the PvP-rank rewards are left out of the PvE list, and a
@@ -562,12 +577,15 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             weights.pop(specs.HUMANOID_ATTACK_POWER, None)
     groups = SOURCE_GROUPS if rank_rewards or mode != "pve" else SOURCE_GROUPS - {PVP_RANK_GROUP}
     # The external-site comparison uses ForeverDB's unmodified candidate pool.
-    disqualified = DISQUALIFIED_ITEMS if rank_rewards else ()
+    disqualified = {*(DISQUALIFIED_ITEMS if rank_rewards else ()), *without}
     healer, hunter = spec_def["role"] == "Healer", cls == "HUNTER"
     dual_wields = level >= db.dual_wield.get(cls, 99)
     min_score = data["min"].get(profile, 1)
     # The specs a simulator ranked (simulated.py). The site's rule and other levels stay on the weights.
     ours = rank_rewards and level == db.meta["cap"]
+    priest_healing = ours and cls == "PRIEST" and healer and mode == "pve"
+    if priest_healing:
+        db = raid_budgets.reviewed(db)
     manual_options = PRERAID_OPTIONS.get((cls, spec, mode, slot), ()) if ours else ()
     pre_raid_options = situational_gear.target_options(weights, spec_def["role"]).union(manual_options) if ours else ()
     if (ours and cls == "PALADIN" and spec_def.get("slug") == "protection"
@@ -610,6 +628,8 @@ def _ranked_ladder(db, cls: str, spec: int, mode: str, slot: str, level: int | N
             if gear is None or item is None:
                 continue
             set_id = audited_gear.SET_OF.get(item_id, 0) if weighted_sets else 0
+            if weighted_sets and priest_healing and item_id in audited_gear.CONVICTION:
+                set_id = 2104
             if cls not in class_only.get(item_id, (cls,)):
                 continue   # another class's piece: ForeverDB pools by armor type
             if daggers and gear["kind"] != DAGGER:
@@ -786,7 +806,8 @@ def picks(slot: str, visible: list[Entry], alternatives: int = ALTERNATIVES) -> 
                        and not (first.limit and e.limit == first.limit)), None)
         if second:
             best.append(second)
-    others = first_with_options([entry for entry in visible if entry not in best],
+    chosen = {entry.item_id for entry in best}  # spares a comparison of every field, on every filter
+    others = first_with_options([entry for entry in visible if entry.item_id not in chosen or entry not in best],
                                 alternatives - max(0, len(best) - 1))
     fourth = next((entry for entry in others if entry.fourth_option), None)
     if fourth:

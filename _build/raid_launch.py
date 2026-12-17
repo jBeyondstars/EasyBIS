@@ -90,6 +90,9 @@ def apply(db):
             item["flags"] += "n"
         if row.get("unique") and "U" not in item["flags"]:
             item["flags"] += "U"
+        if row.get("uniqueCategory") == "Gift of the Wild Gods":
+            # The two Wild God trinkets share client equip-limit category 721.
+            item["limit"] = "721"
 
         gear = _gear(row, db.gear.get(item_id), db.meta["version"][:10] > row.get("asOf", snapshot["asOf"]))
         db.gear[item_id] = gear

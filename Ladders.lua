@@ -583,6 +583,7 @@ end
 
 -- Preserve the order of the ordinary picks, inserting situational picks at their
 -- positions among the displayed rows, even when this places them above a BiS pick.
+-- Pieces tied with a BiS pick stay right after it.
 function Ladders.DisplayPicks(picks, withAlts)
     if picks.healingBest then
         local displayed = {}
@@ -590,10 +591,12 @@ function Ladders.DisplayPicks(picks, withAlts)
         for _, pick in ipairs(Ladders.DisplayAlts(picks, withAlts)) do displayed[#displayed + 1] = pick end
         return displayed
     end
-    local ordinary, situational, fourth = {}, {}, nil
+    local ordinary, situational, tied, fourth = {}, {}, {}, nil
     for _, pick in ipairs(picks.best) do ordinary[#ordinary + 1] = pick end
     for _, pick in ipairs(Ladders.DisplayAlts(picks, withAlts)) do
-        if Ladders.HasFlag(pick.entry, "f") then
+        if pick.equivalentTo then
+            tied[#tied + 1] = pick
+        elseif Ladders.HasFlag(pick.entry, "f") then
             fourth = pick
         elseif Ladders.HasFlag(pick.entry, "j") then
             situational[#situational + 1] = pick
@@ -621,6 +624,13 @@ function Ladders.DisplayPicks(picks, withAlts)
         table.insert(displayed, position, pick)
     end
     if fourth then table.insert(displayed, math.min(#displayed + 1, 4), fourth) end
+    if #tied > 0 then
+        local after = 0
+        for position, pick in ipairs(displayed) do
+            if pick == picks.best[#picks.best] then after = position end
+        end
+        for index, pick in ipairs(tied) do table.insert(displayed, after + index, pick) end
+    end
     return displayed
 end
 
@@ -1015,6 +1025,128 @@ local function AddHealingChoices(result, contexts, filter)
     end
 end
 
+-- The priest trials compare complete loadouts, including weapons and both rings.
+-- No fixed EP value is assigned to the fifth piece or the Virtuous mana proc.
+local priestArmor = {
+    noHead = { 278247, 280917, 280912, 278505, 280913, 278272, 280915, 280914 },
+    noFeet = { 280918, 280917, 280912, 278505, 280913, 278272, 280915, 278455 },
+    mixed = { 280918, 280917, 280912, 226949, 280913, 226948, 280915, 226952 },
+    four = { 280918, 280917, 226945, 226949, 280913, 278272, 280915, 226952 },
+    virtuous = { 226947, 280917, 226945, 226949, 280913, 226948, 226946, 226952 },
+}
+
+-- The same outfits serve both factions: each is the best measured there, or within half a percent of it.
+local function PriestPlan(spec, choice)
+    if spec ~= 1 and spec ~= 2 then return end
+    if choice == "staff" then return spec == 1 and "noHead" or "noFeet", "throughput" end
+    if choice == "insight" then return spec == 1 and "noHead" or "mixed", "regen" end
+    if spec == 2 and choice == "shortStaff" then return "virtuous", "throughput" end
+    if spec == 2 and choice == "shortInsight" then return "four", "regen" end
+end
+
+function Ladders.PriestChoice(spec, saved)
+    local choice = type(saved) == "table" and saved[spec]
+    return PriestPlan(spec, choice) and choice or "standard"
+end
+
+function Ladders.SetPriestChoice(spec, choice)
+    if spec ~= 1 and spec ~= 2 then return end
+    if choice ~= "standard" and not PriestPlan(spec, choice) then return end
+    if Ladders.PriestChoice(spec, ns.char.priestSets) == choice then return end
+    if type(ns.char.priestSets) ~= "table" then ns.char.priestSets = {} end
+    ns.char.priestSets[spec] = choice ~= "standard" and choice or nil
+    ns:Fire("OPTION_CHANGED", "priestSets", ns.char.priestSets)
+end
+
+local function PriestIds(spec, plan, style)
+    local staff, disc = style == "throughput", spec == 1
+    local a = priestArmor[plan]
+    return { a[1], 20685, a[2], disc and 18510 or 278317, a[3], a[4], a[5], a[6], a[7], a[8],
+        disc and 280213 or 275983, disc and 278519 or 280213, 18469, 272439,
+        staff and 278664 or 278551, staff and 0 or 19312, 278667 }
+end
+
+-- What a choice wears, for its card: the plan, then its armor and weapons by slot. nil for "standard".
+function Ladders.PriestLoadout(spec, choice)
+    local plan, style = PriestPlan(spec, choice)
+    if not plan then return nil end
+    local ids, pieces = PriestIds(spec, plan, style), {}
+    for index, slot in ipairs(armorSlots) do
+        pieces[index] = { slot = slot, id = priestArmor[plan][index] }
+    end
+    pieces[#pieces + 1] = { slot = "main", id = ids[15] }
+    if ids[16] ~= 0 then pieces[#pieces + 1] = { slot = "off", id = ids[16] } end
+    return plan, pieces
+end
+
+-- What its sets give that outfit, for the tooltip of its card and of its pieces.
+function Ladders.PriestBonus(plan)
+    local L = ns.L
+    if plan == "four" then return L.PRIEST_FOUR elseif plan == "virtuous" then return L.PRIEST_SIX end
+    return plan == "mixed" and L.PRIEST_FIVE .. " " .. L.PRIEST_THREE or L.PRIEST_FIVE
+end
+
+local function PriestOutfit(spec, plan, style, visible, ladders, contexts, filter)
+    -- This is an explicit loadout. Expanding the alternative pool does not
+    -- invalidate it. Each of its items must still pass the active filters.
+    local staff = style == "throughput"
+    local ids = PriestIds(spec, plan, style)
+    for i, id in ipairs(ids) do ids[i] = tostring(id) end
+    local trial = { ids = ids, marked = EMPTY, provisional = EMPTY }
+    local count = filter.alternatives or ns.ALTERNATIVES
+    local result = { priestSet = plan, twoHand = staff }
+    local position = 1
+    for _, slot in ipairs(ns.SLOTS) do
+        local pool = visible[slot]
+        local picks = { best = {}, alts = {}, other = {}, outfit = true }
+        result[slot] = picks
+        if slot == "main" or slot == "off" then
+            -- Use the same enchanted contexts as the ordinary two healing goals.
+            if slot == "main" or not staff then
+                local context = contexts[slot] and contexts[slot]["healing:" .. style]
+                local pick
+                for _, candidate in ipairs(Visible(context, filter, "pve")) do
+                    if OutfitId(candidate) == ids[position] then
+                        pick = candidate
+                        break
+                    end
+                end
+                if not pick then return end
+                pick.healingChoice = style
+                if not staff then pick.healingPartner = slot == "main" and 19312 or 278551 end
+                picks.best[1] = pick
+                for _, other in ipairs(pool) do
+                    if #picks.alts >= count then break end
+                    if other.id ~= pick.id and (slot == "off" or Ladders.HasFlag(other.entry, "t") == staff) then
+                        picks.alts[#picks.alts + 1] = other
+                    end
+                end
+            end
+            picks.healingBest, picks.healingAlts, picks.healingOther = picks.best, picks.alts, picks.other
+        else
+            local rows = OutfitRows(slot, position, trial, pool, ladders[slot], contexts[slot], filter)
+            if not rows then return end
+            picks.best, picks.alts = Picks(slot, rows, count)
+        end
+        position = position + (ns.PAIRED[slot] and 2 or 1)
+    end
+    if OutfitSignature(result, ArtisanLimit()) ~= table.concat(ids, ",") then return end
+    result.main.healingEnchant = staff or nil
+    for _, slot in ipairs(armorSlots) do
+        local picks, single = result[slot], Ladders.Lead(visible[slot])
+        local winner = picks.best[1]
+        if single and single.id ~= winner.id then
+            -- Reuse the copy already in the alternatives to avoid a second row.
+            for _, alt in ipairs(picks.alts) do
+                if alt.id == single.id then single = alt end
+            end
+            picks.standalone, single.bisContext = single, "standalone"
+            winner.bisContext = "set"
+        end
+    end
+    return result
+end
+
 function Ladders.Compute(data, spec, list, filter)
     local ladders = data.lists[spec] and data.lists[spec][list] or {}
     local specContexts = data.contexts and data.contexts[spec]
@@ -1038,6 +1170,15 @@ function Ladders.Compute(data, spec, list, filter)
                 table.insert(companions, 1, first)
                 visible[slot] = companions
             end
+        end
+    end
+    local unavailable
+    if data.class == "PRIEST" and list == "pve" and filter.phase == 1 then
+        local plan, style = PriestPlan(spec, Ladders.PriestChoice(spec, filter.priestSets))
+        if plan then
+            local outfit = PriestOutfit(spec, plan, style, visible, ladders, contexts, filter)
+            if outfit then return outfit end
+            unavailable = true
         end
     end
     local groups = data.sets and data.sets[spec] and data.sets[spec][list]
@@ -1065,7 +1206,7 @@ function Ladders.Compute(data, spec, list, filter)
         WeaponLists(visible.main, visible.off, filter.side, measuredSets and measuredSets[list])
 
     local count = filter.alternatives or ns.ALTERNATIVES
-    local result = { twoHand = twoHand, measuredWeaponSet = measuredWeaponSet }
+    local result = { twoHand = twoHand, measuredWeaponSet = measuredWeaponSet, priestSetUnavailable = unavailable }
     local duels = list == "pve" and filter.phase == 0 and data.tankDuels and data.tankDuels[spec]
     for _, slot in ipairs(ns.SLOTS) do
         local best, alts = Picks(slot, visible[slot], count, pairsBySide ~= nil)
@@ -1112,6 +1253,15 @@ function Ladders.Compute(data, spec, list, filter)
     end
     local ties = list == "pve" and data.equivalences and data.equivalences[spec]
     if ties then ApplyEquivalences(result, visible, contexts, filter, ties[filter.side], artisanLimit) end
+    if list == "pve" and filter.phase == 1 then
+        return ns.Outfits.Raid(data.class, spec, filter, result, OutfitSignature, function(other)
+            return Ladders.Compute(data, spec, list, other)
+        end, function(slot, id)
+            for _, entry in ipairs(ladders[slot] or {}) do
+                if Shown(entry, filter.side) == id then return entry end
+            end
+        end)
+    end
     return result
 end
 
@@ -1119,7 +1269,7 @@ end
 -- picks: a slot of Compute's result. A placed item has no score of its own: it is nobody's equal. One whose effect
 -- the weights cannot count (flag x) has no measured score either.
 function Ladders.IsTie(picks, pick)
-    if picks.healingBest then return false end
+    if picks.healingBest or picks.outfit then return false end
     if pick.raidTie then
         for _, best in ipairs(picks.best) do
             if pick.equivalentTo == best then return true end
@@ -1168,10 +1318,18 @@ function Ladders.HasList(class, spec, list)
     return modes ~= nil and modes[list] ~= nil
 end
 
+-- Whether the current options hide a piece of that choice, which then falls back on the standard list.
+function Ladders.PriestBlocked(spec, choice)
+    local filter = ns.Filter()
+    filter.priestSets = { [spec] = choice }
+    return Ladders.Compute(Load("PRIEST"), spec, "pve", filter).priestSetUnavailable == true
+end
+
 function Ladders.For(class, spec, list)
     local data = Load(class)
     if not data then return nil end
     local filter = ns.Filter()
+    filter.offers = true   -- the outfits on offer too, even when the standard list is chosen
     local artisanLimit = ArtisanLimit()
     if current.rankCap ~= filter.rankCap or current.artisanLimit ~= artisanLimit then
         current.rankCap, current.artisanLimit, current.results = filter.rankCap, artisanLimit, {}

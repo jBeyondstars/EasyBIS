@@ -142,8 +142,10 @@ function Tooltip.BuildLines(id, link)
     end
 
     for _, hit in ipairs(aoeHits or {}) do
-        if (not onlyClass or hit.class == onlyClass) and (hit.bis or withAlternatives) then
-            TrackStatus(perSpec, hit, hit.bis and BIS or ALT, showPositions)
+        if (not onlyClass or hit.class == onlyClass) and (hit.bis or hit.bisContext or withAlternatives) then
+            local rank = hit.bis and BIS or ALT
+            if hit.bisContext then rank = hit.bisContext == "set" and SET or STANDALONE end
+            TrackStatus(perSpec, hit, rank, showPositions)
         end
     end
 

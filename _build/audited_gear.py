@@ -14,6 +14,10 @@ CLASSIC_RANK_ARMOR = frozenset(i for ids in _DATA["classicRankArmor"].values() f
 SET_OF = {i: int(group) for group, row in _DATA["sets"].items() for i in row["items"]}
 BONUSES = {int(group): {int(count): {int(stat): value for stat, value in stats.items()}
                         for count, stats in row["bonuses"].items()} for group, row in _DATA["sets"].items()}
+# Only the healing priest PvE lists have been reviewed for Conviction. Utility
+# and cooldowns belong to the separate casting scenarios, never to the EP score.
+CONVICTION = frozenset((273924, 273925, 273926, 273927, 280912, 280913, 280914, 280915, 280917, 280918))
+BONUSES[2104] = {2: {6: 10}, 4: {41: 26, 42: 9}}
 # The native encounter measures each winning outfit against an exact equipped reference.
 _RAID_TRIALS = json.loads((Path(__file__).with_name("corrections") / "audited_raid_sets.json").read_text(
     encoding="utf-8"))["trials"]
@@ -171,10 +175,11 @@ def rank_sets(slots, comparisons=None):
             families.setdefault(group, []).append((pos, e.item_id, e.stored))
             bonuses[group] = e.set_bonuses
     picked = _outfit(tuple(base), tuple((g, bonuses[g], tuple(families[g])) for g in sorted(families)))
-    counts = Counter(SET_OF.get(i) for i in picked)
+    membership = {item: group for group, pieces in families.items() for _, item, _ in pieces}
+    counts = Counter(membership.get(i) for i in picked)
     for pos, slot in enumerate(ARMOR):
         rows = slots.get(slot, [])
-        own = SET_OF.get(picked[pos])
+        own = membership.get(picked[pos])
         improved = []
         for index, e in enumerate(rows):
             if not e.set_bonuses or not e.can_be_best or e.unscored:

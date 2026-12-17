@@ -19,6 +19,11 @@ The window's controls use the game's panel, menu and achievement artwork.
                                                    chosen one lit; options: { { value, text, icon }, ... };
                                                    .buttons, :Refresh(). The text is the tab's tooltip
   Widgets.SIDE_ROOM                                the width they take beside the window
+  Widgets.Cards(parent, width, set, tip)           a row of cards sharing that width: a picture, a name and a line
+                                                   :SetCards(cards, current), cards: { { value, name, sub, icon,
+                                                   badge, edge = { r, g, b }, gain, gainNote, better, best, blocked }, ... }
+                                                   badge: a second picture on the corner of the first; blocked: greyed,
+                                                   not clickable; tip(button, card) fills the tooltip
   Widgets.Toggle(parent, text, get, set)           a button that stays lit while on; :Refresh()
   Widgets.Check(parent, text, get, set, tip)       a checkbox with a clickable label; :Refresh()
                                                    tip: gives the sentence of its tooltip
@@ -417,6 +422,167 @@ function Widgets.SideTabs(parent, options, get, set)
     end
 
     group:Refresh()
+    return group
+end
+
+local CARD_HEIGHT, CARD_GAP, CARD_FOOT = 54, 6, 9   -- CARD_FOOT: from the cards to the rule under them
+local CARD_ICON, CARD_BADGE = 38, 24
+local CARD_EDGE, CARD_HOVER = { 0.32, 0.26, 0.18 }, { 0.58, 0.47, 0.27 }
+local BETTER, WORSE = { 0.35, 0.88, 0.40 }, { 0.95, 0.55, 0.36 }
+
+-- A square picture on a one-point edge: the edge, then the picture.
+local function Framed(parent, size, edgeLayer, iconLayer, level)
+    local edge = parent:CreateTexture(nil, edgeLayer, nil, level)
+    edge:SetSize(size + 2, size + 2)
+    local icon = parent:CreateTexture(nil, iconLayer, nil, level + 1)
+    icon:SetSize(size, size)
+    icon:SetPoint("CENTER", edge, "CENTER")
+    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    return edge, icon
+end
+
+local function PaintCard(button, hover)
+    local on = button.selected
+    local edge = on and GOLD or hover and not button.card.blocked and CARD_HOVER or CARD_EDGE
+    button:SetBackdropBorderColor(edge[1], edge[2], edge[3], 1)
+    local lit = on or hover
+    local shade = lit and 1 or 0.82
+    button.icon:SetVertexColor(shade, shade, shade)
+end
+
+local function CreateCard(group, set, tip)
+    local button = CreateFrame("Button", nil, group, "BackdropTemplate")
+    button:SetHeight(CARD_HEIGHT)
+    button:SetBackdrop(Widgets.FLAT)
+    button:SetBackdropColor(0.09, 0.07, 0.06, 1)
+    button.band = button:CreateTexture(nil, "BACKGROUND", nil, 1)
+    button.band:SetPoint("TOPLEFT", 1, -1)
+    button.band:SetPoint("BOTTOMRIGHT", -1, 1)
+    button.edge, button.icon = Framed(button, CARD_ICON, "ARTWORK", "ARTWORK", 0)
+    button.edge:SetPoint("LEFT", 7, 0)
+    button.glow = button:CreateTexture(nil, "OVERLAY")
+    button.glow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+    button.glow:SetBlendMode("ADD")
+    button.glow:SetAllPoints(button.icon)
+    button.badgeEdge, button.badge = Framed(button, CARD_BADGE, "OVERLAY", "OVERLAY", 1)
+    button.badgeEdge:SetPoint("BOTTOMRIGHT", button.edge, "BOTTOMRIGHT", 9, -4)
+    button.badgeEdge:SetColorTexture(0.79, 0.64, 0.31, 1)
+    button.name = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    button.sub = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    button.gain = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    button.gainNote = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    button.gain:SetPoint("TOPRIGHT", -9, -12)
+    button.gainNote:SetPoint("BOTTOMRIGHT", -9, 12)
+    -- The corner tag of the best card.
+    button.best = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    button.best:SetText(ns.L.CARD_BEST)
+    button.best:SetTextColor(0.10, 0.07, 0.03)
+    button.best:SetShadowOffset(0, 0)
+    button.bestBack = button:CreateTexture(nil, "ARTWORK")
+    button.bestBack:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+    button.bestBack:SetSize(math.ceil(button.best:GetStringWidth()) + 10, 13)
+    button.bestBack:SetPoint("TOPRIGHT", -1, -1)
+    button.best:SetPoint("CENTER", button.bestBack, "CENTER")
+    for _, text in ipairs({ button.name, button.sub }) do
+        text:SetJustifyH("LEFT")
+        text:SetWordWrap(false)
+    end
+    button:SetScript("OnClick", function(self)
+        if self.card.blocked then return end
+        Widgets.Click()
+        set(self.card.value)
+    end)
+    button:SetScript("OnEnter", function(self)
+        PaintCard(self, true)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT", -self:GetWidth(), -CARD_FOOT)
+        tip(self, self.card)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function(self)
+        PaintCard(self, false)
+        ns.Tooltip.HideOwned(self)
+    end)
+    return button
+end
+
+function Widgets.Cards(parent, width, set, tip)
+    local group = CreateFrame("Frame", nil, parent)
+    group:SetSize(width, CARD_HEIGHT + CARD_FOOT)
+    group.cards = {}
+    group.rule = group:CreateTexture(nil, "ARTWORK")
+    group.rule:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.35)
+    group.rule:SetHeight(1)
+    group.rule:SetPoint("BOTTOMLEFT")
+    group.rule:SetPoint("BOTTOMRIGHT")
+    -- A square on its corner, half under the chosen card: what shows points at the list.
+    group.notch = group:CreateTexture(nil, "ARTWORK")
+    group.notch:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+    group.notch:SetSize(9, 9)
+    group.notch:SetRotation(math.pi / 4)
+
+    function group:SetCards(cards, current)
+        local cardWidth = math.floor((width - (#cards - 1) * CARD_GAP) / math.max(1, #cards))
+        self.notch:Hide()
+        for index, card in ipairs(cards) do
+            local button = self.cards[index]
+            if not button then
+                button = CreateCard(self, set, tip)
+                self.cards[index] = button
+            end
+            button.card, button.selected = card, card.value == current
+            button:SetWidth(cardWidth)
+            button:ClearAllPoints()
+            button:SetPoint("TOPLEFT", self, "TOPLEFT", (index - 1) * (cardWidth + CARD_GAP), 0)
+            if button.selected then
+                Widgets.Band(button.band, "HORIZONTAL", 0.50, 0.36, 0.10, 0.85, 0.15)
+                self.notch:ClearAllPoints()
+                self.notch:SetPoint("CENTER", button, "BOTTOMLEFT", 8 + CARD_ICON / 2, 0)
+                self.notch:Show()
+            else
+                Widgets.Band(button.band, "HORIZONTAL", 0.24, 0.18, 0.12, 0.75, 0.10)
+            end
+            button.glow:SetShown(button.selected)
+            button.edge:SetColorTexture(card.edge[1], card.edge[2], card.edge[3], 1)
+            button.icon:SetTexture(card.icon)
+            button.icon:SetDesaturated(card.blocked == true)
+            button.badge:SetTexture(card.badge)
+            button.badge:SetDesaturated(card.blocked == true)
+            button.badge:SetShown(card.badge ~= nil)
+            button.badgeEdge:SetShown(card.badge ~= nil)
+            button:SetAlpha(card.blocked and 0.5 or 1)
+            button.name:SetText(card.name)
+            button.sub:SetText(card.sub)
+            local name = button.selected and { 1, 1, 1 } or GOLD
+            button.name:SetTextColor(name[1], name[2], name[3])
+            button.sub:SetTextColor(Widgets.MUTED[1], Widgets.MUTED[2], Widgets.MUTED[3])
+            button.gain:SetText(card.gain or "")
+            button.gainNote:SetText(card.gainNote or "")
+            button.best:SetShown(card.best ~= nil)
+            button.bestBack:SetShown(card.best ~= nil)
+            button.gain:SetPoint("TOPRIGHT", -9, card.best and -16 or -12)
+            button.gainNote:SetPoint("BOTTOMRIGHT", -9, card.best and 9 or 12)
+            local gain = card.better and BETTER or WORSE
+            button.gain:SetTextColor(gain[1], gain[2], gain[3])
+            button.gainNote:SetTextColor(Widgets.MUTED[1], Widgets.MUTED[2], Widgets.MUTED[3])
+            local left = 7 + CARD_ICON + 2 + (card.badge and 16 or 9)
+            local right = 9
+            if card.gain then
+                right = right + 6 + math.ceil(math.max(button.gain:GetStringWidth(), button.gainNote:GetStringWidth()))
+            end
+            button.name:ClearAllPoints()
+            button.name:SetPoint("TOPLEFT", left, -12)
+            button.name:SetPoint("TOPRIGHT", -right, -12)
+            button.sub:ClearAllPoints()
+            button.sub:SetPoint("BOTTOMLEFT", left, 12)
+            button.sub:SetPoint("BOTTOMRIGHT", -right, 12)
+            local hovered = GameTooltip:IsShown() and GameTooltip:GetOwner() == button
+            PaintCard(button, hovered)
+            button:Show()
+            if hovered then button:GetScript("OnEnter")(button) end   -- a click changes what its tooltip says
+        end
+        for index = #cards + 1, #self.cards do self.cards[index]:Hide() end
+    end
+
     return group
 end
 

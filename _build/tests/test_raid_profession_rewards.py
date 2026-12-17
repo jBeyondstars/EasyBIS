@@ -59,7 +59,7 @@ class ProfessionRewardsTest(unittest.TestCase):
             self.assertCountEqual([e.requirement.recipe for e in entries],
                                   raid_reputations.QUEST_RECIPES if phase else [])
             ways = ns.Reputation.Ways(2765, "PRIEST", phase)
-            self.assertEqual((ways.total, ways.once), (8, 1050) if phase else (5, 650))
+            self.assertEqual((ways.total, ways.once), (8, 1250) if phase else (5, 650))
         for _, (title, profession, choices) in raid_reputations.PROFESSION_QUESTS.items():
             for number in choices:
                 req = ns.Reputation.Requirement(number)
@@ -89,7 +89,7 @@ class ProfessionRewardsTest(unittest.TestCase):
             self.assertFalse(need.scroll)
             self.assertTrue(game.ns.Reputation.Reachable(need))
 
-    def test_watchers_notes_distinguish_reported_kills_and_base_prices(self):
+    def test_watchers_notes_distinguish_base_gains_and_prices_from_bonuses(self):
         for locale in ("enUS", "frFR"):
             with self.subTest(locale=locale):
                 game = Game(locale=locale, cls="PRIEST")
@@ -100,10 +100,44 @@ class ProfessionRewardsTest(unittest.TestCase):
                 group = next(button for button in view.buttons.values() if button.group and button.group.factionID == 2819)
                 game.stub.run(group, "OnClick")
                 notes = {line.text: line.evidence for line in view.detailData.values() if line.kind == "note"}
-                self.assertEqual(notes[ns.L.REP_WATCHERS_KILLS], "check")
-                self.assertIn("770", ns.L.REP_WATCHERS_KILLS)
+                self.assertEqual(notes[ns.L.REP_WATCHERS_KILLS], "data")
+                for detail in ("700", "770", "Diplomat"):
+                    self.assertIn(detail, ns.L.REP_WATCHERS_KILLS)
+                self.assertIn("Umbrinoth", ns.L.REP_WATCHERS_KILLS)
+                self.assertEqual(ns.L.REP_WATCHERS_KILLS.count("770"), 2)
                 self.assertEqual(notes[ns.L.REP_WATCHERS_PRICES], "data")
                 self.assertEqual(ns.L.REP_WATCHERS_PRICES.count("200"), 2)
+                self.assertEqual(notes[ns.L.REP_WATCHERS_PRISON], "data")
+                self.assertIn("Umbrinoth", ns.L.REP_WATCHERS_PRISON)
+                sellers = [line for line in view.detailData.values() if line.kind == "seller"]
+                giver = next(line for line in sellers if "Secret of the Barrow Deeps" in line.text)
+                self.assertIn("Thera Duskwhisper", giver.text)
+                self.assertEqual((giver.map, giver.x, giver.y), (1452, 52.9, 40.4))
+
+    def test_brooch_is_the_phase_one_quest_key(self):
+        source, gate = phases.shown_sources(self.db.items[277136])
+        self.assertEqual(source[:3], ["q", "96266", "Secret of the Barrow Deeps"])
+        self.assertEqual(phases.source_phase(source), 1)
+        self.assertEqual(gate[1:3], ["2819", "5"])
+        self.assertNotIn(277136, self.db.raid_launch_items)
+        ns = Game(cls="PRIEST").ns
+        route = ns.Reputation.Requirement(277136)
+        self.assertEqual((route.factionID, route.standing, route.kind, route.vendor), (2819, 5, "q", 268606))
+        self.assertEqual(ns.Sources.Describe(277136).category, "quest")
+
+    def test_wild_king_bag_is_a_quest_reward_for_both_sides(self):
+        bag = self.db.items[294110]
+        self.assertEqual(bag["name"], "Big Bauble Bag")
+        self.assertEqual(bag["groups"], {"q"})
+        (source,) = phases.shown_sources(bag)
+        self.assertEqual(source[:5], ["q", "99602", "The Wild King Must Die", "60", ""])
+        self.assertEqual((phases.source_phase(source), phases.item_phase(bag)), (1, 1))
+        self.assertNotIn(294110, self.db.raid_launch_items)
+        for faction in ("Alliance", "Horde"):
+            ns = Game(cls="PRIEST", faction=faction).ns
+            observed = ns.Sources.Describe(294110)
+            self.assertEqual((observed.category, observed.detail), ("quest", "The Wild King Must Die"))
+            self.assertIsNone(ns.Reputation.Requirement(294110))
 
     def test_artisan_view_shows_all_profession_choices_alongside_ranked_patterns(self):
         flasks = set(range(274277, 274281))

@@ -386,11 +386,16 @@ def rankings(db, p, record, only_seen=False, limit=1):
 
 def lua_file(db, header, encode):
     entries, used = read(db)
+    return render(db, header, encode, entries, used, REVISION)
+
+
+def render(db, header, encode, entries, used, revision):
+    """Render a validated campaign, including isolated comparisons with a different engine."""
     known = profiles()
     display = rules.dungeon_specializations(db)
     lines = header(
         db,
-        "Phase 1 AoE and dungeon rankings. WoWSims Forever " + REVISION + ".",
+        "Phase 1 AoE and dungeon rankings. WoWSims Forever " + revision + ".",
         ("2000 packs and 2000 dungeon routes per configuration. 2048 trials for weapon points.",),
     )
     lines.append("ns.data.aoe.phase1 = {}")

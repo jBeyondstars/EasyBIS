@@ -141,14 +141,15 @@ class RelicTests(unittest.TestCase):
                     ns.SetOption(ns, "seenOnly", seen)
                     rows, _ = ns.Rows.Items(state)
                     shown = {r.id: r for r in rows.values() if r.id in (278440, 278963)}
-                    expected = wanted - ({278440} if seen else set()) if phase else set()
+                    # Both drops are counted in Forever: the option to show only those keeps them.
+                    expected = wanted if phase else set()
                     self.assertEqual(set(shown), expected, (spec, mode, phase, seen))
                     for number, row in shown.items():
                         self.assertFalse(row.bis)
                         self.assertIsNone(row.gap)
                         self.assertIsNone(row.ratio)
-                        self.assertEqual((row.source.category, row.source.origin),
-                                         ("raid", "c" if number == 278440 else "w"))
+                        # Wowhead has counted both drops since 2026-12-12.
+                        self.assertEqual((row.source.category, row.source.origin), ("raid", "w"))
         ns.SetOption(ns, "seenOnly", False)
         ns.SetPhase(ns, 0)
         browser = ns.Browser
@@ -161,11 +162,16 @@ class RelicTests(unittest.TestCase):
             return {r.id: r.source for r in window.rowData.values() if r.id in (278963, 278440)}
 
         self.assertFalse(shown_totems())
+        # Available now respects a pre-raid selection, and keeps what the open raids drop.
         game.stub.run(window.available, "OnClick")
-        self.assertEqual({i: s.zone for i, s in shown_totems().items()}, {278963: "Barrow Deeps", 278440: "Hyjal Summit"})
+        self.assertFalse(shown_totems())
+        ns.SetPhase(ns, 1)
+        zones = {278963: "Barrow Deeps", 278440: "Hyjal Summit"}
+        self.assertEqual({i: s.zone for i, s in shown_totems().items()}, zones)
         ns.SetOption(ns, "seenOnly", True)
-        self.assertEqual(set(shown_totems()), {278963})
+        self.assertEqual({i: s.zone for i, s in shown_totems().items()}, zones)
         game.stub.run(window.available, "OnClick")
+        ns.SetPhase(ns, 0)
         self.assertFalse(shown_totems())
 
     def test_wearing_requirements_are_separate_from_crafting_and_raid_access(self):

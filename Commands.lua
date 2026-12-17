@@ -145,6 +145,8 @@ local function ListCommand(rest)
             text = Links(picks.best) .. "  " .. Links(picks.raidPeers)
         elseif picks.standalone then
             text = Links({ picks.best[1], picks.standalone })
+        elseif picks.best[1] and picks.best[1].bisContext then
+            text = Links(picks.best)
         elseif picks.coBest then
             text = Links(picks.best, L.RANK_BIS) .. "  " .. Links({ picks.coBest }, L.RANK_TIE)
         elseif picks.options then

@@ -23,14 +23,14 @@ class MageArcaneChestTest(unittest.TestCase):
         cls.ladder = ladders.full_ladder(cls.db, "MAGE", 1, "pve", "chest")
 
     def check_unmeasured(self, ladder, side, models):
-        """Only eligible launch drops can acquire a calibrated estimate outside the original study."""
+        """Only eligible launch drops and Tier 1 quest rewards can acquire a calibrated estimate outside the original study."""
         rows = {row.shown(side): row for row in ladder.contexts[side, None]}
         self.assertEqual(set(rows), {row.shown(side) for row in ladder} - {None})
         for item, row in rows.items():
             if str(item) in models:
                 continue
             if row.raid_estimate:
-                self.assertIn(item, self.db.raid_launch_items)
+                self.assertIn(item, self.db.raid_launch_items | self.db.raid_tier_rewards)
                 self.assertEqual((row.phase, row.model, row.raid_measured), (1, "unmeasured", False))
                 self.assertGreater(row.score, 0)
                 continue

@@ -79,7 +79,7 @@ for _, method in ipairs({
     "SetWordWrap", "SetJustifyH", "SetColorTexture", "SetTexCoord",
     "SetHighlightTexture", "SetScrollChild", "UpdateScrollChildRect", "Raise", "SetAllPoints",
     "SetResizable", "SetResizeBounds", "StartSizing", "SetNormalTexture", "SetPushedTexture", "SetAutoFocus",
-    "SetMultiLine", "SetMaxLetters", "SetBlendMode", "SetDisabledTexture", "SetJustifyV", "SetPushedTextOffset",
+    "SetMultiLine", "SetMaxLetters", "SetBlendMode", "SetDisabledTexture", "SetJustifyV", "SetPushedTextOffset", "SetRotation", "SetShadowOffset",
 }) do
     METHODS[method] = Noop
 end

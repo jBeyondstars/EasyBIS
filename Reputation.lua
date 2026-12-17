@@ -732,7 +732,9 @@ function Reputation.Sellers(group)
                     or L.REP_RING_UPGRADE:format(ns.Items.Name(277519))
                 Add(route, vendor)
             elseif requirement.kind == QUEST then
-                Add(L.REP_SELLER_QUEST:format(requirement.via or L.REP_UNKNOWN))
+                local quest = L.REP_SELLER_QUEST:format(requirement.via or L.REP_UNKNOWN)
+                local giver = VendorLine(requirement.vendor)
+                Add(giver and (quest .. " · " .. giver) or quest, Catalog().vendors[requirement.vendor])
             elseif requirement.kind == RECIPE then
                 local name, line = Reputation.RecipeName(requirement) or L.REP_UNKNOWN, VendorLine(requirement.vendor)
                 local quest = Reputation.RecipeQuest(requirement)

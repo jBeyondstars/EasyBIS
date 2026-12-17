@@ -11,6 +11,7 @@ import fdb
 import ladders as generator
 import notes
 import situational_gear as gear
+import raid_estimates
 from test_addon import CLASSES, Game, lupa, strip_colors
 
 
@@ -157,7 +158,12 @@ class SituationalGearClientTest(unittest.TestCase):
                                             if ladders.HasFlag(pick.entry, "j"):
                                                 self.assertTrue(ladders.Unscored(pick.entry))
                                                 self.assertFalse(ladders.IsTie(shelf, pick))
-                                                extras.append(pick.id)
+                                                if pick.id in raid_estimates.waiting(cls, spec, mode):
+                                                    # A new raid drop no simulation covers, never in pre-raid.
+                                                    self.assertEqual(phase, 1)
+                                                    self.assertTrue(ladders.HasFlag(pick.entry, "z"))
+                                                else:
+                                                    extras.append(pick.id)
                                             else:
                                                 ordinary.append(pick.id)
                                         expected = set(gear.item_ids(cls, spec, mode, slot)) - promoted
@@ -173,7 +179,9 @@ class SituationalGearClientTest(unittest.TestCase):
                                         self.assertTrue(set(expected).isdisjoint(ordinary))
                                         self.assertEqual(len(set(displayed)), len(displayed))
                                         rows = list(ladders.DisplayPicks(shelf, True).values())
-                                        ranked = [pick for pick in rows if not ladders.HasFlag(pick.entry, "f")]
+                                        # Pieces tied with the best pick follow it, whatever their own position.
+                                        ranked = [pick for pick in rows if not ladders.HasFlag(pick.entry, "f")
+                                                  and not pick.equivalentTo]
                                         for index, pick in enumerate(ranked):
                                             if ladders.HasFlag(pick.entry, "j"):
                                                 self.assertEqual(index, sum(p.position < pick.position for p in ranked))

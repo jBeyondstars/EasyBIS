@@ -43,12 +43,15 @@ import pvp_insignia  # noqa: E402
 import ranks  # noqa: E402
 import shared_pools  # noqa: E402
 import questie  # noqa: E402
+import raid_budgets  # noqa: E402
+import raid_estimates  # noqa: E402
 import relics  # noqa: E402
 import reputations  # noqa: E402
 import runs  # noqa: E402
 import shockadin  # noqa: E402
 import simulated  # noqa: E402
 import specs  # noqa: E402
+from raid_estimates import PENDING_SIMULATION  # noqa: E402
 
 try:
     import lupa
@@ -318,6 +321,8 @@ class GeneratorTest(unittest.TestCase):
         for mode, weights in (("pvp", pvp),):
             for slot, _ in ladders.SLOTS:
                 for entry in self.full[cls, spec, mode, slot]:
+                    if entry.item_id in PENDING_SIMULATION:
+                        continue   # shown beside the ranked pieces
                     if entry.pvp_utility:
                         self.assertEqual((slot, entry.item_id), ("trinket", pvp_insignia.ALLIANCE))
                         continue
@@ -496,7 +501,8 @@ class GeneratorTest(unittest.TestCase):
     def test_ladders_are_sorted_and_free_of_duplicates(self):
         for key, ladder in self.full.items():
             # A measured row precedes a raid estimate tied at the precision stored by the addon.
-            scores = [entry.stored for entry in ladder]
+            # An unsimulated raid drop never goes above the first two rows, whatever its estimate.
+            scores = [entry.stored for entry in ladder if entry.item_id not in raid_estimates.waiting(*key[:3])]
             self.assertEqual(scores, sorted(scores, reverse=True), key)
             ids = [entry.item_id for entry in ladder]
             self.assertEqual(len(ids), len(set(ids)), key)
@@ -758,10 +764,12 @@ class GeneratorTest(unittest.TestCase):
             if phases.source_phase(first, item["name"]) > phases.item_phase(item):
                 late.append(item["name"])
         self.assertEqual(late, [], "listed for a way the data does not spell out: shown_sources needs a rule for it")
-        uther = self.db.items[11302]
+        uther = self.published.items[11302]
         self.assertEqual([source[0] for source in uther["sources"]], ["d", "m"], "the data changed: pick another example")
-        self.assertEqual(phases.shown_sources(uther)[0], ["w", "0", "0", "k"],
-                         "Uther's Strength is a world drop: Onyxia has it, as every boss does")
+        # The corrected record holds the same two ways, with Onyxia's drop as counted in Forever.
+        for item in (uther, self.db.items[11302]):
+            self.assertEqual(phases.shown_sources(item)[0], ["w", "0", "0", "k"],
+                             "Uther's Strength is a world drop: Onyxia has it, as every boss does")
         self.assertEqual(phases.shown_sources(uther)[1][:3], ["d", "249", "Onyxia"])
         text = luaout.items_file(self.db, self.kept)
         self.assertIn("\n11302|Uther's Strength|rwx||w^0^0^k~d^249^Onyxia^", text)
@@ -1036,7 +1044,8 @@ class GeneratorTest(unittest.TestCase):
                 elif entry.raid_estimate:
                     self.assertIn(entry.item_id, self.db.raid_launch_items | self.db.raid_tier_rewards)
                     self.assertIn("z", luaout.encode_entry(entry).split(":")[2])
-                    self.assertEqual((mode, entry.phase), ("pve", 1))
+                    self.assertEqual(entry.phase, 1)
+                    self.assertTrue(mode == "pve" or entry.item_id in PENDING_SIMULATION)
                     expected = False
                 elif profile and entry.item_id in profile[mode]:
                     # The relic trials measure A/H separately. Spell-specific alternatives have no numerical score.
@@ -1144,6 +1153,13 @@ class GeneratorTest(unittest.TestCase):
         after.simulated = unplaced
         before.raid_launch_items = after.raid_launch_items = frozenset()
         before.raid_tier_rewards = after.raid_tier_rewards = frozenset()
+        # The unsimulated drops are shown if they would reach that same cutoff.
+        pending = mock.patch.object(raid_estimates, "PENDING_SIMULATION", frozenset())
+        pending.start()
+        self.addCleanup(pending.stop)
+        tier = mock.patch.object(raid_estimates, "PENDING_TIER", {})
+        tier.start()
+        self.addCleanup(tier.stop)
         gone = set(game.dropped)
         for token, data in after.classes.items():
             for spec in data["specs"]:
@@ -1215,7 +1231,10 @@ class GeneratorTest(unittest.TestCase):
         it (a trinket that is all proc): the weights say what to list only where they rank. A list on the weights
         holds no such item."""
         held = 0
+        # The Priest's healing lists use the raid budgets of December 15.
+        reviewed = raid_budgets.reviewed(self.db)
         for (token, spec, mode, slot), ladder in self.full.items():
+            db = reviewed if token == "PRIEST" and spec in (1, 2) and mode == "pve" else self.db
             profile = self.db.classes[token]["specs"][spec]
             weights = profile["weights"][ladders.MODES[mode]]
             if slot == "trinket" and profile["role"] in {"Caster DPS", "Healer"} and 32 in weights:
@@ -1226,11 +1245,11 @@ class GeneratorTest(unittest.TestCase):
             relics = (fdb.relics.read()["profiles"].get(f"{token} {spec}", {}).get("dps", {})
                       if (mode, slot) == ("pve", "ranged") else {})
             for entry in ladder:
-                gear = self.db.gear.get(entry.item_id)
+                gear = db.gear.get(entry.item_id)
                 if entry.suffix:
-                    gear, bonus = fdb.random_suffix.dressed(self.db, entry.item_id, gear, None, entry.suffix)
+                    gear, bonus = fdb.random_suffix.dressed(db, entry.item_id, gear, None, entry.suffix)
                     self.assertEqual(bonus, entry.suffix)
-                if (ladders.score(self.db, entry.item_id, weights, token, melee, gear)
+                if (ladders.score(db, entry.item_id, weights, token, melee, gear)
                         or entry.level or entry.pvp_utility or entry.recommended):
                     continue   # entry.level: what the weights cannot value, listed by hand (specs.unvalued)
                 label = f"{token} {spec} {mode} {slot}: {entry.item_id}"
@@ -1365,7 +1384,7 @@ class GeneratorTest(unittest.TestCase):
         factions = {int(line.split("|")[0]): line.split("|") for line in block("factions")}
         self.assertEqual(set(factions), set(reputations.FACTIONS) & set(factions))
         self.assertEqual(factions[2819][3:8], ["1", "0", "1500", "1500", "266861"])
-        self.assertEqual(factions[2765][3:8], ["8", "0", "1050", "1050", "255151"])
+        self.assertEqual(factions[2765][3:8], ["8", "0", "1250", "1250", "255151"])
         self.assertEqual({number: fields[9] for number, fields in factions.items() if fields[9]},
                          {number: str(area) for number, area in reputations.BATTLEGROUNDS.items()},
                          "the battlegrounds' factions name their battleground")

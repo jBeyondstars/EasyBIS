@@ -138,23 +138,27 @@ local function FilterItems(all, facets, state)
     return rows, facets
 end
 
-function Rows.AoeList(class, spec)
+function Rows.AoeComparison(class, spec)
     local key = class .. ":" .. spec .. ":" .. ns.PlayerSide()
     local aoe = ns.data.aoe
     local phase = ns.Phase() >= 1 and aoe.phase1 and aoe.phase1[key]
     if not phase then return aoe.lists[key] end
     local overrides = ns:GetOption("seenOnly") and phase.seen
         or (ns.Ladders.ArtisanLimit() == 2 and phase.unlocked)
-    if not overrides or not next(overrides) then return phase.lists end
+    if not overrides or not next(overrides) then return ns.Outfits.Aoe(class, spec, phase.lists) end
     local slots = {}
     for slot, block in pairs(phase.lists) do slots[slot] = overrides[slot] or block end
-    return slots
+    return ns.Outfits.Aoe(class, spec, slots)
+end
+
+function Rows.AoeList(class, spec)
+    return (Rows.AoeComparison(class, spec))
 end
 
 -- Each slot is ranked after applying the source-evidence preference.
 function Rows.AoePicks(tested, withAlternatives)
     local goals = tested.goals or 1
-    local limit = goals + (withAlternatives and ns.Alternatives() or 0)
+    local limit = goals + (tested.standalone and 1 or 0) + (withAlternatives and ns.Alternatives() or 0)
     local seenOnly = ns:GetOption("seenOnly")
     local index, shown = 0, 0
     return function()
@@ -169,6 +173,18 @@ function Rows.AoePicks(tested, withAlternatives)
     end
 end
 
+-- Under the outfit cards the chosen card already says which set the list wears: its pieces are plain BiS
+-- picks, and the best piece without the set is an alternative like the others, listed only with them.
+-- row.setPiece keeps what the tooltip explains. Without cards (pre-raid) the labels stay. False: leave the row out.
+local function UnderCards(state, row, withAlternatives)
+    if not state.outfitCards or not row.bisContext then return true end
+    local standalone = row.bisContext == "standalone"
+    if standalone and not row.bis and not withAlternatives then return false end
+    if not (standalone and row.bis) then row.setPiece = row.bisContext end
+    row.bisContext = nil
+    return true
+end
+
 function Rows.Aoe(state)
     local all, facets = {}, { sources = {}, zones = {} }
     local slots = Rows.AoeList(state.class, state.spec) or {}
@@ -177,8 +193,8 @@ function Rows.Aoe(state)
         local tested = slots[slot]
         if tested and (not state.slot or state.slot == slot) then
             for _, sample, best in Rows.AoePicks(tested, withAlternatives) do
-                AddItem(all, facets, slot, sample[1], {
-                    bis = best,
+                local row = {
+                    bis = best, bisContext = sample.bisContext,
                     why = ns.Notes.For(sample[1], state.class, state.spec, "aoe", slot),
                     gain = sample[2], se = sample[3], weaponPartner = sample.partner,
                     weaponPriority = sample.weaponPriority, weaponBasePoints = sample.weaponBasePoints,
@@ -198,7 +214,8 @@ function Rows.Aoe(state)
                     routeUsePack = sample.routeUsePack, routeUseAfter = sample.routeUseAfter,
                     pairedItem = sample.pairedItem or tested.pairedItem, comparisonItem = tested.comparisonItem,
                     referenceWeapons = tested.referenceWeapons, activatedWeapons = sample.shortActivated,
-                })
+                }
+                if UnderCards(state, row, withAlternatives) then AddItem(all, facets, slot, sample[1], row) end
             end
         end
     end
@@ -230,6 +247,7 @@ function Rows.Items(state, withAlts, list)
     local function Add(slot, id, row)
         local pick = byID[id]
         row.suffix = pick and pick.suffix
+        row.bisContext = pick and pick.bisContext
         row.raidEstimate = pick and pick.raidEstimate
         row.raidMeasured = pick and pick.raidMeasured
         row.raidTie = pick and pick.raidTie
@@ -241,6 +259,10 @@ function Rows.Items(state, withAlts, list)
             elseif id == picks.best[1].id then row.bisContext = "set" end
         end
         if not weave then row.why = ns.Notes.For(id, state.class, state.spec, list, slot) end
+        if slots.priestSet and row.bisContext == "set" then
+            local note = ns.Ladders.PriestBonus(slots.priestSet)
+            row.why = row.why and (note .. "\n" .. row.why) or note
+        end
         if row.healingChoice then
             local note = ns.Ladders.HealingNote(row.healingChoice)
             row.enchantNote = note
@@ -275,7 +297,7 @@ function Rows.Items(state, withAlts, list)
                 row.why = row.why and (row.enchantNote .. "\n" .. row.why) or row.enchantNote
             end
         end
-        AddItem(all, facets, slot, id, row)
+        if UnderCards(state, row, withAlts) then AddItem(all, facets, slot, id, row) end
     end
 
     for _, slot in ipairs(ns.SLOTS) do
@@ -290,6 +312,9 @@ function Rows.Items(state, withAlts, list)
                 local bis = pick == top or pick == picks.best[2]
                 if picks.healingBest then
                     Add(slot, pick.id, { bis = pick.healingChoice ~= nil })
+                elseif picks.outfit then
+                    -- Whole-outfit trials do not measure individual slot gaps.
+                    Add(slot, pick.id, { bis = bis })
                 elseif pick.option then
                     Add(slot, pick.id, { bis = bis, option = pick.option })
                 elseif pick.raidEstimate or pick.raidMeasured then
@@ -335,7 +360,7 @@ function Rows.Items(state, withAlts, list)
                         Add(slot, pick.id, { bis = false, other = true, placed = true })
                     elseif ns.Ladders.HasFlag(pick.entry, "g") or pick.partialSet then
                         Add(slot, pick.id, { bis = false, other = true, estimated = true })
-                    elseif slots.measuredWeaponSet then
+                    elseif slots.measuredWeaponSet or picks.outfit then
                         -- The full enchanted sets decided the style. Individual slot scores use a different baseline.
                         Add(slot, pick.id, { bis = false, other = true })
                     else
@@ -446,6 +471,7 @@ local SHEET = {
 -- The alternatives that share a best pick's rank. When two rings or two trinkets score the same,
 -- the second one carries them, so they are not counted twice.
 local function Ties(picks, rank)
+    if picks.outfit then return {} end
     local pick, ties = picks.best[rank], {}
     local second = picks.best[2]
     if rank == 1 and second and ns.Ladders.IsTie({ best = { pick } }, second) then return ties end

@@ -1,4 +1,4 @@
-"""Raid reputation rewards and quests checked from 2026-12-10 through 2026-12-12."""
+"""Raid reputation rewards and quests checked from 2026-12-10 through 2026-12-16."""
 
 # https://www.wowhead.com/forever/guide/reputation/the-watchers-quests-quartermaster-rewards
 # https://legacyofwarcraft.com/db/forever/quest/97235.html (choose one ring at Friendly)
@@ -10,10 +10,20 @@ WATCHER_RINGS = {
     6: (275976, 275977, 275979, 275980),
     7: (275981, 275982, 275983, 275984),
 }
+# https://www.wowhead.com/forever/news/how-to-open-the-locked-doors-in-barrow-deeps-to-fight-final-raid-bosses-384168
+# Quest 96265 starts the chain. Thera awards the key on 96266 after the five shards and the Honored filigree.
+BROOCH = 277136
+BROOCH_QUEST = 96266
+SECRET_OF_THE_DEEPS = "Secret of the Barrow Deeps"
+# https://forever.warcraftdb.com/api/data/node/quest/99602 (one guaranteed bag and 200 Guardians)
+# https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-15-2026/2403040/1
+WILD_KING_QUEST = 99602
+BIG_BAUBLE_BAG = 294110
 VENDORS = {
     266861: ["Nelanna Keeneye", "1452", "52.8", "40.4"],
     255151: ["Rhylin Stonethorn", "2482", "70.6", "51.2"],
     264797: ["Aisarra Nightmeadow", "2482", "71.0", "51.2"],
+    268606: ["Thera Duskwhisper", "1452", "52.9", "40.4"],
 }
 # General rewards shown on the reputation track, outside the specialization's gear rankings.
 # https://www.method.gg/wow-forever/guardians-of-hyjal-reputation-guide-and-all-item-rewards-in-wow-forever
@@ -74,8 +84,10 @@ LEG_RECIPES = {
                        (273932, 274000, "Spiritcaller Leggings"), (273936, 274004, "Spiritcaller Pants"),
                        (273900, 273968, "Wildstalker's Legguards")],
 }
-CATALOG_ITEMS = frozenset(REWARDS).union(QUEST_RECIPES, *WATCHER_RINGS.values(), (piece for rows in LEG_RECIPES.values()
-                                                                  for piece, _, _ in rows))
+TRACK_REWARDS = frozenset(REWARDS).union(QUEST_RECIPES, {BROOCH})
+CATALOG_ITEMS = TRACK_REWARDS.union(
+    {BIG_BAUBLE_BAG}, *WATCHER_RINGS.values(), (piece for rows in LEG_RECIPES.values() for piece, _, _ in rows)
+)
 # https://www.wowhead.com/forever/quest=97267 (one turn-in)
 # https://foreverdb.wiki/faction/2765-guardians-of-hyjal/ (five outdoor and three raid quests)
 # https://www.wowhead.com/forever/quest=93314 (also rewards the Cenarion Circle)
@@ -87,9 +99,6 @@ QUESTS = {
     609: {"The Gods of the Summit": 200},
 }
 RAID_QUESTS = {"The Gods of the Summit", "The Darkness Below", "The Wild King Must Die", "Unsullied Owl Statuette"}
-# Blizzard's December 10 raid adjustments: this quest offers no rewards until a subsequent hotfix.
-# Keep its DB amount visible as pending and out of the currently earnable total.
-PENDING_REWARDS = {(2765, "The Wild King Must Die"): 200}
 # https://www.wowhead.com/forever/quest=97235/a-ring-of-gems
 QUEST_TURN_INS = {97235: (12655, 8)}
 
@@ -119,16 +128,24 @@ def apply_sources(db):
             item["phase"] = 1  # buying or using the reward requires reputation earned in Barrow Deeps
     for number, detail in VENDORS.items():
         db.vendors.setdefault(number, detail)
+
+    def quest_reward(number, name, quest, title, npc=None, gate=None, level=""):
+        item = db.items.setdefault(number, {"name": name, "side": "", "twin": None, "limit": None,
+                                            "flags": "n", "groups": frozenset(), "sources": []})
+        previous = [s for s in item["sources"] if s != gate and s[:2] != ["q", str(quest)]]
+        location = VENDORS[npc][1:] if npc else ("", "", "")
+        route = ["q", str(quest), title, level, QUEST_SIDES.get(quest, ""), "f", *location, "f"]
+        item["groups"] = (item["groups"] - {"u"}) | ({"q", "e"} if gate else {"q"})
+        item["sources"] = [route, *([gate] if gate else []), *previous]
+        if not previous:
+            item["phase"] = 1
+
+    quest_reward(BROOCH, "Brooch of the Wardens", BROOCH_QUEST, SECRET_OF_THE_DEEPS,
+                 268606, ["r", "2819", "5", "The Watchers", "f"])
+    quest_reward(BIG_BAUBLE_BAG, "Big Bauble Bag", WILD_KING_QUEST, "The Wild King Must Die", level="60")
     for quest, (title, _, choices) in PROFESSION_QUESTS.items():
         for number, name in choices.items():
-            item = db.items.setdefault(number, {"name": name, "side": "", "twin": None, "limit": None,
-                                                "flags": "n", "groups": frozenset(), "sources": []})
-            previous = [s for s in item["sources"] if s[0] != "r" and s[:2] != ["q", str(quest)]]
-            item["groups"] = (item["groups"] - {"u"}) | {"q", "e"}
-            item["sources"] = [["q", str(quest), title, "", QUEST_SIDES.get(quest, ""), "f", *VENDORS[264797][1:], "f"],
-                               ["r", "2765", "4", "Guardians of Hyjal", "f"], *previous]
-            if not previous:
-                item["phase"] = 1  # 650 outdoor reputation cannot reach Friendly
+            quest_reward(number, name, quest, title, 264797, ["r", "2765", "4", "Guardians of Hyjal", "f"])
 
 
 def add_requirements(reading):
@@ -142,15 +159,9 @@ def add_requirements(reading):
                              "once": {side: previous["once"].get(side, 0) + sum(missing.values()) for side in "ah"},
                              "methods": previous["methods"] + [[title, amount, 0, "", 0, "", "", ""]
                                                                for title, amount in missing.items()]}
-    for (faction, title) in PENDING_REWARDS:
-        info = factions[faction]
-        for index, row in enumerate(info["methods"]):
-            if row[0] == title and row[1]:
-                for side in "ah":
-                    if row[3] in ("", side):
-                        info["once"][side] -= row[1]
-                info["methods"][index] = [row[0], 0, *row[2:]]
     items = dict(reading.get("items", {}))
+    items[BROOCH] = [{"kind": "q", "side": "", "faction": 2819, "standing": 5,
+                      "via": SECRET_OF_THE_DEEPS, "vendor": 268606}]
     for number, (_, faction, standing, vendor) in REWARDS.items():
         existing = items.get(number) or []
         if any(record["faction"] == faction and record["kind"] == "w" for record in existing):

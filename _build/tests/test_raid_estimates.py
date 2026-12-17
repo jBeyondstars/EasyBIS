@@ -52,6 +52,60 @@ class RaidEstimateRankingTest(unittest.TestCase):
                     raid = winner if slot == "finger" else loser
                     self.assertTrue(rows[ids.index(raid)].raid_estimate)
 
+    def test_unsimulated_drops_leave_the_picks_of_every_list_as_they_are(self):
+        met = set()
+        for token, spec, mode in (("MAGE", 1, "pve"), ("WARRIOR", 1, "pve"), ("WARRIOR", 3, "pve"),
+                                  ("DRUID", 1, "pve"), ("HUNTER", 1, "pve"), ("PALADIN", 1, "pve"),
+                                  ("PRIEST", 3, "pve"), ("ROGUE", 2, "pvp"), ("SHAMAN", 2, "pvp")):
+            for slot, pools in ladders.SLOTS:
+                pending = raid_estimates.waiting(token, spec, mode)
+                new = raid_estimates.pending(self.db, token, spec, pools, mode)
+                if not new:
+                    continue
+                before = ladders._full_ladder(self.db, token, spec, mode, slot, None, True, new)
+                after = ladders.full_ladder(self.db, token, spec, mode, slot)
+                for side in "ah":
+                    for phase in (0, 1, 9):
+                        flt = (side, False, False, phase, True)
+                        with self.subTest(token=token, spec=spec, mode=mode, slot=slot, side=side, phase=phase):
+                            old, rows = ladders.visible(before, flt), ladders.visible(after, flt)
+                            added = [e for e in rows if e.item_id in pending]
+                            self.assertEqual([e for e in rows if e.item_id not in pending], old)
+                            self.assertTrue(phase or not added)
+                            for entry in added:
+                                self.assertTrue(entry.alternative_only and entry.pvp_utility and entry.raid_estimate)
+                                self.assertFalse(entry.can_be_best or entry.raid_measured)
+                            met.update(e.item_id for e in added)
+                            for count in (2, ladders.MAX_ALTERNATIVES):
+                                best, others = ladders.picks(slot, rows, count)
+                                self.assertEqual((best, [e for e in others if e.item_id not in pending]),
+                                                 ladders.picks(slot, old, count))
+        self.assertGreater(len(met), 10)
+
+    def test_unsimulated_drops_are_exported_as_estimates_only(self):
+        found = set()
+        for line in (BUILD.parent / "Data/Lists.lua").read_text(encoding="utf-8").splitlines():
+            if line.startswith(("L\t", "F\t")):
+                for item, _, flags, *_ in (token.split(":") + [""] for token in line.split("\t")[-1].split()):
+                    if int(item) in raid_estimates.PENDING_SIMULATION:
+                        found.add(int(item))
+                        self.assertLessEqual(set("bjz1"), set(flags), line[:60])
+                        self.assertTrue(set("xy").isdisjoint(flags), line[:60])
+        self.assertEqual(found, raid_estimates.PENDING_SIMULATION)
+
+    @unittest.skipIf(test_addon.lupa is None, "lupa is not installed")
+    def test_tied_picks_stay_together_above_the_unsimulated_drops(self):
+        game = test_addon.Game()
+        shelves = game.ns.Ladders
+        for side in "ah":
+            flt = game.lua.table(side=side, phase=1, alternatives=2, pvpRewards=False, seenOnly=False, unsourced=False)
+            wrist = shelves.Compute(shelves.Decode("WARRIOR"), 1, "pve", flt).wrist
+            shown = [pick.id for pick in shelves.DisplayPicks(wrist, True).values()]
+            tied = [wrist.best[1].id, *(pick.id for pick in wrist.raidPeers.values())]
+            self.assertGreater(len(tied), 1)
+            self.assertEqual(shown[:len(tied)], tied)
+            self.assertTrue(raid_estimates.PENDING_SIMULATION.intersection(shown[len(tied):]))
+
     def test_only_comparable_measured_weapons_calibrate_a_raid_drop(self):
         weapon = ladders.Entry(item_id=1, score=50, side="", twin=None, seen=True, new=False, unsourced=False,
                                unique=False, two_hand=True, random=False, limit=None)

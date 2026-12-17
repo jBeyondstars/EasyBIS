@@ -49,20 +49,20 @@ class SecondaryRaidDropsTest(unittest.TestCase):
         records = raid_secondary_drops.read()
         onyxia = next(r for r in records["encounters"] if r["npc"] == 10184)
         self.assertEqual((records["date"], onyxia["tab"], onyxia["outOf"], onyxia["items"]["2564"]["count"]),
-                         ("2026-12-14", "drops", 217, 9))
-        self.assertEqual(len(onyxia["items"]), 136)
+                         ("2026-12-16", "drops", 610, 38))
+        self.assertEqual(len(onyxia["items"]), 174)
         self.assertEqual(onyxia["items"]["1203"], {
-            "name": "Aegis of Stormwind", "count": 3, "kind": "armor/accessory", "bindsWhen": "equipped",
+            "name": "Aegis of Stormwind", "count": 9, "kind": "armor/accessory", "bindsWhen": "equipped",
         })
-        self.assertEqual(onyxia["items"]["14510"], {"name": "Pattern: Bottomless Bag", "count": 1, "kind": "recipe"})
-        self.assertEqual(onyxia["classicEraSamples"], [{"outOf": 37762, "rows": 23}, {"outOf": 37824, "rows": 26}])
-        self.assertEqual(onyxia["items"]["13085"], {
-            "name": "Horizon Choker", "count": 1, "kind": "armor/accessory", "bindsWhen": "equipped",
+        self.assertEqual(onyxia["items"]["14510"], {"name": "Pattern: Bottomless Bag", "count": 2, "kind": "recipe"})
+        self.assertEqual(onyxia["classicEraSamples"], [{"outOf": 37762, "rows": 8}, {"outOf": 37824, "rows": 4}])
+        self.assertEqual(onyxia["items"]["13083"], {
+            "name": "Garrett Family Crest", "count": 3, "kind": "armor/accessory", "bindsWhen": "equipped",
         })
         self.assertIn("/forever/npc=10184/onyxia#drops", onyxia["url"])
         ids = {int(number) for r in records["encounters"] for number in r["items"]}
         self.assertTrue(ids.isdisjoint({8170, 15410, 249429, 248824, 248825, 17962, 17963, 17964, 17965, 17969,
-                                        21108, 13083}))  # gathering, primary loot, negative count, Classic-only
+                                        21108, 12691}))  # gathering, primary loot, negative count, Classic-only
         self.assertNotIn(1973, self.after.secondary_raid_drops)
         # A second pre-raid source must still be serialized before every new raid route.
         original = self.after.items[2564]["sources"]
@@ -89,3 +89,11 @@ class SecondaryRaidDropsTest(unittest.TestCase):
                 sources = self.after.items[item]["sources"]
                 for instance in ("2981", "3052"):
                     self.assertIn(["d", instance, "Trash", "", "1", "w"], sources)
+
+    def test_new_trash_observations_keep_the_non_raid_acquisition_routes(self):
+        for item, instances in ((944, {2981, 3052}), (23197, {2981, 3052}), (13023, {3052})):
+            with self.subTest(item=item):
+                sources = self.after.items[item]["sources"]
+                self.assertEqual({int(s[1]) for s in sources if s[0] == "d" and s[2] == "Trash"
+                                  and int(s[1]) in (2981, 3052)}, instances)
+                self.assertEqual(phases.item_phase(self.after.items[item]), phases.PRE_RAID)

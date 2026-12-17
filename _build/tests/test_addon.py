@@ -135,10 +135,13 @@ def no_pictures(text: str) -> str:
 class Game:
     """The addon, loaded in a fresh Lua state as the game would load it."""
 
-    def __init__(self, locale="enUS", faction="Alliance", cls="SHAMAN", login=True, saved=None, prepare=None, spec=None):
+    def __init__(self, locale="enUS", faction="Alliance", cls="SHAMAN", login=True, saved=None, prepare=None, spec=None,
+                 outfits=False):
         """prepare(ns): run once the files are loaded, before the game's events: to change the data a test reads.
         spec: (class, spec), what the player picked in the spec menu this session. Without it the window is on
-        the character's class and the spec of its talents (the first one here: the stub has no talents)."""
+        the character's class and the spec of its talents (the first one here: the stub has no talents).
+        outfits: open the Phase 1 lists on the best outfit measured, as in the game. Without it they open on the
+        standard list, the best piece of each slot: the one the generator's rules give."""
         self.lua = lupa.LuaRuntime(unpack_returned_tuples=True)
         self.stub = self.lua.execute((TESTS / "wowstub.lua").read_text(encoding="utf-8"))
         self.stub.locale, self.stub.faction, self.stub["class"] = locale, faction, cls
@@ -149,6 +152,9 @@ class Game:
             "function(source, name, addon, ns) local chunk = assert(load(source, name)); chunk(addon, ns) end")
         for path in toc_files():
             load(path.read_text(encoding="utf-8"), "@" + path.name, "EasyBIS", self.ns)
+        if not outfits:
+            self.ns.Outfits.Default = lambda *_: "standard"
+            self.ns.Outfits.Superseded = lambda *_: False
         if prepare:
             prepare(self.ns)
         if spec:
@@ -1715,12 +1721,13 @@ class AddonTest(unittest.TestCase):
         watchers = rep.Ways(2819)
         self.assertEqual((watchers.listed, watchers.once, watchers.repeatable), (1, 1500, 0))
         self.assertEqual(watchers.quests[1].quest, "Unsullied Owl Statuette")
-        self.assertEqual(values(watchers.unknowns), ["The whole way to Exalted.",
-                         "Reputation per boss and whether the prison door has been opened in a live raid."])
+        self.assertEqual(values(watchers.unknowns), ["The whole way to Exalted.", game.ns.L.REP_WATCHERS_BOSSES])
+        for detail in ("three prison bosses", "owl statuette", "weekly reset"):
+            self.assertIn(detail, watchers.unknowns[2])
         guardians = rep.Ways(2765)
-        self.assertEqual((guardians.listed, guardians.once), (8, 1050))
+        self.assertEqual((guardians.listed, guardians.once), (8, 1250))
         king = next(q for q in values(guardians.quests) if q.quest == "The Wild King Must Die")
-        self.assertEqual((king.amount, king.pending), (0, 200))
+        self.assertEqual((king.amount, king.pending), (200, None))
         self.assertFalse(any(q.quest == "A Ring of Gems" for q in values(watchers.quests)))
         powderfuse = rep.Ways(2827)
         self.assertTrue(values(powderfuse.checks), "what a person wrote down is to be checked")
@@ -2125,7 +2132,7 @@ class DungeonsTest(unittest.TestCase):
             return (self.db.instances[number] + ["", ""])[1] != "raid"
 
         if own[0] == "q":
-            place = self.db.quest_places.get(int(own[1]))
+            place = self.db.quest_places.get(int(own[1])) if own[1].isdigit() else None   # "t279034": no number known
             return [f"{place[0]}:{place[1]}" if place[1] else str(place[0])] if place and dungeon(place[0]) else None
         if own[0] != "d" or own[4] == "1" or not dungeon(int(own[1])):
             return None

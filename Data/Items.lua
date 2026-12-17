@@ -38,13 +38,13 @@ ns.data.items = [==[
 873|Staff of Jordan|w|s|m^262169^Twilight Ritualist^0^s
 940|Robes of Insight|dw||d^209^Sandfury Shadowcaster^^0^t~m^2656^Jade Ooze^^t
 943|Warden Staff|w|s|w^0^0^s
-944|Elemental Mage Staff|w|s|m^9819^Blackhand Veteran^0^s
+944|Elemental Mage Staff|w|s|m^9819^Blackhand Veteran^0^s~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 1155|Rod of the Sleepwalker|d|s|d^48^Twilight Lord Kelris^33.33^0^s
-1168|Skullflame Shield|w||w^0^0^k
+1168|Skullflame Shield|w||w^0^0^k~d^3052^Trash^^1^w
 1203|Aegis of Stormwind|rwx||w^0^0^k~d^249^Onyxia^^1^w
-1263|Brain Hacker|w||w^0^0^k
+1263|Brain Hacker|w||w^0^0^k~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 1296|Blackrock Mace|w|s|m^4065^Blackrock Sentry^0^s~m^437^Blackrock Renegade^0^s
-1443|Jeweled Amulet of Cainwyn|w||w^0^0^k
+1443|Jeweled Amulet of Cainwyn|w||w^0^0^k~d^2981^Trash^^1^w~d^3052^Trash^^1^w
 1447|Ring of Saviors|d||d^209^Hydromancer Velratha^^0^t
 1490|Guardian Talisman|Q|s|q^1445^The Temple of Atal'Hakkar^45^h^s^1435^48^55^k~q^1475^Into The Temple of Atal'Hakkar^45^a^s^1453^69.4^40.6^k
 1716|Robe of the Magi|wx|s|m^4329^Firemane Scout^0^s~m^258104^NPC 258104^0^s
@@ -54,33 +54,33 @@ ns.data.items = [==[
 2099|Dwarven Hand Cannon|w|s|m^9096^Rage Talon Dragonspawn^0^s
 2100|Precisely Calibrated Boomstick|u||
 2163|Shadowblade|x||x^16885^Heavy Junkbox^k
-2243|Hand of Edward the Odd|w|Us|w^0^0^k
+2243|Hand of Edward the Odd|w|Us|w^0^0^k~d^3052^Trash^^1^w
 2244|Krol Blade|w|s|w^0^0^k
-2245|Helm of Narv|w|s|m^10469^Scholomance Adept^0^s
+2245|Helm of Narv|w|s|m^10469^Scholomance Adept^0^s~d^3052^Trash^^1^w
 2246|Myrmidon's Signet|w|U|w^0^0^k
 2564|Elven Spirit Claws|rwx|s|m^13596^Rotgrip^0^s~d^249^Onyxia^^1^w
-2801|Blade of Hanna|w||w^0^0^k
+2801|Blade of Hanna|w||w^0^0^k~d^3052^Trash^^1^w
 2824|Hurricane|w|s|m^9416^Scarshield Worg^0^s
 2915|Taran Icebreaker|w|s|m^8913^Twilight Emissary^0^s
 2951|Ring of the Underwood|wx|sU|m^4411^Darkfang Lurker^0^s
 3075|Eye of Flame|w|s|w^0^0^s
 3184|Hook Dagger|dw|sr|d^43^Lady Anacondra^5.13^0^s~d^36^Sneed^5.13^0^s
-3475|Cloak of Flames|w||w^0^0^k
+3475|Cloak of Flames|w||w^0^0^k~d^2981^Trash^^1^w
 4130|Smotts' Compass|q|s|q^618^Facing Negolash^45^^s~q^8554^Facing Negolash^45^^s^1434^26.7^73.7^k
 4327|Icy Cloak|c||c^Tailoring^165^3862^f
 4329|Star Belt|c|s|c^Tailoring^165^3864^f
 4434|Scarecrow Trousers|Rw|s|R^573^Foe Reaper 4000^0^s
 4455|Raptor Hide Harness|c|s|c^Leatherworking^140^4096^f
 4547|Gnomish Zapper|q|s|q^666^Sunken Treasure^35^^s^1417^33.8^80.5^k
-4696|Lapidis Tankard of Tidesippe|rwx||w^0^0^k~d^249^Onyxia^^1^w
+4696|Lapidis Tankard of Tidesippe|rwx||w^0^0^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w
 5028|Lord Sakrasis' Scepter|Rw|s|R^2541^Lord Sakrasis^0^s
 5194|Taskmaster Axe|d|s|d^36^Sneed^24.32^0^s
 5247|Rod of Sorrow|q|s|q^685^Wanted!  Otto and Falconcrest^35^a^s
 5257|Dark Hooded Cape|w||w^0^0^k
 5266|Eye of Adaegus|rwx|sU|m^6006^Shadowsworn Adept^0^s~d^249^Onyxia^^1^w
-5267|Scarlet Kris|rw|U|m^11447^Mushgog^5.19^k~d^249^Onyxia^^1^w
+5267|Scarlet Kris|rw|U|m^11447^Mushgog^5.19^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w
 6440|Brainlash|d|s|d^209^Witch Doctor Zum'rah^0^0^s
-6622|Sword of Zeal|rw||w^0^0^k~d^249^Onyxia^^1^w
+6622|Sword of Zeal|rw||w^0^0^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 6641|Haunting Blade|d|s|d^33^Odo the Blindwatcher^9.68^0^s
 6803|Prophetic Cane|Q|s|q^1048^Into The Scarlet Monastery^37^h^s^1458^56.3^92.5^k
 7001|Gravestone Scepter|Q|s|q^1200^Blackfathom Villainy^22^a^s~q^6561^Blackfathom Villainy^22^h^s
@@ -169,6 +169,7 @@ ns.data.items = [==[
 10266|Masterwork Breastplate|Rrwx|sr|R^1843^Foreman Jerris^0^s~d^249^Onyxia^^1^w
 10267|Masterwork Cape|drwx|sr|d^329^Ramstein the Gorger^0.19^0^k~d^249^Onyxia^^1^w
 10268|Masterwork Gauntlets|drwx|r|d^289^Jandice Barov^0.47^0^k~d^249^Onyxia^^1^w
+10269|Masterwork Girdle|drwx|sr|m^9568^Overlord Wyrmthalak^0^s~m^10477^Scholomance Necromancer^0^s~d^249^Onyxia^^1^w
 10270|Masterwork Boots|drwx|r|d^289^Jandice Barov^0.47^0^k~d^249^Onyxia^^1^w
 10272|Masterwork Circlet|drwx|sr|d^289^Jandice Barov^0.47^0^k~d^249^Onyxia^^1^w
 10273|Masterwork Legplates|drwx|r|d^289^Jandice Barov^0.47^0^k~d^249^Onyxia^^1^w
@@ -327,7 +328,7 @@ ns.data.items = [==[
 12651|Blackcrow|d|s|d^229^Shadow Hunter Vosh'gajin^11.5^0^w
 12653|Riphook|d|s|d^229^Shadow Hunter Vosh'gajin^14.6^0^w
 12709|Pip's Skinner|d|s|d^229^The Beast^21.4^0^w
-12717|Plans: Lionheart Helm|dr|s|d^329^Plague Ghoul^^0^w~d^229^Rage Talon Captain^^0^w~d^3052^Trash^^1^w
+12717|Plans: Lionheart Helm|dr|s|d^329^Plague Ghoul^^0^w~d^229^Rage Talon Captain^^0^w~d^3052^Trash^^1^w~d^249^Onyxia^^1^w
 12774|Dawn's Edge|c||c^Blacksmithing^250^16970^f
 12782|Corruption|c||c^Blacksmithing^265^16985^f
 12783|Heartseeker|c||c^Blacksmithing^300^16995^f
@@ -360,11 +361,11 @@ ns.data.items = [==[
 12968|Frostweaver Cape|d|s|d^229^The Beast^100^0^s
 12969|Seeping Willow|d||d^229^The Beast^20^0^w
 13000|Staff of Hale Magefire|rw|s|m^10399^Thuzadin Acolyte^0^s~d^249^Onyxia^^1^w
-13001|Maiden's Circle|rw||w^0^0^k~d^249^Onyxia^^1^w
+13001|Maiden's Circle|rw||w^0^0^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 13002|Lady Alizabeth's Pendant|rwx|s|m^252096^Deadwood Fel-Tender^0^s~d^249^Onyxia^^1^w
 13003|Lord Alexander's Battle Axe|rw||w^0^0^k~d^249^Onyxia^^1^w
 13004|Torch of Austen|rw||w^0^0^k~d^249^Onyxia^^1^w
-13006|Mass of McGowan|rw||w^0^0^k~d^249^Onyxia^^1^w
+13006|Mass of McGowan|rw||w^0^0^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 13007|Mageflame Cloak|rw|s|w^0^0^k~d^249^Onyxia^^1^w
 13008|Dalewind Trousers|rwx||w^0^0^k~d^249^Onyxia^^1^w
 13009|Cow King's Hide|rwx||w^0^0^k~d^249^Onyxia^^1^w
@@ -373,7 +374,7 @@ ns.data.items = [==[
 13015|Serathil|rw||w^0^0^k~d^249^Onyxia^^1^w
 13020|Skystriker Bow|wx|s|m^696^Skullsplitter Axe Thrower^0^s~m^1152^Snapjaw Crocolisk^0^s
 13022|Gryphonwing Long Bow|wx|s|m^9862^Jaedenar Legionnaire^0^s~m^255394^Blackmaw Champion^0^s
-13023|Eaglehorn Long Bow|w||w^0^0^k
+13023|Eaglehorn Long Bow|w||w^0^0^k~d^3052^Trash^^1^w
 13027|Bonesnapper|x||x^5758^Mithril Lockbox^k~x^10752^Emerald Encrusted Chest^k
 13029|Umbral Crystal|wx||x^4637^Steel Lockbox^k~x^21512^Ahn'Qiraj War Effort Supplies^k
 13036|Assassination Blade|rw||w^0^0^k~d^249^Onyxia^^1^w
@@ -384,7 +385,7 @@ ns.data.items = [==[
 13047|Twig of the World Tree|rw|s|m^10423^Crimson Priest^0^s~m^10374^Spire Spider^0^s~d^249^Onyxia^^1^w
 13052|Warmonger|wx|s|x^5758^Mithril Lockbox^k~w^0^0^k
 13053|Doombringer|rwx|s|m^9583^Bloodaxe Veteran^0^s~d^249^Onyxia^^1^w
-13060|The Needler|rw||w^0^0^k~d^249^Onyxia^^1^w
+13060|The Needler|rw||w^0^0^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w
 13063|Starfaller|wx|s|m^2251^Giant Yeti^0^s
 13064|Jaina's Firestarter|wx|s|m^709^Mosh'Ogg Warmonger^0^s~m^7346^Splinterbone Centurion^0^s
 13066|Wyrmslayer Spaulders|rwx|s|w^0^0^k~d^249^Onyxia^^1^w
@@ -394,6 +395,7 @@ ns.data.items = [==[
 13073|Mugthol's Helm|rwx|s|m^1784^Skeletal Sorcerer^0^s~d^249^Onyxia^^1^w
 13075|Direwing Legguards|rwx||w^0^0^k~d^249^Onyxia^^1^w
 13077|Girdle of Uther|rwx||w^0^0^k~d^249^Onyxia^^1^w
+13083|Garrett Family Crest|rw||w^0^0^k~d^249^Onyxia^^1^w
 13084|Kaleidoscope Chain|wx||x^4634^Iron Lockbox^k~x^6827^Box of Supplies^k
 13085|Horizon Choker|rwx||w^0^0^k~d^249^Onyxia^^1^w
 13089|Skibi's Pendant|wx||x^4638^Reinforced Steel Lockbox^k~w^0^0^k
@@ -401,13 +403,13 @@ ns.data.items = [==[
 13096|Band of the Hierophant|rwx|U|w^0^0^k~d^249^Onyxia^^1^w
 13097|Thunderbrow Ring|w|sU|m^2344^Dun Garok Mountaineer^0^s
 13098|Painweaver Band|d|s|d^229^General Drakkisath^21.1^0^w
-13101|Wolfrunner Shoes|dwx||d^289^Darkmaster Gandling^0.01^0^k~m^11447^Mushgog^5.19^k
+13101|Wolfrunner Shoes|dwx||d^289^Darkmaster Gandling^0.01^0^k~m^11447^Mushgog^5.19^k~d^3052^Trash^^1^w
 13102|Cassandra's Grace|wx|s|m^8384^Deep Lurker^0^s
 13107|Magiskull Cuffs|rwx||w^0^0^k~d^249^Onyxia^^1^w
 13109|Blackflame Cape|wx|s|m^2505^Saltwater Snapjaw^0^s~m^5854^Heavy War Golem^0^s
 13111|Sandals of the Insurgent|rwx||w^0^0^k~d^249^Onyxia^^1^w
 13113|Feathermoon Headdress|rwx||m^11447^Mushgog^5.19^k~d^249^Onyxia^^1^w
-13116|Spaulders of the Unseen|rwx||w^0^0^k~d^249^Onyxia^^1^w
+13116|Spaulders of the Unseen|rwx||w^0^0^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 13117|Ogron's Sash|wx|s|m^12217^Corruptor^0^s
 13118|Serpentine Sash|rwx|s|m^252096^Deadwood Fel-Tender^0^s~d^249^Onyxia^^1^w
 13120|Deepfury Bracers|rwx|s|w^0^0^k~d^249^Onyxia^^1^w
@@ -417,7 +419,7 @@ ns.data.items = [==[
 13126|Battlecaller Gauntlets|rwx||w^0^0^k~d^249^Onyxia^^1^w
 13130|Windrunner Legguards|rwx||w^0^0^k~d^249^Onyxia^^1^w
 13133|Drakesfire Epaulets|rwx||w^0^0^k~d^249^Onyxia^^1^w
-13135|Lordly Armguards|rwx||w^0^0^k~d^249^Onyxia^^1^w
+13135|Lordly Armguards|rwx||w^0^0^k~d^249^Onyxia^^1^w~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 13139|Guttbuster|rw||m^15816^Qiraji Major He'al-ie^4^k~d^249^Onyxia^2.52^1^k
 13141|Tooth of Gnarr|d|s|d^229^General Drakkisath^28.4^0^w
 13142|Brigam Girdle|d|s|d^229^General Drakkisath^23.1^0^w
@@ -584,11 +586,11 @@ ns.data.items = [==[
 14548|Royal Cap Spaulders|d||d^289^Jandice Barov^9.5^0^w
 14549|Boots of Avoidance|dw|s|d^349^^0^0^s~m^11791^Putridus Trickster^0^s
 14552|Stockade Pauldrons|u||
-14553|Sash of Mercy|w||w^0^0^k
-14554|Cloudkeeper Legplates|w||w^0^0^k
-14555|Alcor's Sunrazor|wx||x^16885^Heavy Junkbox^k~w^0^0^k
-14557|The Lion Horn of Stormwind|w||w^0^0^k
-14558|Lady Maye's Pendant|w||w^0^0^k
+14553|Sash of Mercy|w||w^0^0^k~d^2981^Trash^^1^w~d^3052^Trash^^1^w
+14554|Cloudkeeper Legplates|w||w^0^0^k~d^3052^Trash^^1^w
+14555|Alcor's Sunrazor|wx||x^16885^Heavy Junkbox^k~w^0^0^k~d^3052^Trash^^1^w~d^2981^Trash^^1^w
+14557|The Lion Horn of Stormwind|w||w^0^0^k~d^3052^Trash^^1^w
+14558|Lady Maye's Pendant|w||w^0^0^k~d^2981^Trash^^1^w
 14577|Skullsmoke Pants|d|s|d^289^Vectus^5.4^0^w
 14611|Bloodmail Hauberk|d||d^289^Lorekeeper Polkelt^1.1^0^w~d^289^Doctor Theolen Krastinov^2.5^0^w
 14612|Bloodmail Legguards|d||d^289^Lord Alexei Barov^2.8^0^w~d^289^Instructor Malicia^0.4^0^w
@@ -938,7 +940,7 @@ ns.data.items = [==[
 18238|Shadowskin Gloves|c|s|c^Leatherworking^175^22711^f
 18282|Core Marksman Rifle|c||c^Engineering^300^22795^f
 18289|Barbed Thorn Necklace|w|s|m^13021^Warpwood Crusher^0^s
-18291|Schematic: Force Reactive Disk|r|s|d^3052^Trash^^1^w
+18291|Schematic: Force Reactive Disk|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 18296|Marksman Bands|dw||d^429^Wildspawn Satyr^^0^t~w^0^0^k
 18301|Lethtendris's Wand|d|s|d^429^Lethtendris^0^0^s
 18302|Band of Vigor|d|s|d^429^Lethtendris^24.1^0^w
@@ -1590,7 +1592,6 @@ ns.data.items = [==[
 22149|Beads of Ogre Mojo|Q||q^8949^Falrin's Vendetta^58^^k
 22150|Beads of Ogre Might|Q||q^8949^Falrin's Vendetta^58^^k
 22191|Obsidian Mail Tunic|c||c^Blacksmithing^300^27590^f
-22194|Black Grasp of the Destroyer|c||c^Blacksmithing^300^27589^f
 22195|Light Obsidian Belt|c||c^Blacksmithing^320^27588^f
 22198|Jagged Obsidian Shield|c||c^Blacksmithing^300^27586^f
 22204|Wristguards of Renown|d|s|d^230^Emperor Dagran Thaurissan^16.6^0^w
@@ -1770,7 +1771,6 @@ ns.data.items = [==[
 22673|Outrider's Chain Leggings|ev||v^14754^Kelm Hargunth^1413^46.7^8.4^250460^h^s
 22676|Outrider's Mail Leggings|ev|s|v^14754^Kelm Hargunth^1413^46.7^8.4^253253^h^s~r^889^7^Warsong Outriders^k
 22699|Icebane Leggings|Q||q^9232^The Only Song I Know...^60^^k^1423^71.2^49.9^k
-22700|Glacial Leggings|Q||q^9232^The Only Song I Know...^60^^k^1423^71.2^49.9^k
 22732|Mark of C'Thun|u||
 22740|Outrider's Leather Pants|ev||v^14754^Kelm Hargunth^1413^46.7^8.4^219678^h^s
 22741|Outrider's Lizardhide Pants|ev||v^14754^Kelm Hargunth^1413^46.7^8.4^220461^h^s
@@ -1818,12 +1818,12 @@ ns.data.items = [==[
 23067|Ring of the Cryptstalker|u|U|
 23125|Chains of the Lich|d||d^329^^33.33^0^k
 23169|Scorn's Icy Choker|w||m^14693^Scorn^33.33^k
-23197|Idol of the Moon|w|sU|w^0^0^k
+23197|Idol of the Moon|w|sU|w^0^0^k~d^3052^Trash^^1^w~d^2981^Trash^^1^w
 23198|Idol of Brutality|d||d^329^Magistrate Barthilas^17^0^k
-23199|Totem of the Storm|w|sU|w^0^0^k
+23199|Totem of the Storm|w|sU|w^0^0^k~d^3052^Trash^^1^w
 23200|Totem of Sustaining|d|s|d^289^Instructor Malicia^1.1^0^k~d^289^Doctor Theolen Krastinov^1.1^0^k
 23201|Libram of Divinity|d||d^289^Instructor Malicia^1.1^0^k~d^289^Doctor Theolen Krastinov^1.1^0^k
-23203|Libram of Fervor|dw|sU|d^289^Risen Warrior^0^0^s~w^0^0^k
+23203|Libram of Fervor|dw|sU|d^289^Risen Warrior^0^0^s~w^0^0^k~d^2981^Trash^^1^w~d^3052^Trash^^1^w
 23237|Ring of the Eternal Flame|r|U|d^533^Dread Creeper^^1^t~d^533^Carrion Spinner^^1^t
 23451|Grand Marshal's Mageblade|p||p^14^a^f
 23452|Grand Marshal's Tome of Power|p||p^14^a^f
@@ -2186,6 +2186,7 @@ ns.data.items = [==[
 263412|Totem of Charged Flames|q|sn|q^94468^Call of Fire^10^a^s~q^1527^Call of Fire^10^h^s
 263435|Mark of Urs'endris|u|n|
 263436|Firestorm Totem|u|n|
+266151|Twisted Bough of the World Tree|r|sn|d^2981^Nythus the Dreambound^^1^s
 268873|Defender of the Barkskin|v|sU|v^256629^Dala Fairmaw^2482^21^78.4^263439:25^^s
 269501|Elven Chain Wristguards|u|n|
 270084|Master Hunter's Wand|q|sn|q^208^Big Game Hunter^38^^s^1434^35.7^10.8^k
@@ -3058,6 +3059,7 @@ ns.data.items = [==[
 276904|Shimmerwine Spirits|q|sn|q^96609^Quest 96609^47^^s^1416^18.4^65.8^k
 277011|Cloudy Stormsewn Cuffs|c|sn|c^Tailoring^50^1301440^f
 277117|Savage Gladiator Shoulders|d|n|d^230^Grizzle^19^0^w
+277136|Brooch of the Wardens|eq|n|q^96266^Secret of the Barrow Deeps^^^f^1452^52.9^40.4^f~r^2819^5^The Watchers^f
 277153|Intricate Filigree|ev|n|v^266861^Nelanna Keeneye^1452^52.8^40.4^^^f~r^2819^5^The Watchers^f
 277172|Corrupted Chillhowl Shard|r|s|d^3052^Chillhowl^^1^w
 277174|Corrupted Dreadspinner Shard|r|s|d^3052^Khalith the Dreadspinner^^1^w
@@ -3098,7 +3100,8 @@ ns.data.items = [==[
 278220|Stormwraith's Talon|r|s|d^2981^Sylvestris Dusksong^^1^w
 278221|Eventide Blade|r|sn|d^2981^Anara Chillwind^^1^w
 278222|Beastbreaker|r|sn|d^2981^Elder Minderel^^1^w
-278224|Yjn'raathma, Sword of the Still Wind|r|sn|d^2981^Tracker Stillwind^^1^s
+278223|Fang of the Forlorn|r|sn|d^2981^Elder Minderel^^1^w
+278224|Yjn'raathma, Sword of the Still Wind|r|sn|d^2981^Tracker Stillwind^^1^w
 278226|Wand of Forgotten Wails|r|sn|d^2981^Old Gloomlurker^^1^w
 278227|Dreadmire Hatchet|r|sn|d^2981^Old Gloomlurker^^1^w
 278228|Halberd of Regret|r|sn|d^2981^Gharalis the Abyssal^^1^w
@@ -3149,7 +3152,7 @@ ns.data.items = [==[
 278305|Wand of Pale Light|r|sn|d^2981^Anara Chillwind^^1^w
 278306|Moonstep Slippers|r|sn|d^2981^Anara Chillwind^^1^w
 278307|Starshaper Vestments|r|sn|d^2981^Anara Chillwind^^1^w
-278308|Moonsplitter Cord|r|sn|d^2981^Anara Chillwind^^1^s
+278308|Moonsplitter Cord|r|sn|d^2981^Anara Chillwind^^1^w
 278309|Starfall Leggings|r|sn|d^2981^Anara Chillwind^^1^w
 278310|Gauntlets of Lunar Resolve|r|sn|d^2981^Anara Chillwind^^1^w
 278311|Ring of Last Light|r|snU|d^2981^Anara Chillwind^^1^w
@@ -3157,15 +3160,18 @@ ns.data.items = [==[
 278313|Cowl of Winter's Grace|r|s|d^2981^Elder Minderel^^1^w
 278314|Chain of the Dark Elder|r|sn|d^2981^Elder Minderel^^1^w
 278315|Helm of the Unbreakable|r|sn|d^2981^Elder Minderel^^1^w
-278316|Froststride Sabatons|r|sn|d^2981^Elder Minderel^^1^s
+278316|Froststride Sabatons|r|sn|d^2981^Elder Minderel^^1^w
 278317|Shroud of Vitality|r|s|d^2981^Elder Minderel^^1^w
 278318|Headdress of Enduring Faith|r|sn|d^2981^Elder Minderel^^1^w
 278319|Leggings of the White Summit|r|sn|d^2981^Elder Minderel^^1^w
 278320|Waistband of Ala'ro|r|sn|d^2981^Elder Minderel^^1^w
 278321|Snowdrift Bindings|r|sn|d^2981^Elder Minderel^^1^w
 278322|Bearclaw Bracers|r|sn|d^2981^Elder Minderel^^1^w
+278323|Great Bear's Mark|r|sn|d^2981^Elder Minderel^^1^w
 278389|Wildweave Pants|r|sn|d^2981^Tracker Stillwind^^1^w
 278390|Godhunter Grips|r|s|d^2981^Tracker Stillwind^^1^w
+278392|Grovemender's Cinch|r|sn|d^2981^Council of Thorns^^1^w
+278393|Primeval Beast Girdle|r|sn|d^2981^Tracker Stillwind^^1^w
 278394|Drake Root Pauldrons|r|sn|d^2981^Nythus the Dreambound^^1^s
 278395|Band of the Bound Wyrm|r|snU|d^2981^Nythus the Dreambound^^1^s
 278405|Despair's End|r|s|d^2981^Nythus the Dreambound^^1^w
@@ -3202,30 +3208,39 @@ ns.data.items = [==[
 278442|Sunken Spaulders|r|sn|d^2981^Gharalis the Abyssal^^1^w
 278443|Leggings of Ancient Council|r|s|d^2981^Council of Thorns^^1^w
 278445|Vambraces of Bound Spirit|r|sn|d^2981^Kathris the Haunted^^1^w
+278446|Cloak of the Verdant Conclave|r|sn|d^2981^Council of Thorns^^1^w
 278447|Sacred Glade Talwar|r|sn|d^2981^Council of Thorns^^1^w
 278449|Tunic of the Restless|r|sn|d^2981^Kathris the Haunted^^1^w
 278450|Phantomspeaker Mask|r|sn|d^2981^Kathris the Haunted^^1^w
-278451|Crown of Vigilance|r|sn|d^2981^Tracker Stillwind^^1^s
+278451|Crown of Vigilance|r|sn|d^2981^Tracker Stillwind^^1^w
 278453|Whisperchain Amulet|r|sn|d^2981^Kathris the Haunted^^1^w
 278454|Astralthorn Dagger|r|sn|d^2981^Council of Thorns^^1^w
-278455|Footwraps of Serenity|r|sn|d^2981^Council of Thorns^^1^s
+278455|Footwraps of Serenity|r|sn|d^2981^Council of Thorns^^1^w
 278456|Rootbinder's Boots|r|s|d^2981^Council of Thorns^^1^w
 278457|Starsong Circlet|r|sn|d^2981^Council of Thorns^^1^w
+278458|Bracers of Natural Order|r|sn|d^2981^Council of Thorns^^1^w
+278460|Idol of the Wild Court|r|sn|d^2981^Council of Thorns^^1^w
 278461|Secare'alas, Edge of Shattering Skies|r|sn|d^2981^Nythus the Dreambound^^1^s
-278463|Shriekstep Slippers|r|sn|d^2981^Kathris the Haunted^^1^s
+278463|Shriekstep Slippers|r|sn|d^2981^Kathris the Haunted^^1^w
 278464|Gloves of Bitter Service|r|sn|d^2981^Nythus the Dreambound^^1^s
 278468|Premier Grand Marshal's Barricade|pv|sn|v^32334^Nixi Fireclaw^1416^16.2^71.2^0^^s~p^14^a^c
 278469|Premier High Warlord's Barricade|pv||v^14581^Sergeant Thunderhorn^1454^36.9^67.1^0^^s
 278473|Sky-Shorn Bracers|r|s|d^2981^Nythus the Dreambound^^1^w
 278474|Legplates of Mourning|r|sn|d^2981^Kathris the Haunted^^1^w
 278475|Gorget of Remorse|r|s|d^2981^Nythus the Dreambound^^1^w
-278477|Sorlandris, Branch of a Thousand Shapes|r|s|d^2981^The Wild King^^1^s
+278477|Sorlandris, Branch of a Thousand Shapes|r|s|d^2981^The Wild King^^1^w
+278478|Temerabor, Greatsword of Reckoning|r|sn|d^2981^The Wild King^^1^w
 278480|Foreststalker Treads|r|sn|d^2981^Elder Minderel^^1^w
 278481|Final Bloom Spaulders|r|sn|d^2981^The Wild King^^1^w
+278487|Wild God's Favor|r|snU|d^2981^The Wild King^^1^w
+278495|King's Covenant|r|sn|d^2981^The Wild King^^1^w
 278496|Starbreaker Gauntlets|r|sn|d^2981^Bandalar, Summit Guardian^^1^w
 278497|Cord of Ancient Burden|r|sn|d^2981^Ancient of Decay^^1^w
-278500|Convergence Plate|r|sn|d^2981^Anara Chillwind^^1^s
+278498|Astraea's Promise|r|snU|d^2981^Time-Lost Battalion^^1^w
+278499|Kindred Bands|r|sn|d^2981^Sylvestris Dusksong^^1^w
+278500|Convergence Plate|r|sn|d^2981^Anara Chillwind^^1^w
 278501|Blackthorne Boots|r|sn|d^2981^Elder Minderel^^1^w
+278502|Stillwind's Bindings|r|sn|d^2981^Tracker Stillwind^^1^w
 278503|Boots of Hidden Tracks|r|sn|d^2981^Old Gloomlurker^^1^w
 278504|Gharalis' Nightmare|r|sn|d^2981^Gharalis the Abyssal^^1^w
 278505|Shackles of Lost Sisters|r|sn|d^2981^Kathris the Haunted^^1^w
@@ -3237,11 +3252,13 @@ ns.data.items = [==[
 278514|Shroud of Bygone Thrones|r|sn|d^2981^Old Gloomlurker^^1^w
 278519|Votive Ring|r|snU|d^2981^Bandalar, Summit Guardian^^1^w
 278520|Moonscribe Trousers|r|sn|d^2981^Time-Lost Battalion^^1^w
+278522|Footpads of the Sisterhood|r|sn|d^2981^Council of Thorns^^1^w
 278524|Moon Guard Warhelm|r|sn|d^2981^Anara Chillwind^^1^w
 278526|Pauldrons of Zin-Azshari|r|sn|d^2981^Time-Lost Battalion^^1^w
 278537|Great-Horn Gauntlets|r|sn|d^2981^Sylvestris Dusksong^^1^w
 278538|Oath of Elune|r|sn|d^2981^Anara Chillwind^^1^w
 278539|Astral Veil|r|sn|d^2981^Time-Lost Battalion^^1^w
+278540|Starlight Throwing Knives|r|sn|d^2981^Anara Chillwind^^1^w
 278541|Vest of Unshackled Beasts|r|s|d^2981^Elder Minderel^^1^w
 278542|Dreamsap Wristguards|r|sn|d^2981^Elder Minderel^^1^w
 278544|Wildfang Chainmail|r|sn|d^2981^Elder Minderel^^1^w
@@ -3273,6 +3290,7 @@ ns.data.items = [==[
 278667|Sorrow's Reflection|r|sn|d^3052^Well of Sorrow^^1^w
 278668|The Tangleclaw|r|sn|d^3052^Elder Tangleclaw^^1^w
 278669|Blackmaw Chopper|r|sn|d^3052^Elder Tangleclaw^^1^w
+278913|Umbrinoth's Heart|r|sn|d^3052^Umbrinoth^^1^s
 278914|Crystalheart Skullcap|r|sn|d^3052^Amethrax^^1^w
 278918|Gemcutter's Grips|r|sn|d^3052^Amethrax^^1^w
 278919|Pulsewalker Boots|r|sn|d^3052^Amethrax^^1^w
@@ -3291,6 +3309,7 @@ ns.data.items = [==[
 278938|Venomclasp Gauntlets|r|s|d^3052^Khalith the Dreadspinner^^1^w
 278939|The Hanging Thread|r|snU|d^3052^Khalith the Dreadspinner^^1^w
 278942|Gravesilk Mantle|r|sn|d^3052^Khalith the Dreadspinner^^1^w
+278946|Deepburn Mantle|r|sn|d^3052^Umbrinoth^^1^s
 278947|Hands of the Ancestors|r|sn|d^3052^Elder Tangleclaw^^1^w
 278958|Greatbear Legguards|r|sn|d^3052^Elder Tangleclaw^^1^w
 278959|Skyhowl Spaulder|r|sn|d^3052^Elder Tangleclaw^^1^w
@@ -3298,17 +3317,24 @@ ns.data.items = [==[
 278961|Earthshaker Sabatons|r|s|d^3052^Elder Tangleclaw^^1^w
 278962|Omenfur Pelt|r|sn|d^3052^Elder Tangleclaw^^1^w
 278963|Totem of Elders|r|s|d^3052^Elder Tangleclaw^^1^w
+278988|Legionmaster's Handgrips|r|sn|d^3052^Umbrinoth^^1^s
 278991|Ancient Verdict|r|sn|d^3052^Trash^^1^w
 278992|Barrow Bastion|r|sn|d^3052^Trash^^1^w
 279024|Corrupted Chestguard of the Warden|r|s|d^2981^The Wild King^^1^w
-279025|Corrupted Chestguard of the Sentinel|r|s|d^2981^The Wild King^^1^s
-279026|Corrupted Chestguard of the Harbinger|r|s|d^2981^The Wild King^^1^s
+279025|Corrupted Chestguard of the Sentinel|r|s|d^2981^The Wild King^^1^w
+279026|Corrupted Chestguard of the Harbinger|r|s|d^2981^The Wild King^^1^w
 279028|Corrupted Pauldrons of the Warden|r|s|d^2981^Kathris the Haunted^^1^w
 279029|Corrupted Pauldrons of the Sentinel|r|s|d^2981^Kathris the Haunted^^1^w
 279030|Corrupted Pauldrons of the Harbinger|r|s|d^2981^Kathris the Haunted^^1^w
 279031|Corrupted Helm of the Warden|r|s|d^249^Onyxia^^1^w
 279032|Corrupted Helm of the Sentinel|r|s|d^249^Onyxia^^1^w
 279033|Corrupted Helm of the Harbinger|r|s|d^249^Onyxia^^1^w
+279034|Corrupted Gloves of the Warden|r||d^3052^Ravus and Darlissa^^1^c
+279035|Corrupted Gloves of the Sentinel|r||d^3052^Ravus and Darlissa^^1^c
+279036|Corrupted Gloves of the Harbinger|r||d^3052^Ravus and Darlissa^^1^c
+279037|Corrupted Leggings of the Warden|r||d^3052^Sonya Darkhallow^^1^c
+279038|Corrupted Leggings of the Sentinel|r||d^3052^Sonya Darkhallow^^1^c
+279039|Corrupted Leggings of the Harbinger|r||d^3052^Sonya Darkhallow^^1^c
 279040|Corrupted Boots of the Warden|r|s|d^2981^Tracker Stillwind^^1^w
 279041|Corrupted Boots of the Sentinel|r|s|d^2981^Tracker Stillwind^^1^w
 279042|Corrupted Boots of the Harbinger|r|s|d^2981^Tracker Stillwind^^1^w
@@ -3341,30 +3367,30 @@ ns.data.items = [==[
 279295|Formula: Torch of Light|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279296|Formula: Steadfast Libram|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279297|Formula: Libram of Infusion|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
-279298|Formula: Totem of Urgency|r|s|d^3052^Trash^^1^w
+279298|Formula: Totem of Urgency|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279299|Formula: Idol of Swiftness|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279300|Formula: Idol of the Ursine Twins|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279301|Pattern: Elderwild Waistcord|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279302|Pattern: Outlaw's Collar|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
-279303|Pattern: Elderwild Pants|r|s|d^3052^Trash^^1^w
+279303|Pattern: Elderwild Pants|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279304|Pattern: Eternity Pauldrons|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279305|Pattern: Tranquil Wristguards|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279306|Pattern: Mourning Handguards|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279307|Pattern: Wild Leather Armor Kit|r|s|d^3052^Trash^^1^w
 279308|Plans: Ironwood Blade|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
-279309|Plans: Forest Defender's Axe|r|s|d^3052^Trash^^1^w
-279310|Plans: Greenhammer|r|s|d^3052^Trash^^1^w
-279311|Plans: Evergreen Shield|r|s|d^3052^Trash^^1^w
+279309|Plans: Forest Defender's Axe|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
+279310|Plans: Greenhammer|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
+279311|Plans: Evergreen Shield|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279312|Plans: Depleted Thorium Sabatons|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279313|Plans: Heavy Thorium Gauntlets|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
-279314|Plans: Azerothium Legplates|r|s|d^3052^Trash^^1^w
+279314|Plans: Azerothium Legplates|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279315|Pattern: Robes of Fiery Devastation|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279316|Pattern: Mana-infused Cord|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279317|Pattern: Rime-encrusted Boots|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279318|Pattern: Fel Cape|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
 279319|Pattern: Cloak of Earth and Sky|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279320|Pattern: Felblood Soul Bag|r|s|d^2981^Trash^^1^w~d^3052^Trash^^1^w
-279321|Schematic: SAF-T Ultra Precision Scope|r|s|d^3052^Trash^^1^w
+279321|Schematic: SAF-T Ultra Precision Scope|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279322|Schematic: Hyper Deluxe Sniper Rifle Mk XVII|r|s|d^3052^Trash^^1^w~d^2981^Trash^^1^w
 279474|Dustwallow Dirk|q|sn|q^95483^Thrall Needs to Know^48^h^s~q^95264^Shaw Needs To Know^48^a^s^1445^63.5^42.4^k
 279482|Mantle of Malignant Ascension|r|sn|d^2981^The Wild King^^1^w
@@ -3374,6 +3400,7 @@ ns.data.items = [==[
 279487|Shoulders of the First Priestess|r|sn|d^2981^Anara Chillwind^^1^w
 279488|Nightsaber Leggings|r|sn|d^2981^Council of Thorns^^1^w
 279489|Starcaller Cord|r|sn|d^2981^Time-Lost Battalion^^1^w
+279490|Vanguard Greathelm|r|sn|d^2981^Council of Thorns^^1^w
 279491|Stagspeaker Sash|r|sn|d^2981^Gharalis the Abyssal^^1^w
 279492|Boots of Gentle Rain|r|sn|d^2981^Gharalis the Abyssal^^1^w
 279493|Chillhowl's Dominion|r|sn|d^3052^Chillhowl^^1^w
@@ -3459,80 +3486,118 @@ ns.data.items = [==[
 280086|Octofinger Gauntlets|d|n|d^2974^Tunnelweb Matriarch^54.3^0^w
 280206|Abysswalker Greathammer|r|sn|d^2981^Gharalis the Abyssal^^1^w
 280207|Amalgamation Splitter|r|sn|d^2981^The Wild King^^1^w
-280213|Darkened Apotheosis Signet|r|sU|d^2981^The Wild King^^1^s
+280208|Bracers of the Unmade King|r|sn|d^2981^The Wild King^^1^w
+280210|Ritualforged Breastplate|r|sn|d^2981^The Wild King^^1^w
+280213|Darkened Apotheosis Signet|r|sU|d^2981^The Wild King^^1^w
 280450|Manaflare Robes|q|n|q^99020^Heart of Flesh, Heart of Stone^60^^f
+280451|Manaflare Gloves|q|n|q^t279034^Blood Pact^60^^c
 280452|Manaflare Boots|q|n|q^99042^The Path of Frost^60^^f
+280453|Manaflare Pants|q|n|q^t279037^A Kingly Tribute^60^^c
 280454|Manaflare Mantle|q|n|q^99004^The Weight of the World^60^^f
 280455|Manaflare Crown|q|n|q^98970^The Eyes of the Spire^60^^f
 280579|Gray Warden Saber Mount|ev|n|v^266861^Nelanna Keeneye^1452^52.8^40.4^^^f~r^2819^7^The Watchers^f
+280872|Grimstitch Pants|q|n|q^t279038^A Kingly Tribute^60^^c
+280875|Grimstitch Gloves|q|n|q^t279035^Blood Pact^60^^c
 280876|Grimstitch Spaulders|q|n|q^98979^The Weight of the World^60^^f
 280877|Grimstitch Mask|q|n|q^98974^The Eyes of the Spire^60^^f
 280878|Grimstitch Boots|q|n|q^99039^The Path of Frost^60^^f
 280879|Grimstitch Chestpiece|q|n|q^99025^Heart of Flesh, Heart of Stone^60^^f
 280882|Demonheart Spaulders|q|n|q^98981^The Weight of the World^60^^f
 280883|Demonheart Robes|q|n|q^99019^Heart of Flesh, Heart of Stone^60^^f
+280886|Demonheart Leggings|q|n|q^t279039^A Kingly Tribute^60^^c
 280887|Demonheart Skullcap|q|n|q^98969^The Eyes of the Spire^60^^f
+280888|Demonheart Gloves|q|n|q^t279036^Blood Pact^60^^c
 280889|Demonheart Boots|q|n|q^99036^The Path of Frost^60^^f
+280893|Wildstalker's Gauntlets|q|n|q^t279034^Blood Pact^60^^c
 280894|Wildstalker's Greaves|q|n|q^99042^The Path of Frost^60^^f
+280895|Wildstalker's Legguards|q|n|q^t279037^A Kingly Tribute^60^^c
 280896|Wildstalker's Breastplate|q|n|q^99020^Heart of Flesh, Heart of Stone^60^^f
 280897|Wildstalker's Spaulders|q|n|q^99004^The Weight of the World^60^^f
 280898|Wildstalker's Helm|q|n|q^98970^The Eyes of the Spire^60^^f
+280899|Gauntlets of Glory|q|n|q^t279036^Blood Pact^60^^c
 280900|Greaves of Glory|q|n|q^99036^The Path of Frost^60^^f
+280901|Legplates of Glory|q|n|q^t279039^A Kingly Tribute^60^^c
 280902|Breastplate of Glory|q|n|q^99019^Heart of Flesh, Heart of Stone^60^^f
 280903|Shoulders of Glory|q|n|q^98981^The Weight of the World^60^^f
 280904|Helm of Glory|q|n|q^98969^The Eyes of the Spire^60^^f
+280905|Handguards of Glory|q|n|q^t279036^Blood Pact^60^^c
 280906|Sabatons of Glory|q|n|q^99036^The Path of Frost^60^^f
+280907|Legguards of Glory|q|n|q^t279039^A Kingly Tribute^60^^c
 280908|Chestguard of Glory|q|n|q^99019^Heart of Flesh, Heart of Stone^60^^f
 280909|Pauldrons of Glory|q|n|q^98981^The Weight of the World^60^^f
 280910|Greathelm of Glory|q|n|q^98969^The Eyes of the Spire^60^^f
 280912|Robes of Conviction|q|n|q^99025^Heart of Flesh, Heart of Stone^60^^f
+280913|Handguards of Conviction|q|n|q^t279035^Blood Pact^60^^c
 280914|Boots of Conviction|q|n|q^99039^The Path of Frost^60^^f
+280915|Leggings of Conviction|q|n|q^t279038^A Kingly Tribute^60^^c
 280917|Pauldrons of Conviction|q|n|q^98979^The Weight of the World^60^^f
 280918|Halo of Conviction|q|n|q^98974^The Eyes of the Spire^60^^f
 280919|Garb of Conviction|q|n|q^99025^Heart of Flesh, Heart of Stone^60^^f
+280920|Gloves of Conviction|q|n|q^t279035^Blood Pact^60^^c
 280921|Treads of Conviction|q|n|q^99039^The Path of Frost^60^^f
+280922|Pants of Conviction|q|n|q^t279038^A Kingly Tribute^60^^c
 280923|Mantle of Conviction|q|n|q^98979^The Weight of the World^60^^f
 280924|Crown of Conviction|q|n|q^98974^The Eyes of the Spire^60^^f
+280925|Justice Gauntlets|q|n|q^t279035^Blood Pact^60^^c
 280926|Justice Greaves|q|n|q^99039^The Path of Frost^60^^f
+280927|Justice Leggings|q|n|q^t279038^A Kingly Tribute^60^^c
 280928|Justice Breastplate|q|n|q^99025^Heart of Flesh, Heart of Stone^60^^f
 280929|Justice Spaulders|q|n|q^98979^The Weight of the World^60^^f
 280930|Justice Crown|q|n|q^98974^The Eyes of the Spire^60^^f
+280931|Justice Gloves|q|n|q^t279035^Blood Pact^60^^c
 280932|Justice Treads|q|n|q^99039^The Path of Frost^60^^f
+280933|Justice Legplates|q|n|q^t279038^A Kingly Tribute^60^^c
 280934|Justice Tunic|q|n|q^99025^Heart of Flesh, Heart of Stone^60^^f
 280935|Justice Epaulets|q|n|q^98979^The Weight of the World^60^^f
 280936|Justice Headpiece|q|n|q^98974^The Eyes of the Spire^60^^f
 280937|Justice Greathelm|q|n|q^98974^The Eyes of the Spire^60^^f
+280938|Justice Handguards|q|n|q^t279035^Blood Pact^60^^c
 280939|Justice Sabatons|q|n|q^99039^The Path of Frost^60^^f
+280940|Justice Legguards|q|n|q^t279038^A Kingly Tribute^60^^c
 280941|Justice Chestguard|q|n|q^99025^Heart of Flesh, Heart of Stone^60^^f
 280942|Justice Pauldrons|q|n|q^98979^The Weight of the World^60^^f
 280944|Spiritcaller Epaulets|q|n|q^98981^The Weight of the World^60^^f
 280945|Spiritcaller Greaves|q|n|q^99036^The Path of Frost^60^^f
+280947|Spiritcaller Pants|q|n|q^t279039^A Kingly Tribute^60^^c
+280949|Spiritcaller Gauntlets|q|n|q^t279036^Blood Pact^60^^c
 280950|Spiritcaller Breastplate|q|n|q^99019^Heart of Flesh, Heart of Stone^60^^f
 280951|Spiritcaller Helmet|q|n|q^98969^The Eyes of the Spire^60^^f
+280952|Spiritcaller Grips|q|n|q^t279036^Blood Pact^60^^c
 280953|Spiritcaller Treads|q|n|q^99036^The Path of Frost^60^^f
+280954|Spiritcaller Leggings|q|n|q^t279039^A Kingly Tribute^60^^c
 280955|Spiritcaller Armor|q|n|q^99019^Heart of Flesh, Heart of Stone^60^^f
 280956|Spiritcaller Spaulders|q|n|q^98981^The Weight of the World^60^^f
 280957|Spiritcaller Crown|q|n|q^98969^The Eyes of the Spire^60^^f
+280958|Spiritcaller Gloves|q|n|q^t279036^Blood Pact^60^^c
 280959|Spiritcaller Boots|q|n|q^99036^The Path of Frost^60^^f
+280960|Spiritcaller Kilt|q|n|q^t279039^A Kingly Tribute^60^^c
 280961|Spiritcaller Embrace|q|n|q^99019^Heart of Flesh, Heart of Stone^60^^f
 280962|Spiritcaller Mantle|q|n|q^98981^The Weight of the World^60^^f
 280963|Spiritcaller Headdress|q|n|q^98969^The Eyes of the Spire^60^^f
+280965|Grovekeeper Handguards|q|n|q^t279034^Blood Pact^60^^c
 280967|Grovekeeper Boots|q|n|q^99042^The Path of Frost^60^^f
+280971|Grovekeeper Legguards|q|n|q^t279037^A Kingly Tribute^60^^c
 280974|Grovekeeper Chestguard|q|n|q^99020^Heart of Flesh, Heart of Stone^60^^f
 280976|Grovekeeper Pauldrons|q|n|q^99004^The Weight of the World^60^^f
 280977|Grovekeeper Cover|q|n|q^98970^The Eyes of the Spire^60^^f
 280986|Grovekeeper Headdress|q|n|q^98970^The Eyes of the Spire^60^^f
 280987|Grovekeeper Spaulders|q|n|q^99004^The Weight of the World^60^^f
 280988|Grovekeeper Armor|q|n|q^99020^Heart of Flesh, Heart of Stone^60^^f
+280989|Grovekeeper Leggings|q|n|q^t279037^A Kingly Tribute^60^^c
 280990|Grovekeeper Treads|q|n|q^99042^The Path of Frost^60^^f
+280991|Grovekeeper Gauntlets|q|n|q^t279034^Blood Pact^60^^c
 280992|Grovekeeper Antlers|q|n|q^98970^The Eyes of the Spire^60^^f
 280993|Grovekeeper Mantle|q|n|q^99004^The Weight of the World^60^^f
 280994|Grovekeeper Leathers|q|n|q^99020^Heart of Flesh, Heart of Stone^60^^f
+280995|Grovekeeper Kilt|q|n|q^t279037^A Kingly Tribute^60^^c
 280996|Grovekeeper Sandals|q|n|q^99042^The Path of Frost^60^^f
+280997|Grovekeeper Mitts|q|n|q^t279034^Blood Pact^60^^c
 280998|Grovekeeper Cowl|q|n|q^98970^The Eyes of the Spire^60^^f
 280999|Grovekeeper Shoulderpads|q|n|q^99004^The Weight of the World^60^^f
 281000|Grovekeeper Vest|q|n|q^99020^Heart of Flesh, Heart of Stone^60^^f
+281001|Grovekeeper Trousers|q|n|q^t279037^A Kingly Tribute^60^^c
 281002|Grovekeeper Stompers|q|n|q^99042^The Path of Frost^60^^f
+281003|Grovekeeper Grips|q|n|q^t279034^Blood Pact^60^^c
 281281|Frost's Whisper Pendant|q|sn|q^97490^Halt the Hail^55^^s^1452^61.8^38.2^k
 281586|Elderwild Construction Hammer|q|sn|q^92446^Head Scratcher^54^h^s^2482^13.9^54.8^k
 281587|Greatflank Flayer|q|sn|q^92446^Head Scratcher^54^h^s^2482^13.9^54.8^k
@@ -3630,6 +3695,7 @@ ns.data.items = [==[
 287070|Skypierce Javelin|dx|n|d^209^Sandfury Shadowcaster^^0^t~d^209^Sandfury Blood Drinker^^0^t
 287076|Noggle's Razorblade|q|sn|q^8282^Quest 8282^54^^s^1451^51.7^38.6^k
 291869|Wild God's Blessing|r|snU|d^2981^The Wild King^^1^w
+294110|Big Bauble Bag|q|n|q^99602^The Wild King Must Die^60^^f^^^^f
 ]==]
 ns.data.raidPhases = { [249]=1, [469]=9, [509]=9, [531]=9, [533]=9, [2981]=1, [3052]=1 }
 -- Instances: name^kind^uiMap of the entrance^zone
@@ -3751,7 +3817,7 @@ ns.data.questRuns = {
 }
 -- Currencies, by their item id: the game's currency id^English name
 ns.data.questTurnIns = {[97235]="12655:8"}
-ns.data.raidTierQuestTokens = {[99020]=279024, [99025]=279025, [99019]=279026, [99004]=279028, [98979]=279029, [98981]=279030, [98970]=279031, [98974]=279032, [98969]=279033, [99042]=279040, [99039]=279041, [99036]=279042}
+ns.data.raidTierQuestTokens = {[99020]=279024, [99025]=279025, [99019]=279026, [99004]=279028, [98979]=279029, [98981]=279030, [98970]=279031, [98974]=279032, [98969]=279033, ["t279034"]=279034, ["t279035"]=279035, ["t279036"]=279036, ["t279037"]=279037, ["t279038"]=279038, ["t279039"]=279039, [99042]=279040, [99039]=279041, [99036]=279042}
 ns.data.currencies = {
 [226404]="3469^Tarnished Undermine Real",
 [263439]="^Deadwood Tribal Beads",

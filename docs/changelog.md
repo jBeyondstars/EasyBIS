@@ -1,3 +1,14 @@
+# Easy BIS 1.14.0
+
+- **Outfit cards.** When full Phase 1 outfits were compared for your specialization, cards above the list let you choose between the set outfit and the best off-set outfit. Each card shows its gain and the pieces that change. The standard list keeps a card wherever it is still useful.
+- **Best outfit by default.** Phase 1 PvE lists for damage and tank specializations now open on the best outfit measured, so many top picks change. Tooltips, the character sheet, Dungeons and Raids follow your choice. Outfit gains apply to the whole outfit, so its pieces show no individual score gap or **Tied BiS** label.
+- **PvP rewards.** With PvP rewards counted in PvE lists, damage outfits were compared again for each rank cap. Tanks keep their standard list by default, because the gain over it was not measured.
+- **Healing Priests.** Discipline and Holy can choose complete Conviction or Virtuous outfits with their weapons. Their standard Phase 1 lists now count the Conviction set bonuses and the December 15 item changes.
+- **Other healers.** Holy Paladins and Restoration Druids have outfit cards too. Their lists still open on the standard ranking, which also covers the mana regeneration weapons.
+- **Tier 1 gloves and legs.** The raid gloves and legs of all 18 Tier 1 sets are now listed with their tokens, from Ravus and Darlissa and from Sonya Darkhallow in Barrow Deeps. Outfits were compared again with them, so sets no longer depend on the crafted pieces for these slots. Both drops stay marked as unconfirmed until drop counts are published.
+- **Raid loot.** The Phase 1 catalogue now covers 357 items and 392 drop assignments. Nineteen new pieces of gear appear as estimated alternatives until they are simulated.
+- **Reputations.** The Watchers page covers the Brooch of the Wardens, the Vord’anaar Prison and base reputation per boss. The Guardians of Hyjal page shows the restored rewards of The Wild King Must Die.
+
 # Easy BIS 1.13.8
 
 - **Phase 1 AoE and dungeon gear.** Choose **Items → PvE → AoE / Dungeons → Phase 1** for updated recommendations across all 21 damage specializations on both factions. The lists compare pre-raid gear with raid drops, crafts, quest rewards and reputation items. Select **Pre-raid** to see the original rankings.

@@ -19,33 +19,37 @@ class RaidTierQuestsTest(unittest.TestCase):
     def setUpClass(cls):
         cls.db = fdb.load(BUILD / "cache/ForeverDB")
 
-    def test_rewards_are_class_quests_and_use_only_the_four_released_slots(self):
+    def test_rewards_are_class_quests_for_the_six_slots_of_a_set(self):
         rows = raid_tier_quests.read()
-        self.assertEqual(len(self.db.raid_tier_rewards), 72)
+        self.assertEqual(len(self.db.raid_tier_rewards), 108)
         self.assertTrue(self.db.raid_tier_rewards.isdisjoint(self.db.raid_launch_items))
         sets = Counter()
         for key, row in rows["rewards"].items():
             item_id, token = int(key), row["token"]
             item = self.db.items[item_id]
             quest = rows["quests"][str(token)]
-            self.assertEqual(item["sources"], [["q", str(quest["id"]), quest["name"], "60", "", "f"]])
+            self.assertEqual(item["sources"], [["q", raid_tier_quests.reference(token, quest), quest["name"], "60", "",
+                                                "f" if quest["id"] else "c"]])
             self.assertEqual((item["groups"], phases.item_phase(item), self.db.gear[item_id]["req"]),
                              ({"q"}, 1, 60))
             self.assertEqual(phases.source_phase(item["sources"][0]), 1)
-            self.assertEqual(phases.source_raid(item["sources"][0]), "onyxia" if row["inv"] == 1 else "hyjal")
+            raid = {1: "onyxia", 7: "barrow", 10: "barrow"}.get(row["inv"], "hyjal")
+            self.assertEqual((phases.source_raid(item["sources"][0]), quest["raid"]), (raid, raid))
+            self.assertEqual(quest["id"] is None, raid == "barrow")
             self.assertEqual(self.db.class_only[item_id], {row["owner"]})
             self.assertNotIn("set", self.db.extra.get(item_id, ()))
             self.assertIn(token, self.db.raid_launch_items)
-            slot = {1: "head", 3: "shoulder", 5: "chest", 20: "chest", 8: "feet"}[row["inv"]]
+            slot = raid_tier_quests.SLOTS[row["inv"]]
             self.assertIn((item_id, 60), self.db.classes[row["owner"]]["pools"][slot])
             sets[row["set"], slot] += 1
-        self.assertEqual((len(sets), len({s for s, _ in sets}), set(sets.values())), (72, 18, {1}))
-        self.assertEqual(len(rows["quests"]), 12)
+        self.assertEqual((len(sets), len({s for s, _ in sets}), set(sets.values())), (108, 18, {1}))
+        self.assertEqual(len(rows["quests"]), 18)
 
     def test_estimates_and_artisan_duplicates_stay_separate(self):
         db = self.db
         for cls, spec, slot, item_id in (("DRUID", 3, "shoulder", 280976), ("SHAMAN", 3, "feet", 280945),
-                                        ("MAGE", 1, "head", 280455), ("WARRIOR", 3, "chest", 280908)):
+                                        ("MAGE", 1, "head", 280455), ("WARRIOR", 3, "chest", 280908),
+                                        ("PRIEST", 1, "legs", 280915), ("PRIEST", 2, "hands", 280913)):
             with self.subTest(cls=cls):
                 whole = ladders.full_ladder(db, cls, spec, "pve", slot)
                 for side in ("a", "h"):
@@ -64,7 +68,9 @@ class RaidTierQuestsTest(unittest.TestCase):
         for locale in ("enUS", "frFR"):
             game = test_addon.Game(locale=locale)
             for item_id, token, quest, boss in ((280455, 279031, 98970, "Onyxia"),
-                                               (280902, 279026, 99019, None)):
+                                               (280902, 279026, 99019, None),
+                                               (280915, 279038, "t279038", "Sonya Darkhallow"),
+                                               (280913, 279035, "t279035", "Ravus")):
                 source = game.ns.Sources.Describe(item_id)
                 self.assertEqual(source.category, "quest")
                 self.assertEqual(game.ns.data.raidTierQuestTokens[quest], token)

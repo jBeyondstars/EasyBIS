@@ -6860,6 +6860,7 @@ ns.data.names = [==[
 263936|10|Windforged Shortblade
 263937|10|Skyseeker's Greatstaff
 264501|8|Ancient Skyborne Blade
+266151|60|Twisted Bough of the World Tree
 267090||Semblance of Twilight
 267369||Wolfsbane
 268484||Moonsilver Blade
@@ -8386,6 +8387,7 @@ ns.data.names = [==[
 278220|60|Stormwraith's Talon
 278221|60|Eventide Blade
 278222|60|Beastbreaker
+278223|60|Fang of the Forlorn
 278224|60|Yjn'raathma, Sword of the Still Wind
 278226|60|Wand of Forgotten Wails
 278227|60|Dreadmire Hatchet
@@ -8452,8 +8454,11 @@ ns.data.names = [==[
 278320|60|Waistband of Ala'ro
 278321|60|Snowdrift Bindings
 278322|60|Bearclaw Bracers
+278323|60|Great Bear's Mark
 278389|60|Wildweave Pants
 278390|60|Godhunter Grips
+278392|60|Grovemender's Cinch
+278393|60|Primeval Beast Girdle
 278394|60|Drake Root Pauldrons
 278395|60|Band of the Bound Wyrm
 278405|60|Despair's End
@@ -8490,6 +8495,7 @@ ns.data.names = [==[
 278442|60|Sunken Spaulders
 278443|60|Leggings of Ancient Council
 278445|60|Vambraces of Bound Spirit
+278446|60|Cloak of the Verdant Conclave
 278447|60|Sacred Glade Talwar
 278449|60|Tunic of the Restless
 278450|60|Phantomspeaker Mask
@@ -8499,6 +8505,8 @@ ns.data.names = [==[
 278455|60|Footwraps of Serenity
 278456|60|Rootbinder's Boots
 278457|60|Starsong Circlet
+278458|60|Bracers of Natural Order
+278460|60|Idol of the Wild Court
 278461|60|Secare'alas, Edge of Shattering Skies
 278463|60|Shriekstep Slippers
 278464|60|Gloves of Bitter Service
@@ -8508,12 +8516,18 @@ ns.data.names = [==[
 278474|60|Legplates of Mourning
 278475|60|Gorget of Remorse
 278477|60|Sorlandris, Branch of a Thousand Shapes
+278478|60|Temerabor, Greatsword of Reckoning
 278480|60|Foreststalker Treads
 278481|60|Final Bloom Spaulders
+278487|60|Wild God's Favor
+278495|60|King's Covenant
 278496|60|Starbreaker Gauntlets
 278497|60|Cord of Ancient Burden
+278498|60|Astraea's Promise
+278499|60|Kindred Bands
 278500|60|Convergence Plate
 278501|60|Blackthorne Boots
+278502|60|Stillwind's Bindings
 278503|60|Boots of Hidden Tracks
 278504|60|Gharalis' Nightmare
 278505|60|Shackles of Lost Sisters
@@ -8525,11 +8539,13 @@ ns.data.names = [==[
 278514|60|Shroud of Bygone Thrones
 278519|60|Votive Ring
 278520|60|Moonscribe Trousers
+278522|60|Footpads of the Sisterhood
 278524|60|Moon Guard Warhelm
 278526|60|Pauldrons of Zin-Azshari
 278537|60|Great-Horn Gauntlets
 278538|60|Oath of Elune
 278539|60|Astral Veil
+278540|60|Starlight Throwing Knives
 278541|60|Vest of Unshackled Beasts
 278542|60|Dreamsap Wristguards
 278544|60|Wildfang Chainmail
@@ -8562,6 +8578,7 @@ ns.data.names = [==[
 278667|60|Sorrow's Reflection
 278668|60|The Tangleclaw
 278669|60|Blackmaw Chopper
+278913|60|Umbrinoth's Heart
 278914|60|Crystalheart Skullcap
 278918|60|Gemcutter's Grips
 278919|60|Pulsewalker Boots
@@ -8580,6 +8597,7 @@ ns.data.names = [==[
 278938|60|Venomclasp Gauntlets
 278939|60|The Hanging Thread
 278942|60|Gravesilk Mantle
+278946|60|Deepburn Mantle
 278947|60|Hands of the Ancestors
 278958|60|Greatbear Legguards
 278959|60|Skyhowl Spaulder
@@ -8587,6 +8605,7 @@ ns.data.names = [==[
 278961|60|Earthshaker Sabatons
 278962|60|Omenfur Pelt
 278963|60|Totem of Elders
+278988|60|Legionmaster's Handgrips
 278991|60|Ancient Verdict
 278992|60|Barrow Bastion
 279047|60|Black Court Bindings
@@ -8630,6 +8649,7 @@ ns.data.names = [==[
 279487|60|Shoulders of the First Priestess
 279488|60|Nightsaber Leggings
 279489|60|Starcaller Cord
+279490|60|Vanguard Greathelm
 279491|60|Stagspeaker Sash
 279492|60|Boots of Gentle Rain
 279493|60|Chillhowl's Dominion
@@ -8777,10 +8797,14 @@ ns.data.names = [==[
 280096||Tomb Robber's Gloves
 280206|60|Abysswalker Greathammer
 280207|60|Amalgamation Splitter
+280208|60|Bracers of the Unmade King
+280210|60|Ritualforged Breastplate
 280213|60|Darkened Apotheosis Signet
 280304|1|Invisible Dagger
 280450|60|Manaflare Robes
+280451|60|Manaflare Gloves
 280452|60|Manaflare Boots
+280453|60|Manaflare Pants
 280454|60|Manaflare Mantle
 280455|60|Manaflare Crown
 280604|1|Rage of the Storm
@@ -8788,74 +8812,108 @@ ns.data.names = [==[
 280607|1|Lightning's Grasp
 280696|1|Elementalist's Guard
 280805|1|Serrated Raptor Claw
+280872|60|Grimstitch Pants
+280875|60|Grimstitch Gloves
 280876|60|Grimstitch Spaulders
 280877|60|Grimstitch Mask
 280878|60|Grimstitch Boots
 280879|60|Grimstitch Chestpiece
 280882|60|Demonheart Spaulders
 280883|60|Demonheart Robes
+280886|60|Demonheart Leggings
 280887|60|Demonheart Skullcap
+280888|60|Demonheart Gloves
 280889|60|Demonheart Boots
+280893|60|Wildstalker's Gauntlets
 280894|60|Wildstalker's Greaves
+280895|60|Wildstalker's Legguards
 280896|60|Wildstalker's Breastplate
 280897|60|Wildstalker's Spaulders
 280898|60|Wildstalker's Helm
+280899|60|Gauntlets of Glory
 280900|60|Greaves of Glory
+280901|60|Legplates of Glory
 280902|60|Breastplate of Glory
 280903|60|Shoulders of Glory
 280904|60|Helm of Glory
+280905|60|Handguards of Glory
 280906|60|Sabatons of Glory
+280907|60|Legguards of Glory
 280908|60|Chestguard of Glory
 280909|60|Pauldrons of Glory
 280910|60|Greathelm of Glory
 280912|60|Robes of Conviction
+280913|60|Handguards of Conviction
 280914|60|Boots of Conviction
+280915|60|Leggings of Conviction
 280917|60|Pauldrons of Conviction
 280918|60|Halo of Conviction
 280919|60|Garb of Conviction
+280920|60|Gloves of Conviction
 280921|60|Treads of Conviction
+280922|60|Pants of Conviction
 280923|60|Mantle of Conviction
 280924|60|Crown of Conviction
+280925|60|Justice Gauntlets
 280926|60|Justice Greaves
+280927|60|Justice Leggings
 280928|60|Justice Breastplate
 280929|60|Justice Spaulders
 280930|60|Justice Crown
+280931|60|Justice Gloves
 280932|60|Justice Treads
+280933|60|Justice Legplates
 280934|60|Justice Tunic
 280935|60|Justice Epaulets
 280936|60|Justice Headpiece
 280937|60|Justice Greathelm
+280938|60|Justice Handguards
 280939|60|Justice Sabatons
+280940|60|Justice Legguards
 280941|60|Justice Chestguard
 280942|60|Justice Pauldrons
 280944|60|Spiritcaller Epaulets
 280945|60|Spiritcaller Greaves
+280947|60|Spiritcaller Pants
+280949|60|Spiritcaller Gauntlets
 280950|60|Spiritcaller Breastplate
 280951|60|Spiritcaller Helmet
+280952|60|Spiritcaller Grips
 280953|60|Spiritcaller Treads
+280954|60|Spiritcaller Leggings
 280955|60|Spiritcaller Armor
 280956|60|Spiritcaller Spaulders
 280957|60|Spiritcaller Crown
+280958|60|Spiritcaller Gloves
 280959|60|Spiritcaller Boots
+280960|60|Spiritcaller Kilt
 280961|60|Spiritcaller Embrace
 280962|60|Spiritcaller Mantle
 280963|60|Spiritcaller Headdress
+280965|60|Grovekeeper Handguards
 280967|60|Grovekeeper Boots
+280971|60|Grovekeeper Legguards
 280974|60|Grovekeeper Chestguard
 280976|60|Grovekeeper Pauldrons
 280977|60|Grovekeeper Cover
 280986|60|Grovekeeper Headdress
 280987|60|Grovekeeper Spaulders
 280988|60|Grovekeeper Armor
+280989|60|Grovekeeper Leggings
 280990|60|Grovekeeper Treads
+280991|60|Grovekeeper Gauntlets
 280992|60|Grovekeeper Antlers
 280993|60|Grovekeeper Mantle
 280994|60|Grovekeeper Leathers
+280995|60|Grovekeeper Kilt
 280996|60|Grovekeeper Sandals
+280997|60|Grovekeeper Mitts
 280998|60|Grovekeeper Cowl
 280999|60|Grovekeeper Shoulderpads
 281000|60|Grovekeeper Vest
+281001|60|Grovekeeper Trousers
 281002|60|Grovekeeper Stompers
+281003|60|Grovekeeper Grips
 281250||Forest Oracle's Cloak
 281251||Courier's Wristguards
 281252||Harpy Claw Ring
