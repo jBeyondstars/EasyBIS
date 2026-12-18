@@ -1,4 +1,4 @@
-# Easy BIS 1.14.1
+# Easy BIS 1.13.9
 
 - **Phase 1 raid DPS.** We retested all 42 specialization and faction combinations in WoWSims Forever. With PvP rewards turned off, 35 now open on a stronger outfit. These changes apply to raid DPS lists only.
 - **Shadow Priest.** King’s Covenant replaces Onyxia Tooth Pendant in both factions. It pairs with Warden’s Signet of Brilliance and Signet of Darkhallow. Nacreous Shell Necklace remains the pre-raid pick.
