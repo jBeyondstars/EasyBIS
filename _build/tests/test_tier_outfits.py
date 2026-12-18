@@ -61,6 +61,21 @@ def superseded(offer):
 
 @unittest.skipIf(lupa is None, "lupa is not installed")
 class TierOutfits(unittest.TestCase):
+    def test_shadow_neck_with_raid_rings(self):
+        ns = Game(outfits=True).ns
+        ns.SetPhase(ns, 1)
+        for side in "ah":
+            ns.SetSide(ns, side)
+            for rewards in (False, True):
+                ns.SetPvPRewards(ns, "pve", rewards)
+                slots = ns.Ladders.For("PRIEST", 3, "pve")
+                self.assertEqual(slots.neck.best[1].id, 278495)
+                self.assertFalse(slots.neck.best[1].raidEstimate)
+                self.assertEqual({slots.finger.best[i].id for i in (1, 2)}, {275982, 278981})
+        ns.SetPvPRewards(ns, "pve", False)
+        ns.SetPhase(ns, 0)
+        self.assertEqual(ns.Ladders.For("PRIEST", 3, "pve").neck.best[1].id, 22403)
+
     def test_all_references_and_choices(self):
         game = Game(outfits=True)
         ns = game.ns
@@ -433,8 +448,8 @@ class TierOutfits(unittest.TestCase):
 
     def test_lists_under_the_cards_have_no_set_label(self):
         for cls, spec, choice, worn, single in (
-            ("WARLOCK", 3, "set", 280887, 278280),
-            ("WARLOCK", 3, "plain", 278280, None),
+            ("WARLOCK", 2, "set", 280887, 278615),
+            ("WARLOCK", 2, "plain", 278615, 280887),
             ("PRIEST", 2, "standard", 280918, 278247),
             ("PRIEST", 2, "staff", 280918, 278247),
         ):

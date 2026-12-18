@@ -839,9 +839,6 @@ local function DetailLines(group, ways)
             if not recipes then Add({ kind = "note", text = L.REP_HYJAL_SEED, evidence = "data" }) end
             Add({ kind = "note", text = L.REP_HYJAL_RECIPES, evidence = "data" })
             if ns.Phase() >= 1 then
-                if recipes and ns.PlayerSide() == "a" then
-                    Add({ kind = "note", text = L.REP_HYJAL_FLASKS_ALLIANCE, evidence = "unknown" })
-                end
                 Add({ kind = "note", text = L.REP_HYJAL_FARM, evidence = "check" })
                 Add({ kind = "note", text = L.REP_HYJAL_KING_REWARD, evidence = "data" })
             end

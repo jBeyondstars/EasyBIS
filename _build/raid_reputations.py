@@ -1,4 +1,4 @@
-"""Raid reputation rewards and quests checked from 2026-12-10 through 2026-12-16."""
+"""Raid reputation rewards and quests checked from 2026-12-10 through 2026-12-18."""
 
 # https://www.wowhead.com/forever/guide/reputation/the-watchers-quests-quartermaster-rewards
 # https://legacyofwarcraft.com/db/forever/quest/97235.html (choose one ring at Friendly)
@@ -14,11 +14,15 @@ WATCHER_RINGS = {
 # Quest 96265 starts the chain. Thera awards the key on 96266 after the five shards and the Honored filigree.
 BROOCH = 277136
 BROOCH_QUEST = 96266
+FIRST_ONES_FREE = 97266
 SECRET_OF_THE_DEEPS = "Secret of the Barrow Deeps"
 # https://forever.warcraftdb.com/api/data/node/quest/99602 (one guaranteed bag and 200 Guardians)
 # https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-15-2026/2403040/1
 WILD_KING_QUEST = 99602
 BIG_BAUBLE_BAG = 294110
+# https://forever.warcraftdb.com/api/data/node/quest/96344
+FRIENDLY_ADVICE = 96344
+SEAL_OF_ARMORCRAFTING = 274020
 VENDORS = {
     266861: ["Nelanna Keeneye", "1452", "52.8", "40.4"],
     255151: ["Rhylin Stonethorn", "2482", "70.6", "51.2"],
@@ -60,9 +64,7 @@ PROFESSION_QUESTS = {
     }),
 }
 QUEST_RECIPES = {number for _, _, choices in PROFESSION_QUESTS.values() for number in choices}
-# The recorded reward-from-q rows for all four formulas have side 2 (Horde).
-# An Alliance turn-in has not been verified. This is the source's side, not a restriction on using a flask.
-QUEST_SIDES = {96404: "h"}
+# On December 18, all four reward-from-q rows and Aisarra's quest-start/end rows list both factions.
 # Spell IDs and the separate (PTR-only) application items, as shown on the item tooltips.
 HYJAL_ENCHANTS = {
     "s1219577": (274391, 273598),
@@ -86,7 +88,8 @@ LEG_RECIPES = {
 }
 TRACK_REWARDS = frozenset(REWARDS).union(QUEST_RECIPES, {BROOCH})
 CATALOG_ITEMS = TRACK_REWARDS.union(
-    {BIG_BAUBLE_BAG}, *WATCHER_RINGS.values(), (piece for rows in LEG_RECIPES.values() for piece, _, _ in rows)
+    {BIG_BAUBLE_BAG, SEAL_OF_ARMORCRAFTING}, *WATCHER_RINGS.values(),
+    (piece for rows in LEG_RECIPES.values() for piece, _, _ in rows)
 )
 # https://www.wowhead.com/forever/quest=97267 (one turn-in)
 # https://foreverdb.wiki/faction/2765-guardians-of-hyjal/ (five outdoor and three raid quests)
@@ -109,12 +112,19 @@ def apply_sources(db):
         for number in rings:
             item = db.items.get(number)
             gate = ["r", "2819", str(standing), "The Watchers", "f"]
-            if not item or item["sources"] != [gate]:
+            if not item:
                 continue
             if standing == 4:
-                item["sources"] = [["q", "97235", "A Ring of Gems", "60", "", "f", "1452", "52.8", "40.4", "f"], gate]
-                item["groups"] = frozenset("qe")
-            else:
+                # The first ring costs only the quest's eight bars. The separate vendor route requires Honored.
+                # https://www.wowhead.com/forever/item=275968/initiates-signet-of-ferocity
+                known = item["sources"]
+                quest = next((s for s in known if s[:2] == ["q", "97235"]), [])
+                vendor = next((s for s in known if s[:2] == ["V", "266861"]), ["V", "266861", "", "", "f"])
+                route = ["q", "97235", "A Ring of Gems", "60", "", quest[5] if quest else "f", *VENDORS[266861][1:], "f"]
+                other = [s for s in known if s != quest and s != vendor and s != gate]
+                item["sources"] = [route, vendor, gate, *other]
+                item["groups"] = (item["groups"] - {"u"}) | {"q", "v", "e"}
+            elif item["sources"] == [gate]:
                 item["sources"] = [[*gate[:-1], "277519", gate[-1]]]
     for number, (name, faction, standing, vendor) in REWARDS.items():
         item = db.items.setdefault(number, {"name": name, "side": "", "twin": None, "limit": None, "flags": "n",
@@ -134,15 +144,19 @@ def apply_sources(db):
                                             "flags": "n", "groups": frozenset(), "sources": []})
         previous = [s for s in item["sources"] if s != gate and s[:2] != ["q", str(quest)]]
         location = VENDORS[npc][1:] if npc else ("", "", "")
-        route = ["q", str(quest), title, level, QUEST_SIDES.get(quest, ""), "f", *location, "f"]
+        route = ["q", str(quest), title, level, "", "f", *location, "f"]
         item["groups"] = (item["groups"] - {"u"}) | ({"q", "e"} if gate else {"q"})
-        item["sources"] = [route, *([gate] if gate else []), *previous]
+        item["sources"] = [route, *previous, *([gate] if gate else [])]
         if not previous:
             item["phase"] = 1
 
     quest_reward(BROOCH, "Brooch of the Wardens", BROOCH_QUEST, SECRET_OF_THE_DEEPS,
                  268606, ["r", "2819", "5", "The Watchers", "f"])
+    quest_reward(277519, "Nelanna's Enchanted Jewel", FIRST_ONES_FREE, "First One's Free",
+                 266861, ["r", "2819", "5", "The Watchers", "f"], level="60")
     quest_reward(BIG_BAUBLE_BAG, "Big Bauble Bag", WILD_KING_QUEST, "The Wild King Must Die", level="60")
+    quest_reward(SEAL_OF_ARMORCRAFTING, "Seal of Armorcrafting", FRIENDLY_ADVICE, "Friendly Advice",
+                 264797, ["r", "2765", "4", "Guardians of Hyjal", "f"], level="60")
     for quest, (title, _, choices) in PROFESSION_QUESTS.items():
         for number, name in choices.items():
             quest_reward(number, name, quest, title, 264797, ["r", "2765", "4", "Guardians of Hyjal", "f"])
@@ -181,9 +195,9 @@ def add_requirements(reading):
                 items[piece] = [*existing, {"kind": "r", "side": "", "faction": 2765, "standing": 4,
                                           "vendor": 264797, "recipe": pattern, "via": f"{prefix}: {name}",
                                           "profession": profession, "skill": 300}]
-    for quest, (_, profession, choices) in PROFESSION_QUESTS.items():
+    for _, profession, choices in PROFESSION_QUESTS.values():
         for number, name in choices.items():
-            items[number] = [{"kind": "r", "side": QUEST_SIDES.get(quest, ""), "faction": 2765, "standing": 4,
+            items[number] = [{"kind": "r", "side": "", "faction": 2765, "standing": 4,
                               "vendor": 264797,
                               "profession": profession, "skill": 300, "recipe": number, "via": name}]
     enchants = dict(reading.get("enchants", {}))

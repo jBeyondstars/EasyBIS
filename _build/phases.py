@@ -53,8 +53,8 @@ def _by_id(raids: dict) -> dict:
 
 # Quests that need a raid kill or a raid drop.
 RAID_QUESTS = _by_id({
-    "hyjal": (*raid_reputations.PROFESSION_QUESTS, raid_reputations.WILD_KING_QUEST),
-    "barrow": (97235, raid_reputations.BROOCH_QUEST),  # A Ring of Gems and the prison key
+    "hyjal": (*raid_reputations.PROFESSION_QUESTS, raid_reputations.FRIENDLY_ADVICE, raid_reputations.WILD_KING_QUEST),
+    "barrow": (97235, raid_reputations.FIRST_ONES_FREE, raid_reputations.BROOCH_QUEST),
     # Onyxia's head (For All To See, Celebrating Good Times); Quel'Serrar is forged in her breath
     "onyxia": (7491, 7496, 7509),
     # A Hero's Reward (Hydraxian Waterlords)
@@ -188,6 +188,8 @@ def source_raid(source: list[str], name: str = "") -> str | None:
         return None
     if kind == "q":
         return RAID_QUESTS.get(number) if number else RAID_TOKENS.get(source[1])
+    if kind in ("V", "v") and number == 266861:
+        return "barrow"  # Nelanna's wares require reputation earned in the raid.
     if kind in ("m", "R"):
         return RAID_CREATURES.get(number)
     if kind == "r":

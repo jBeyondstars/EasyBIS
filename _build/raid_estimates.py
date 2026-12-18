@@ -18,12 +18,16 @@ PENDING_REPLAY = {
     ("WARLOCK", 2, "legs"): {279495},
 }
 
-# Raid drops catalogued on December 16 that no simulation covers. They are shown beside the
-# ranked pieces as estimates, and leave the first picks and the alternatives of every list as
-# they are without them (add_pending). Take an item out of this set once it is measured.
+# These items lack a standalone ranking across the lists. Keep them beside the ranked
+# pieces so that the standard list still matches the input to the outfit simulations.
+# A measured outfit may use them, including as its first picks.
 PENDING_SIMULATION = frozenset({
     278223, 278323, 278392, 278393, 278446, 278458, 278478, 278495, 278498, 278499, 278502, 278522, 278540,
     278913, 278946, 278988, 279490, 280208, 280210,
+    # December 18.
+    269027, 278408, 278411, 278444, 278448, 278459, 278486, 278507, 278556, 278665, 278670, 278671,
+    278916, 278924, 278937, 278940, 278941, 278943, 278945, 278951, 278964, 278965, 278966, 278967, 278968,
+    278971, 278975, 278977, 278981, 278985, 279498, 279499, 280205, 280209, 280211, 280212,
 })
 
 # The Tier 1 gloves added on December 17. In these PvE lists their estimate would replace the first pick and
@@ -36,7 +40,11 @@ PENDING_TIER = {
 
 def waiting(cls, spec, mode="pve"):
     """The pieces shown beside the ranked ones in that list, never ahead of them."""
-    return PENDING_SIMULATION | (PENDING_TIER.get((cls, spec), frozenset()) if mode == "pve" else frozenset())
+    held = PENDING_SIMULATION
+    # Nythus's updated staff competes with the separate healing weapon choices.
+    if (cls, spec) in {("PRIEST", 1), ("PRIEST", 2), ("DRUID", 3), ("SHAMAN", 3)}:
+        held = held | {266151}
+    return held | (PENDING_TIER.get((cls, spec), frozenset()) if mode == "pve" else frozenset())
 
 
 def pending(db, cls, spec, pools, mode="pve"):

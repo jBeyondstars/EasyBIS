@@ -1572,10 +1572,10 @@ items = [==[
 273944||2765|4|r|264797||Plans: Legplates of Glory|Blacksmithing|300|274012
 273948||2765|4|r|264797||Plans: Legguards of Glory|Blacksmithing|300|274016
 274025||2765|7|w|255151|||||
-274277|h|2765|4|r|264797||Recipe: Flask of Natural Accuracy|Alchemy|300|274277
-274278|h|2765|4|r|264797||Recipe: Flask of Natural Aggression|Alchemy|300|274278
-274279|h|2765|4|r|264797||Recipe: Flask of Natural Precision|Alchemy|300|274279
-274280|h|2765|4|r|264797||Recipe: Flask of Natural Swiftness|Alchemy|300|274280
+274277||2765|4|r|264797||Recipe: Flask of Natural Accuracy|Alchemy|300|274277
+274278||2765|4|r|264797||Recipe: Flask of Natural Aggression|Alchemy|300|274278
+274279||2765|4|r|264797||Recipe: Flask of Natural Precision|Alchemy|300|274279
+274280||2765|4|r|264797||Recipe: Flask of Natural Swiftness|Alchemy|300|274280
 274379||2765|6|w|255151|||||
 274389||2765|4|r|264797||Schematic: Swiftfeather Arrow|Engineering|300|274389
 274390||2765|4|r|264797||Schematic: Swiftstrike Shot|Engineering|300|274390

@@ -1011,14 +1011,23 @@ local function AddHealingChoices(result, contexts, filter)
         local picks = result[slot]
         picks.healingBest, picks.healingAlts, picks.healingOther = best, {}, {}
         local listed = {}
-        for _, pick in ipairs(best) do listed[pick.id] = true end
+        for position, pick in ipairs(best) do
+            pick.position = position
+            listed[pick.id] = true
+        end
         local priorities = slot == "main" and filter.phase == 1 and Visible(main["healing:raid-alternatives"], filter, "pve") or {}
         for _, group in ipairs({ priorities, picks.best, picks.alts, picks.other }) do
             local dest = group == picks.other and picks.healingOther or picks.healingAlts
             for _, pick in ipairs(group) do
                 if not listed[pick.id] and (dest == picks.healingOther or #dest < (filter.alternatives or ns.ALTERNATIVES)) then
                     if group == priorities and not Ladders.HasFlag(pick.entry, "t") then pick.healingEnchant = "regen" end
-                    dest[#dest + 1], listed[pick.id] = pick, true
+                    -- Healing choices have their own order, independent of the equipped weapon list.
+                    local choice = pick
+                    if dest == picks.healingAlts then
+                        choice = CopyPick(pick)
+                        choice.position = #best + #dest + 1
+                    end
+                    dest[#dest + 1], listed[pick.id] = choice, true
                 end
             end
         end

@@ -1,3 +1,12 @@
+# Easy BIS 1.14.1
+
+- **Phase 1 raid DPS.** We retested all 42 specialization and faction combinations in WoWSims Forever. With PvP rewards turned off, 35 now open on a stronger outfit. These changes apply to raid DPS lists only.
+- **Shadow Priest.** King’s Covenant replaces Onyxia Tooth Pendant in both factions. It pairs with Warden’s Signet of Brilliance and Signet of Darkhallow. Nacreous Shell Necklace remains the pre-raid pick.
+- **Frost Mage and Warrior.** Both factions now use Parallax and Inverted Stopwatch for Frost. Arms Warriors gain Bearclaw Bracers, and Alliance Fury Warriors pair them with Locket of Forbidden Love and Band of Fallen Ambition.
+- **Raid loot.** Added 38 pieces of gear and the Undying Leaf quest item. The catalogue now covers 396 items and 434 drop sources. Updated the stats on Twisted Bough of the World Tree and corrected the source of Dreamless Sky Epaulets to Nythus’s chest.
+- **Reputations.** The Watchers guide now explains how to get your first upgrade jewel and buy replacement rings. The Guardians of Hyjal guide shows how to use the Seal of Armorcrafting from Friendly Advice to buy a leg pattern.
+- **Gear lists.** Fixed the order of Warrior wrist alternatives and healing weapon choices when alternatives are visible.
+
 # Easy BIS 1.14.0
 
 - **Outfit cards.** When full Phase 1 outfits were compared for your specialization, cards above the list let you choose between the set outfit and the best off-set outfit. Each card shows its gain and the pieces that change. The standard list keeps a card wherever it is still useful.

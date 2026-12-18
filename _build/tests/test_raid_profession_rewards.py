@@ -26,7 +26,7 @@ class ProfessionRewardsTest(unittest.TestCase):
                 self.assertEqual(item["groups"], {"q", "e"})
                 source, gate = phases.shown_sources(item)
                 self.assertEqual(source[:3], ["q", str(quest), title])
-                self.assertEqual(source[4], "h" if quest == 96404 else "")
+                self.assertEqual(source[4], "")
                 self.assertEqual(source[6:9], ["2482", "71.0", "51.2"])
                 self.assertEqual(gate[1:3], ["2765", "4"])
                 self.assertEqual(phases.source_phase(source), 1)
@@ -63,8 +63,8 @@ class ProfessionRewardsTest(unittest.TestCase):
         for _, (title, profession, choices) in raid_reputations.PROFESSION_QUESTS.items():
             for number in choices:
                 req = ns.Reputation.Requirement(number)
-                if profession == "Alchemy":
-                    self.assertIsNone(ns.Reputation.Requirement(number, "a"))
+                for side in "ah":
+                    self.assertEqual(ns.Reputation.Requirement(number, side).recipe, number)
                 self.assertEqual((req.recipe, req.vendor, req.profession, req.skill, req.standing),
                                  (number, 264797, profession, 300, 4))
                 self.assertEqual(ns.Reputation.RecipeQuest(req), title)
@@ -107,6 +107,9 @@ class ProfessionRewardsTest(unittest.TestCase):
                 self.assertEqual(ns.L.REP_WATCHERS_KILLS.count("770"), 2)
                 self.assertEqual(notes[ns.L.REP_WATCHERS_PRICES], "data")
                 self.assertEqual(ns.L.REP_WATCHERS_PRICES.count("200"), 2)
+                self.assertIn("First One's Free", ns.L.REP_WATCHERS_PRICES)
+                self.assertIn("1 Azerothian Diamond" if locale == "enUS" else "1 diamant d’Azeroth",
+                              ns.L.REP_WATCHERS_PRICES)
                 self.assertEqual(notes[ns.L.REP_WATCHERS_PRISON], "data")
                 self.assertIn("Umbrinoth", ns.L.REP_WATCHERS_PRISON)
                 sellers = [line for line in view.detailData.values() if line.kind == "seller"]
@@ -124,6 +127,24 @@ class ProfessionRewardsTest(unittest.TestCase):
         route = ns.Reputation.Requirement(277136)
         self.assertEqual((route.factionID, route.standing, route.kind, route.vendor), (2819, 5, "q", 268606))
         self.assertEqual(ns.Sources.Describe(277136).category, "quest")
+
+    def test_friendly_advice_seal_is_a_raid_phase_quest_reward(self):
+        source, gate = phases.shown_sources(self.db.items[274020])
+        self.assertEqual(source[:5], ["q", "96344", "Friendly Advice", "60", ""])
+        self.assertEqual(source[6:9], ["2482", "71.0", "51.2"])
+        self.assertEqual(gate[1:3], ["2765", "4"])
+        self.assertEqual(phases.source_phase(source), 1)
+        self.assertNotIn(274020, self.db.raid_launch_items)
+
+    def test_watchers_first_ring_and_first_jewel_have_priority_over_repurchases(self):
+        for item, quest in [(number, "97235") for number in raid_reputations.WATCHER_RINGS[4]] + [(277519, "97266")]:
+            sources = phases.shown_sources(self.db.items[item])
+            self.assertEqual([s[:2] for s in sources[:2]], [["q", quest], ["V", "266861"]])
+            self.assertEqual([phases.source_phase(s) for s in sources[:2]], [1, 1])
+        ns = Game(cls="PRIEST").ns
+        self.assertEqual(ns.Sources.Describe(275968).cost.amount, 8)
+        jewel = ns.Sources.Describe(277519)
+        self.assertEqual((jewel.category, jewel.detail, jewel.cost), ("quest", "First One's Free", None))
 
     def test_wild_king_bag_is_a_quest_reward_for_both_sides(self):
         bag = self.db.items[294110]
@@ -154,20 +175,15 @@ class ProfessionRewardsTest(unittest.TestCase):
                 game.stub.run(group, "OnClick")
                 lines = list(view.detailData.values())
                 recipes = [line.entry.requirement.recipe for line in lines if line.kind == "entry"]
-                expected = raid_reputations.QUEST_RECIPES
-                if faction == "Alliance":
-                    expected = expected - flasks
                 self.assertCountEqual([r for r in recipes if r in raid_reputations.QUEST_RECIPES],
-                                      expected)
+                                      raid_reputations.QUEST_RECIPES)
                 self.assertTrue(any(r not in raid_reputations.QUEST_RECIPES for r in recipes))
                 sellers = [line.text for line in lines if line.kind == "seller" and choice in line.text]
-                self.assertEqual(len(sellers), 3 if faction == "Horde" else 2)
-                self.assertEqual(any("A Useful Concoction" in line for line in sellers), faction == "Horde")
+                self.assertEqual(len(sellers), 3)
+                self.assertTrue(any("A Useful Concoction" in line for line in sellers))
                 for number in flasks:
                     source = ns.Sources.Describe(number)
-                    self.assertEqual(source.category, "quest" if faction == "Horde" else "unknown")
-                self.assertEqual(any(line.kind == "note" and line.text == ns.L.REP_HYJAL_FLASKS_ALLIANCE
-                                     for line in lines), faction == "Alliance")
+                    self.assertEqual((source.category, source.detail), ("quest", "A Useful Concoction"))
 
 
 if __name__ == "__main__":

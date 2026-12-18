@@ -48,8 +48,8 @@ class RaidLaunchTest(unittest.TestCase):
         allowed = {"PRIEST", "SHAMAN", "DRUID"}
         self.assertEqual(self.db.class_only[staff], allowed)
         gear = self.db.gear[staff]
-        self.assertEqual((gear["inv"], gear["kind"], gear["weapon_hit"]), (17, "2.10", [104, 157, 3.0]))
-        self.assertEqual((gear["stats"][41], gear["stats"][42]), (169, 56))
+        self.assertEqual((gear["inv"], gear["kind"], gear["weapon_hit"]), (17, "2.10", [109, 165, 3.0]))
+        self.assertEqual((gear["stats"][41], gear["stats"][42]), (176, 58))
         for cls in self.db.classes:
             with self.subTest(cls=cls):
                 ranking = ladders.full_ladder(self.db, cls, 1, "pve", "main")
@@ -231,6 +231,28 @@ class RaidLaunchTest(unittest.TestCase):
             self.assertIsNone(raid_sim_profiles.gear_problem(gear, self.db, "a"))
         gear[12:14] = [{"id": item} for item in favorites]
         self.assertEqual(raid_sim_profiles.gear_problem(gear, self.db, "a"), "unique-equipped category: 721")
+
+    def test_prison_loot_from_npcs_and_reward_chests(self):
+        rows = raid_launch.read()["items"]
+        for item, boss, chest in ((269027, "Sonya Darkhallow", 651023),
+                                  (279037, "Sonya Darkhallow", 651023),
+                                  (278671, "Del'lynar Songwood", 665113),
+                                  (278507, "Nythus the Dreambound", 673725)):
+            route = next(source for source in rows[str(item)]["sources"] if source["encounter"] == boss)
+            self.assertEqual(raid_launch.source_origin(route["evidence"]), "w")
+            self.assertTrue(any(sample["objectId"] == chest and 0 < sample["count"] <= sample["outOf"]
+                                for sample in route["chestSamples"]))
+        for item in (279034, 279035, 279036):
+            route, = rows[str(item)]["sources"]
+            self.assertEqual(route["npcs"], [259905])
+            self.assertEqual(raid_launch.source_origin(route["evidence"]), "w")
+        route, = rows["278441"]["sources"]
+        self.assertEqual(route["encounter"], "Nythus the Dreambound")
+        self.assertEqual(route["chestSamples"][0]["objectId"], 673725)
+        self.assertEqual(self.db.gear[269027]["stats"][7], -11)
+        self.assertEqual(self.db.gear[278671]["stats"][45], 98)
+        self.assertEqual((self.db.gear[278924]["armor"], self.db.gear[278924]["stats"][50]), (134, 60))
+        self.assertEqual(self.db.gear[278985]["stats"][6], -10)
 
     def test_all_encounters_with_drops_and_equipment_are_distinct(self):
         rows = raid_launch.read()["items"]

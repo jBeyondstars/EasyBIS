@@ -5,12 +5,17 @@ standard list it was measured against (refs), from which the addon takes its own
 """
 
 import csv
+import hashlib
+import json
+from pathlib import Path
+from zipfile import ZipFile
 
 import tier_campaign as t
 import tier_pvp
 
 REPORT = "t1-raid-dps-2026-12-16"
 PROFILES = 42
+REFRESH = Path(__file__).resolve().parents[1] / "docs/audit-forever/simulations-2026-12-18.zip"
 read = t.sim.pack.read
 
 
@@ -53,14 +58,23 @@ def fields(plain, group, tiers, dungeon):
     return result
 
 
+def measurements(paths):
+    """Replay the December 18 duels only over the exact campaign they superseded."""
+    if REFRESH.is_file():
+        with ZipFile(REFRESH) as archive:
+            previous = json.loads(archive.read("manifest.json"))["previous"]
+            if previous == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}:
+                return [json.loads(archive.read("published/" + p.name)) for p in paths]
+    return [read(p) for p in paths]
+
+
 def offers(tiers, dungeon):
     """{ key: { cap: Lua } } without the rewards, the same with them, and the rows of the report."""
     paths = sorted((tier_pvp.ROOT / "published").glob("*.json"))
     if len(paths) != PROFILES:
         raise ValueError(f"{len(paths)} profiles measured")
     plain_offers, reward_offers, records = {}, {}, []
-    for path in paths:
-        data = read(path)
+    for data in measurements(paths):
         name, rows = data["name"], data["rows"]
         standard = rows[0]
         lists = [r for r in rows if r["kind"] == "list"]

@@ -309,7 +309,7 @@ def lists_file(db, all_ladders, weave=None) -> str:
         "         g ranked by simulation on a score that is no full measure (a random bonus, an effect or a proc rate the",
         "           simulator lacks): it keeps its rank, and the addon shows no score for it,",
         "         j listed beside the alternatives asked for, not counted among them: a situational option or, with",
-        "           b and z, a new raid drop no simulation covers (raid_estimates.PENDING_SIMULATION),",
+        "           b and z, a raid alternative outside measured outfits (raid_estimates.PENDING_SIMULATION),",
         "         k a situational pick in pre-raid unless its ordinary score earns BiS,",
         "         q the pre-raid rank depends on a condition or an explicit situational recommendation,",
         *(("         b a partial faction-specific measure retained as an alternative only,",) if contextual else ()),

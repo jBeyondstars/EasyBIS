@@ -6865,6 +6865,7 @@ ns.data.names = [==[
 267369||Wolfsbane
 268484||Moonsilver Blade
 268873|55|Defender of the Barkskin
+269027|60|Sonya's Darkened Glaive
 269501|55|Elven Chain Wristguards
 269502|53|Dwarven Plate
 269503|56|Poacher Boots
@@ -8463,8 +8464,10 @@ ns.data.names = [==[
 278395|60|Band of the Bound Wyrm
 278405|60|Despair's End
 278407|60|Gloves of Flourishing Grace
+278408|60|Chaps of Faded Reverie
 278409|60|Ashleaf Treads
 278410|60|Spaulders of the King's Hunt
+278411|60|Legplates of Predatory Instinct
 278412|60|Cloak of the Unerring
 278413|60|Mirewoven Mitts
 278414|60|Miststalker Leggings
@@ -8494,9 +8497,11 @@ ns.data.names = [==[
 278441|60|Dreamless Sky Epaulets
 278442|60|Sunken Spaulders
 278443|60|Leggings of Ancient Council
+278444|60|Boots of Emerald Lightning
 278445|60|Vambraces of Bound Spirit
 278446|60|Cloak of the Verdant Conclave
 278447|60|Sacred Glade Talwar
+278448|60|Lucid Slumber Leggings
 278449|60|Tunic of the Restless
 278450|60|Phantomspeaker Mask
 278451|60|Crown of Vigilance
@@ -8506,6 +8511,7 @@ ns.data.names = [==[
 278456|60|Rootbinder's Boots
 278457|60|Starsong Circlet
 278458|60|Bracers of Natural Order
+278459|60|Direclaw Greaves
 278460|60|Idol of the Wild Court
 278461|60|Secare'alas, Edge of Shattering Skies
 278463|60|Shriekstep Slippers
@@ -8515,10 +8521,12 @@ ns.data.names = [==[
 278473|60|Sky-Shorn Bracers
 278474|60|Legplates of Mourning
 278475|60|Gorget of Remorse
+278476|60|Bark of the Scale
 278477|60|Sorlandris, Branch of a Thousand Shapes
 278478|60|Temerabor, Greatsword of Reckoning
 278480|60|Foreststalker Treads
 278481|60|Final Bloom Spaulders
+278486|60|Mortal King Legguards
 278487|60|Wild God's Favor
 278495|60|King's Covenant
 278496|60|Starbreaker Gauntlets
@@ -8531,6 +8539,7 @@ ns.data.names = [==[
 278503|60|Boots of Hidden Tracks
 278504|60|Gharalis' Nightmare
 278505|60|Shackles of Lost Sisters
+278507|60|Dream Prison Shackles
 278508|60|Last Seer's Handwraps
 278509|60|Vest of the Lightless Sky
 278510|60|Thunderwake Handguards
@@ -8559,6 +8568,7 @@ ns.data.names = [==[
 278552|60|Grips of Influence
 278553|60|Prestor's Stride
 278555|60|Deepscar Knucklebreaker
+278556|60|Sayaadstep Sandals
 278567||Stromgarde Hood
 278607|60|Auroral Epaulets
 278611|60|Legguards of Bitter Cold
@@ -8574,16 +8584,21 @@ ns.data.names = [==[
 278662|60|Garb of Endless Gleam
 278663|60|Cabochon-Stitched Leggings
 278664|60|Gallowsbough
+278665|60|Riftbite
 278666|60|Crystalstring Hornbow
 278667|60|Sorrow's Reflection
 278668|60|The Tangleclaw
 278669|60|Blackmaw Chopper
+278670|60|Edge of Obsession
+278671|60|Parallax
 278913|60|Umbrinoth's Heart
 278914|60|Crystalheart Skullcap
+278916|60|Waistguard of Hidden Splendor
 278918|60|Gemcutter's Grips
 278919|60|Pulsewalker Boots
 278920|60|Talusguard Legplates
 278921|60|Ring of Violet Diamonds
+278924|60|Mooncrusher Handguards
 278927|60|Purified Loop
 278928|60|Manaflow Bracers
 278929|60|Moonmist Mask
@@ -8594,17 +8609,34 @@ ns.data.names = [==[
 278934|60|Dreadspun Legwraps
 278935|60|Scarletfang Vest
 278936|60|Mask of the Dreadmother
+278937|60|Flickerstep Treads
 278938|60|Venomclasp Gauntlets
 278939|60|The Hanging Thread
+278940|60|Circlet of Preserved Moments
+278941|60|Songwood Grasps
 278942|60|Gravesilk Mantle
+278943|60|Bracers of Elsewhere
+278945|60|The Uncertain Circle
 278946|60|Deepburn Mantle
 278947|60|Hands of the Ancestors
+278951|60|Darklash Girdle
 278958|60|Greatbear Legguards
 278959|60|Skyhowl Spaulder
 278960|60|Crown of the Blackmaw
 278961|60|Earthshaker Sabatons
 278962|60|Omenfur Pelt
 278963|60|Totem of Elders
+278964|60|Darlissa's Embrace
+278965|60|Lover's Guile
+278966|60|Footpads of Secret Trysts
+278967|60|Kilt of Eternal Devotion
+278968|60|Mantle of Desire
+278969|60|Idol of Primal Attraction
+278971|60|Gloves of Distant Self
+278975|60|Inverted Stopwatch
+278977|60|Nightwarden Bindings
+278981|60|Signet of Darkhallow
+278985|60|Felbrand
 278988|60|Legionmaster's Handgrips
 278991|60|Ancient Verdict
 278992|60|Barrow Bastion
@@ -8657,6 +8689,8 @@ ns.data.names = [==[
 279495|60|Leggings of Overwhelming Power
 279496|60|Broodweaver's Sabatons
 279497|60|Warbelt of the Wildlord
+279498|60|Locket of Forbidden Love
+279499|60|Paradox Band
 279511|60|Rootsilk Cuffs
 279512|60|Ring of Feral Hunger
 279513|57|Dream's Divide
@@ -8795,10 +8829,14 @@ ns.data.names = [==[
 280086|52|Octofinger Gauntlets
 280095||Cryptwalker Bracers
 280096||Tomb Robber's Gloves
+280205|60|Cloak of Wild Majesty
 280206|60|Abysswalker Greathammer
 280207|60|Amalgamation Splitter
 280208|60|Bracers of the Unmade King
+280209|60|Gloves of Stolen Divinity
 280210|60|Ritualforged Breastplate
+280211|60|Bracers of Borrowed Power
+280212|60|Band of Fallen Ambition
 280213|60|Darkened Apotheosis Signet
 280304|1|Invisible Dagger
 280450|60|Manaflare Robes
